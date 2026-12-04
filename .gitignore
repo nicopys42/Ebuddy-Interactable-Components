@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Production builds
+dist/
+frontend/dist/
+
+# Environment & editor files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
