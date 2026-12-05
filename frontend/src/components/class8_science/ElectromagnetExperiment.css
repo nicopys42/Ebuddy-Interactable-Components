@@ -1,40 +1,47 @@
 .electromagnet-experiment {
   box-sizing: border-box;
   width: 100%;
-  max-width: 820px;
   margin: 0 auto;
-  padding: clamp(18px, 3vw, 32px);
-  color: #172b36;
-  background: #fff;
-  border: 1px solid #dce5e2;
-  border-radius: 14px;
+  padding: clamp(12px, 2vw, 22px);
+  color: #213631;
 }
 
 .electromagnet-experiment * { box-sizing: border-box; }
-.electromagnet-heading h2 { margin: 7px 0; font-size: clamp(1.3rem, 2.5vw, 1.8rem); line-height: 1.2; }
-.electromagnet-heading p { margin: 0; color: #52646a; line-height: 1.5; }
-.electromagnet-eyebrow { color: #477467; font-size: .72rem; font-weight: 700; letter-spacing: .08em; }
-.electromagnet-scene { margin: 20px 0 12px; overflow: hidden; background: #f6f9f7; border: 1px solid #e1eae5; border-radius: 10px; }
-.electromagnet-scene svg { display: block; width: 100%; height: auto; min-height: 190px; }
-.electromagnet-wire { fill: none; stroke: #53666a; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.electromagnet-coil-line { stroke: #b76a3d; }
-.electromagnet-cell, .electromagnet-switch { stroke: #243c40; stroke-width: 4; stroke-linecap: round; }
-.electromagnet-contact { fill: #243c40; }
-.electromagnet-nail { fill: #aab9b8; stroke: #617778; stroke-width: 2; }
-.electromagnet-nail-head { fill: #7f9392; }
-.electromagnet-winding { fill: none; stroke: #b76a3d; stroke-width: 4; }
-.electromagnet-clips { fill: none; stroke: #506b6f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: transform 300ms ease; }
-.electromagnet-label, .electromagnet-symbol { fill: #435a5e; font-family: inherit; font-size: 16px; }
-.electromagnet-symbol { font-weight: 700; }
+.electromagnet-heading h2 { margin: 5px 0 6px; font-size: clamp(1.3rem, 2.5vw, 1.7rem); line-height: 1.2; }
+.electromagnet-heading p { margin: 0; color: #546760; line-height: 1.5; }
+.electromagnet-eyebrow { color: #497365; font-size: .72rem; font-weight: 700; letter-spacing: .08em; }
+.electromagnet-scene { display: block; width: 100%; max-width: 640px; height: auto; margin: 6px auto 4px; }
+.em-table { fill: #e4ece7; }
+.em-table-edge { fill: none; stroke: #b0c5b9; stroke-width: 3; }
+.em-stand, .em-stand-foot { fill: none; stroke: #9aaca3; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.em-stand-foot { stroke-width: 9; }
+.em-wire { fill: none; stroke: #486a61; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.em-cell { fill: #e4b45a; stroke: #94713c; stroke-width: 2; }
+.em-cell-cap { fill: #63736e; }
+.em-cell-detail { fill: none; stroke: #bf934b; stroke-width: 2; }
+.em-symbol { fill: #314a41; font-family: inherit; font-size: 16px; font-weight: 700; }
+.em-symbol-negative { font-size: 20px; }
+.em-nail { fill: url(#em-nail-shade); stroke: #708683; stroke-width: 1.5; }
+.em-nail-head { fill: #95aba7; stroke: #708683; stroke-width: 1.5; }
+.em-coil { fill: none; stroke: #bf7045; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.em-contact { fill: #2e4e44; }
+.em-switch { stroke: #2e4e44; stroke-width: 4; stroke-linecap: round; transition: all 180ms ease; }
+.em-clip { fill: none; stroke: #526d67; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 500ms cubic-bezier(.55, 0, 1, .85); }
+.em-clip.is-held { transform: translateY(0); }
+.em-clip.is-fallen { transform: translateY(95px); }
+.em-label { fill: #5a6e68; font-family: inherit; font-size: 15px; }
+.em-label-line { fill: none; stroke: #a7b8af; stroke-width: 1.5; }
 .electromagnet-controls { display: flex; align-items: center; gap: 16px; }
 .electromagnet-button { flex: 0 0 auto; padding: 10px 17px; border: 1px solid #166b54; border-radius: 7px; background: #166b54; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .electromagnet-button:hover { background: #115a46; }
 .electromagnet-button:focus-visible { outline: 3px solid #dda64c; outline-offset: 3px; }
 .electromagnet-observation { margin: 0; color: #41575b; font-size: .92rem; line-height: 1.5; }
-.electromagnet-caption { margin: 18px 0 0; color: #6c7d7d; font-size: .78rem; line-height: 1.45; }
+.electromagnet-caption { margin: 16px 0 0; color: #6c7d7d; font-size: .78rem; line-height: 1.45; }
 @media (max-width: 520px) {
-  .electromagnet-experiment { padding: 16px; }
+  .electromagnet-experiment { padding: 10px; }
   .electromagnet-controls { align-items: flex-start; flex-direction: column; gap: 10px; }
-  .electromagnet-label, .electromagnet-symbol { font-size: 18px; }
+  .em-label { font-size: 17px; }
 }
-@media (prefers-reduced-motion: reduce) { .electromagnet-clips { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .em-clip, .em-switch { transition: none; }
+}

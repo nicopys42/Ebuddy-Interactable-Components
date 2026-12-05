@@ -1,0 +1,48 @@
+.magnetic-effect {
+  box-sizing: border-box;
+  width: 100%;
+  color: #213b38;
+  font-family: inherit;
+}
+
+.magnetic-effect * { box-sizing: border-box; }
+.magnetic-effect-heading h2 { margin: 5px 0 7px; color: #193731; font-size: clamp(1.25rem, 2.4vw, 1.65rem); line-height: 1.2; }
+.magnetic-effect-heading p { margin: 0; color: #536b65; font-size: .94rem; line-height: 1.5; }
+.magnetic-effect-heading .magnetic-effect-kicker { color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.magnetic-effect-stage { margin: 14px 0 12px; overflow: hidden; background: #f7faf7; border: 1px solid #e3eae4; border-radius: 10px; }
+.magnetic-effect-stage svg { display: block; width: 100%; height: auto; }
+.magnetic-effect-wire { fill: none; stroke: #485d56; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.magnetic-effect-post-shadow { fill: #ced8ce; }
+.magnetic-effect-post { fill: #72867d; stroke: #fafcf9; stroke-width: 2; }
+.magnetic-effect-compass-shadow { fill: #dce5db; }
+.magnetic-effect-compass-rim { fill: #bacbc2; stroke: #768d82; stroke-width: 2; }
+.magnetic-effect-compass-face { fill: #fffef8; stroke: #dde8dc; stroke-width: 2; }
+.magnetic-effect-compass-marks { stroke: #84978c; stroke-width: 2; }
+.magnetic-effect-direction { fill: #546d62; font-size: 13px; font-weight: 700; font-family: inherit; }
+.magnetic-effect-needle { transform-origin: 325px 158px; transition: transform 450ms ease; }
+.magnetic-effect-needle-on { transform: rotate(32deg); }
+.magnetic-effect-needle-north { fill: #c55046; }
+.magnetic-effect-needle-south { fill: #607d79; }
+.magnetic-effect-pivot { fill: #314a43; }
+.magnetic-effect-wire-shadow { fill: none; stroke: #364942; stroke-width: 8; opacity: .18; }
+.magnetic-effect-straight-wire { fill: none; stroke: #b87146; stroke-width: 4; stroke-linecap: round; }
+.magnetic-effect-straight-wire-on { stroke: #d18a3a; }
+.magnetic-effect-leader { fill: none; stroke: #9bac9e; stroke-width: 1.5; }
+.magnetic-effect-label { fill: #546b61; font-size: 14px; font-family: inherit; }
+.magnetic-effect-cell-shadow { fill: #c7d4c8; }
+.magnetic-effect-cell { fill: #d6b66e; stroke: #a88949; stroke-width: 1.5; }
+.magnetic-effect-cell-end { fill: #6f8077; }
+.magnetic-effect-cell-mark { fill: none; stroke: #fffdf3; stroke-width: 2; stroke-linecap: round; }
+.magnetic-effect-contact { fill: #41564e; }
+.magnetic-effect-switch { stroke: #485d56; stroke-width: 4; stroke-linecap: round; }
+.magnetic-effect-controls { display: flex; align-items: center; gap: 16px; }
+.magnetic-effect-button { flex: 0 0 auto; padding: 10px 16px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.magnetic-effect-button:hover { background: #1a5845; }
+.magnetic-effect-button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.magnetic-effect-observation { margin: 0; color: #465e55; font-size: .9rem; line-height: 1.5; }
+.magnetic-effect-caption { margin: 14px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }
+@media (max-width: 520px) {
+  .magnetic-effect-controls { align-items: flex-start; flex-direction: column; gap: 9px; }
+  .magnetic-effect-label { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .magnetic-effect-needle { transition: none; } }
