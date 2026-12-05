@@ -1,6 +1,28 @@
-import React from 'react';
-import { ChevronRight, ChevronLeft, MessageSquare } from 'lucide-react';
-import AvatarPlaceholder from './AvatarPlaceholder.jsx';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Captions,
+  ChevronRight,
+  ChevronLeft,
+  MessageSquare,
+  Pause,
+  Play,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import AvatarViewer from './avatar/AvatarViewer.jsx';
+import { getAvailableVoices, pauseOrResumeSpeech, speakText } from '../services/speechService.js';
+
+function renderSynchronizedText(text, range, enabled) {
+  if (!enabled || !range || range.start < 0 || range.end <= range.start) return text;
+  return (
+    <>
+      {text.slice(0, range.start)}
+      <mark className="spoken-word">{text.slice(range.start, range.end)}</mark>
+      {text.slice(range.end)}
+    </>
+  );
+}
 
 export default function TutorPanel({
   collapsed,
@@ -8,8 +30,19 @@ export default function TutorPanel({
   showHistory,
   onToggleHistory,
   transcript,
-  isSpeaking,
+  speechRevision,
+  avatarCommand,
 }) {
+  const [voices, setVoices] = useState([]);
+  const [voiceURI, setVoiceURI] = useState('');
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [subtitlesEnabled, setSubtitlesEnabled] = useState(true);
+  const [highlightRange, setHighlightRange] = useState(null);
+  const [speechError, setSpeechError] = useState('');
+  const utteranceRef = useRef(null);
+
   if (collapsed) {
     return (
       <aside className="tutor-panel collapsed" aria-label="Tutor panel collapsed">
@@ -28,6 +61,65 @@ export default function TutorPanel({
 
   const latestTutorMessage =
     [...transcript].reverse().find((item) => item.role === 'Leela')?.text || '';
+
+  function playLatestMessage() {
+    if (!latestTutorMessage) return;
+    setSpeechError('');
+    setHighlightRange(null);
+    try {
+      utteranceRef.current = speakText(latestTutorMessage, {
+        voiceURI,
+        muted: isMuted,
+        onStart: () => {
+          setIsSpeaking(true);
+          setIsPaused(false);
+        },
+        onBoundary: ({ charIndex, charLength }) => {
+          if (!Number.isInteger(charIndex) || charIndex < 0) return;
+          const nextBoundary = latestTutorMessage.indexOf(' ', charIndex);
+          const end = Number.isInteger(charLength) && charLength > 0
+            ? charIndex + charLength
+            : nextBoundary === -1 ? latestTutorMessage.length : nextBoundary;
+          setHighlightRange({ start: charIndex, end });
+        },
+        onEnd: () => {
+          setIsSpeaking(false);
+          setIsPaused(false);
+          setHighlightRange(null);
+        },
+        onError: (message) => {
+          setIsSpeaking(false);
+          setSpeechError(String(message));
+        },
+      });
+    } catch (error) {
+      setSpeechError(error instanceof Error ? error.message : 'Speech playback failed.');
+    }
+  }
+
+  useEffect(() => {
+    function updateVoices() {
+      setVoices(getAvailableVoices());
+    }
+    updateVoices();
+    window.speechSynthesis?.addEventListener?.('voiceschanged', updateVoices);
+    return () => window.speechSynthesis?.removeEventListener?.('voiceschanged', updateVoices);
+  }, []);
+
+  useEffect(() => {
+    if (speechRevision > 0) playLatestMessage();
+  }, [speechRevision]);
+
+  function togglePause() {
+    const resumed = pauseOrResumeSpeech();
+    setIsPaused(!resumed);
+  }
+
+  function toggleMute() {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (utteranceRef.current) utteranceRef.current.volume = nextMuted ? 0 : 1;
+  }
 
   return (
     <aside className="tutor-panel" aria-label="AI Tutor Panel">
@@ -53,7 +145,59 @@ export default function TutorPanel({
         </button>
       </div>
 
-      <AvatarPlaceholder isSpeaking={isSpeaking} />
+      <AvatarViewer animation={avatarCommand?.animation} speaking={isSpeaking} />
+
+      <div className="speech-toolbar" aria-label="Teacher speech controls">
+        <button
+          type="button"
+          className="speech-control"
+          onClick={playLatestMessage}
+          disabled={!latestTutorMessage || speechRevision === 0}
+          title="Replay explanation"
+          aria-label="Replay explanation"
+        >
+          <RotateCcw size={15} />
+        </button>
+        <button
+          type="button"
+          className="speech-control"
+          onClick={togglePause}
+          disabled={!isSpeaking}
+          title={isPaused ? 'Resume explanation' : 'Pause explanation'}
+          aria-label={isPaused ? 'Resume explanation' : 'Pause explanation'}
+        >
+          {isPaused ? <Play size={15} /> : <Pause size={15} />}
+        </button>
+        <button
+          type="button"
+          className="speech-control"
+          onClick={toggleMute}
+          title={isMuted ? 'Unmute teacher' : 'Mute teacher'}
+          aria-label={isMuted ? 'Unmute teacher' : 'Mute teacher'}
+        >
+          {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+        </button>
+        <label className="speech-voice-select" title="Teacher voice">
+          <span>VOICE</span>
+          <select value={voiceURI} onChange={(event) => setVoiceURI(event.target.value)}>
+            <option value="">Default · en-IN</option>
+            {voices.map((voice) => (
+              <option key={voice.voiceURI} value={voice.voiceURI}>
+                {voice.name} · {voice.lang}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="subtitle-toggle" title="Show or hide spoken text">
+          <input
+            type="checkbox"
+            checked={subtitlesEnabled}
+            onChange={(event) => setSubtitlesEnabled(event.target.checked)}
+          />
+          <Captions size={15} />
+        </label>
+      </div>
+      {speechError && <p className="speech-error" role="status">{speechError}</p>}
 
       <div className="tutor-message-box">
         {showHistory ? (
@@ -64,7 +208,11 @@ export default function TutorPanel({
             </div>
           ))
         ) : (
-          <p className="tutor-message-text">{latestTutorMessage}</p>
+          <p className="tutor-message-text" aria-live="polite">
+            {subtitlesEnabled
+              ? renderSynchronizedText(latestTutorMessage, highlightRange, true)
+              : 'Subtitles are off.'}
+          </p>
         )}
       </div>
     </aside>
