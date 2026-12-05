@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import ElectromagnetExperiment from './class8_science/ElectromagnetExperiment.jsx';
 import {
   BookOpen,
   LayoutGrid,
@@ -116,9 +117,13 @@ export default function StudyWorkspace({
                 Close Canvas
               </button>
             </div>
-            <div className="canvas-grid-area">
-              Scratchpad & diagram board ready for Class {classLevel} {subject}.
-            </div>
+            {String(classLevel) === '8' && subject === 'Science' ? (
+              <ElectromagnetExperiment />
+            ) : (
+              <div className="canvas-grid-area">
+                Scratchpad & diagram board ready for Class {classLevel} {subject}.
+              </div>
+            )}
           </div>
         ) : studyCards.length === 0 ? (
           <div className="welcome-card">
