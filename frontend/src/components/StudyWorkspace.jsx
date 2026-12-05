@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Check,
 } from 'lucide-react';
+import ScientificInquiryLab from './class9_science/ScientificInquiryLab';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -116,8 +117,19 @@ export default function StudyWorkspace({
                 Close Canvas
               </button>
             </div>
-            <div className="canvas-grid-area">
-              Scratchpad & diagram board ready for Class {classLevel} {subject}.
+            <div className="canvas-grid-area"
+            style = {{
+              width:'100%',
+              minHeight: '380px',
+              display: 'block',
+              overflowY: 'auto',
+            }}
+            >
+             {String(classLevel) === '9' && subject?.toLowerCase().includes('science') ? (
+    <ScientificInquiryLab />
+  ) : (
+    <>Scratchpad &amp; diagram board ready for Class {classLevel} {subject}.</>
+  )}
             </div>
           </div>
         ) : studyCards.length === 0 ? (
