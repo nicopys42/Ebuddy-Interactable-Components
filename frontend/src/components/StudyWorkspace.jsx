@@ -4,11 +4,12 @@ import {
   LayoutGrid,
   Sparkles,
   Mic,
-  AudioLines,
   ArrowUp,
   ChevronDown,
   Check,
 } from 'lucide-react';
+import ReflectionGame from './class10_science/physics/ReflectionGame.jsx';
+import { startVoiceRecognition } from '../services/speechService.js';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -33,11 +34,21 @@ export default function StudyWorkspace({
   studyCards,
   onSendPrompt,
   onResetSession,
+  chapters,
+  activeChapter,
+  onSelectChapter,
+  topics,
+  activeTopic,
+  onSelectTopic,
+  requestStatus,
+  requestError,
 }) {
   const [inputValue, setInputValue] = useState('');
   const [bookMenuOpen, setBookMenuOpen] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
   const bookRef = useRef(null);
+  const recognitionRef = useRef(null);
 
   useEffect(() => {
     function handleOutside(e) {
@@ -55,6 +66,25 @@ export default function StudyWorkspace({
     if (!trimmed) return;
     onSendPrompt(trimmed);
     setInputValue('');
+  }
+
+  function toggleVoiceInput() {
+    setVoiceError('');
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    try {
+      recognitionRef.current = startVoiceRecognition({
+        onTranscript: (text) => setInputValue((previous) => `${previous}${previous ? ' ' : ''}${text}`),
+        onError: (message) => setVoiceError(String(message)),
+        onEnd: () => setListening(false),
+      });
+      setListening(true);
+    } catch (error) {
+      setVoiceError(error instanceof Error ? error.message : 'Voice input failed.');
+    }
   }
 
   return (
@@ -93,6 +123,41 @@ export default function StudyWorkspace({
           )}
         </div>
 
+        <div className="lesson-selectors">
+          <label className="lesson-select-label">
+            <span>CHAPTER</span>
+            <select
+              value={activeChapter?.chapterId || ''}
+              onChange={(event) => onSelectChapter(event.target.value)}
+            >
+              {chapters.map((chapter) => (
+                <option key={chapter.chapterId} value={chapter.chapterId}>
+                  {chapter.chapterId.replace('chapter-', '')} · {chapter.title}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="lesson-select-label">
+            <span>TOPIC</span>
+            <select
+              value={activeTopic?.topicId || ''}
+              onChange={(event) => onSelectTopic(event.target.value)}
+              disabled={topics.length === 0}
+            >
+              {topics.length === 0 ? (
+                <option value="">Source review in progress</option>
+              ) : (
+                topics.map((topic) => (
+                  <option key={topic.topicId} value={topic.topicId}>
+                    {topic.section} · {topic.title}
+                  </option>
+                ))
+              )}
+            </select>
+          </label>
+        </div>
+
         <button
           type="button"
           className={`canvas-btn ${canvasOpen ? 'active' : ''}`}
@@ -104,92 +169,117 @@ export default function StudyWorkspace({
       </div>
 
       <div className="workspace-center">
-        {canvasOpen ? (
-          <div className="canvas-panel">
-            <div className="study-stream-header">
-              <strong>Interactive Study Canvas — {bookTitle}</strong>
-              <button
-                type="button"
-                className="reset-session-btn"
-                onClick={onToggleCanvas}
-              >
-                Close Canvas
-              </button>
+        <div className="lesson-main">
+          <header className="lesson-heading">
+            <div>
+              <p className="lesson-kicker">CLASS 10 SCIENCE · {activeChapter?.chapterId}</p>
+              <h1>{activeTopic?.title || activeChapter?.title}</h1>
             </div>
-            <div className="canvas-grid-area">
-              Scratchpad & diagram board ready for Class {classLevel} {subject}.
-            </div>
+            <span className="lesson-source">
+              {activeTopic
+                ? `NCERT p. ${activeTopic.ncertPages.join(', ')}`
+                : `NCERT starts p. ${activeChapter?.printedPageStart}`}
+            </span>
+          </header>
+
+          <div className="lesson-body">
+            <section className="lesson-notes" aria-label="NCERT lesson notes">
+              {activeTopic ? (
+                <>
+                  {activeTopic.concepts.map((concept) => (
+                    <p key={concept}>{concept}</p>
+                  ))}
+                  {activeTopic.formulas.map((formula) => (
+                    <div className="lesson-formula" key={formula.expression}>
+                      <strong>{formula.expression}</strong>
+                      <span>
+                        {Object.entries(formula.symbols)
+                          .map(([symbol, meaning]) => `${symbol}: ${meaning}`)
+                          .join(' · ')}
+                      </span>
+                    </div>
+                  ))}
+                  <details className="lesson-source-details">
+                    <summary>NCERT activities and references</summary>
+                    <p>{activeTopic.activities.join(', ') || 'No activity listed for this section.'}</p>
+                    <p>{activeTopic.diagrams.join(', ') || 'No diagram reference listed for this section.'}</p>
+                  </details>
+                </>
+              ) : (
+                <div className="curriculum-pending">
+                  <strong>Chapter index verified</strong>
+                  <p>
+                    Detailed topics and page-level content are still being checked
+                    against the supplied textbook. No lesson content is generated
+                    until those references are verified.
+                  </p>
+                </div>
+              )}
+            </section>
+
+            {canvasOpen && activeTopic?.topicId === 'reflection-of-light' ? (
+              <ReflectionGame />
+            ) : canvasOpen ? (
+              <div className="visual-pending">
+                <span>VISUAL</span>
+                <p>
+                  {activeTopic
+                    ? 'A source-matched interactive visual is not available for this topic yet.'
+                    : 'Visuals will appear when chapter content is verified.'}
+                </p>
+              </div>
+            ) : null}
           </div>
-        ) : studyCards.length === 0 ? (
-          <div className="welcome-card">
-            <div className="welcome-badge">
-              <Sparkles size={22} strokeWidth={1.8} />
-            </div>
 
-            <h1 className="welcome-title">Welcome to your study session</h1>
-            <p className="welcome-subtitle">
-              Ask Leela any question in the chat or use voice to generate
-              interactive, step-by-step study cards with balanced equations,
-              diagrams, and quizzes.
-            </p>
-
-            <div className="try-asking-label">TRY ASKING:</div>
-
-            <div className="example-prompts">
-              {TRY_ASKING_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  className="example-pill"
-                  onClick={() => onSendPrompt(prompt)}
-                >
-                  &ldquo;{prompt}&rdquo;
+          {studyCards.length > 0 && (
+            <div className="study-stream lesson-conversation">
+              <div className="study-stream-header">
+                <span>Study conversation · Class {classLevel} {subject}</span>
+                <button type="button" className="reset-session-btn" onClick={onResetSession}>
+                  New Session
                 </button>
+              </div>
+              {studyCards.map((item) => (
+                <React.Fragment key={item.id}>
+                  <div className="study-user-bubble">{item.question}</div>
+                  <div className="study-card">
+                    <div className="study-card-tag">
+                      <Sparkles size={12} />
+                      <span>{item.tag}</span>
+                    </div>
+                    <h4>{item.title}</h4>
+                    <p>{item.summary}</p>
+                    {item.equation && <div className="study-equation">{item.equation}</div>}
+                    {item.sources?.length > 0 && (
+                      <p className="study-source-list">
+                        Source: {item.sources.map((source) =>
+                          `Chapter ${source.chapter}, p. ${source.page}${source.section ? ` (${source.section})` : ''}`,
+                        ).join('; ')}
+                      </p>
+                    )}
+                  </div>
+                </React.Fragment>
               ))}
             </div>
-          </div>
-        ) : (
-          <div className="study-stream">
-            <div className="study-stream-header">
-              <span>
-                Study Session · Class {classLevel} {subject}
-              </span>
-              <button
-                type="button"
-                className="reset-session-btn"
-                onClick={onResetSession}
-              >
-                New Session
-              </button>
-            </div>
-
-            {studyCards.map((item) => (
-              <React.Fragment key={item.id}>
-                <div className="study-user-bubble">{item.question}</div>
-                <div className="study-card">
-                  <div className="study-card-tag">
-                    <Sparkles size={12} />
-                    <span>{item.tag}</span>
-                  </div>
-                  <h4>{item.title}</h4>
-                  <p>{item.summary}</p>
-                  {item.equation && (
-                    <div className="study-equation">{item.equation}</div>
-                  )}
-                </div>
-              </React.Fragment>
-            ))}
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="input-dock">
+        {requestStatus === 'loading' && (
+          <p className="request-status" role="status">Asking the configured teacher service…</p>
+        )}
+        {requestError && (
+          <p className="request-error" role="alert">{requestError}</p>
+        )}
+        {voiceError && <p className="request-error" role="alert">{voiceError}</p>}
         <div className="quick-chips">
           {getQuickChips(subject).map((chip) => (
             <button
               key={chip}
               type="button"
               className="quick-chip"
+              disabled={requestStatus === 'loading'}
               onClick={() => onSendPrompt(chip)}
             >
               {chip}
@@ -201,29 +291,22 @@ export default function StudyWorkspace({
           <input
             type="text"
             className="composer-input"
-            placeholder="Ask anything about this page or equation..."
+            placeholder="Ask about the selected NCERT topic..."
             value={inputValue}
+            disabled={requestStatus === 'loading'}
             onChange={(e) => setInputValue(e.target.value)}
           />
 
           <button
             type="button"
             className={`composer-icon-btn ${listening ? 'listening' : ''}`}
-            onClick={() => setListening((prev) => !prev)}
+            onClick={toggleVoiceInput}
+            disabled={requestStatus === 'loading'}
             title={listening ? 'Stop microphone' : 'Voice input'}
-            aria-label="Microphone"
+            aria-label={listening ? 'Stop voice input' : 'Start voice input'}
+            aria-pressed={listening}
           >
             <Mic size={16} />
-          </button>
-
-          <button
-            type="button"
-            className="composer-icon-btn"
-            onClick={() => onSendPrompt('Start a voice walkthrough for this chapter')}
-            title="Live voice mode"
-            aria-label="Voice waveform"
-          >
-            <AudioLines size={16} />
           </button>
 
           <button
@@ -231,6 +314,7 @@ export default function StudyWorkspace({
             className={`send-btn ${inputValue.trim() ? 'ready' : ''}`}
             aria-label="Send message"
             title="Send"
+            disabled={!inputValue.trim() || requestStatus === 'loading'}
           >
             <ArrowUp size={16} />
           </button>

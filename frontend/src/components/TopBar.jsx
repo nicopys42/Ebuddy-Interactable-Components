@@ -56,8 +56,7 @@ export default function TopBar({
   onChangeEdition,
   subject,
   onChangeSubject,
-  connected,
-  onToggleConnection,
+  serviceConfigured,
   onResetSession,
 }) {
   return (
@@ -101,18 +100,13 @@ export default function TopBar({
       <div className="topbar-right">
         <div className="model-pill" title="Active AI Model">
           <Sparkles size={13} color="#4b5563" />
-          <span>Qwen3.5</span>
+          <span>NCERT TEACHER</span>
         </div>
 
-        <button
-          type="button"
-          className="status-pill"
-          onClick={onToggleConnection}
-          title="Click to toggle voice connection status"
-        >
-          <span className={`status-dot ${connected ? 'connected' : ''}`} />
-          <span>{connected ? 'CONNECTED' : 'DISCONNECTED'}</span>
-        </button>
+        <div className="status-pill" title="Oden endpoint configuration">
+          <span className={`status-dot ${serviceConfigured ? 'connected' : ''}`} />
+          <span>{serviceConfigured ? 'ODEN URL SET' : 'ODEN NOT CONFIGURED'}</span>
+        </div>
 
         <div className="user-chip">
           <div className="user-avatar-circle" aria-hidden="true">
