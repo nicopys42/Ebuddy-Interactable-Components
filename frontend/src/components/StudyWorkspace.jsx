@@ -9,7 +9,7 @@ import {
   ChevronDown,
   Check,
 } from 'lucide-react';
-
+import MagnetLab from './class6_science/MagnetLab.jsx';
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
   'How does photosynthesis work?',
@@ -117,7 +117,7 @@ export default function StudyWorkspace({
               </button>
             </div>
             <div className="canvas-grid-area">
-              Scratchpad & diagram board ready for Class {classLevel} {subject}.
+             <MagnetLab />
             </div>
           </div>
         ) : studyCards.length === 0 ? (
