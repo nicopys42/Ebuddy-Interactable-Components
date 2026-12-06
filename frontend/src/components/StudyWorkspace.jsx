@@ -9,7 +9,9 @@ import {
   ChevronDown,
   Check,
 } from 'lucide-react';
-import ScientificInquiryLab from './class9_science/ScientificInquiryLab';
+import ScientificInquiryLab from './class9_science/Chapter1/ScientificInquiryLab';
+import CellsJourney from './class9_science/Chapter2/2.0 Cell';
+import CellStudy21 from './class9_science/Chapter2/2.1 Cell';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -37,6 +39,8 @@ export default function StudyWorkspace({
 }) {
   const [inputValue, setInputValue] = useState('');
   const [bookMenuOpen, setBookMenuOpen] = useState(false);
+  const [selectedChapter, setSelectedChapter] = useState(1);
+  const [selectedCh2Topic, setSelectedCh2Topic]= useState('2.0');
   const [listening, setListening] = useState(false);
   const bookRef = useRef(null);
 
@@ -93,6 +97,46 @@ export default function StudyWorkspace({
             </div>
           )}
         </div>
+        {String(classLevel) === '9' && subject?.toLowerCase().includes('science') && (
+  <>
+    <select
+      className="book-selector"
+      value={selectedChapter}
+      onChange={(e) => {
+        const nextChapter = Number(e.target.value);
+        setSelectedChapter(nextChapter);
+        if (!canvasOpen) {
+          onToggleCanvas();
+        }
+      }}
+      aria-label="Select Class 9 Science chapter"
+    >
+      <option value={1}>Chapter 1 · Scientific Inquiry</option>
+      <option value={2}>Chapter 2 · Cells</option>
+    </select>
+
+    {/* Sub-dropdown goes right here where your cursor is */}
+    {selectedChapter === 2 && (
+      <select
+        className="book-selector"
+        value={selectedCh2Topic}
+        onChange={(e) => {
+          setSelectedCh2Topic(e.target.value);
+          if (!canvasOpen) {
+            onToggleCanvas();
+          }
+        }}
+        aria-label="Select Chapter 2 topic"
+      >
+        <option value="2.0">2.0 · Cells Intro</option>
+        <option value="2.1">2.1 · How to Study Cells?</option>
+      </select>
+    )}
+  </>
+)}
+        
+   
+
 
         <button
           type="button"
@@ -126,7 +170,12 @@ export default function StudyWorkspace({
             }}
             >
              {String(classLevel) === '9' && subject?.toLowerCase().includes('science') ? (
-    <ScientificInquiryLab />
+    <>
+   
+    {selectedChapter===1&&(<ScientificInquiryLab/>)}
+     {selectedChapter===2&&<CellsJourney/>}
+     {selectedChapter === 2 && selectedCh2Topic === '2.1' && <CellStudy21 />}
+     </>
   ) : (
     <>Scratchpad &amp; diagram board ready for Class {classLevel} {subject}.</>
   )}
