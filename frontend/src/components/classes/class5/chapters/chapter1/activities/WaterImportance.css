@@ -1,0 +1,911 @@
+.water-importance {
+  margin: 22px 0;
+  border: 1px solid #bae6fd;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(14, 116, 144, 0.08);
+}
+
+/* Top Toolbar */
+.wi-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f0f9ff;
+  border-bottom: 1px solid #dbeafe;
+}
+
+.wi-progress-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wi-progress-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0369a1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.wi-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.wi-mini-pill:hover {
+  transform: translateY(-1px);
+  border-color: #38bdf8;
+}
+
+.wi-mini-pill.current {
+  border-color: #0284c7;
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.wi-mini-pill.done {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.wi-mini-pct {
+  font-size: 11px;
+  color: #0284c7;
+  font-weight: 700;
+}
+
+.wi-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wi-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid #0284c7;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.wi-ctrl-btn:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+}
+
+.wi-ctrl-btn.active {
+  background: #f59e0b;
+  border-color: #d97706;
+}
+
+.wi-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #cbd5e1;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.wi-icon-btn:hover,
+.wi-icon-btn.active {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0369a1;
+}
+
+/* Cartoon World Stage */
+.wi-stage {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.wi-backdrop-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Clickable Easter Eggs */
+.wi-easter-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.wi-easter-node:hover {
+  filter: drop-shadow(0 4px 10px rgba(14, 165, 233, 0.3));
+}
+
+.wi-sun-rays {
+  animation: wi-spin 22s linear infinite;
+}
+
+.wi-cloud-1 {
+  animation: wi-cloud-drift 16s ease-in-out infinite;
+}
+
+.wi-cloud-2 {
+  animation: wi-cloud-drift-reverse 20s ease-in-out infinite;
+}
+
+.wi-rain-shower line {
+  animation: wi-rain-fall 0.65s linear infinite;
+}
+
+.wi-frog-pop {
+  animation: wi-frog-bounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wi-water-ripple {
+  animation: wi-ripple 5s linear infinite;
+}
+
+/* Interactive Scene Characters */
+.wi-character {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.wi-character:hover {
+  transform: translateX(-50%) scale(1.05);
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.18));
+}
+
+.wi-character.focused {
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.55));
+}
+
+.wi-character.drop-target {
+  transform: translateX(-50%) scale(1.09);
+  filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.85));
+}
+
+.wi-people {
+  left: 14%;
+  bottom: 13%;
+  width: 112px;
+}
+
+.wi-animals {
+  left: 59%;
+  bottom: 11%;
+  width: 158px;
+}
+
+.wi-plants {
+  left: 85%;
+  bottom: 12%;
+  width: 170px;
+}
+
+.wi-char-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wi-char-label {
+  margin-top: 2px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+
+/* Comic Character Reply Bubble */
+.wi-char-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 140px;
+  max-width: 195px;
+  padding: 7px 11px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #38bdf8;
+  color: #0f172a;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(14, 116, 144, 0.18);
+  z-index: 8;
+  pointer-events: none;
+  animation: wi-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wi-char-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-right: 2px solid #38bdf8;
+  border-bottom: 2px solid #38bdf8;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Status & 0% -> 100% Hydration Meter */
+.wi-need-tag,
+.wi-happy-tag {
+  position: absolute;
+  top: -20px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+}
+
+.wi-need-tag {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  animation: wi-bob 1.8s ease-in-out infinite;
+}
+
+.wi-happy-tag {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  animation: wi-pop 0.4s ease;
+}
+
+.wi-meter-wrap {
+  position: absolute;
+  top: -24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #38bdf8;
+  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.18);
+  font-size: 11px;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+.wi-meter-bar {
+  width: 54px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  overflow: hidden;
+}
+
+.wi-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #0284c7);
+  border-radius: 999px;
+  transition: width 0.08s linear;
+}
+
+/* Character SVG Micro-animations */
+.wi-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wi-blink 4.2s infinite;
+}
+
+.wi-elephant-ear {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: wi-ear-flap 2.6s ease-in-out infinite;
+}
+
+.wi-animals.hydrated .wi-elephant-spray {
+  animation: wi-spray 1.2s ease-out infinite;
+}
+
+.wi-bird-group {
+  animation: wi-bird-hop 2s ease-in-out infinite;
+}
+
+.wi-bird-wing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wi-wing-flap 0.8s ease-in-out infinite;
+}
+
+.wi-tree-canopy {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: wi-sway 4s ease-in-out infinite;
+}
+
+.wi-flower {
+  transition: transform 0.15s ease-out;
+  transform-origin: bottom center;
+}
+
+.wi-butterfly {
+  animation: wi-flutter 3s ease-in-out infinite;
+}
+
+/* Wally Moving & Dragging Wrapper */
+.wi-wally-mover {
+  position: absolute;
+  z-index: 6;
+  transform: translateX(-50%);
+  transition:
+    left 0.78s cubic-bezier(0.34, 1.32, 0.64, 1),
+    bottom 0.65s ease;
+  touch-action: none;
+}
+
+.wi-wally-mover.dragging {
+  transition: none;
+  z-index: 9;
+  cursor: grabbing;
+}
+
+.wi-wally-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  animation: wi-wally-float 2.4s ease-in-out infinite;
+}
+
+.wi-wally-mover.dragging .wi-wally-btn {
+  cursor: grabbing;
+  animation: none;
+  transform: scale(1.08);
+}
+
+.wi-wally-mover.moving .wi-wally-btn {
+  animation: wi-wally-hop 0.36s ease-in-out infinite;
+}
+
+.wi-wally-mover.facing-left .wi-wally-svg {
+  transform: scaleX(-1);
+}
+
+.wi-wally-svg {
+  width: 108px;
+  height: 114px;
+  overflow: visible;
+  transition: transform 0.25s ease, filter 0.2s ease;
+}
+
+.wi-wally-btn:hover .wi-wally-svg {
+  filter: drop-shadow(0 8px 14px rgba(2, 132, 199, 0.32));
+}
+
+.wi-wally-tag {
+  margin-top: -4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+}
+
+.wi-wally-arm-right {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: wi-wave 1.5s ease-in-out infinite;
+}
+
+.wi-wally-btn.mood-excited .wi-wally-arm-left {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: wi-wave-left 1.1s ease-in-out infinite;
+}
+
+.wi-wally-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wi-blink 3.8s infinite;
+}
+
+/* Water Pouring Splash Particles */
+.wi-splash-stream {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  pointer-events: none;
+}
+
+.wi-drop {
+  position: absolute;
+  font-size: 18px;
+  animation: wi-splash-arc 0.65s ease-out infinite;
+}
+
+.wi-drop.d1 {
+  animation-delay: 0s;
+}
+
+.wi-drop.d2 {
+  animation-delay: 0.2s;
+}
+
+.wi-drop.d3 {
+  animation-delay: 0.4s;
+}
+
+.wi-wally-mover.facing-left .wi-drop {
+  animation-name: wi-splash-arc-left;
+}
+
+/* Dialogue Panel */
+.wi-dialogue-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+.wi-speaker-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 12px;
+}
+
+.wi-speaker-avatar {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.wi-dialogue-text {
+  flex: 1;
+  margin: 0;
+  color: #1e293b;
+  font-size: 14px;
+  line-height: 1.55;
+  animation: wi-fade-up 0.28s ease;
+}
+
+.wi-dialogue-actions {
+  flex-shrink: 0;
+}
+
+.wi-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.wi-action-btn.primary {
+  background: #0284c7;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+}
+
+.wi-action-btn.primary:hover {
+  background: #0369a1;
+  transform: translateY(-2px);
+}
+
+.wi-action-btn.primary.pouring {
+  background: #0ea5e9;
+  transform: scale(0.97);
+}
+
+.wi-action-btn.next {
+  background: #0d9488;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.wi-action-btn.next:hover {
+  background: #0f766e;
+  transform: translateY(-2px);
+}
+
+/* Discovery Summary Card */
+.wi-discovery-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #ecfdf5;
+  border-top: 1px solid #a7f3d0;
+  animation: wi-fade-up 0.3s ease;
+}
+
+.wi-discovery-icon {
+  color: #059669;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.wi-discovery-banner strong {
+  display: block;
+  color: #065f46;
+  font-size: 14px;
+}
+
+.wi-discovery-banner p {
+  margin: 4px 0 0;
+  color: #374151;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Keyframes */
+@keyframes wi-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wi-cloud-drift {
+  0%,
+  100% {
+    transform: translate(245px, 62px);
+  }
+  50% {
+    transform: translate(278px, 62px);
+  }
+}
+
+@keyframes wi-cloud-drift-reverse {
+  0%,
+  100% {
+    transform: translate(610px, 48px);
+  }
+  50% {
+    transform: translate(572px, 48px);
+  }
+}
+
+@keyframes wi-rain-fall {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+@keyframes wi-frog-bounce {
+  0% {
+    transform: translate(2px, 6px) scale(0.4);
+    opacity: 0;
+  }
+  65% {
+    transform: translate(2px, -22px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(2px, -16px) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes wi-ripple {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes wi-wally-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes wi-wally-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-16px) scale(0.95, 1.05);
+  }
+}
+
+@keyframes wi-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: rotate(-34deg);
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes wi-wave-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes wi-blink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes wi-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes wi-pop {
+  0% {
+    transform: translateX(-50%) scale(0.75);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes wi-ear-flap {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes wi-spray {
+  0% {
+    transform: translateY(8px) scale(0.5);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes wi-bird-hop {
+  0%,
+  100% {
+    transform: translate(62px, 46px);
+  }
+  50% {
+    transform: translate(62px, 41px);
+  }
+}
+
+@keyframes wi-wing-flap {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes wi-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes wi-flutter {
+  0%,
+  100% {
+    transform: translate(28px, 122px) rotate(-6deg);
+  }
+  50% {
+    transform: translate(42px, 108px) rotate(8deg);
+  }
+}
+
+@keyframes wi-splash-arc {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(64px, -22px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes wi-splash-arc-left {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-64px, -22px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes wi-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .wi-stage {
+    height: 310px;
+  }
+
+  .wi-people {
+    width: 82px;
+    left: 13%;
+  }
+
+  .wi-animals {
+    width: 118px;
+    left: 58%;
+  }
+
+  .wi-plants {
+    width: 124px;
+    left: 85%;
+  }
+
+  .wi-wally-svg {
+    width: 82px;
+    height: 88px;
+  }
+
+  .wi-dialogue-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wi-speaker-badge {
+    flex-direction: row;
+    gap: 8px;
+    width: fit-content;
+  }
+
+  .wi-action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wi-sun-rays,
+  .wi-cloud-1,
+  .wi-cloud-2,
+  .wi-water-ripple,
+  .wi-need-tag,
+  .wi-blink,
+  .wi-elephant-ear,
+  .wi-bird-group,
+  .wi-bird-wing,
+  .wi-tree-canopy,
+  .wi-butterfly,
+  .wi-wally-btn,
+  .wi-wally-arm-right,
+  .wi-wally-arm-left,
+  .wi-wally-eye {
+    animation: none;
+  }
+
+  .wi-wally-mover,
+  .wi-flower {
+    transition: none;
+  }
+}

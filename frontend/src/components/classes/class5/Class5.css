@@ -1,0 +1,45 @@
+
+.class5-container {
+  width: 100%;
+  max-width: 950px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.class5-chapter-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.class5-chapter-selector label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.class5-chapter-selector select {
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.class5-empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  background: white;
+  border: 1px dashed #d1d5db;
+  border-radius: 18px;
+}
+
+.class5-empty-state h2 {
+  color: #172033;
+}
+
+.class5-empty-state p {
+  color: #6b7280;
+}

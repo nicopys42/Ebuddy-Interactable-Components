@@ -1,55 +1,85 @@
-import React, { useState } from 'react';
-import Sidebar from './components/Sidebar.jsx';
-import TopBar from './components/TopBar.jsx';
-import StudyWorkspace from './components/StudyWorkspace.jsx';
-import TutorPanel from './components/TutorPanel.jsx';
-
+import React, { useState } from "react";
+import Sidebar from "./components/Sidebar.jsx";
+import TopBar from "./components/TopBar.jsx";
+import StudyWorkspace from "./components/StudyWorkspace.jsx";
+import TutorPanel from "./components/TutorPanel.jsx";
+import Class5 from "./components/classes/class5/Class5.jsx";
 const INITIAL_TRANSCRIPT = [
   {
-    role: 'Session',
-    text: 'Started Class 10 Science study session with Leela.',
+    role: "Session",
+    text: "Started Class 10 Science study session with Leela.",
   },
   {
-    role: 'Leela',
+    role: "Leela",
     text: "Hello! I'd love to help you explore the Class 10 curriculum. Since we don't have the specific textbook open right now, let's try a different way: Is there a particular subject like Science, Maths, or Social Studies that interests you most? We can dive into any chapter from those subjects whenever you are ready!",
   },
 ];
 
 const KNOWLEDGE_BASE = {
-  'Explain chemical displacement reactions': {
-    tag: 'Chemistry · Study Card',
-    title: 'Chemical Displacement Reactions',
+  "Explain chemical displacement reactions": {
+    tag: "Chemistry · Study Card",
+    title: "Chemical Displacement Reactions",
     summary:
-      'A more reactive element displaces a less reactive element from its aqueous salt compound. For example, iron displaces copper from copper sulphate solution, turning it from blue to pale green.',
-    equation: 'Fe(s) + CuSO4(aq)  ->  FeSO4(aq) + Cu(s)',
+      "A more reactive element displaces a less reactive element from its aqueous salt compound. For example, iron displaces copper from copper sulphate solution, turning it from blue to pale green.",
+    equation: "Fe(s) + CuSO4(aq)  ->  FeSO4(aq) + Cu(s)",
     reply:
-      'Great choice! In a displacement reaction, a stronger reactive metal takes the place of a weaker one in a compound. Notice how Iron (Fe) displaces Copper (Cu) in CuSO4.',
+      "Great choice! In a displacement reaction, a stronger reactive metal takes the place of a weaker one in a compound. Notice how Iron (Fe) displaces Copper (Cu) in CuSO4.",
   },
-  'How does photosynthesis work?': {
-    tag: 'Biology · Study Card',
-    title: 'Photosynthesis in Plants',
+  "How does photosynthesis work?": {
+    tag: "Biology · Study Card",
+    title: "Photosynthesis in Plants",
     summary:
-      'Chlorophyll in plant leaves captures sunlight to convert carbon dioxide and water into glucose and oxygen inside chloroplasts.',
-    equation: '6CO2 + 6H2O + Sunlight  ->  C6H12O6 + 6O2',
+      "Chlorophyll in plant leaves captures sunlight to convert carbon dioxide and water into glucose and oxygen inside chloroplasts.",
+    equation: "6CO2 + 6H2O + Sunlight  ->  C6H12O6 + 6O2",
     reply:
-      'Photosynthesis converts light energy into chemical energy stored in glucose, releasing oxygen as a byproduct!',
+      "Photosynthesis converts light energy into chemical energy stored in glucose, releasing oxygen as a byproduct!",
   },
   "What are Newton's laws of motion?": {
-    tag: 'Physics · Study Card',
+    tag: "Physics · Study Card",
     title: "Newton's Three Laws of Motion",
     summary:
-      '1) Inertia: objects keep their state of motion unless acted upon by a net force. 2) F = ma. 3) Every action has an equal and opposite reaction.',
-    equation: 'F = m * a   |   F_AB = -F_BA',
+      "1) Inertia: objects keep their state of motion unless acted upon by a net force. 2) F = ma. 3) Every action has an equal and opposite reaction.",
+    equation: "F = m * a   |   F_AB = -F_BA",
     reply:
       "Newton's laws explain everything from why seatbelts matter (inertia) to how rockets launch (action-reaction)!",
+  },
+  "Chapter 1: Water — The Essence of Life": {
+    tag: "The World Around Us · Chapter 1",
+    title: "Water — The Essence of Life",
+
+    summary: `
+    Water is essential for all living beings.
+    Most of Earth's water is salty, and only a
+    small amount is freshwater.
+
+    In this chapter, we explore:
+    1. Sources of freshwater
+    2. Different forms of water
+    3. The water cycle
+    4. Groundwater
+    5. Freshwater habitats
+    6. Conservation of water
+  `,
+
+    equation: null,
+
+    reply: `
+    Hello! Let's begin Chapter 1: Water — The
+    Essence of Life.
+
+    Before we start, can you tell me why water
+    is important for living beings?
+
+    Let's explore this chapter step by step!
+  `,
   },
 };
 
 export default function App() {
-  const [activeNav, setActiveNav] = useState('tutor');
-  const [classLevel, setClassLevel] = useState('10');
-  const [edition, setEdition] = useState('Current (2024)');
-  const [subject, setSubject] = useState('Science');
+  const [activeNav, setActiveNav] = useState("tutor");
+  const [classLevel, setClassLevel] = useState("10");
+  const [edition, setEdition] = useState("Current (2024)");
+  const [subject, setSubject] = useState("Science");
   const [connected, setConnected] = useState(false);
   const [canvasOpen, setCanvasOpen] = useState(false);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
@@ -103,8 +133,8 @@ export default function App() {
     setStudyCards((prev) => [...prev, card]);
     setTranscript((prev) => [
       ...prev,
-      { role: 'You', text: promptText },
-      { role: 'Leela', text: tutorReply },
+      { role: "You", text: promptText },
+      { role: "Leela", text: tutorReply },
     ]);
 
     setIsSpeaking(true);
@@ -146,6 +176,7 @@ export default function App() {
             studyCards={studyCards}
             onSendPrompt={handleSendPrompt}
             onResetSession={handleResetSession}
+            centerContent={classLevel === "5" ? <Class5 /> : null}
           />
 
           <TutorPanel

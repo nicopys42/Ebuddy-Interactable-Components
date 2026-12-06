@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from "react";
 import {
   BookOpen,
   LayoutGrid,
@@ -8,18 +8,18 @@ import {
   ArrowUp,
   ChevronDown,
   Check,
-} from 'lucide-react';
+} from "lucide-react";
 
 const TRY_ASKING_PROMPTS = [
-  'Explain chemical displacement reactions',
-  'How does photosynthesis work?',
+  "Explain chemical displacement reactions",
+  "How does photosynthesis work?",
   "What are Newton's laws of motion?",
 ];
 
 const getQuickChips = (subject) => [
   `Explain an important ${subject} concept`,
-  'Show a real-life example',
-  'Ask me a quick check-in question',
+  "Show a real-life example",
+  "Ask me a quick check-in question",
 ];
 
 export default function StudyWorkspace({
@@ -33,8 +33,9 @@ export default function StudyWorkspace({
   studyCards,
   onSendPrompt,
   onResetSession,
+  centerContent,
 }) {
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState("");
   const [bookMenuOpen, setBookMenuOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const bookRef = useRef(null);
@@ -45,8 +46,8 @@ export default function StudyWorkspace({
         setBookMenuOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
   function handleSubmit(e) {
@@ -54,7 +55,7 @@ export default function StudyWorkspace({
     const trimmed = inputValue.trim();
     if (!trimmed) return;
     onSendPrompt(trimmed);
-    setInputValue('');
+    setInputValue("");
   }
 
   return (
@@ -74,12 +75,12 @@ export default function StudyWorkspace({
           </button>
 
           {bookMenuOpen && (
-            <div className="dropdown-menu" style={{ minWidth: '215px' }}>
+            <div className="dropdown-menu" style={{ minWidth: "215px" }}>
               {books.map((book) => (
                 <button
                   key={book}
                   type="button"
-                  className={`dropdown-item ${book === bookTitle ? 'selected' : ''}`}
+                  className={`dropdown-item ${book === bookTitle ? "selected" : ""}`}
                   onClick={() => {
                     onSelectBook(book);
                     setBookMenuOpen(false);
@@ -95,7 +96,7 @@ export default function StudyWorkspace({
 
         <button
           type="button"
-          className={`canvas-btn ${canvasOpen ? 'active' : ''}`}
+          className={`canvas-btn ${canvasOpen ? "active" : ""}`}
           onClick={onToggleCanvas}
         >
           <LayoutGrid size={14} />
@@ -120,6 +121,8 @@ export default function StudyWorkspace({
               Scratchpad & diagram board ready for Class {classLevel} {subject}.
             </div>
           </div>
+        ) : centerContent && studyCards.length === 0 ? (
+          centerContent
         ) : studyCards.length === 0 ? (
           <div className="welcome-card">
             <div className="welcome-badge">
@@ -208,9 +211,9 @@ export default function StudyWorkspace({
 
           <button
             type="button"
-            className={`composer-icon-btn ${listening ? 'listening' : ''}`}
+            className={`composer-icon-btn ${listening ? "listening" : ""}`}
             onClick={() => setListening((prev) => !prev)}
-            title={listening ? 'Stop microphone' : 'Voice input'}
+            title={listening ? "Stop microphone" : "Voice input"}
             aria-label="Microphone"
           >
             <Mic size={16} />
@@ -219,7 +222,9 @@ export default function StudyWorkspace({
           <button
             type="button"
             className="composer-icon-btn"
-            onClick={() => onSendPrompt('Start a voice walkthrough for this chapter')}
+            onClick={() =>
+              onSendPrompt("Start a voice walkthrough for this chapter")
+            }
             title="Live voice mode"
             aria-label="Voice waveform"
           >
@@ -228,7 +233,7 @@ export default function StudyWorkspace({
 
           <button
             type="submit"
-            className={`send-btn ${inputValue.trim() ? 'ready' : ''}`}
+            className={`send-btn ${inputValue.trim() ? "ready" : ""}`}
             aria-label="Send message"
             title="Send"
           >

@@ -1,5 +1,11 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ChevronDown, Sparkles, MoreVertical, Check } from 'lucide-react';
+import React, { useState, useRef, useEffect } from "react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  Sparkles,
+  MoreVertical,
+  Check,
+} from "lucide-react";
 
 function PillDropdown({ label, value, options, onChange }) {
   const [open, setOpen] = useState(false);
@@ -11,8 +17,8 @@ function PillDropdown({ label, value, options, onChange }) {
         setOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
   return (
@@ -33,7 +39,7 @@ function PillDropdown({ label, value, options, onChange }) {
             <button
               key={option}
               type="button"
-              className={`dropdown-item ${option === value ? 'selected' : ''}`}
+              className={`dropdown-item ${option === value ? "selected" : ""}`}
               onClick={() => {
                 onChange(option);
                 setOpen(false);
@@ -79,21 +85,21 @@ export default function TopBar({
         <PillDropdown
           label="CLASS"
           value={classLevel}
-          options={['8', '9', '10', '11', '12']}
+          options={["5", "8", "9", "10", "11", "12"]}
           onChange={onChangeClass}
         />
 
         <PillDropdown
           label="EDITION"
           value={edition}
-          options={['Current (2024)', 'Revised (2025)', 'Archive (2022)']}
+          options={["Current (2024)", "Revised (2025)", "Archive (2022)"]}
           onChange={onChangeEdition}
         />
 
         <PillDropdown
           label="SUBJECT"
           value={subject}
-          options={['Science', 'Maths', 'Social Studies', 'English']}
+          options={["Science", "Maths", "Social Studies", "English"]}
           onChange={onChangeSubject}
         />
       </div>
@@ -110,8 +116,8 @@ export default function TopBar({
           onClick={onToggleConnection}
           title="Click to toggle voice connection status"
         >
-          <span className={`status-dot ${connected ? 'connected' : ''}`} />
-          <span>{connected ? 'CONNECTED' : 'DISCONNECTED'}</span>
+          <span className={`status-dot ${connected ? "connected" : ""}`} />
+          <span>{connected ? "CONNECTED" : "DISCONNECTED"}</span>
         </button>
 
         <div className="user-chip">

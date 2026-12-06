@@ -1,0 +1,1240 @@
+.water-sources {
+  margin: 22px 0;
+  border: 1px solid #bae6fd;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(14, 116, 144, 0.08);
+}
+
+/* Top Toolbar */
+.ws-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f0f9ff;
+  border-bottom: 1px solid #dbeafe;
+}
+
+.ws-progress-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ws-progress-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0369a1;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ws-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.ws-mini-pill:hover {
+  transform: translateY(-1px);
+  border-color: #38bdf8;
+}
+
+.ws-mini-pill.current {
+  border-color: #0284c7;
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.ws-mini-pill.done {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.ws-mini-pill.done.salty {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.ws-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid #0284c7;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.ws-ctrl-btn:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+}
+
+.ws-ctrl-btn.active {
+  background: #f59e0b;
+  border-color: #d97706;
+}
+
+.ws-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #cbd5e1;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.ws-icon-btn:hover,
+.ws-icon-btn.active {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0369a1;
+}
+
+/* Stage */
+.ws-stage {
+  position: relative;
+  width: 100%;
+  height: 395px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.ws-backdrop-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Backdrop Animations */
+.ws-sun {
+  transition: transform 0.3s ease;
+}
+
+.ws-sun.warming {
+  animation: ws-sun-pulse 0.8s ease-in-out infinite;
+}
+
+.ws-cloud-1 {
+  animation: ws-cloud-1 17s ease-in-out infinite;
+}
+
+.ws-cloud-2 {
+  animation: ws-cloud-2 21s ease-in-out infinite;
+}
+
+.ws-river-flow {
+  animation: ws-dash-flow 1.4s linear infinite;
+}
+
+/* Interactive Water Source Stations */
+.ws-station {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.ws-station:hover {
+  transform: translateX(-50%) scale(1.06);
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.2));
+}
+
+.ws-station.focused {
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.65));
+}
+
+.ws-station.drop-target {
+  transform: translateX(-50%) scale(1.1);
+  filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.9));
+}
+
+.ws-glacier {
+  left: 12%;
+  bottom: 51%;
+  width: 118px;
+}
+
+.ws-river {
+  left: 31%;
+  bottom: 18%;
+  width: 128px;
+}
+
+.ws-pond {
+  left: 50%;
+  bottom: 14%;
+  width: 136px;
+}
+
+.ws-groundwater {
+  left: 69%;
+  bottom: 13%;
+  width: 124px;
+}
+
+.ws-ocean {
+  left: 88%;
+  bottom: 12%;
+  width: 130px;
+}
+
+.ws-station-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ws-station-label {
+  margin-top: 2px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+
+.ws-badge {
+  position: absolute;
+  top: -18px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+.ws-badge.fresh {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.ws-badge.salty {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+/* Comic Character Bubble */
+.ws-char-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 135px;
+  max-width: 185px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid #38bdf8;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(14, 116, 144, 0.2);
+  z-index: 8;
+  pointer-events: none;
+  animation: ws-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ws-char-bubble.salty {
+  border-color: #f59e0b;
+}
+
+.ws-char-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: #ffffff;
+  border-right: 2px solid #38bdf8;
+  border-bottom: 2px solid #38bdf8;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.ws-char-bubble.salty::after {
+  border-color: #f59e0b;
+}
+
+/* Station Micro-animations */
+.ws-melt-stream {
+  opacity: 0.25;
+  stroke-dasharray: 6 6;
+}
+
+.ws-melt-stream.active {
+  opacity: 1;
+  animation: ws-dash-flow 0.9s linear infinite;
+}
+
+.ws-boat {
+  animation: ws-bob 2.4s ease-in-out infinite;
+}
+
+.ws-boat.sailing {
+  animation: ws-sail 1.2s ease-in-out infinite;
+}
+
+.ws-pond-ripple {
+  animation: ws-dash-flow 3s linear infinite;
+}
+
+.ws-duck {
+  animation: ws-duck-float 2.6s ease-in-out infinite;
+}
+
+.ws-fish {
+  opacity: 0;
+}
+
+.ws-fish.jumping {
+  opacity: 1;
+  animation: ws-fish-jump 1.3s ease-in-out infinite;
+}
+
+.ws-pump-handle {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.ws-pump-handle.pumping {
+  animation: ws-pump-motion 0.45s ease-in-out infinite;
+}
+
+.ws-pipe-water {
+  animation: ws-rise 0.7s ease-out;
+}
+
+.ws-pump-splash {
+  stroke-dasharray: 6 4;
+  animation: ws-dash-flow 0.7s linear infinite;
+}
+
+.ws-wave-1 {
+  animation: ws-wave-shift 2.8s ease-in-out infinite;
+}
+
+.ws-wave-2 {
+  animation: ws-wave-shift-rev 3.2s ease-in-out infinite;
+}
+
+.ws-ocean-ship {
+  animation: ws-ship-rock 2.8s ease-in-out infinite;
+}
+
+/* Wally */
+.ws-wally-mover {
+  position: absolute;
+  z-index: 6;
+  transform: translateX(-50%);
+  transition:
+    left 0.78s cubic-bezier(0.34, 1.32, 0.64, 1),
+    bottom 0.65s ease;
+  touch-action: none;
+}
+
+.ws-wally-mover.dragging {
+  transition: none;
+  z-index: 9;
+  cursor: grabbing;
+}
+
+.ws-wally-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  animation: ws-wally-float 2.4s ease-in-out infinite;
+}
+
+.ws-wally-mover.dragging .ws-wally-btn {
+  cursor: grabbing;
+  animation: none;
+  transform: scale(1.08);
+}
+
+.ws-wally-mover.moving .ws-wally-btn {
+  animation: ws-wally-hop 0.36s ease-in-out infinite;
+}
+
+.ws-wally-mover.facing-left .ws-wally-svg {
+  transform: scaleX(-1);
+}
+
+.ws-wally-svg {
+  width: 98px;
+  height: 104px;
+  overflow: visible;
+  transition: transform 0.25s ease, filter 0.2s ease;
+}
+
+.ws-wally-btn:hover .ws-wally-svg {
+  filter: drop-shadow(0 8px 14px rgba(2, 132, 199, 0.32));
+}
+
+.ws-wally-tag {
+  margin-top: -4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+}
+
+.ws-wally-arm-right {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: ws-wave 1.5s ease-in-out infinite;
+}
+
+.ws-wally-btn.mood-excited .ws-wally-arm-left {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: ws-wave-left 1.1s ease-in-out infinite;
+}
+
+.ws-wally-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ws-blink 3.8s infinite;
+}
+
+/* Dialogue Bar */
+.ws-dialogue-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 20px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-speaker-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 12px;
+}
+
+.ws-speaker-avatar {
+  font-size: 23px;
+  line-height: 1.1;
+}
+
+.ws-dialogue-text {
+  flex: 1;
+  margin: 0;
+  color: #1e293b;
+  font-size: 14px;
+  line-height: 1.55;
+  animation: ws-fade-up 0.28s ease;
+}
+
+.ws-dialogue-actions {
+  flex-shrink: 0;
+}
+
+.ws-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ws-action-btn.primary {
+  background: #0284c7;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+}
+
+.ws-action-btn.primary:hover {
+  background: #0369a1;
+  transform: translateY(-2px);
+}
+
+.ws-action-btn.next {
+  background: #0d9488;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.ws-action-btn.next:hover {
+  background: #0f766e;
+  transform: translateY(-2px);
+}
+
+/* Discovery Banner */
+.ws-discovery-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #ecfdf5;
+  border-top: 1px solid #a7f3d0;
+  animation: ws-fade-up 0.3s ease;
+}
+
+.ws-discovery-banner.salty {
+  background: #fffbeb;
+  border-top-color: #fde68a;
+}
+
+.ws-discovery-icon {
+  color: #059669;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ws-discovery-banner.salty .ws-discovery-icon {
+  color: #d97706;
+}
+
+.ws-discovery-body {
+  flex: 1;
+}
+
+.ws-discovery-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ws-discovery-top strong {
+  color: #065f46;
+  font-size: 14px;
+}
+
+.ws-discovery-banner.salty .ws-discovery-top strong {
+  color: #92400e;
+}
+
+.ws-test-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ws-test-chip.fresh {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.ws-test-chip.salty {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.ws-discovery-body p {
+  margin: 5px 0 0;
+  color: #374151;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Earth's Water Breakdown */
+.ws-earth-bar {
+  padding: 14px 20px 18px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+.ws-earth-bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+
+.ws-earth-bar-header span {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.ws-earth-meter {
+  display: flex;
+  width: 100%;
+  height: 24px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: #e2e8f0;
+}
+
+.ws-seg-ocean {
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  background: linear-gradient(90deg, #1d4ed8, #0284c7);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ws-seg-ice {
+  background: #bae6fd;
+}
+
+.ws-seg-fresh {
+  background: #10b981;
+}
+
+.ws-earth-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.ws-earth-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ws-earth-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ws-earth-legend .dot.ocean {
+  background: #0284c7;
+}
+
+.ws-earth-legend .dot.ice {
+  background: #7dd3fc;
+}
+
+.ws-earth-legend .dot.fresh {
+  background: #10b981;
+}
+
+/* Keyframes */
+@keyframes ws-sun-pulse {
+  0%,
+  100% {
+    transform: translate(215px, 58px) scale(1);
+  }
+  50% {
+    transform: translate(215px, 58px) scale(1.12);
+  }
+}
+
+@keyframes ws-cloud-1 {
+  0%,
+  100% {
+    transform: translate(380px, 52px);
+  }
+  50% {
+    transform: translate(412px, 52px);
+  }
+}
+
+@keyframes ws-cloud-2 {
+  0%,
+  100% {
+    transform: translate(720px, 62px);
+  }
+  50% {
+    transform: translate(685px, 62px);
+  }
+}
+
+@keyframes ws-dash-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes ws-bob {
+  0%,
+  100% {
+    transform: translate(46px, 48px);
+  }
+  50% {
+    transform: translate(46px, 44px);
+  }
+}
+
+@keyframes ws-sail {
+  0%,
+  100% {
+    transform: translate(42px, 48px) rotate(-3deg);
+  }
+  50% {
+    transform: translate(56px, 43px) rotate(4deg);
+  }
+}
+
+@keyframes ws-duck-float {
+  0%,
+  100% {
+    transform: translate(36px, 56px);
+  }
+  50% {
+    transform: translate(42px, 53px);
+  }
+}
+
+@keyframes ws-fish-jump {
+  0%,
+  100% {
+    transform: translate(96px, 74px) rotate(15deg);
+    opacity: 0;
+  }
+  45% {
+    transform: translate(96px, 44px) rotate(-18deg);
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+}
+
+@keyframes ws-pump-motion {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes ws-rise {
+  from {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+  to {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+}
+
+@keyframes ws-wave-shift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+}
+
+@keyframes ws-wave-shift-rev {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes ws-ship-rock {
+  0%,
+  100% {
+    transform: translate(55px, 34px) rotate(-3deg);
+  }
+  50% {
+    transform: translate(55px, 30px) rotate(3deg);
+  }
+}
+
+@keyframes ws-wally-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes ws-wally-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-15px) scale(0.95, 1.05);
+  }
+}
+
+@keyframes ws-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: rotate(-34deg);
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes ws-wave-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes ws-blink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes ws-pop {
+  0% {
+    transform: translateX(-50%) scale(0.75);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ws-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .ws-stage {
+    height: 310px;
+  }
+
+  .ws-glacier {
+    width: 82px;
+  }
+
+  .ws-river {
+    width: 90px;
+  }
+
+  .ws-pond {
+    width: 94px;
+  }
+
+  .ws-groundwater {
+    width: 86px;
+  }
+
+  .ws-ocean {
+    width: 90px;
+  }
+
+  .ws-wally-svg {
+    width: 74px;
+    height: 80px;
+  }
+
+  .ws-dialogue-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ws-speaker-badge {
+    flex-direction: row;
+    gap: 8px;
+    width: fit-content;
+  }
+
+  .ws-action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-sun.warming,
+  .ws-cloud-1,
+  .ws-cloud-2,
+  .ws-river-flow,
+  .ws-melt-stream.active,
+  .ws-boat,
+  .ws-pond-ripple,
+  .ws-duck,
+  .ws-fish.jumping,
+  .ws-pump-handle.pumping,
+  .ws-pump-splash,
+  .ws-wave-1,
+  .ws-wave-2,
+  .ws-ocean-ship,
+  .ws-wally-btn,
+  .ws-wally-arm-right,
+  .ws-wally-arm-left,
+  .ws-wally-eye {
+    animation: none;
+  }
+
+  .ws-wally-mover {
+    transition: none;
+  }
+}
+
+/* "Do you know?" Pill & Inline Trigger */
+.ws-dyk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1px solid #3b82f6;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.ws-dyk-pill:hover {
+  background: #dbeafe;
+  transform: translateY(-1px);
+}
+
+.ws-dyk-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 8px 13px;
+  border: 1.5px solid #2563eb;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.ws-dyk-inline-btn:hover {
+  background: #dbeafe;
+  transform: translateY(-1px);
+}
+
+/* "Do you know?" Pop-Up Modal */
+.ws-dyk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(3px);
+  animation: ws-overlay-in 0.2s ease;
+}
+
+.ws-dyk-card {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  padding: 28px 24px 22px;
+  border-radius: 22px;
+  border: 2.5px solid #38bdf8;
+  background: linear-gradient(180deg, #dbeafe 0%, #e0f2fe 100%);
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.28);
+  animation: ws-modal-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ws-dyk-badge {
+  position: absolute;
+  top: -19px;
+  left: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 4px 6px;
+  border-radius: 999px;
+  background: #37489e;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(30, 58, 138, 0.28);
+}
+
+.ws-dyk-q {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #ea580c;
+  font-size: 18px;
+  font-weight: 900;
+  border: 2px solid #1e293b;
+}
+
+.ws-dyk-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #93c5fd;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ws-dyk-close:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ws-dyk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.ws-dyk-text-col h3 {
+  margin: 4px 0 8px;
+  color: #1e3a8a;
+  font-size: 18px;
+}
+
+.ws-dyk-fact {
+  margin: 0;
+  color: #0f172a;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.ws-dyk-wally-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #93c5fd;
+}
+
+.ws-dyk-wally-tip span {
+  font-size: 20px;
+}
+
+.ws-dyk-wally-tip p {
+  margin: 0;
+  color: #1e293b;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.ws-dyk-controls {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-dyk-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #1e3a8a;
+}
+
+.ws-dyk-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+.ws-dyk-dry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.ws-dyk-dry-btn:hover {
+  background: #d97706;
+  transform: translateY(-1px);
+}
+
+.ws-dyk-art-col {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #93c5fd;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(14, 116, 144, 0.12);
+}
+
+.ws-saltpan-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ws-dyk-vapour path {
+  animation: ws-vapour-rise 1.4s ease-in-out infinite;
+}
+
+@keyframes ws-vapour-rise {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
+@keyframes ws-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ws-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (max-width: 680px) {
+  .ws-dyk-grid {
+    grid-template-columns: 1fr;
+  }
+}
