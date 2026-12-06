@@ -688,8 +688,7 @@ export default function CellsJourney({ onCompleteChapter2 }) {
             )}
           </div>
         )}
-
-        {slide === 5 && (
+                {slide === 5 && (
           <div className="cj-slide">
             <div className="cj-kicker">Organising Cells</div>
             <h3 className="cj-title">From Cells to Tissues, Organs &amp; Organ Systems</h3>
@@ -715,7 +714,26 @@ export default function CellsJourney({ onCompleteChapter2 }) {
             </div>
 
             <div className="cj-track-container">
-              <div className="cj-rail-line" />
+              <svg className="cj-track-svg" aria-hidden="true">
+                <defs>
+                  <pattern id="cj-sleeper-pattern" width="12" height="6" patternUnits="userSpaceOnUse">
+                    <rect x="2" y="0" width="7" height="6" rx="1" fill="#a8845c" />
+                  </pattern>
+                </defs>
+                <rect x="2%" y="60" width="96%" height="6" fill="url(#cj-sleeper-pattern)" />
+                <rect x="2%" y="55" width="96%" height="5" rx="2" fill="#64748b" />
+                {TRAIN_STATIONS.map((st, idx) => (
+                  <line
+                    key={st.id}
+                    x1={`${st.xPercent}%`}
+                    x2={`${st.xPercent}%`}
+                    y1="66"
+                    y2="84"
+                    stroke={idx <= stationIndex ? '#10b981' : '#cbd5e1'}
+                    strokeWidth="2"
+                  />
+                ))}
+              </svg>
 
               <div
                 className={`cj-train-marker ${isTrainMoving ? 'moving' : ''} ${
@@ -724,37 +742,28 @@ export default function CellsJourney({ onCompleteChapter2 }) {
                 style={{ left: `${currentStation.xPercent}%` }}
                 aria-label={`Metro at ${currentStation.label} station`}
               >
-                <svg className="cj-train-icon" viewBox="0 0 180 54" aria-hidden="true">
+                <svg className="cj-train-icon" viewBox="0 0 160 52" aria-hidden="true">
+                  <path d="M70 8 L78 2 L86 8 M73 2 H83" stroke="#334155" strokeWidth="2" fill="none" />
                   <path
-                    d="M7 10 Q7 4 15 4 H151 Q169 4 174 17 L178 30 V39 H7 Z"
-                    fill="#e5e7eb"
-                    stroke="#64748b"
-                    strokeWidth="1.5"
+                    d="M6 14 Q6 8 12 8 H138 Q150 8 156 22 L158 36 Q158 40 154 40 H10 Q6 40 6 36 Z"
+                    fill="#0f766e"
+                    stroke="#134e4a"
+                    strokeWidth="2"
                   />
-                  <path d="M8 30 H177 V39 H8 Z" fill="#087e79" />
-                  <path d="M151 8 Q166 9 172 20 L174 28 H151 Z" fill="#163b50" />
-                  {[17, 42, 67, 92, 117].map((x) => (
-                    <rect key={x} x={x} y="10" width="19" height="14" rx="2" fill="#163b50" />
+                  <rect x="7" y="30" width="149" height="4" fill="#fbbf24" />
+                  {[14, 40, 66, 92].map((x) => (
+                    <rect key={x} x={x} y="14" width="20" height="12" rx="2" fill="#e0f2fe" stroke="#134e4a" strokeWidth="1" />
                   ))}
-                  {[38, 88, 138].map((x) => (
-                    <rect key={x} x={x} y="7" width="3" height="29" fill="#64748b" />
-                  ))}
-                  <circle cx="172" cy="29" r="2.5" fill="#fef3c7" />
-                  {[31, 78, 126, 158].map((x) => (
+                  <path d="M118 14 H136 Q143 15 147 25 H118 Z" fill="#bae6fd" stroke="#134e4a" strokeWidth="1" />
+                  <circle cx="153" cy="27" r="2.5" fill="#fef08a" />
+                  {[28, 44, 112, 128].map((x) => (
                     <g key={x}>
-                      <circle
-                        className="cj-train-wheel"
-                        cx={x}
-                        cy="41"
-                        r="6"
-                        fill="#263746"
-                        stroke="#64748b"
-                      />
-                      <circle cx={x} cy="41" r="2" fill="#cbd5e1" />
+                      <g className="cj-train-wheel">
+                        <circle cx={x} cy="44" r="5" fill="#263746" stroke="#94a3b8" strokeWidth="1.5" />
+                        <line x1={x - 4} y1="44" x2={x + 4} y2="44" stroke="#cbd5e1" strokeWidth="1.5" />
+                      </g>
                     </g>
                   ))}
-                  <rect x="55" y="1" width="30" height="3" rx="1" fill="#64748b" />
-                  <rect x="103" y="1" width="22" height="3" rx="1" fill="#64748b" />
                 </svg>
               </div>
 
@@ -798,9 +807,8 @@ export default function CellsJourney({ onCompleteChapter2 }) {
                       currentStation.id === 'organism'
                         ? 'contain-image'
                         : 'cover-image'
-  }`}
-/>
-                  
+                    }`}
+                  />
                 </div>
                 <div className="cj-station-description">
                   <div className="cj-diagram-title">{currentStation.visualTitle}</div>
@@ -811,6 +819,7 @@ export default function CellsJourney({ onCompleteChapter2 }) {
           </div>
         )}
 
+       
         {slide === 6 && (
           <div className="cj-slide">
             <div className="cj-kicker">Summary &amp; Check-In</div>

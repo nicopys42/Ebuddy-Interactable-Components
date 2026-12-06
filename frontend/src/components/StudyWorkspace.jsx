@@ -24,6 +24,33 @@ const getQuickChips = (subject) => [
   'Show a real-life example',
   'Ask me a quick check-in question',
 ];
+const CURRICULUM = {
+  '9-science': [
+    {
+      id: '1',
+      label: '01 · Scientific Inquiry',
+      topics: [
+        { id: '1.0', label: '1.0 · Scientific Inquiry Lab', component: ScientificInquiryLab },
+      ],
+    },
+    {
+      id: '2',
+      label: '02 · Cells',
+      topics: [
+        { id: '2.0', label: '2.0 · Cells Intro', component: CellsJourney },
+        { id: '2.1', label: '2.1 · How to Study Cells?', component: CellStudy21 },
+      ],
+    },
+  ],
+};
+
+const getCurriculumKey = (classLevel, subject) => {
+  const s = subject?.toLowerCase() || '';
+  const subjectKey = s.includes('science') ? 'science' : s;
+  return `${classLevel}-${subjectKey}`;
+};
+
+
 
 export default function StudyWorkspace({
   classLevel,
@@ -39,8 +66,19 @@ export default function StudyWorkspace({
 }) {
   const [inputValue, setInputValue] = useState('');
   const [bookMenuOpen, setBookMenuOpen] = useState(false);
-  const [selectedChapter, setSelectedChapter] = useState(1);
-  const [selectedCh2Topic, setSelectedCh2Topic]= useState('2.0');
+  const [selectedChapterId, setSelectedChapterId] = useState('');
+  const [selectedTopicId, setSelectedTopicId] = useState('');
+
+  const curriculumKey = getCurriculumKey(classLevel, subject);
+  const chapters = CURRICULUM[curriculumKey] || [];
+  const activeChapter = chapters.find((c) => c.id === selectedChapterId);
+  const activeTopicItem = activeChapter?.topics.find((t) => t.id === selectedTopicId);
+  const ActiveTopic = activeTopicItem?.component;
+
+  useEffect(() => {
+  setSelectedChapterId('');
+  setSelectedTopicId('');
+  }, [curriculumKey]);
   const [listening, setListening] = useState(false);
   const bookRef = useRef(null);
 
@@ -97,43 +135,45 @@ export default function StudyWorkspace({
             </div>
           )}
         </div>
-        {String(classLevel) === '9' && subject?.toLowerCase().includes('science') && (
+        {chapters.length > 0 && (
   <>
+    <span className="selector-label">CHAPTER</span>
     <select
       className="book-selector"
-      value={selectedChapter}
+      value={selectedChapterId}
       onChange={(e) => {
-        const nextChapter = Number(e.target.value);
-        setSelectedChapter(nextChapter);
-        if (!canvasOpen) {
-          onToggleCanvas();
-        }
+        setSelectedChapterId(e.target.value);
+        setSelectedTopicId('');
       }}
-      aria-label="Select Class 9 Science chapter"
+      aria-label="Select chapter"
     >
-      <option value={1}>Chapter 1 · Scientific Inquiry</option>
-      <option value={2}>Chapter 2 · Cells</option>
+      <option value="" disabled>Select chapter</option>
+      {chapters.map((c) => (
+        <option key={c.id} value={c.id}>{c.label}</option>
+      ))}
     </select>
 
-    {/* Sub-dropdown goes right here where your cursor is */}
-    {selectedChapter === 2 && (
-      <select
-        className="book-selector"
-        value={selectedCh2Topic}
-        onChange={(e) => {
-          setSelectedCh2Topic(e.target.value);
-          if (!canvasOpen) {
-            onToggleCanvas();
-          }
-        }}
-        aria-label="Select Chapter 2 topic"
-      >
-        <option value="2.0">2.0 · Cells Intro</option>
-        <option value="2.1">2.1 · How to Study Cells?</option>
-      </select>
-    )}
+    <span className="selector-label">TOPIC</span>
+    <select
+      className="book-selector"
+      value={selectedTopicId}
+      disabled={!activeChapter}
+      onChange={(e) => {
+        setSelectedTopicId(e.target.value);
+        if (!canvasOpen) onToggleCanvas();
+      }}
+      aria-label="Select topic"
+    >
+      <option value="" disabled>
+        {activeChapter ? 'Select topic' : 'Select a chapter first'}
+      </option>
+      {activeChapter?.topics.map((t) => (
+        <option key={t.id} value={t.id}>{t.label}</option>
+      ))}
+    </select>
   </>
 )}
+        
         
    
 
@@ -169,16 +209,23 @@ export default function StudyWorkspace({
               overflowY: 'auto',
             }}
             >
-             {String(classLevel) === '9' && subject?.toLowerCase().includes('science') ? (
-    <>
-   
-    {selectedChapter===1&&(<ScientificInquiryLab/>)}
-     {selectedChapter===2&&<CellsJourney/>}
-     {selectedChapter === 2 && selectedCh2Topic === '2.1' && <CellStudy21 />}
-     </>
+              {activeTopicItem ? (
+  ActiveTopic ? (
+    <ActiveTopic key={`${curriculumKey}-${activeTopicItem.id}`} />
   ) : (
-    <>Scratchpad &amp; diagram board ready for Class {classLevel} {subject}.</>
-  )}
+    <div style={{ padding: '24px' }}>
+      <strong>{activeTopicItem.label}</strong>
+      <p>This topic is coming soon.</p>
+    </div>
+  )
+) : chapters.length > 0 ? (
+  <div style={{ padding: '24px' }}>Choose a chapter, then a topic, to begin.</div>
+) : (
+  <>Scratchpad &amp; diagram board ready for Class {classLevel} {subject}.</>
+)}
+             
+
+             
             </div>
           </div>
         ) : studyCards.length === 0 ? (
