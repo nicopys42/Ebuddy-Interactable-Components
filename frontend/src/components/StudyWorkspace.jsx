@@ -10,6 +10,7 @@ import {
   Check,
 } from 'lucide-react';
 import MagnetLab from './class6_science/MagnetLab.jsx';
+import NutrientLab from './class6_science/NutrientLab.jsx';
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
   'How does photosynthesis work?',
@@ -37,6 +38,7 @@ export default function StudyWorkspace({
   const [inputValue, setInputValue] = useState('');
   const [bookMenuOpen, setBookMenuOpen] = useState(false);
   const [listening, setListening] = useState(false);
+  const [selectedClass6Chapter, setSelectedClass6Chapter] = useState('ch3');
   const bookRef = useRef(null);
 
   useEffect(() => {
@@ -103,9 +105,16 @@ export default function StudyWorkspace({
         </button>
       </div>
 
-      <div className="workspace-center">
+      <div className="workspace-center" style={{ paddingBottom: '180px' }}>
         {canvasOpen ? (
-          <div className="canvas-panel">
+          <div
+            className="canvas-panel"
+            style={{
+              width: '100%',
+              maxWidth: '100%',
+              paddingBottom: '140px',
+            }}
+          >
             <div className="study-stream-header">
               <strong>Interactive Study Canvas — {bookTitle}</strong>
               <button
@@ -116,10 +125,63 @@ export default function StudyWorkspace({
                 Close Canvas
               </button>
             </div>
-            <div className="canvas-grid-area">
-             <MagnetLab />
+
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px',
+                marginBottom: '12px',
+                padding: '8px 10px',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: '10px',
+                alignItems: 'center',
+              }}
+            >
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
+                Class 6 Curiosity Labs:
+              </span>
+              {[
+                { id: 'ch3', label: 'Ch 3: Mindful Eating' },
+                { id: 'ch4', label: 'Ch 4: Exploring Magnets' },
+              ].map((ch) => (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => setSelectedClass6Chapter(ch.id)}
+                  style={{
+                    padding: '5px 11px',
+                    fontSize: '12px',
+                    fontWeight: selectedClass6Chapter === ch.id ? 600 : 500,
+                    borderRadius: '7px',
+                    border:
+                      selectedClass6Chapter === ch.id
+                        ? '1px solid #10b981'
+                        : '1px solid #cbd5e1',
+                    background: selectedClass6Chapter === ch.id ? '#ecfdf5' : '#ffffff',
+                    color: selectedClass6Chapter === ch.id ? '#065f46' : '#334155',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {ch.label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="canvas-grid-area"
+              style={{
+                display: 'block',
+                width: '100%',
+              }}
+            >
+              {selectedClass6Chapter === 'ch3' && <NutrientLab />}
+              {selectedClass6Chapter === 'ch4' && <MagnetLab />}
+              <div style={{ height: '220px', flexShrink: 0 }} aria-hidden="true" />
             </div>
           </div>
+
         ) : studyCards.length === 0 ? (
           <div className="welcome-card">
             <div className="welcome-badge">
