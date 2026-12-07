@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import AcidBaseLab from './acid-base-lab/AcidBaseLab.jsx';
 import {
   BookOpen,
   LayoutGrid,
@@ -105,20 +106,8 @@ export default function StudyWorkspace({
 
       <div className="workspace-center">
         {canvasOpen ? (
-          <div className="canvas-panel">
-            <div className="study-stream-header">
-              <strong>Interactive Study Canvas — {bookTitle}</strong>
-              <button
-                type="button"
-                className="reset-session-btn"
-                onClick={onToggleCanvas}
-              >
-                Close Canvas
-              </button>
-            </div>
-            <div className="canvas-grid-area">
-              Scratchpad & diagram board ready for Class {classLevel} {subject}.
-            </div>
+          <div className="acid-lab-host">
+            <AcidBaseLab />
           </div>
         ) : studyCards.length === 0 ? (
           <div className="welcome-card">
