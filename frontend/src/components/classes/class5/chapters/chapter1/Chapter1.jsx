@@ -5,7 +5,7 @@ import WaterSources from "./activities/WaterSources.jsx";
 import WaterForms from "./activities/WaterForms.jsx";
 import WaterCycle from "./activities/WaterCycle.jsx";
 import Groundwater from "./activities/Groundwater.jsx";
-
+import FreshwaterHabitats from "./activities/FreshwaterHabitats.jsx";
 const topics = [
   {
     title: "Why is water important?",
@@ -99,6 +99,7 @@ function Chapter1() {
         {activeTopic === 2 && <WaterForms />}
         {activeTopic === 3 && <WaterCycle />}
         {activeTopic === 4 && <Groundwater />}
+        {activeTopic === 5 && <FreshwaterHabitats />}
         <div className="chapter1-question">
           <h3>🤔 Think about it!</h3>
           <p>{topic.question}</p>
