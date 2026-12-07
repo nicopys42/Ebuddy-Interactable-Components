@@ -1,0 +1,42 @@
+.dry-cell { padding: 18px 0 2px; color: #193731; }
+.dry-cell-heading h2 { margin: 5px 0 7px; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
+.dry-cell-heading p { margin: 0; color: #536b65; font-size: .94rem; line-height: 1.5; }
+.dry-cell-heading .dry-cell-kicker { color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.dry-cell-scene { display: block; width: 100%; height: auto; margin: 14px 0 12px; overflow: visible; font-family: inherit; }
+.dry-cell-background { fill: #f7faf7; stroke: #e3eae4; }
+.dry-cell-zone-title { fill: #31594c; font-size: 17px; font-weight: 700; }
+.dry-cell-divider { stroke: #dce7df; stroke-width: 2; }
+.dry-cell-drop { fill: #dceddf; fill-opacity: .5; stroke: #6caa83; stroke-width: 2; stroke-dasharray: 7 5; }
+.dry-cell-outline { fill: none; stroke: #b3c5b8; stroke-width: 3; stroke-dasharray: 6 5; }
+.dry-cell-ghost-text { fill: #7f9789; font-size: 15px; }
+.dry-cell-zinc, .dry-cell-icon-zinc { fill: none; stroke: #879b99; stroke-width: 10; stroke-linejoin: round; }
+.dry-cell-paste, .dry-cell-icon-paste { fill: #f0d9a1; stroke: #c6a96f; stroke-width: 2; }
+.dry-cell-mix, .dry-cell-icon-mix { fill: #777b73; stroke: #61685f; stroke-width: 2; }
+.dry-cell-rod, .dry-cell-icon-rod { fill: #343f3c; }
+.dry-cell-cap, .dry-cell-icon-cap { fill: #caa65c; stroke: #987a40; stroke-width: 2; }
+.dry-cell-plus, .dry-cell-minus { fill: #fff; font-size: 14px; font-weight: 700; }
+.dry-cell-leader { fill: none; stroke: #789287; stroke-width: 1.5; }
+.dry-cell-label { fill: #4b655a; font-size: 13px; }
+.dry-cell-part { cursor: grab; touch-action: none; }
+.dry-cell-part:active { cursor: grabbing; }
+.dry-cell-part:focus-visible { outline: none; }
+.dry-cell-part:focus-visible .dry-cell-part-card { stroke: #d2a348; stroke-width: 3; }
+.dry-cell-part-card { fill: #fff; stroke: #d7e4d9; stroke-width: 1.5; }
+.dry-cell-part:hover .dry-cell-part-card { fill: #eef7ef; }
+.dry-cell-part.is-placed { opacity: .55; cursor: default; }
+.dry-cell-part-name { fill: #31594c; font-size: 13px; font-weight: 600; }
+.dry-cell-check { fill: #247553; font-size: 17px; font-weight: 700; }
+.dry-cell-wire { fill: none; stroke: #526c61; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dry-cell-contact { fill: #526c61; }
+.dry-cell-bulb { fill: #fffef9; stroke: #a2b3a6; stroke-width: 2; }
+.dry-cell-bulb.is-on { fill: #ffe791; filter: drop-shadow(0 0 9px #f6cd55); }
+.dry-cell-filament { fill: none; stroke: #9c844a; stroke-width: 2; }
+.dry-cell-reaction { fill: #fff5c8; animation: dry-cell-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes dry-cell-pulse { from { opacity: .3; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dry-cell-reaction { animation: none; } }
+.dry-cell-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.dry-cell-actions button { padding: 10px 16px; border: 1px solid #a9bfb1; border-radius: 7px; background: white; color: #31594c; font: inherit; font-weight: 700; cursor: pointer; }
+.dry-cell-actions .dry-cell-primary { background: #256d57; border-color: #256d57; color: white; }
+.dry-cell-actions button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.dry-cell-observation { margin: 13px 0 0; color: #465e55; font-size: .9rem; line-height: 1.5; }
+.dry-cell-caption { margin: 10px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }

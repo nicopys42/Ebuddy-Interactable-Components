@@ -1,0 +1,23 @@
+.battery-comparison { color: #193731; }
+.battery-comparison-kicker { margin: 0; color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.battery-comparison h2 { margin: 5px 0 7px; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
+.battery-comparison-intro { margin: 0; color: #536b65; font-size: .94rem; line-height: 1.5; }
+.battery-comparison-stage { display: flex; justify-content: center; gap: clamp(30px, 10vw, 100px); margin: 16px 0 12px; padding: 22px 12px; border: 1px solid #e3eae4; border-radius: 10px; background: #f7faf7; }
+.battery-comparison-cell-column { display: flex; flex-direction: column; align-items: center; gap: 9px; min-width: 0; text-align: center; }
+.battery-comparison-cell-column h3 { margin: 0 0 4px; font-size: .94rem; }
+.battery-comparison-cell { position: relative; display: flex; flex-direction: column; align-items: center; width: 88px; height: 158px; border: 3px solid #5b7067; border-radius: 10px; background: #ead5a8; box-shadow: inset -10px 0 0 #0000000d, 0 4px 0 #d2dfd5; }
+.battery-comparison-cell::before { content: ''; position: absolute; top: -10px; width: 30px; height: 8px; border: 2px solid #5b7067; border-bottom: 0; border-radius: 4px 4px 0 0; background: #c8cfca; }
+.battery-comparison-cell.rechargeable { background: #b9dfca; }
+.battery-comparison-positive { margin-top: 3px; color: #435c53; font-weight: 700; }
+.battery-comparison-name { margin-top: 3px; color: #36534a; font-size: .55rem; font-weight: 800; letter-spacing: .02em; }
+.battery-comparison-meter { display: flex; flex-direction: column-reverse; width: 24px; height: 58px; margin-top: 8px; overflow: hidden; border: 2px solid #61766a; border-radius: 3px; background: #fffaf1; }
+.battery-comparison-meter span { width: 100%; background: #d68b51; transition: height .18s linear; }
+.rechargeable .battery-comparison-meter span { background: #438d63; }
+.battery-comparison-negative { margin-top: auto; margin-bottom: 4px; font-weight: 700; }
+.battery-comparison-level { color: #36534a; font-weight: 700; font-size: .9rem; }
+.battery-comparison-cell-column button { padding: 8px 11px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: white; font: inherit; font-size: .85rem; cursor: pointer; }
+.battery-comparison-cell-column button:disabled { opacity: .75; cursor: default; }
+.battery-comparison-cell-column button.battery-comparison-reset { background: transparent; color: #256d57; }
+.battery-comparison-cell-column button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.battery-comparison-result { min-height: 2.5em; margin: 0; color: #36534a; font-size: .91rem; line-height: 1.5; }
+.battery-comparison-note { margin: 10px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }

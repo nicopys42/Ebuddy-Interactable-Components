@@ -3,3 +3,5 @@
 .chapter-four-selector button { padding: 9px 12px; border: 1px solid #ccd9d4; border-radius: 6px; background: #fff; color: #36534a; font: inherit; font-size: .87rem; cursor: pointer; }
 .chapter-four-selector button[aria-pressed='true'] { color: #fff; background: #246b54; border-color: #246b54; }
 .chapter-four-selector button:focus-visible { outline: 3px solid #d39b46; outline-offset: 2px; }
+.chapter-four-subselector { margin-top: -4px; padding-bottom: 10px; border-bottom: 1px solid #e4ece7; }
+.chapter-four-subselector button { padding: 6px 10px; font-size: .8rem; }

@@ -9,8 +9,11 @@
 .magnetic-effect-heading h2 { margin: 5px 0 7px; color: #193731; font-size: clamp(1.25rem, 2.4vw, 1.65rem); line-height: 1.2; }
 .magnetic-effect-heading p { margin: 0; color: #536b65; font-size: .94rem; line-height: 1.5; }
 .magnetic-effect-heading .magnetic-effect-kicker { color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
-.magnetic-effect-stage { margin: 14px 0 12px; overflow: hidden; background: #f7faf7; border: 1px solid #e3eae4; border-radius: 10px; }
+.magnetic-effect-stage { position: relative; margin: 14px 0 12px; overflow: hidden; background: #f7faf7; border: 1px solid #e3eae4; border-radius: 10px; }
 .magnetic-effect-stage svg { display: block; width: 100%; height: auto; }
+.magnetic-effect-flip { position: absolute; left: 20%; top: 68%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid #a7beb2; border-radius: 50%; background: #fffef8; color: #315c4e; font: inherit; font-size: 25px; line-height: 1; cursor: pointer; }
+.magnetic-effect-stage .magnetic-effect-flip-icon { width: 26px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.magnetic-effect-flip:hover { background: #eaf4ed; }
 .magnetic-effect-wire { fill: none; stroke: #485d56; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .magnetic-effect-post-shadow { fill: #ced8ce; }
 .magnetic-effect-post { fill: #72867d; stroke: #fafcf9; stroke-width: 2; }
@@ -21,6 +24,7 @@
 .magnetic-effect-direction { fill: #546d62; font-size: 13px; font-weight: 700; font-family: inherit; }
 .magnetic-effect-needle { transform-origin: 325px 158px; transition: transform 450ms ease; }
 .magnetic-effect-needle-on { transform: rotate(32deg); }
+.magnetic-effect-needle-reversed { transform: rotate(-32deg); }
 .magnetic-effect-needle-north { fill: #c55046; }
 .magnetic-effect-needle-south { fill: #607d79; }
 .magnetic-effect-pivot { fill: #314a43; }
@@ -38,7 +42,7 @@
 .magnetic-effect-controls { display: flex; align-items: center; gap: 16px; }
 .magnetic-effect-button { flex: 0 0 auto; padding: 10px 16px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .magnetic-effect-button:hover { background: #1a5845; }
-.magnetic-effect-button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.magnetic-effect-button:focus-visible, .magnetic-effect-flip:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
 .magnetic-effect-observation { margin: 0; color: #465e55; font-size: .9rem; line-height: 1.5; }
 .magnetic-effect-caption { margin: 14px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }
 @media (max-width: 520px) {

@@ -1,0 +1,32 @@
+.appliance-heat { box-sizing: border-box; width: 100%; color: #213b38; font-family: inherit; }
+.appliance-heat * { box-sizing: border-box; }
+.appliance-heat-heading h2 { margin: 5px 0 7px; color: #193731; font-size: clamp(1.25rem, 2.4vw, 1.65rem); line-height: 1.2; }
+.appliance-heat-heading p { margin: 0; color: #536b65; font-size: .94rem; line-height: 1.5; }
+.appliance-heat-heading .appliance-heat-kicker { color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.appliance-heat-scene { display: block; width: 100%; max-width: 640px; height: auto; margin: 12px auto 4px; }
+.appliance-heat-handle, .appliance-heat-spout, .appliance-heat-cord { fill: none; stroke: #758c82; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.appliance-heat-spout { stroke-width: 6; }
+.appliance-heat-cord { stroke: #82978d; stroke-width: 4; }
+.appliance-heat-body { fill: #f4f7f3; stroke: #80988c; stroke-width: 4; }
+.appliance-heat-water { fill: #d4e9e8; }
+.appliance-heat-waterline { fill: none; stroke: #a6d0cc; stroke-width: 2; }
+.appliance-heat-element { fill: none; stroke: #6d8179; stroke-width: 6; stroke-linecap: round; transition: stroke 400ms ease; }
+.appliance-heat-element.is-on { stroke: #bd7541; }
+.appliance-heat-flow { fill: none; stroke: #bd7541; stroke-width: 3; stroke-linecap: round; }
+.appliance-heat-flow path { animation: appliance-heat-rise 1.8s ease-in-out infinite; }
+.appliance-heat-flow path:nth-child(2) { animation-delay: .25s; }
+.appliance-heat-flow path:nth-child(3) { animation-delay: .5s; }
+@keyframes appliance-heat-rise { 0%, 100% { opacity: .35; transform: translateY(3px); } 50% { opacity: .85; transform: translateY(-4px); } }
+.appliance-heat-lid, .appliance-heat-base { fill: #dce7df; stroke: #80988c; stroke-width: 3; }
+.appliance-heat-lid-handle { fill: none; stroke: #80988c; stroke-width: 5; stroke-linecap: round; }
+.appliance-heat-label, .appliance-heat-small-label { fill: #546b61; font-family: inherit; font-size: 15px; }
+.appliance-heat-small-label { font-size: 14px; }
+.appliance-heat-leader { fill: none; stroke: #9cac9f; stroke-width: 1.5; }
+.appliance-heat-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.appliance-heat-controls button { padding: 10px 16px; border: 1px solid #256d57; border-radius: 7px; background: #fff; color: #256d57; font: inherit; font-weight: 700; cursor: pointer; }
+.appliance-heat-controls .appliance-heat-primary { background: #256d57; color: #fff; }
+.appliance-heat-controls .appliance-heat-primary:hover { background: #1a5845; }
+.appliance-heat-controls button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.appliance-heat-observation { margin: 12px 0 0; color: #465e55; font-size: .9rem; line-height: 1.5; }
+.appliance-heat-caption { margin: 12px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .appliance-heat-flow path { animation: none; } .appliance-heat-element { transition: none; } }

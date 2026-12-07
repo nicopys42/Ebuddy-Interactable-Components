@@ -19,6 +19,13 @@
 .em-cell { fill: #e4b45a; stroke: #94713c; stroke-width: 2; }
 .em-cell-cap { fill: #63736e; }
 .em-cell-detail { fill: none; stroke: #bf934b; stroke-width: 2; }
+.em-extra-cell { cursor: grab; touch-action: none; transition: transform 350ms ease; }
+.em-extra-cell.is-dragging { cursor: grabbing; transition: none; }
+.em-cell-hit { fill: transparent; stroke: none; }
+.em-cell-target { fill: #dbece2; fill-opacity: .4; stroke: #4d8d6c; stroke-width: 2; stroke-dasharray: 5 5; pointer-events: none; }
+.em-extra-hint { font-size: 14px; font-weight: 600; pointer-events: none; }
+.em-extra-keyboard { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.em-extra-keyboard:focus-visible { position: static; width: auto; height: auto; padding: 10px 14px; margin: 0; clip: auto; overflow: visible; border: 1px solid #166b54; border-radius: 7px; background: #fff; color: #165c48; font: inherit; }
 .em-symbol { fill: #314a41; font-family: inherit; font-size: 16px; font-weight: 700; }
 .em-symbol-negative { font-size: 20px; }
 .em-nail { fill: url(#em-nail-shade); stroke: #708683; stroke-width: 1.5; }
@@ -43,5 +50,5 @@
   .em-label { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .em-clip, .em-switch { transition: none; }
+  .em-clip, .em-switch, .em-extra-cell { transition: none; }
 }

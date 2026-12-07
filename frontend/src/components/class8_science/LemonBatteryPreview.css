@@ -1,0 +1,33 @@
+.lemon-battery { color: #29483f; }
+.lb-heading > span { color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.lb-heading h2 { margin: 5px 0 7px; color: #193731; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
+.lb-heading p { margin: 0; color: #536b65; font-size: .94rem; line-height: 1.5; }
+.lb-scene { display: block; width: 100%; height: auto; margin: 14px 0 12px; background: #f7faf7; border: 1px solid #e3eae4; border-radius: 10px; }
+.lb-tray { fill: #eef4ee; stroke: #dce8df; }
+.lb-tray-title { fill: #668579; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+.lb-label, .lb-small { fill: #526b60; font-size: 14px; font-family: inherit; }
+.lb-small { font-size: 17px; font-weight: 700; }
+.lb-table { fill: none; stroke: #a9bbb0; stroke-width: 3; stroke-linecap: round; }
+.lb-lemon { fill: url(#lb-lemon-fill); stroke: #caa63b; stroke-width: 2; }
+.lb-copper { fill: none; stroke: #bd7041; stroke-width: 7; stroke-linecap: round; }
+.lb-copper-fill { fill: #bd7041; }
+.lb-iron { fill: none; stroke: #748b87; stroke-width: 7; stroke-linecap: round; }
+.lb-iron-head { fill: none; stroke: #657b78; stroke-width: 5; stroke-linecap: round; }
+.lb-wire { fill: none; stroke: #4f7064; stroke-width: 3; stroke-linejoin: round; }
+.lb-slot, .lb-slot-box { fill: none; stroke: #839d8c; stroke-width: 2; stroke-dasharray: 4 4; }
+.lb-led-leg { fill: none; stroke: #879996; stroke-width: 3; }
+.lb-led { fill: #d4e0db; stroke: #879b91; stroke-width: 2; }
+.lb-led.is-lit { fill: #ffe978; stroke: #d3ae48; }
+.lb-led-shine { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.lb-glow { fill: url(#lb-glow); }
+.lb-part { cursor: grab; touch-action: none; user-select: none; }
+.lb-part:active { cursor: grabbing; }
+.lb-part.lb-disabled { opacity: .38; cursor: default; }
+.lb-hit { fill: transparent; }
+.lb-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lb-controls button { padding: 9px 14px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.lb-controls .lb-reset { background: white; color: #256d57; }
+.lb-controls button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.lb-controls .lb-keyboard { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lb-controls .lb-keyboard:focus-visible { position: static; width: auto; height: auto; padding: 9px 14px; clip-path: none; white-space: normal; }
+.lb-note { margin: 12px 0 0; color: #667f74; font-size: .82rem; line-height: 1.5; }

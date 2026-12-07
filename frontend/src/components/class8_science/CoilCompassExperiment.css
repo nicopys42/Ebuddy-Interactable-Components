@@ -1,0 +1,41 @@
+.coil-compass { width: 100%; color: #213b38; font-family: inherit; }
+.coil-compass * { box-sizing: border-box; }
+.coil-compass-heading h2 { margin: 5px 0 7px; color: #193731; font-size: clamp(1.25rem, 2.4vw, 1.65rem); line-height: 1.2; }
+.coil-compass-heading p { margin: 0; color: #536b65; font-size: .94rem; line-height: 1.5; }
+.coil-compass-heading .coil-compass-kicker { color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.coil-compass-scene { display: block; width: 100%; height: auto; margin: 12px auto 4px; }
+.coil-compass-workspace { fill: #f7faf7; stroke: #e2ebe4; }
+.coil-compass-lead, .coil-compass-cell-wire { fill: none; stroke: #526b62; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.coil-compass-cell { fill: #e4b45a; stroke: #94713c; stroke-width: 2; }
+.coil-compass-cell-mark { fill: #314a41; font: 700 16px inherit; }
+.coil-compass-contact { fill: #526b62; }
+.coil-compass-tube { fill: #edf3ec; stroke: #afc4b5; stroke-width: 2; }
+.coil-compass-nail { fill: #a6b8b3; stroke: #6d8580; stroke-width: 2; transition: transform 350ms ease; touch-action: none; }
+.coil-compass-nail.is-ready { cursor: grab; }
+.coil-compass-nail.is-dragging { cursor: grabbing; transition: none; }
+.coil-compass-nail.is-inserted { pointer-events: none; }
+.coil-compass-nail-hit { fill: transparent; stroke: none; }
+.coil-compass-nail-target { fill: #dbece2; fill-opacity: .4; stroke: #4d8d6c; stroke-width: 2; stroke-dasharray: 5 5; pointer-events: none; }
+.coil-compass-nail-hint { fill: #527c6d; font-family: inherit; font-size: 14px; font-weight: 600; pointer-events: none; }
+.coil-compass-winding { fill: none; stroke: #b97044; stroke-width: 4; }
+.coil-compass-coil-label, .coil-compass-label { fill: #546b61; font-family: inherit; font-size: 14px; }
+.coil-compass-poles { fill: #3b5b50; font: 700 16px inherit; }
+.coil-compass-drag { cursor: grab; touch-action: none; }
+.coil-compass-drag:active { cursor: grabbing; }
+.coil-compass-drag-halo { fill: none; stroke: #5e9c7c; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.coil-compass-shadow { fill: #d5ded6; }
+.coil-compass-rim { fill: #bacbc2; stroke: #768d82; stroke-width: 2; }
+.coil-compass-face { fill: #fffef8; stroke: #dde8dc; }
+.coil-compass-needle-north { fill: #c55046; }
+.coil-compass-needle-south { fill: #607d79; }
+.coil-compass-pivot { fill: #314a43; }
+.coil-compass-actions, .coil-compass-move { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.coil-compass-actions button, .coil-compass-move button { padding: 9px 12px; border: 1px solid #b9cbbf; border-radius: 7px; background: #fff; color: #315c4e; font: inherit; font-size: .88rem; cursor: pointer; }
+.coil-compass-actions .coil-compass-primary { border-color: #256d57; background: #256d57; color: #fff; font-weight: 700; }
+.coil-compass-actions button:focus-visible, .coil-compass-move button:focus-visible { outline: 3px solid #d7a751; outline-offset: 2px; }
+.coil-compass-observation { margin: 12px 0 10px; color: #465e55; font-size: .9rem; line-height: 1.5; }
+.coil-compass-move { color: #62766d; font-size: .82rem; }
+.coil-compass-move button:not(.coil-compass-reset) { padding: 3px 9px; font-size: 1rem; }
+.coil-compass-move .coil-compass-reset { padding: 4px 8px; }
+.coil-compass-caption { margin: 12px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .coil-compass-nail { transition: none; } }

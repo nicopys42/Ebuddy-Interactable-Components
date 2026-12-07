@@ -4,13 +4,14 @@ import './MagneticEffectExperiment.css';
 /** Qualitative model of Curiosity, chapter 4, activity 4.1. */
 export default function MagneticEffectExperiment() {
   const [currentOn, setCurrentOn] = useState(false);
+  const [reversed, setReversed] = useState(false);
 
   return (
     <section className="magnetic-effect" aria-labelledby="magnetic-effect-title">
       <div className="magnetic-effect-heading">
         <p className="magnetic-effect-kicker">ACTIVITY 4.1</p>
         <h2 id="magnetic-effect-title">Can electricity move a compass?</h2>
-        <p>Watch the needle as you close the switch.</p>
+        <p>Close the switch, then tap the arrows above the cell to reverse it.</p>
       </div>
 
       <div className="magnetic-effect-stage">
@@ -18,7 +19,7 @@ export default function MagneticEffectExperiment() {
           viewBox="0 0 640 380"
           role="img"
           aria-label={currentOn
-            ? 'A compass lies beneath a straight wire connected to a cell. The switch is closed and the compass needle has turned.'
+            ? `A compass lies beneath a straight wire. The switch is closed and the needle points ${reversed ? 'west' : 'east'} of north.`
             : 'A compass lies beneath a straight wire connected to a cell. The switch is open and the compass needle points north.'}
         >
           <title>Compass beneath a straight wire in a simple electric circuit</title>
@@ -40,7 +41,7 @@ export default function MagneticEffectExperiment() {
           <text className="magnetic-effect-direction" x="325" y="231" textAnchor="middle">S</text>
           <text className="magnetic-effect-direction" x="245" y="163" textAnchor="middle">W</text>
           <text className="magnetic-effect-direction" x="405" y="163" textAnchor="middle">E</text>
-          <g className={`magnetic-effect-needle${currentOn ? ' magnetic-effect-needle-on' : ''}`}>
+          <g className={`magnetic-effect-needle${currentOn ? (reversed ? ' magnetic-effect-needle-reversed' : ' magnetic-effect-needle-on') : ''}`}>
             <path className="magnetic-effect-needle-north" d="M 325 117 L 332 158 L 325 164 L 318 158 Z" />
             <path className="magnetic-effect-needle-south" d="M 325 199 L 318 158 L 325 152 L 332 158 Z" />
             <circle className="magnetic-effect-pivot" cx="325" cy="158" r="4" />
@@ -53,10 +54,12 @@ export default function MagneticEffectExperiment() {
           <text className="magnetic-effect-label" x="465" y="65">Wire above</text>
           <text className="magnetic-effect-label" x="465" y="82">the compass</text>
 
-          <rect className="magnetic-effect-cell-shadow" x="103" y="297" width="55" height="28" rx="6" />
-          <rect className="magnetic-effect-cell" x="100" y="293" width="55" height="28" rx="6" />
-          <rect className="magnetic-effect-cell-end" x="100" y="293" width="16" height="28" rx="6" />
-          <path className="magnetic-effect-cell-mark" d="M 104 306 H 111 M 107.5 302.5 V 309.5 M 143 306 H 150" />
+          <g transform={reversed ? 'translate(255 0) scale(-1 1)' : undefined}>
+            <rect className="magnetic-effect-cell-shadow" x="103" y="297" width="55" height="28" rx="6" />
+            <rect className="magnetic-effect-cell" x="100" y="293" width="55" height="28" rx="6" />
+            <rect className="magnetic-effect-cell-end" x="100" y="293" width="16" height="28" rx="6" />
+            <path className="magnetic-effect-cell-mark" d="M 104 306 H 111 M 107.5 302.5 V 309.5 M 143 306 H 150" />
+          </g>
           <text className="magnetic-effect-label" x="127" y="348" textAnchor="middle">Cell</text>
 
           <circle className="magnetic-effect-contact" cx="450" cy="310" r="5" />
@@ -64,6 +67,19 @@ export default function MagneticEffectExperiment() {
           <line className="magnetic-effect-switch" x1="450" y1="310" x2={currentOn ? 500 : 495} y2={currentOn ? 310 : 285} />
           <text className="magnetic-effect-label" x="475" y="348" textAnchor="middle">Switch</text>
         </svg>
+        <button
+          type="button"
+          className="magnetic-effect-flip"
+          aria-label="Reverse the cell"
+          aria-pressed={reversed}
+          title="Reverse the cell"
+          onClick={() => setReversed((value) => !value)}
+        >
+          <svg className="magnetic-effect-flip-icon" viewBox="0 0 28 24" aria-hidden="true" focusable="false">
+            <path d="M 3 11 C 3 4, 20 3, 24 9 M 20 5 L 24 9 L 19 11" />
+            <path d="M 25 13 C 25 20, 8 21, 4 15 M 8 19 L 4 15 L 9 13" />
+          </svg>
+        </button>
       </div>
 
       <div className="magnetic-effect-controls">
@@ -78,7 +94,7 @@ export default function MagneticEffectExperiment() {
         <p className="magnetic-effect-observation" aria-live="polite">
           <strong>{currentOn ? 'Current on:' : 'Current off:'}</strong>{' '}
           {currentOn
-            ? 'The wire has a magnetic effect and the compass needle turns.'
+            ? `The needle turns ${reversed ? 'west' : 'east'} of north. Reverse the cell to change its direction.`
             : 'The needle points in its original direction.'}
         </p>
       </div>
