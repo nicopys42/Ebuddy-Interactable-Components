@@ -1,0 +1,342 @@
+/* All classes are c21-* and scoped under .c21, so 2.0 Cell.css cannot affect this file. */
+
+.c21 {
+  --paper: #f8fafc;
+  --stage: #f1f5f9;
+  --line: #e2e8f0;
+  --ink: #111827;
+  --muted: #374151;
+  --accent: #059669;
+  --accent-soft: #d1fae5;
+
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 ;
+  padding: 14px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.c21 *,
+.c21 *::before,
+.c21 *::after { box-sizing: border-box; font-family: inherit; }
+.c21 h2,
+.c21 p { margin: 0; }
+.c21 h2 { font-size: 17px; font-weight: 600; line-height: 1.25; color: #111827; }
+.c21 p { font-size: 13px; line-height: 1.4; color: #374151; }
+
+/* ---------- Header / footer ---------- */
+.c21-head,
+.c21-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.c21-head { padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.c21-title { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #111827; }
+.c21-count { font-size: 13px; font-weight: 600; color: #374151; }
+.c21-foot {
+  padding: 8px 18px;
+  margin: 0 -18px -12px;
+  border-top: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  border-radius: 0 0 14px 14px;
+}
+
+.c21-dotsnav { display: flex; gap: 8px; }
+.c21-pip {
+  width: 10px; height: 10px; padding: 0;
+  border-radius: 50%; border: 1px solid #94a3b8; background: transparent; cursor: pointer;
+}
+.c21-pip.is-on { background: #111827; border-color: #111827; }
+
+/* ---------- Slide ---------- */
+.c21-slide { display: flex; flex-direction: column; gap: 10px; animation: c21-in 0.35s ease both; }
+.c21-lead { max-width: 64ch; }
+.c21-fine { font-size: 12.5px; color: #334155; max-width: 64ch; }
+
+/* ---------- Stage ---------- */
+.c21-stage {
+  position: relative;
+  width: 100%;
+  height: 230px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.c21-col { height: auto; min-height: 230px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+
+.c21-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.c21-dots { display: flex; align-items: center; justify-content: center; }
+.c21-dots.is-smooth { transition: gap 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+
+.c21-dot { width: 14px; height: 14px; border-radius: 50%; background: #111827; flex: none; }
+.c21-dot.is-merged { animation: c21-ring 0.6s ease-out; }
+
+/* ---------- Text beneath the stage ---------- */
+.c21-result { font-size: 13px; font-weight: 600; color: #111827; max-width: 64ch; }
+.c21-def { font-size: 13px; max-width: 64ch; opacity: 0.55; transition: opacity 0.3s; }
+.c21-def.is-on { opacity: 1; color: #111827; }
+.c21-hint,
+.c21-hint-text { font-size: 12.5px; color: #475569; }
+.c21-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); animation: c21-nudge 1.6s ease-in-out infinite; white-space: nowrap; }
+
+/* ---------- Controls ---------- */
+.c21-slider { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 500; color: #111827; }
+.c21 input[type='range'] { width: 100%; accent-color: #059669; margin: 0; }
+.c21-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.c21-centered { justify-content: center; }
+
+.c21-btn {
+  background: #111827; color: #fff; border: 1px solid #111827;
+  border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.c21-btn.is-quiet { background: #f8fafc; color: #111827; border-color: #cbd5e1; }
+.c21-btn:hover:not(:disabled) { filter: brightness(0.93); }
+.c21-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.c21-chip {
+  background: #f1f5f9; color: #111827; border: 1px solid #cbd5e1;
+  border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.c21-chip.is-on { background: #111827; border-color: #111827; color: #fff; font-weight: 500; }
+
+.c21-input {
+  width: 160px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+  font-size: 13px; color: #111827; background: #fff;
+}
+.c21 button:focus-visible,
+.c21 input:focus-visible { outline: 2px solid #111827; outline-offset: 2px; }
+
+/* ---------- Images blend into the stage ---------- */
+.c21-blend { mix-blend-mode: multiply; object-fit: contain; }
+
+.c21-who { display: flex; align-items: center; gap: 14px; }
+.c21-who img { width: 64px; height: 64px; flex: none; }
+
+/* ---------- Dragging ---------- */
+.c21-drag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: none; border: none; padding: 0; margin: 0;
+  cursor: grab; touch-action: none; user-select: none; z-index: 3;
+  transition: left 0.3s ease, top 0.3s ease;
+}
+.c21-drag[data-drag='1'] { cursor: grabbing; transition: none; filter: drop-shadow(0 6px 6px rgba(28, 35, 33, 0.25)); }
+
+/* ---------- Circular view ---------- */
+.c21-circle {
+  position: relative; width: 170px; height: 170px; flex: none;
+  border-radius: 50%; border: 6px solid var(--ink); overflow: hidden; background: #fff;
+}
+.c21-circle::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 22px rgba(0,0,0,0.35); pointer-events: none; }
+.c21-fill { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+
+/* ---------- Activity ---------- */
+.c21-scale { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; }
+.c21-field { width: 170px; height: auto; aspect-ratio: 1; }
+
+.c21-ruler { position: relative; height: 34px; border-top: 2px solid var(--ink); margin: 0 0 6px; }
+.c21-ruler-fill { position: absolute; top: -2px; left: 0; height: 6px; background: var(--accent); transition: width 0.12s; }
+.c21-tick { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.c21-tick i { width: 2px; height: 10px; background: var(--ink); }
+
+.c21-strip { display: flex; width: 100%; max-width: 560px; gap: 2px; }
+.c21-cell {
+  flex: 1; height: 26px; padding: 0; border: 1px solid #b9b5a8; background: #fff;
+  border-radius: 3px; cursor: pointer; transition: background 0.15s, transform 0.15s;
+}
+.c21-cell.is-on { background: var(--accent); border-color: var(--accent); transform: translateY(-3px); }
+.c21-count-num { font-size: 13px; color: var(--ink); }
+
+.c21-formula { font-size: 17px; font-weight: 700; color: var(--ink); text-align: center; }
+
+.c21-sem-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.c21-sem {
+  width: min(100%, 360px); max-height: 200px; object-fit: cover;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, #000 55%, transparent 100%);
+}
+
+/* ---------- Motion (only in response to what the learner does) ---------- */
+.c21-pop { animation: c21-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes c21-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes c21-pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes c21-ring { 0% { box-shadow: 0 0 0 0 rgba(47, 111, 94, 0.5); } 100% { box-shadow: 0 0 0 26px rgba(47, 111, 94, 0); } }
+@keyframes c21-pulse { 0%, 100% { background: transparent; } 50% { background: var(--accent-soft); } }
+@keyframes c21-nudge { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+
+/* ---------- Real convex lens (hand lens: glass, metal rim, handle) ---------- */
+.c21-lens { --d: 128px; width: var(--d); height: var(--d); border-radius: 50%; transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease; }
+.c21-lens.is-big { --d: 164px; }
+.c21-lens-glass {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border: 7px solid #6f7672;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.9) 0, rgba(255,255,255,0.35) 18%, rgba(190,215,228,0.3) 55%, rgba(120,160,182,0.38) 100%);
+  box-shadow: inset 0 0 0 2px #c9cecb, inset 0 0 18px rgba(40,70,90,0.35), 0 8px 14px rgba(28,35,33,0.22);
+  transition: background 0.3s;
+}
+.c21-lens-glass::after {
+  content: ''; position: absolute; left: 14%; top: 12%; width: 34%; height: 18%;
+  border-radius: 50%; background: rgba(255,255,255,0.75); transform: rotate(-38deg); filter: blur(1px);
+}
+.c21-lens.is-over .c21-lens-glass { background: radial-gradient(circle at 32% 28%, #fff 0, #f6fafc 60%, #dfeaf0 100%); }
+.c21-lens-handle {
+  position: absolute; left: 50%; top: 50%; width: 16px; height: 92px; margin-left: -8px;
+  border-radius: 8px; background: linear-gradient(90deg, #262a28, #5b625e 45%, #1e2220);
+  transform-origin: 50% 0; transform: rotate(-45deg) translateY(calc(var(--d) / 2 - 6px));
+}
+.c21-lensstage { height: 270px; }
+
+/* ---------- Microscope bench ---------- */
+.c21-tall { height: 400px; }
+/* only the compound microscope (step 4) is a little larger */
+.c21-tall.is-compound { height: 470px; }
+
+.c21-view-row {
+  position: absolute; inset: 44px 12px 96px 12px;
+  display: flex; align-items: center; justify-content: center; gap: 28px;
+}
+.c21-scope-wrap { position: relative; flex: none; height: 100%; }
+.c21-scope { display: block; height: 100%; width: auto; }
+
+.c21-item .c21-cork-img { width: 104px; display: block; pointer-events: none; transition: width 0.3s; }
+.c21-item .c21-glass-slide {
+  width: 112px; display: block; pointer-events: none;
+  filter: drop-shadow(0 4px 3px rgba(28, 35, 33, 0.25));
+}
+.c21-placed { position: absolute; transform: translate(-50%, -50%); background: none; border: none; padding: 0; cursor: pointer; z-index: 2; animation: c21-drop 0.35s ease-out both; }
+.c21-placed .c21-cork-img { width: 50px; display: block; pointer-events: none; }
+
+/* slide lying flat on the stage plate (tune width + matrix to fit your image) */
+.c21-placed .c21-glass-slide {
+  width: 38px;
+  display: block;
+  pointer-events: none;
+  transform: matrix(1, -0.05, 0.6, 0.3, 0, 0);
+  transform-origin: 50% 50%;
+  opacity: 0.92;
+}
+.c21-tall.is-compound .c21-placed .c21-glass-slide { width: 44px; }
+
+.c21-target {
+  position: absolute; width: 48px; height: 48px; transform: translate(-50%, -50%);
+  border: 2px dashed #6f7672; border-radius: 50%; pointer-events: none; z-index: 1;
+  animation: c21-pulse 1.8s ease-in-out infinite;
+}
+.c21-tall.is-compound .c21-target { width: 56px; height: 56px; }
+.c21-target.is-hot { border-style: solid; border-color: var(--accent); background: var(--accent-soft); animation: none; }
+
+.c21-tap {
+  position: absolute; transform: translate(-50%, -135%); z-index: 2;
+  background: var(--accent); color: #fff; border: none; border-radius: 999px;
+  padding: 6px 14px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  animation: c21-tap 1.4s ease-in-out infinite;
+}
+.c21-tap::after {
+  content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px;
+  border: 5px solid transparent; border-bottom: 0; border-top-color: var(--accent);
+}
+
+/* ---------- Definitions: plain, no boxes ---------- */
+.c21-notes { margin: 4px 0 0; display: flex; flex-direction: column; max-width: none; }
+.c21-notes div { padding: 5px 0; border-top: 1px solid #e2e8f0; }
+.c21-notes dt { font-weight: 700; font-size: 12.5px; line-height: 1.3; color: #111827; }
+.c21-notes dd { margin: 1px 0 0; font-size: 12px; line-height: 1.4; color: #374151; }
+
+@keyframes c21-tap { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 111, 94, 0.45); } 50% { box-shadow: 0 0 0 9px rgba(47, 111, 94, 0); } }
+@keyframes c21-drop { from { transform: translate(-50%, -80%); opacity: 0.4; } to { transform: translate(-50%, -50%); opacity: 1; } }
+
+/* ---------- Cork cutting step ---------- */
+.c21-uncut { position: absolute; transform: translate(-50%, -50%); z-index: 2; }
+.c21-cork-block { width: 104px; display: block; pointer-events: none; transition: transform 0.5s ease; }
+
+/* split the same image into an upper and a lower half */
+.c21-half-top { clip-path: inset(0 0 50% 0); }
+.c21-half-bottom { position: absolute; left: 0; top: 0; clip-path: inset(50% 0 0 0); }
+
+/* when cut, the upper half lifts away, but only after the knife has passed through */
+.c21-half-top.is-cutting {
+  transform: translateY(-16px) rotate(-4deg);
+  transition-delay: 0.8s;
+}
+
+/* Knife: sits to the right of the cork at its horizontal middle line.
+   On cut it slides straight LEFT through the cork. No rotation, no up/down motion. */
+.c21-knife {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 150px;
+  height: 22px;
+  margin-left: 14px;
+  margin-top: -11px;
+  transform: translateX(0);
+  transition: transform 0.8s ease-in-out;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(28, 35, 33, 0.3));
+}
+.c21-knife.is-cutting { transform: translateX(-130px); }
+
+/* the piece you drag is only the LOWER half of the cork */
+.c21-item .c21-cork-img { clip-path: inset(50% 0 0 0); }
+/* and the piece sitting on the microscope stage is also the lower half */
+.c21-placed .c21-cork-img { clip-path: inset(50% 0 0 0); }
+
+/* ---------- Interactive view: drag to move the slide ---------- */
+.c21-view-col { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.c21-tall.is-compound .c21-view-col .c21-circle { width: 210px; height: 210px; }
+.c21-pannable { cursor: grab; touch-action: none; user-select: none; }
+.c21-pannable.is-grabbing { cursor: grabbing; }
+
+/* ---------- Activity: ruler lying across the field of view ---------- */
+.c21-rulerfield { position: relative; width: 100%; max-width: 520px; aspect-ratio: 4 / 1; }
+.c21-fieldcircle {
+  position: absolute; left: 0; top: 0; width: 50%; height: 100%;
+  border-radius: 50%; border: 5px solid var(--ink); overflow: hidden; background: #fff;
+}
+.c21-fieldcircle::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 18px rgba(0,0,0,0.35); pointer-events: none; }
+.c21-diameter { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #c0392b; z-index: 2; }
+
+.c21-rulerbar {
+  position: absolute; left: 0; right: 0; top: 50%; height: 30px; margin-top: -15px;
+  background: rgba(255, 255, 255, 0.55); border-top: 1px solid #8a918d; border-bottom: 1px solid #8a918d;
+}
+.c21-rtick { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.c21-rtick i { width: 1px; height: 10px; background: var(--ink); }
+.c21-rtick b { font-size: 11px; font-weight: 600; color: var(--ink); }
+.c21-marker {
+  position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px;
+  background: var(--accent); border-radius: 2px; transition: left 0.12s; z-index: 3;
+}
+
+
+@media (max-width: 560px) {
+  .c21 { padding: 12px; }
+  .c21-view-row { gap: 12px; }
+  .c21-circle { width: 130px; height: 130px; }
+  .c21-tall.is-compound .c21-view-col .c21-circle { width: 150px; height: 150px; }
+  .c21-lens { --d: 108px; }
+  .c21-lens.is-big { --d: 136px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c21 *, .c21 *::before, .c21 *::after { animation: none !important; transition: none !important; }
+}
+.c21-rulerfield { position: relative; width: 100%; max-width: 420px; aspect-ratio: 2 / 1; }
+.c21-rulerfield .c21-fieldcircle { left: 0; top: 0; width: 50%; height: 100%; }
+
+.c21-solo { position: relative; width: min(100%, 240px); aspect-ratio: 1 / 1; }
+.c21-solo .c21-fieldcircle { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.c21-strip { display: flex; width: min(100%, 240px); max-width: 240px; gap: 3px; }
