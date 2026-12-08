@@ -91,7 +91,6 @@ function Chapter1() {
         <span>
           TOPIC {activeTopic + 1} OF {topics.length}
         </span>
-
         <h2>{topic.title}</h2>
         <p>{topic.content}</p>
         {activeTopic === 0 && <WaterImportance />}
@@ -99,7 +98,14 @@ function Chapter1() {
         {activeTopic === 2 && <WaterForms />}
         {activeTopic === 3 && <WaterCycle />}
         {activeTopic === 4 && <Groundwater />}
-        {activeTopic === 5 && <FreshwaterHabitats />}
+        {activeTopic === 5 && (
+          <FreshwaterHabitats
+            onRestartChapter={() => {
+              setActiveTopic(0);
+              setShowAnswer(false);
+            }}
+          />
+        )}{" "}
         <div className="chapter1-question">
           <h3>🤔 Think about it!</h3>
           <p>{topic.question}</p>
@@ -115,7 +121,6 @@ function Chapter1() {
             </div>
           )}
         </div>
-
         <div className="chapter1-navigation">
           <button
             disabled={activeTopic === 0}
