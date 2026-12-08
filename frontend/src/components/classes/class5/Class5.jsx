@@ -1,36 +1,104 @@
-
 import React, { useState } from "react";
 import Chapter1 from "./chapters/chapter1/Chapter1.jsx";
+import Chapter2 from "./chapters/chapter2/Chapter2.jsx";
 import "./Class5.css";
+const chapters = {
+  chapter1: {
+    title: "Chapter 1: Water – The Essence of Life",
+    topics: [
+      "Why is water important?",
+      "Sources of water",
+      "Different forms of water",
+      "The water cycle",
+      "Groundwater",
+      "Freshwater habitats and conservation",
+    ],
+  },
+
+  chapter2: {
+    title: "Chapter 2: Journey of a River",
+    topics: [
+      "Where I Begin, Where I Flow",
+      "The Life I Hold",
+      "The Many Ways I Support Lives",
+      "Dams – Storing My Water, Changing My Flow",
+      "What Pollutes Me and Why It Matters",
+      "When a River Floods",
+      "When a River Runs Dry!",
+    ],
+  },
+};
 
 function Class5() {
   const [selectedChapter, setSelectedChapter] = useState("");
+  const [activeTopic, setActiveTopic] = useState(0);
+
+  const currentTopics = selectedChapter ? chapters[selectedChapter].topics : [];
+
+  function handleChapterChange(e) {
+    setSelectedChapter(e.target.value);
+    setActiveTopic(0);
+  }
+
+  function handleTopicChange(e) {
+    setActiveTopic(Number(e.target.value));
+  }
 
   return (
     <div className="class5-container">
-      <div className="class5-chapter-selector">
-        <label htmlFor="chapter-select">SELECT CHAPTER</label>
+      {/* Chapter and Topic Dropdowns */}
+      <div className="class5-selectors">
+        <div className="class5-chapter-selector">
+          <label htmlFor="chapter-select">SELECT CHAPTER</label>
 
-        <select
-          id="chapter-select"
-          value={selectedChapter}
-          onChange={(e) => setSelectedChapter(e.target.value)}
-        >
-          <option value="">Choose a chapter</option>
-          <option value="chapter1">
-            Chapter 1: Water – The Essence of Life
-          </option>
-        </select>
+          <select
+            id="chapter-select"
+            value={selectedChapter}
+            onChange={handleChapterChange}
+          >
+            <option value="">Choose a chapter</option>
+
+            {Object.entries(chapters).map(([key, chapter]) => (
+              <option key={key} value={key}>
+                {chapter.title}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="class5-chapter-selector">
+          <label htmlFor="topic-select">SELECT TOPIC</label>
+
+          <select
+            id="topic-select"
+            value={activeTopic}
+            onChange={handleTopicChange}
+            disabled={!selectedChapter}
+          >
+            {!selectedChapter && (
+              <option value={0}>Select a chapter first</option>
+            )}
+
+            {currentTopics.map((topic, index) => (
+              <option key={index} value={index}>
+                {index + 1}. {topic}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {selectedChapter === "chapter1" ? (
-        <Chapter1 />
-      ) : (
+      {/* Chapter Content */}
+      {selectedChapter === "chapter1" && (
+        <Chapter1 activeTopic={activeTopic} onTopicChange={setActiveTopic} />
+      )}
+
+      {selectedChapter === "chapter2" && <Chapter2 activeTopic={activeTopic} />}
+
+      {!selectedChapter && (
         <div className="class5-empty-state">
           <h2>Welcome to Class 5! 🌍</h2>
-          <p>
-            Select a chapter above to begin your learning journey.
-          </p>
+          <p>Select a chapter above to begin your learning journey.</p>
         </div>
       )}
     </div>

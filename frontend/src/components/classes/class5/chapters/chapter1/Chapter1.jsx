@@ -54,14 +54,13 @@ const topics = [
   },
 ];
 
-function Chapter1() {
-  const [activeTopic, setActiveTopic] = useState(0);
+function Chapter1({ activeTopic, onTopicChange }) {
   const [showAnswer, setShowAnswer] = useState(false);
 
   const topic = topics[activeTopic];
 
   function changeTopic(index) {
-    setActiveTopic(index);
+    onTopicChange(index);
     setShowAnswer(false);
   }
 
