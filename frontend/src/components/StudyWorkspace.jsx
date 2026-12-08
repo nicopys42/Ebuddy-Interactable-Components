@@ -12,6 +12,10 @@ import {
 import ScientificInquiryLab from './class9_science/Chapter1/ScientificInquiryLab';
 import CellsJourney from './class9_science/Chapter2/2.0 Cell';
 import CellStudy21 from './class9_science/Chapter2/2.1 Cell';
+import CellStructure22 from './class9_science/Chapter2/2.2 Cell';
+import CellInterior23 from './class9_science/Chapter2/2.3 Cell';
+import CellDivision24 from './class9_science/Chapter2/2.4 Cell';
+import CellTheory25 from './class9_science/Chapter2/2.5 Cell';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -39,8 +43,14 @@ const CURRICULUM = {
       topics: [
         { id: '2.0', label: '2.0 · Cells Intro', component: CellsJourney },
         { id: '2.1', label: '2.1 · How to Study Cells?', component: CellStudy21 },
+        { id: '2.2', label: '2.2 . Structure of a Cell', component: CellStructure22},
+        { id: '2.3', label: '2.3 . The Cell Interior', component: CellInterior23},
+        { id: '2.4', label: '2.4 . Cell Division', component: CellDivision24},
+        { id: '2.5', label: '2.5 . Cell Theory', component: CellTheory25},
       ],
     },
+    
+
   ],
 };
 

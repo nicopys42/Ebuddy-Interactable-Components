@@ -1,0 +1,106 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+
+/* 2.4 How do Normal Cells Grow and Divide? · Grade 9 — same tokens as 2.2/2.3, prefixed --cd-* so they coexist */
+.cd24 {
+  --cd-bg: #f8fafc; --cd-ink: #111827; --cd-muted: #374151; --cd-line: #e2e8f0;
+  --cd-accent: #059669; --cd-good: #059669; --cd-bad: #c0392b;
+  --cd-tint-a: #f1f5f9; --cd-tint-b: #ecfdf5;
+  --cd-cell: #d1fae5; --cd-mem: #6ee7b7; --cd-nuc: #a78bfa; --cd-nuc2: #7c3aed;
+  --cd-chr-a: #7c3aed; --cd-chr-b: #e11d48;
+  --cd-root: #fde68a; --cd-onion: #c026d3; --cd-water: #5fb7e6; --cd-stain: #f9a8d4;
+  font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45;
+  color: var(--cd-ink); background: var(--cd-bg); border: 1px solid #e2e8f0; border-radius: 14px;
+  width: 100%; max-width: 100%; padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  .cd24 {
+    --cd-bg: #0e1c29; --cd-ink: #e6f0f7; --cd-muted: #9db4c6; --cd-line: #2a4256;
+    --cd-accent: #5bb2ea; --cd-good: #5cc88d; --cd-bad: #f08b73;
+    --cd-tint-a: #17364b; --cd-tint-b: #1d3a2c; --cd-cell: #2e5d43; --cd-water: #1d4a66;
+    --cd-chr-a: #c4b5fd; --cd-chr-b: #fb7185;
+    border-color: #2a4256;
+  }
+}
+.cd24 *, .cd24 *::before, .cd24 *::after { box-sizing: border-box; }
+
+.cd-hero { padding: 0 0 8px; border-bottom: 1px solid var(--cd-line); }
+.cd-hero h1 { font-size: 17px; font-weight: 600; margin: 2px 0 0; }
+
+.cd-steps { display: flex; gap: 6px; }
+.cd-step { flex: 1; height: 14px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative; }
+.cd-step::before { content: ""; position: absolute; inset: 3px 0; border-radius: 4px; background: var(--cd-line); transition: background 0.3s; }
+.cd-step.done::before { background: var(--cd-good); }
+.cd-step.now::before { background: var(--cd-ink); }
+.cd-step:focus-visible, .cd-btn:focus-visible, .cd-chip:focus-visible, .cd-opt:focus-visible, .cd-cellbtn:focus-visible, .cd-tap:focus-visible { outline: 3px solid var(--cd-ink); outline-offset: 2px; }
+
+.cd-card { animation: cd-slide 0.32s ease-out both; }
+@keyframes cd-slide { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 24px)); } to { opacity: 1; transform: none; } }
+.cd-card h2 { font-size: 15px; font-weight: 600; margin: 4px 0; }
+.cd-lead { margin: 0 0 10px; }
+.cd-note { color: var(--cd-muted); margin: 4px 0 10px; }
+
+.cd-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 18px; margin: 4px -18px -12px; border-top: 1px solid var(--cd-line); background: var(--cd-tint-a); border-radius: 0 0 14px 14px; }
+.cd-nav-mid { flex: 1; text-align: center; color: var(--cd-muted); font-size: 0.9rem; }
+
+.cd-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.cd-btn { font: inherit; font-size: 13px; font-weight: 500; background: #111827; border: 1px solid #111827; color: #fff; border-radius: 8px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
+.cd-btn.cd-ghost { background: var(--cd-bg); color: var(--cd-ink); border-color: #cbd5e1; }
+.cd-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.cd-chip { font: inherit; font-size: 13px; font-weight: 500; background: var(--cd-tint-a); color: var(--cd-ink); border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+.cd-chip:hover { border-color: var(--cd-accent); }
+.cd-chip.on { background: #111827; border-color: #111827; color: #fff; }
+.cd-slider { display: block; font-weight: 700; margin: 10px 0; }
+.cd-slider input { display: block; width: 100%; margin-top: 6px; accent-color: var(--cd-accent); }
+
+.cd-svg { width: 100%; height: auto; display: block; border-radius: 10px; margin: 8px 0; background: var(--cd-tint-a); }
+.cd-shape { stroke: var(--cd-ink); stroke-opacity: 0.3; stroke-width: 1.5; }
+.cd-tap { cursor: pointer; }
+.cd-tap .cd-shape { transition: stroke-opacity 0.2s; }
+.cd-tap:hover .cd-shape { stroke-opacity: 0.7; }
+.cd-hot .cd-shape { stroke-opacity: 1; stroke-width: 3.5; animation: cd-hot 1.4s ease-in-out infinite; }
+@keyframes cd-hot { 50% { stroke-width: 6; } }
+.cd-txt { font-size: 13px; fill: var(--cd-muted); }
+.cd-txt-b { font-size: 14px; font-weight: 700; fill: var(--cd-ink); }
+.cd-callout { border-left: 4px solid var(--cd-accent); background: var(--cd-tint-a); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 10px 0; }
+.cd-beyond { border: 1px solid var(--cd-line); border-radius: 10px; padding: 8px 12px; margin: 8px 0; background: var(--cd-tint-b); }
+.cd-beyond summary { cursor: pointer; font-weight: 700; }
+
+.cd-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.95rem; }
+.cd-table th, .cd-table td { border: 1px solid var(--cd-line); padding: 7px 9px; text-align: center; }
+.cd-table thead th, .cd-table tbody th { background: var(--cd-tint-a); text-align: left; }
+.cd-table td.lit { background: var(--cd-tint-b); font-weight: 700; }
+.cd-cellbtn { font: inherit; font-weight: 700; width: 100%; min-height: 34px; border: 0; background: transparent; color: var(--cd-ink); cursor: pointer; }
+.cd-ok { background: color-mix(in srgb, var(--cd-good) 18%, var(--cd-bg)); }
+.cd-no { background: color-mix(in srgb, var(--cd-bad) 18%, var(--cd-bg)); }
+
+.cd-pop { animation: cd-pop 0.4s ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes cd-pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+.cd-split { transition: transform 0.7s ease-in-out; }
+.cd-grow { transition: height 0.8s ease-out; }
+.cd-wiggle { animation: cd-wig 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes cd-wig { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+.cd-sort { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin: 6px 0; padding: 6px 8px; border: 1px solid var(--cd-line); border-radius: 10px; }
+@media (max-width: 480px) { .cd-sort { grid-template-columns: 1fr 1fr; } .cd-sort > span { grid-column: 1 / -1; } }
+
+.cd-opts { display: grid; gap: 8px; }
+.cd-opt { font: inherit; text-align: left; cursor: pointer; color: var(--cd-ink); background: var(--cd-bg); border: 2px solid var(--cd-line); border-radius: 10px; padding: 10px 14px; min-height: 44px; }
+.cd-opt:hover { border-color: var(--cd-accent); }
+.cd-opt.right { border-color: var(--cd-good); background: color-mix(in srgb, var(--cd-good) 18%, var(--cd-bg)); }
+.cd-opt.wrong { border-color: var(--cd-bad); background: color-mix(in srgb, var(--cd-bad) 18%, var(--cd-bg)); }
+.cd-score { text-align: center; font-size: 2rem; font-weight: 700; color: var(--cd-good); }
+
+/* Lottie box: same pattern as 2.3 (.ci-lottie / .ci-layer) */
+.cd-lottie { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1 / 1; margin: 8px auto; border-radius: 10px; background: var(--cd-tint-a); overflow: hidden; isolation: isolate; }
+.cd-layer { position: absolute; inset: 0; pointer-events: none; }
+.cd-layer > div, .cd-layer svg { width: 100% !important; height: 100% !important; }
+
+@media (max-width: 480px) { .cd-nav-mid { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cd-card, .cd-hot .cd-shape, .cd-wiggle, .cd-pop { animation: none; }
+  .cd24 * { transition: none !important; }
+}
+
+/* wide step animations (mitosis, meiosis, onion root tip) */
+.cd-anim { width: 100%; border-radius: 10px; overflow: hidden; background: var(--cd-tint-a); margin: 8px 0; }
+.cd-anim svg { display: block; width: 100% !important; height: auto !important; }
