@@ -9,6 +9,7 @@ import {
   Check,
 } from 'lucide-react';
 import ReflectionGame from './class10_science/physics/ReflectionGame.jsx';
+import GeometricOpticsSimulation from './class10_science/physics/GeometricOpticsSimulation.jsx';
 import { startVoiceRecognition } from '../services/speechService.js';
 
 const TRY_ASKING_PROMPTS = [
@@ -16,6 +17,24 @@ const TRY_ASKING_PROMPTS = [
   'How does photosynthesis work?',
   "What are Newton's laws of motion?",
 ];
+
+const GEOMETRIC_OPTICS_TOPICS = new Set([
+  'reflection-of-light',
+  'spherical-mirrors',
+  'image-formation-by-spherical-mirrors',
+  'spherical-mirror-ray-diagrams',
+  'mirror-sign-convention',
+  'mirror-formula-and-magnification',
+  'refraction-of-light',
+  'refraction-through-glass-slab',
+  'refractive-index',
+  'refraction-by-spherical-lenses',
+  'image-formation-by-lenses',
+  'lens-ray-diagrams',
+  'lens-sign-convention',
+  'lens-formula-and-magnification',
+  'power-of-a-lens',
+]);
 
 const getQuickChips = (subject) => [
   `Explain an important ${subject} concept`,
@@ -219,7 +238,10 @@ export default function StudyWorkspace({
 
             {canvasOpen && activeTopic?.topicId === 'reflection-of-light' ? (
               <ReflectionGame />
-            ) : canvasOpen ? (
+            ) : null}
+            {canvasOpen && GEOMETRIC_OPTICS_TOPICS.has(activeTopic?.topicId) ? (
+              <GeometricOpticsSimulation />
+            ) : canvasOpen && activeTopic?.topicId !== 'reflection-of-light' ? (
               <div className="visual-pending">
                 <span>VISUAL</span>
                 <p>
