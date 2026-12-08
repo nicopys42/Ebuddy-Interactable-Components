@@ -127,29 +127,109 @@ const FARM_TO_PLATE_STEPS = [
 
 export default function NutrientLab({
   initialSection = '3.3',
-  initialFoodId = 'peanuts',
+  activeSection,
+  onSectionChange,
+  // 3.1 Optional voice-control props
   initialRegionIdx = 0,
-}) {
-  const [section, setSection] = useState(initialSection);
+  regionIdx: externalRegionIdx,
+  onRegionChange,
+  culinaryEra: externalCulinaryEra,
+  onCulinaryEraChange,
+  // 3.2 Optional voice-control props
+  selectedDefId: externalDefId,
+  onDefChange,
+  // 3.3 Optional voice-control props
+  initialFoodId = 'peanuts',
+  selectedFoodId: externalFoodId,
+  onFoodChange,
+  appliedTests: externalAppliedTests,
+  onAppliedTestsChange,
+  // 3.4 Optional voice-control props
+  thaliSelected: externalThaliSelected,
+  onThaliChange,
+  // 3.6 Optional voice-control props
+  foodSourceMode: externalFoodSourceMode,
+  onFoodSourceModeChange,
+  activeJourneyStep: externalActiveJourneyStep,
+  onActiveJourneyStepChange,
+} = {}) {
+  const [internalSection, setInternalSection] = useState(initialSection);
+  const section = activeSection ?? internalSection;
+  const setSection = (nextSection) => {
+    setInternalSection(nextSection);
+    if (onSectionChange) onSectionChange(nextSection);
+  };
 
   // 3.1 Regional Food & Culinary Evolution
-  const [regionIdx, setRegionIdx] = useState(initialRegionIdx);
-  const [culinaryEra, setCulinaryEra] = useState('traditional'); // 'traditional' | 'modern'
+  const [internalRegionIdx, setInternalRegionIdx] = useState(initialRegionIdx);
+  const regionIdx = externalRegionIdx ?? internalRegionIdx;
+  const setRegionIdx = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(regionIdx) : valOrFn;
+    setInternalRegionIdx(next);
+    if (onRegionChange) onRegionChange(next);
+  };
+
+  const [internalCulinaryEra, setInternalCulinaryEra] = useState('traditional'); // 'traditional' | 'modern'
+  const culinaryEra = externalCulinaryEra ?? internalCulinaryEra;
+  const setCulinaryEra = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(culinaryEra) : valOrFn;
+    setInternalCulinaryEra(next);
+    if (onCulinaryEraChange) onCulinaryEraChange(next);
+  };
 
   // 3.2 Deficiency Clinic
-  const [selectedDefId, setSelectedDefId] = useState('vitC');
+  const [internalDefId, setInternalDefId] = useState('vitC');
+  const selectedDefId = externalDefId ?? internalDefId;
+  const setSelectedDefId = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(selectedDefId) : valOrFn;
+    setInternalDefId(next);
+    if (onDefChange) onDefChange(next);
+  };
 
   // 3.3 Virtual Nutrient Lab (Activities 3.5, 3.6, 3.7)
-  const [selectedFoodId, setSelectedFoodId] = useState(initialFoodId);
-  const [appliedTests, setAppliedTests] = useState({ starch: false, fat: false, protein: false });
+  const [internalFoodId, setInternalFoodId] = useState(initialFoodId);
+  const selectedFoodId = externalFoodId ?? internalFoodId;
+  const setSelectedFoodId = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(selectedFoodId) : valOrFn;
+    setInternalFoodId(next);
+    if (onFoodChange) onFoodChange(next);
+  };
+
+  const [internalAppliedTests, setInternalAppliedTests] = useState({ starch: false, fat: false, protein: false });
+  const appliedTests = externalAppliedTests ?? internalAppliedTests;
+  const setAppliedTests = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(appliedTests) : valOrFn;
+    setInternalAppliedTests(next);
+    if (onAppliedTestsChange) onAppliedTestsChange(next);
+  };
+
   const [recordedRows, setRecordedRows] = useState(['potato']);
 
   // 3.4 Balanced Thali & Junk Food Comparison (Activities 3.8 & 3.9)
-  const [thaliSelected, setThaliSelected] = useState(['rice_roti', 'dal_soya']);
+  const [internalThaliSelected, setInternalThaliSelected] = useState(['rice_roti', 'dal_soya']);
+  const thaliSelected = externalThaliSelected ?? internalThaliSelected;
+  const setThaliSelected = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(thaliSelected) : valOrFn;
+    setInternalThaliSelected(next);
+    if (onThaliChange) onThaliChange(next);
+  };
 
   // 3.6 Food Miles
-  const [foodSourceMode, setFoodSourceMode] = useState('local'); // 'local' | 'distant'
-  const [activeJourneyStep, setActiveJourneyStep] = useState(6);
+  const [internalFoodSourceMode, setInternalFoodSourceMode] = useState('local'); // 'local' | 'distant'
+  const foodSourceMode = externalFoodSourceMode ?? internalFoodSourceMode;
+  const setFoodSourceMode = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(foodSourceMode) : valOrFn;
+    setInternalFoodSourceMode(next);
+    if (onFoodSourceModeChange) onFoodSourceModeChange(next);
+  };
+
+  const [internalActiveJourneyStep, setInternalActiveJourneyStep] = useState(6);
+  const activeJourneyStep = externalActiveJourneyStep ?? internalActiveJourneyStep;
+  const setActiveJourneyStep = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(activeJourneyStep) : valOrFn;
+    setInternalActiveJourneyStep(next);
+    if (onActiveJourneyStepChange) onActiveJourneyStepChange(next);
+  };
 
   const currentFood = TEST_FOODS.find((f) => f.id === selectedFoodId) || TEST_FOODS[0];
   const currentRegion = REGIONAL_FOODS[regionIdx] || REGIONAL_FOODS[0];

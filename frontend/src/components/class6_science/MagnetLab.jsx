@@ -32,39 +32,190 @@ const BARRIERS = {
 
 export default function MagnetLab({
   initialSection = '4.1',
+  activeSection,
+  onSectionChange,
+  // 4.1 Optional voice-control props
+  activeObjId: externalObjId,
+  onObjChange,
+  // 4.2 Optional voice-control props
+  tappedFilings: externalTappedFilings,
+  onTappedFilingsChange,
+  brokenPieces: externalBrokenPieces,
+  onBrokenPiecesChange,
+  // 4.3 Optional voice-control props
+  suspendedType: externalSuspendedType,
+  onSuspendedTypeChange,
+  spinAngle: externalSpinAngle,
+  onSpinAngleChange,
+  strokeCount: externalStrokeCount,
+  onStrokeCountChange,
+  // 4.4 Optional voice-control props
   initialDistance = 110,
+  distance: externalDistance,
+  onDistanceChange,
   initialRightPole = 'S',
+  rightPole: externalRightPole,
+  onRightPoleChange,
   initialTargetType = 'magnet',
+  targetType: externalTargetType,
+  onTargetTypeChange,
+  targetFlipped: externalTargetFlipped,
+  onTargetFlippedChange,
+  compassPole: externalCompassPole,
+  onCompassPoleChange,
   initialBarrier = 'none',
-}) {
-  const [section, setSection] = useState(initialSection);
+  barrier: externalBarrier,
+  onBarrierChange,
+  // 4.5 Optional voice-control props
+  carFacingSamePole: externalCarFacingSamePole,
+  onCarFacingSamePoleChange,
+  storageWood: externalStorageWood,
+  onStorageWoodChange,
+  storageKeepers: externalStorageKeepers,
+  onStorageKeepersChange,
+  storageUnlikeAligned: externalStorageUnlikeAligned,
+  onStorageUnlikeAlignedChange,
+} = {}) {
+  const [internalSection, setInternalSection] = useState(initialSection);
+  const section = activeSection ?? internalSection;
+  const setSection = (next) => {
+    setInternalSection(next);
+    if (onSectionChange) onSectionChange(next);
+  };
 
   // 4.1 Magnetic & Non-magnetic Materials
   const [testedIds, setTestedIds] = useState(['nail', 'pencil']);
-  const [activeObjId, setActiveObjId] = useState('nail');
+  const [internalObjId, setInternalObjId] = useState('nail');
+  const activeObjId = externalObjId ?? internalObjId;
+  const setActiveObjId = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(activeObjId) : valOrFn;
+    setInternalObjId(next);
+    if (onObjChange) onObjChange(next);
+  };
 
   // 4.2 Poles & Breaking a Magnet
-  const [tappedFilings, setTappedFilings] = useState(false);
-  const [brokenPieces, setBrokenPieces] = useState(1); // 1, 2, or 4
+  const [internalTappedFilings, setInternalTappedFilings] = useState(false);
+  const tappedFilings = externalTappedFilings ?? internalTappedFilings;
+  const setTappedFilings = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(tappedFilings) : valOrFn;
+    setInternalTappedFilings(next);
+    if (onTappedFilingsChange) onTappedFilingsChange(next);
+  };
+
+  const [internalBrokenPieces, setInternalBrokenPieces] = useState(1); // 1, 2, or 4
+  const brokenPieces = externalBrokenPieces ?? internalBrokenPieces;
+  const setBrokenPieces = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(brokenPieces) : valOrFn;
+    setInternalBrokenPieces(next);
+    if (onBrokenPiecesChange) onBrokenPiecesChange(next);
+  };
 
   // 4.3 Finding Directions & DIY Compass (Activities 4.3 & 4.4)
-  const [suspendedType, setSuspendedType] = useState('magnet'); // 'magnet' or 'iron'
-  const [spinAngle, setSpinAngle] = useState(0);
-  const [strokeCount, setStrokeCount] = useState(0); // 0 to 30 strokes
+  const [internalSuspendedType, setInternalSuspendedType] = useState('magnet'); // 'magnet' or 'iron'
+  const suspendedType = externalSuspendedType ?? internalSuspendedType;
+  const setSuspendedType = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(suspendedType) : valOrFn;
+    setInternalSuspendedType(next);
+    if (onSuspendedTypeChange) onSuspendedTypeChange(next);
+  };
+
+  const [internalSpinAngle, setInternalSpinAngle] = useState(0);
+  const spinAngle = externalSpinAngle ?? internalSpinAngle;
+  const setSpinAngle = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(spinAngle) : valOrFn;
+    setInternalSpinAngle(next);
+    if (onSpinAngleChange) onSpinAngleChange(next);
+  };
+
+  const [internalStrokeCount, setInternalStrokeCount] = useState(0); // 0 to 30 strokes
+  const strokeCount = externalStrokeCount ?? internalStrokeCount;
+  const setStrokeCount = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(strokeCount) : valOrFn;
+    setInternalStrokeCount(next);
+    if (onStrokeCountChange) onStrokeCountChange(next);
+  };
 
   // 4.4 Attraction, Repulsion & Compass Barriers (Activities 4.5, 4.6, 4.7)
-  const [distance, setDistance] = useState(initialDistance);
-  const [rightMagnetLeftPole, setRightMagnetLeftPole] = useState(initialRightPole);
-  const [targetType, setTargetType] = useState(initialTargetType);
-  const [targetFlipped, setTargetFlipped] = useState(false);
-  const [compassPole, setCompassPole] = useState('N');
-  const [barrier, setBarrier] = useState(initialBarrier);
+  const [internalDistance, setInternalDistance] = useState(initialDistance);
+  const distance = externalDistance ?? internalDistance;
+  const setDistance = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(distance) : valOrFn;
+    setInternalDistance(next);
+    if (onDistanceChange) onDistanceChange(next);
+  };
+
+  const [internalRightMagnetLeftPole, setInternalRightMagnetLeftPole] = useState(initialRightPole);
+  const rightMagnetLeftPole = externalRightPole ?? internalRightMagnetLeftPole;
+  const setRightMagnetLeftPole = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(rightMagnetLeftPole) : valOrFn;
+    setInternalRightMagnetLeftPole(next);
+    if (onRightPoleChange) onRightPoleChange(next);
+  };
+
+  const [internalTargetType, setInternalTargetType] = useState(initialTargetType);
+  const targetType = externalTargetType ?? internalTargetType;
+  const setTargetType = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(targetType) : valOrFn;
+    setInternalTargetType(next);
+    if (onTargetTypeChange) onTargetTypeChange(next);
+  };
+
+  const [internalTargetFlipped, setInternalTargetFlipped] = useState(false);
+  const targetFlipped = externalTargetFlipped ?? internalTargetFlipped;
+  const setTargetFlipped = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(targetFlipped) : valOrFn;
+    setInternalTargetFlipped(next);
+    if (onTargetFlippedChange) onTargetFlippedChange(next);
+  };
+
+  const [internalCompassPole, setInternalCompassPole] = useState('N');
+  const compassPole = externalCompassPole ?? internalCompassPole;
+  const setCompassPole = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(compassPole) : valOrFn;
+    setInternalCompassPole(next);
+    if (onCompassPoleChange) onCompassPoleChange(next);
+  };
+
+  const [internalBarrier, setInternalBarrier] = useState(initialBarrier);
+  const barrier = externalBarrier ?? internalBarrier;
+  const setBarrier = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(barrier) : valOrFn;
+    setInternalBarrier(next);
+    if (onBarrierChange) onBarrierChange(next);
+  };
 
   // 4.5 Fun with Magnets & Safe Storage
-  const [carFacingSamePole, setCarFacingSamePole] = useState(true);
-  const [storageWood, setStorageWood] = useState(false);
-  const [storageKeepers, setStorageKeepers] = useState(false);
-  const [storageUnlikeAligned, setStorageUnlikeAligned] = useState(true);
+  const [internalCarFacingSamePole, setInternalCarFacingSamePole] = useState(true);
+  const carFacingSamePole = externalCarFacingSamePole ?? internalCarFacingSamePole;
+  const setCarFacingSamePole = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(carFacingSamePole) : valOrFn;
+    setInternalCarFacingSamePole(next);
+    if (onCarFacingSamePoleChange) onCarFacingSamePoleChange(next);
+  };
+
+  const [internalStorageWood, setInternalStorageWood] = useState(false);
+  const storageWood = externalStorageWood ?? internalStorageWood;
+  const setStorageWood = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(storageWood) : valOrFn;
+    setInternalStorageWood(next);
+    if (onStorageWoodChange) onStorageWoodChange(next);
+  };
+
+  const [internalStorageKeepers, setInternalStorageKeepers] = useState(false);
+  const storageKeepers = externalStorageKeepers ?? internalStorageKeepers;
+  const setStorageKeepers = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(storageKeepers) : valOrFn;
+    setInternalStorageKeepers(next);
+    if (onStorageKeepersChange) onStorageKeepersChange(next);
+  };
+
+  const [internalStorageUnlikeAligned, setInternalStorageUnlikeAligned] = useState(true);
+  const storageUnlikeAligned = externalStorageUnlikeAligned ?? internalStorageUnlikeAligned;
+  const setStorageUnlikeAligned = (valOrFn) => {
+    const next = typeof valOrFn === 'function' ? valOrFn(storageUnlikeAligned) : valOrFn;
+    setInternalStorageUnlikeAligned(next);
+    if (onStorageUnlikeAlignedChange) onStorageUnlikeAlignedChange(next);
+  };
 
   function handleTestObject(id) {
     setActiveObjId(id);
@@ -186,7 +337,7 @@ export default function MagnetLab({
       {/* ==================== SECTION 4.1: MAGNETIC & NON-MAGNETIC MATERIALS ==================== */}
       {section === '4.1' && (
         <>
-        <div style={styles.controlBox}>
+          <div style={styles.controlBox}>
             <label style={styles.label}>Click an everyday object to test it near the magnet (Activity 4.1):</label>
             <div style={styles.btnGroup}>
               {TEST_OBJECTS.map((obj) => (
@@ -265,8 +416,6 @@ export default function MagnetLab({
             </svg>
           </div>
 
-          
-
           {/* Live Observation Table 4.1 */}
           <div style={styles.tableWrapper}>
             <table style={styles.table}>
@@ -300,7 +449,7 @@ export default function MagnetLab({
       {/* ==================== SECTION 4.2: POLES OF A MAGNET & SPLITTING ==================== */}
       {section === '4.2' && (
         <>
-        <div style={styles.btnGroup}>
+          <div style={styles.btnGroup}>
             <button
               type="button"
               onClick={() => setTappedFilings((prev) => !prev)}
@@ -376,8 +525,6 @@ export default function MagnetLab({
               })}
             </svg>
           </div>
-
-          
 
           <p style={styles.observationNote}>
             <Sparkles size={15} style={{ flexShrink: 0, color: '#059669' }} />
@@ -518,7 +665,7 @@ export default function MagnetLab({
       {/* ==================== SECTION 4.4: ATTRACTION, REPULSION & BARRIERS ==================== */}
       {section === '4.4' && (
         <>
-        <div style={styles.controlsGrid}>
+          <div style={styles.controlsGrid}>
             <div style={styles.controlBox}>
               <label style={styles.label}>Activity 4.5: Slide Magnet B & Test Mystery Bar</label>
               <input
@@ -558,102 +705,101 @@ export default function MagnetLab({
                 </button>
               </div>
             </div>
-          <div style={styles.stageWrapper}>
-            <svg viewBox="0 0 520 205" style={styles.svg}>
-              <rect x="0" y="0" width="520" height="205" fill="#f8fafc" rx="10" />
-              <line x1="30" y1="152" x2="490" y2="152" stroke="#cbd5e1" strokeWidth="2" />
 
-              {[95, 125, 155, 185, 215].map((px) => (
-                <circle
-                  key={px}
-                  cx={px + targetShiftX}
-                  cy="145"
-                  r="6"
-                  fill="#fde68a"
-                  stroke="#d97706"
-                  strokeWidth="1.5"
-                />
-              ))}
+            <div style={styles.stageWrapper}>
+              <svg viewBox="0 0 520 205" style={styles.svg}>
+                <rect x="0" y="0" width="520" height="205" fill="#f8fafc" rx="10" />
+                <line x1="30" y1="152" x2="490" y2="152" stroke="#cbd5e1" strokeWidth="2" />
 
-              <g transform={`translate(${80 + targetShiftX}, 105)`}>
-                {targetType === 'magnet' ? (
-                  <>
-                    <rect
-                      x="0"
-                      y="0"
-                      width="75"
-                      height="34"
-                      rx="3"
-                      fill={targetLeftEndPole === 'N' ? '#ef4444' : '#3b82f6'}
-                    />
-                    <rect
-                      x="75"
-                      y="0"
-                      width="75"
-                      height="34"
-                      rx="3"
-                      fill={targetRightEndPole === 'N' ? '#ef4444' : '#3b82f6'}
-                    />
-                    <text x="37" y="22" textAnchor="middle" fill="#fff" fontWeight="700" fontSize="14">
-                      {targetLeftEndPole}
-                    </text>
-                    <text x="112" y="22" textAnchor="middle" fill="#fff" fontWeight="700" fontSize="14">
-                      {targetRightEndPole}
-                    </text>
-                  </>
-                ) : (
-                  <>
-                    <rect x="0" y="0" width="150" height="34" rx="4" fill="#64748b" />
-                    <text x="75" y="21" textAnchor="middle" fill="#fff" fontWeight="600" fontSize="12">
-                      Mystery Iron Bar (?)
-                    </text>
-                  </>
+                {[95, 125, 155, 185, 215].map((px) => (
+                  <circle
+                    key={px}
+                    cx={px + targetShiftX}
+                    cy="145"
+                    r="6"
+                    fill="#fde68a"
+                    stroke="#d97706"
+                    strokeWidth="1.5"
+                  />
+                ))}
+
+                <g transform={`translate(${80 + targetShiftX}, 105)`}>
+                  {targetType === 'magnet' ? (
+                    <>
+                      <rect
+                        x="0"
+                        y="0"
+                        width="75"
+                        height="34"
+                        rx="3"
+                        fill={targetLeftEndPole === 'N' ? '#ef4444' : '#3b82f6'}
+                      />
+                      <rect
+                        x="75"
+                        y="0"
+                        width="75"
+                        height="34"
+                        rx="3"
+                        fill={targetRightEndPole === 'N' ? '#ef4444' : '#3b82f6'}
+                      />
+                      <text x="37" y="22" textAnchor="middle" fill="#fff" fontWeight="700" fontSize="14">
+                        {targetLeftEndPole}
+                      </text>
+                      <text x="112" y="22" textAnchor="middle" fill="#fff" fontWeight="700" fontSize="14">
+                        {targetRightEndPole}
+                      </text>
+                    </>
+                  ) : (
+                    <>
+                      <rect x="0" y="0" width="150" height="34" rx="4" fill="#64748b" />
+                      <text x="75" y="21" textAnchor="middle" fill="#fff" fontWeight="600" fontSize="12">
+                        Mystery Iron Bar (?)
+                      </text>
+                    </>
+                  )}
+                </g>
+
+                {interaction !== 'neutral' && (
+                  <text
+                    x="260"
+                    y="45"
+                    textAnchor="middle"
+                    fontSize="13"
+                    fontWeight="700"
+                    fill={interaction === 'repel' ? '#dc2626' : '#059669'}
+                  >
+                    {interaction === 'repel'
+                      ? '← REPULSION (Like Poles Repel!) →'
+                      : '→ ATTRACTION (Pulls Closer!) ←'}
+                  </text>
                 )}
-              </g>
 
-              {interaction !== 'neutral' && (
-                <text
-                  x="260"
-                  y="45"
-                  textAnchor="middle"
-                  fontSize="13"
-                  fontWeight="700"
-                  fill={interaction === 'repel' ? '#dc2626' : '#059669'}
-                >
-                  {interaction === 'repel'
-                    ? '← REPULSION (Like Poles Repel!) →'
-                    : '→ ATTRACTION (Pulls Closer!) ←'}
-                </text>
-              )}
-
-              <g transform={`translate(${230 + distance}, 105)`}>
-                <rect
-                  x="0"
-                  y="0"
-                  width="70"
-                  height="34"
-                  rx="3"
-                  fill={rightMagnetLeftPole === 'N' ? '#ef4444' : '#3b82f6'}
-                />
-                <rect
-                  x="70"
-                  y="0"
-                  width="70"
-                  height="34"
-                  rx="3"
-                  fill={rightMagnetLeftPole === 'N' ? '#3b82f6' : '#ef4444'}
-                />
-                <text x="35" y="22" textAnchor="middle" fill="#fff" fontWeight="700" fontSize="14">
-                  {rightMagnetLeftPole}
-                </text>
-                <text x="105" y="22" textAnchor="middle" fill="#fff" fontWeight="700" fontSize="14">
-                  {rightMagnetLeftPole === 'N' ? 'S' : 'N'}
-                </text>
-              </g>
-            </svg>
-          </div>
-
-          
+                <g transform={`translate(${230 + distance}, 105)`}>
+                  <rect
+                    x="0"
+                    y="0"
+                    width="70"
+                    height="34"
+                    rx="3"
+                    fill={rightMagnetLeftPole === 'N' ? '#ef4444' : '#3b82f6'}
+                  />
+                  <rect
+                    x="70"
+                    y="0"
+                    width="70"
+                    height="34"
+                    rx="3"
+                    fill={rightMagnetLeftPole === 'N' ? '#3b82f6' : '#ef4444'}
+                  />
+                  <text x="35" y="22" textAnchor="middle" fill="#fff" fontWeight="700" fontSize="14">
+                    {rightMagnetLeftPole}
+                  </text>
+                  <text x="105" y="22" textAnchor="middle" fill="#fff" fontWeight="700" fontSize="14">
+                    {rightMagnetLeftPole === 'N' ? 'S' : 'N'}
+                  </text>
+                </g>
+              </svg>
+            </div>
 
             {/* Activity 4.6 & 4.7 Compact Compass + Barrier Tester */}
             <div style={styles.controlBox}>
