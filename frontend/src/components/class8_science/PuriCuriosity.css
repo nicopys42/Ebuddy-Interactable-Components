@@ -1,0 +1,26 @@
+.puri-curiosity { color: #193731; }
+.puri-kicker { margin: 0; color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.puri-curiosity h2 { margin: 5px 0 7px; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
+.puri-curiosity > p:not(.puri-kicker) { color: #536b65; line-height: 1.5; }
+.puri-scene { display: block; width: 100%; height: auto; margin: 14px 0; background: #f7faf7; border: 1px solid #e3eae4; border-radius: 10px; }
+.puri-pan { fill: #536b65; stroke: #40564d; stroke-width: 4; }
+.puri-oil { fill: #efc264; }
+.puri-pan-rim { fill: none; stroke: #40564d; stroke-width: 5; stroke-linecap: round; }
+.puri-inside { fill: #fff4d6; transition: d 1.6s ease-in-out; }
+.puri-top { fill: none; stroke: #d09049; stroke-width: 5; stroke-linecap: round; transition: d 1.6s ease-in-out; }
+.puri-bottom { fill: none; stroke: #bd7a37; stroke-width: 15; stroke-linecap: round; }
+.puri-flames path { fill: #4995e6; stroke: #2770c2; stroke-width: 2; transform-box: fill-box; transform-origin: center bottom; animation: puri-flame-flicker .8s ease-in-out infinite alternate; }
+@keyframes puri-flame-flicker { from { transform: scaleY(.8); opacity: .8; } to { transform: scaleY(1.1); opacity: 1; } }
+.puri-oil-label { fill: #694519; font: 700 19px sans-serif; }
+.puri-label { fill: #405b50; font: 600 15px sans-serif; }
+.puri-why { fill: #b65340; font: 700 15px sans-serif; }
+.puri-leader { fill: none; stroke: #819a8c; stroke-width: 2; stroke-dasharray: 4 4; }
+.puri-push { fill: none; stroke: #c85d46; stroke-width: 3; stroke-dasharray: 4 4; }
+.puri-mystery { fill: #b65340; font: 700 21px sans-serif; }
+.puri-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.puri-controls button { padding: 10px 15px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.puri-controls button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.puri-controls p { margin: 0; color: #36534a; font-weight: 600; }
+.puri-question { margin: 12px 0 0; font-size: .95rem; }
+.puri-curiosity .puri-note { margin: 12px 0 0; font-size: .77rem; color: #73857b; }
+@media (prefers-reduced-motion: reduce) { .puri-inside, .puri-top { transition: none; } .puri-flames path { animation: none; } }

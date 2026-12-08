@@ -1,0 +1,20 @@
+.more-curiosity { color: #193731; }.more-curiosity-kicker { margin: 0; color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.more-curiosity h2 { margin: 5px 0 7px; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }.more-curiosity > p:not(.more-curiosity-kicker) { color: #536b65; line-height: 1.5; }
+.more-curiosity-scene { display: block; width: 100%; height: auto; margin: 14px 0; background: #f7faf7; border: 1px solid #e3eae4; border-radius: 10px; }
+.more-scene-label { fill: #49685a; font: 600 16px sans-serif; }.more-curiosity button { padding: 10px 15px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }.more-curiosity button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.more-curiosity .more-curiosity-question { color: #274e3e; font-weight: 700; }.more-curiosity .more-curiosity-note { color: #73857b; font-size: .77rem; }
+.more-curiosity .water-drop-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: inherit; }
+.water-drop-button .water-drop-scene { margin: 14px 0; }
+.water-drop-original, .water-drop-zoom { transition: opacity .65s ease, transform .8s ease; transform-box: fill-box; transform-origin: center; }
+.water-drop-original { opacity: 1; transform: scale(1); }.water-drop-zoom { opacity: 0; transform: scale(.7); }
+.is-zoomed .water-drop-original { opacity: 0; transform: scale(1.25); }.is-zoomed .water-drop-zoom { opacity: 1; transform: scale(1); }
+.water-drop-hint { fill: #357b82; font: 700 15px sans-serif; }
+.sugar-draggable-spoon { cursor: grab; touch-action: none; }.sugar-draggable-spoon:active { cursor: grabbing; }
+.sugar-drag-guide { fill: none; stroke: #c78646; stroke-width: 3; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }.sugar-drag-label { fill: #765a37; font: 700 15px sans-serif; }.more-curiosity .sugar-instruction { margin: 0 0 10px; color: #36594a; font-weight: 600; }
+.sugar-actions { display: flex; flex-wrap: wrap; gap: 8px; }.more-curiosity .sugar-reset { background: #fff; color: #256d57; }
+.sugar-stir-guide { fill: none; stroke: #518e99; stroke-width: 2; stroke-dasharray: 4 4; stroke-linecap: round; opacity: .65; }
+.more-curiosity .sugar-keyboard-stir { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.more-curiosity .sugar-keyboard-stir:focus-visible { position: static; width: auto; height: auto; padding: 10px 15px; clip-path: none; }
+.more-microbes { animation: more-microbes-drift 3s ease-in-out infinite alternate; }.more-sugar-particles { animation: more-sugar-appear 1s .5s ease-out both; }.more-sugar-pile { animation: more-sugar-dissolve 1.5s ease-in forwards; }
+@keyframes more-microbes-drift { from { transform: translate(0, 0); } to { transform: translate(7px, -5px); } } @keyframes more-sugar-appear { from { opacity: 0; } to { opacity: 1; } } @keyframes more-sugar-dissolve { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .more-microbes, .more-sugar-particles { animation: none; } .more-sugar-pile { display: none; } .water-drop-original, .water-drop-zoom { transition: none; } }

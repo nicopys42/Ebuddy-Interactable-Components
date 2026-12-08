@@ -1,0 +1,8 @@
+.wire-heater { color: #193731; }.wire-heater-kicker { margin: 0; color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.wire-heater h2 { margin: 5px 0 7px; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }.wire-heater > p:not(.wire-heater-kicker) { color: #536b65; line-height: 1.5; }
+.wire-heater-scene { display: block; width: 100%; height: auto; margin: 14px 0; background: #f7faf7; border: 1px solid #e3eae4; border-radius: 10px; }
+.wire-heater-label { fill: #36594b; font: 700 17px sans-serif; }.wire-heater-caption { fill: #536b65; font: 15px sans-serif; }.wire-heater-minus { fill: #2c7297; font: 700 16px sans-serif; }
+.wire-heater-electron { animation: wire-flow 6s linear infinite; }.wire-heater-element { fill: none; stroke: #d55b31; stroke-width: 7; stroke-linecap: round; }.wire-heater-glow { fill: none; stroke: #ffad48; stroke-width: 18; stroke-linecap: round; opacity: .5; filter: blur(5px); }
+.wire-heater-wave { fill: none; stroke: #d77b44; stroke-width: 3; stroke-linecap: round; }.wire-heater .wire-heater-question { color: #274e3e; font-weight: 700; }.wire-heater .wire-heater-note { color: #73857b; font-size: .77rem; }
+@keyframes wire-flow { from { transform: translateX(0); } to { transform: translateX(225px); } }
+@media (prefers-reduced-motion: reduce) { .wire-heater-electron { animation: none; } }

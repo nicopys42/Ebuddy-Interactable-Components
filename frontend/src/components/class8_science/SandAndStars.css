@@ -1,0 +1,14 @@
+.sand-stars { color: #193731; }
+.sand-stars-kicker { margin: 0; color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.sand-stars h2 { margin: 5px 0 7px; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
+.sand-stars > p:not(.sand-stars-kicker) { color: #536b65; line-height: 1.5; }
+.sand-stars-scene { display: block; width: 100%; height: auto; margin: 14px 0; border-radius: 10px; overflow: hidden; }
+.sand-stars-star { fill: #fff2c2; animation: stars-twinkle 3s ease-in-out infinite alternate; }
+.count-star, .count-sand { font: 700 14px sans-serif; paint-order: stroke; stroke-width: 3px; }
+.count-star { fill: white; stroke: #1d2946; }.count-sand { fill: #49321c; stroke: #fae8c1; }
+.sand-stars-light, .sand-stars-dark { font: 600 16px sans-serif; }
+.sand-stars-light { fill: #fff9e8; }.sand-stars-dark { fill: #553a20; }
+@keyframes stars-twinkle { from { opacity: .25; } to { opacity: 1; } }
+.sand-stars .sand-stars-question { color: #274e3e; font-weight: 700; }
+.sand-stars .sand-stars-note { font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .sand-stars-star { animation: none; } }

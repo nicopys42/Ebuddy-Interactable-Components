@@ -1,0 +1,8 @@
+.ball-curiosity { color: #193731; }.ball-curiosity-kicker { margin: 0; color: #527c6d; font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
+.ball-curiosity h2 { margin: 5px 0 7px; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }.ball-curiosity > p:not(.ball-curiosity-kicker) { color: #536b65; line-height: 1.5; }
+.ball-curiosity-scene { display: block; width: 100%; height: auto; margin: 14px 0; background: #f7faf7; border: 1px solid #e3eae4; border-radius: 10px; }
+.ball-curiosity-ball { animation: ball-toss 6s forwards; }.ball-curiosity-prompt text { fill: #365b4b; font: 700 16px sans-serif; }
+@keyframes ball-toss { 0% { transform: translate(0, 0); animation-timing-function: ease-out; } 28% { transform: translate(0, -95px); } 68% { transform: translate(0, -95px); animation-timing-function: ease-in; } 100% { transform: translate(0, 122px); } }
+.ball-curiosity button { padding: 10px 15px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }.ball-curiosity button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
+.ball-curiosity .ball-curiosity-note { color: #365b4b; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .ball-curiosity-ball { animation: none; transform: translate(0, -95px); } }

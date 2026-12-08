@@ -4,10 +4,10 @@ import './DryCellPreview.css';
 // A simplified cross-section of one kind of dry cell, the zinc-carbon cell.
 const PARTS = [
   { id: 'rod', name: 'Carbon rod', y: 136 },
-  { id: 'cup', name: 'Zinc container', y: 205 },
-  { id: 'cap', name: 'Metal cap (+)', y: 274 },
-  { id: 'paste', name: 'Electrolyte paste', y: 343 },
-  { id: 'mix', name: 'Manganese dioxide mix', y: 412 },
+  { id: 'mix', name: 'Manganese dioxide mix', y: 205 },
+  { id: 'paste', name: 'Electrolyte paste', y: 274 },
+  { id: 'cup', name: 'Zinc container', y: 343 },
+  { id: 'cap', name: 'Metal cap (+)', y: 412 },
 ];
 
 function svgPoint(event) {
@@ -103,13 +103,14 @@ export default function DryCellPreview() {
         {has('cup') && <g><path d="M535 372 H548" className="dry-cell-leader" /><text x="554" y="368" className="dry-cell-label"><tspan x="554">Zinc container</tspan><tspan x="554" dy="16">(−)</tspan></text></g>}
 
         {circuit && <g>
-          <path d="M480 130 V94 H373 V133 M373 169 V430 H548 V94 H580 M612 94 H690 V390 H535" className="dry-cell-wire" />
-          <circle cx="373" cy="151" r="18" className={`dry-cell-bulb ${closed ? 'is-on' : ''}`} />
-          <path d="M367 148 L373 154 L379 148" className="dry-cell-filament" />
-          <circle cx="580" cy="94" r="4" className="dry-cell-contact" />
-          <circle cx="612" cy="94" r="4" className="dry-cell-contact" />
-          <line x1="580" y1="94" x2={closed ? '612' : '606'} y2={closed ? '94' : '78'} className="dry-cell-wire" />
-          <text x="596" y="125" textAnchor="middle" className="dry-cell-label">Switch</text>
+          <path d="M480 130 V100 H365 Q340 100 340 125 V142 M340 178 V250 M340 282 V365 Q340 390 365 390 H425" className="dry-cell-wire" />
+          <path d="M340 142 C330 142 324 149 324 157 C324 164 329 168 333 171 L347 171 C351 168 356 164 356 157 C356 149 350 142 340 142 Z" className={`dry-cell-bulb ${closed ? 'is-on' : ''}`} />
+          <path d="M333 171 H347 V178 H333 Z M333 175 H347" className="dry-cell-bulb-base" />
+          <path d="M334 162 L336 155 L340 160 L344 155 L346 162" className="dry-cell-filament" />
+          <circle cx="340" cy="250" r="4" className="dry-cell-contact" />
+          <circle cx="340" cy="282" r="4" className="dry-cell-contact" />
+          <line x1="340" y1="250" x2={closed ? '340' : '355'} y2={closed ? '282' : '278'} className="dry-cell-wire" />
+          <text x="353" y="270" className="dry-cell-label">Switch</text>
           {closed && <g className="dry-cell-reaction" aria-hidden="true"><circle cx="445" cy="252" r="4" /><circle cx="514" cy="322" r="4" /><circle cx="445" cy="349" r="3" /></g>}
         </g>}
 

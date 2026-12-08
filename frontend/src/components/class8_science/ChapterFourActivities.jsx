@@ -9,50 +9,68 @@ import VoltaicCellPreview from './VoltaicCellPreview.jsx';
 import LemonBatteryPreview from './LemonBatteryPreview.jsx';
 import DryCellPreview from './DryCellPreview.jsx';
 import BatteryComparisonPreview from './BatteryComparisonPreview.jsx';
+import PuriCuriosity from './PuriCuriosity.jsx';
+import SandAndStars from './SandAndStars.jsx';
+import WireAndHeater from './WireAndHeater.jsx';
+import BallCuriosity from './BallCuriosity.jsx';
+import { WaterDropCuriosity, SpoonCuriosity, SugarCuriosity } from './MoreCuriosities.jsx';
 import './ChapterFourActivities.css';
 
 export default function ChapterFourActivities() {
   const [activity, setActivity] = useState('4.1');
+  const [chapter, setChapter] = useState('4');
+  const [curiosity, setCuriosity] = useState('puri');
+  const curiosityComponents = { puri: PuriCuriosity, sand: SandAndStars, heater: WireAndHeater, ball: BallCuriosity, water: WaterDropCuriosity, spoon: SpoonCuriosity, sugar: SugarCuriosity };
+  const CuriosityComponent = curiosityComponents[curiosity] || PuriCuriosity;
+  const sectionFor = { '4.1': '4.1', '4.2': '4.1.1', '4.3': '4.1.1', '4.2.2': '4.1.2', '4.5': '4.2', appliance: '4.2', voltaic: '4.3.1', lemon: '4.3.1', drycell: '4.3.2', battery: '4.3.3' };
+  const defaultActivity = { '4.1': '4.1', '4.1.1': '4.2', '4.1.2': '4.2.2', '4.2': '4.5', '4.3.1': 'voltaic', '4.3.2': 'drycell', '4.3.3': 'battery' };
+  const section = sectionFor[activity];
+  const chapters = [
+    'Exploring the Investigative World of Science', 'The Invisible Living World: Beyond Our Naked Eye',
+    'Health: The Ultimate Treasure', 'Electricity: Magnetic and Heating Effects', 'Exploring Forces',
+    'Pressure, Winds, Storms, and Cyclones', 'Particulate Nature of Matter',
+    'Nature of Matter: Elements, Compounds, and Mixtures', 'The Amazing World of Solutes, Solvents, and Solutions',
+    'Light: Mirrors and Lenses', 'Keeping Time with the Skies', 'How Nature Works in Harmony',
+    'Our Home: Earth, a Unique Life Sustaining Planet',
+  ];
 
   return (
     <div className="chapter-four-activities">
-      <nav className="chapter-four-selector" aria-label="Chapter 4 activities">
-        <button type="button" aria-pressed={activity === '4.1'} onClick={() => setActivity('4.1')}>
-          4.1 Compass and current
-        </button>
-        <button type="button" aria-pressed={activity.startsWith('4.2')} onClick={() => setActivity('4.2')}>
-          4.2 Electromagnet
-        </button>
-        <button type="button" aria-pressed={activity === '4.3'} onClick={() => setActivity('4.3')}>
-          4.3–4.4 Coil and compass
-        </button>
-        <button type="button" aria-pressed={activity === '4.5' || activity === 'appliance'} onClick={() => setActivity('4.5')}>
-          4.5 Heating effect
-        </button>
-        <button type="button" aria-pressed={['voltaic', 'lemon', 'drycell', 'battery'].includes(activity)} onClick={() => setActivity('voltaic')}>
-          Electric cells
-        </button>
-      </nav>
-      {activity.startsWith('4.2') && (
-        <nav className="chapter-four-selector chapter-four-subselector" aria-label="Electromagnet examples">
-          <button type="button" aria-pressed={activity === '4.2'} onClick={() => setActivity('4.2')}>4.2 Experiment</button>
-          <button type="button" aria-pressed={activity === '4.2.2'} onClick={() => setActivity('4.2.2')}>4.2.2 Lifting crane</button>
-        </nav>
-      )}
-      {(activity === '4.5' || activity === 'appliance') && (
-        <nav className="chapter-four-selector chapter-four-subselector" aria-label="Heating examples">
-          <button type="button" aria-pressed={activity === '4.5'} onClick={() => setActivity('4.5')}>4.5 Wire</button>
-          <button type="button" aria-pressed={activity === 'appliance'} onClick={() => setActivity('appliance')}>Inside a kettle</button>
-        </nav>
-      )}
-      {['voltaic', 'lemon', 'drycell', 'battery'].includes(activity) && (
-        <nav className="chapter-four-selector chapter-four-subselector" aria-label="Electric cell examples">
-          <button type="button" aria-pressed={activity === 'voltaic'} onClick={() => setActivity('voltaic')}>Inside a Voltaic cell</button>
-          <button type="button" aria-pressed={activity === 'lemon'} onClick={() => setActivity('lemon')}>4.6 Lemon battery</button>
-          <button type="button" aria-pressed={activity === 'drycell'} onClick={() => setActivity('drycell')}>Inside a dry cell</button>
-          <button type="button" aria-pressed={activity === 'battery'} onClick={() => setActivity('battery')}>Compare cells</button>
-        </nav>
-      )}
+      <div className="chapter-four-selector">
+        <label>Chapter
+          <select value={chapter} onChange={(event) => setChapter(event.target.value)}>
+            {chapters.map((title, index) => <option key={title} value={String(index + 1)}>{String(index + 1).padStart(2, '0')} - {title}</option>)}
+          </select>
+        </label>
+        <label>Topic
+          <select value={chapter === '4' ? section : chapter === '1' ? (curiosityComponents[curiosity] ? curiosity : 'puri') : ''} onChange={(event) => { if (chapter === '4') setActivity(defaultActivity[event.target.value]); else if (chapter === '1') setCuriosity(event.target.value); }} disabled={chapter !== '4' && chapter !== '1'}>
+            {chapter !== '4' && chapter !== '1' && <option value="">No activities available yet</option>}
+            {chapter === '1' && <><option value="puri">A question to explore - Why is one side of a puri thinner?</option><option value="sand">A question to explore - Sand or stars?</option><option value="heater">A question to explore - Electricity and heat</option><option value="ball">A question to explore - A ball in the air</option><option value="water">A question to explore - A drop of water</option><option value="spoon">A question to explore - Reflections in a spoon</option><option value="sugar">A question to explore - Where did the sugar go?</option></>}
+            {chapter === '4' && <>
+              <option value="4.1">4.1 - Does an Electric Current Have a Magnetic Effect?</option>
+              <option value="4.1.1">4.1.1 - Electromagnets</option>
+              <option value="4.1.2">4.1.2 - Lifting Electromagnets</option>
+              <option value="4.2">4.2 - Does a Current Carrying Wire Get Hot?</option>
+              <option value="4.3.1">4.3.1 - Voltaic Cell</option>
+              <option value="4.3.2">4.3.2 - Dry Cells</option>
+              <option value="4.3.3">4.3.3 - Rechargeable Batteries</option>
+            </>}
+          </select>
+        </label>
+      </div>
+      {chapter === '1' ? <CuriosityComponent /> : chapter !== '4' ? <p className="chapter-four-empty">Activities for this chapter are not available yet.</p> : <>
+      {section === '4.1.1' && <nav className="chapter-four-examples" aria-label="Electromagnet activities">
+        <button type="button" aria-pressed={activity === '4.2'} onClick={() => setActivity('4.2')}>Activity 4.2 - Make an electromagnet</button>
+        <button type="button" aria-pressed={activity === '4.3'} onClick={() => setActivity('4.3')}>Activities 4.3 and 4.4 - Coil and compass</button>
+      </nav>}
+      {section === '4.2' && <nav className="chapter-four-examples" aria-label="Heating effect examples">
+        <button type="button" aria-pressed={activity === '4.5'} onClick={() => setActivity('4.5')}>Activity 4.5 - Nichrome wire</button>
+        <button type="button" aria-pressed={activity === 'appliance'} onClick={() => setActivity('appliance')}>Inside a kettle</button>
+      </nav>}
+      {section === '4.3.1' && <nav className="chapter-four-examples" aria-label="Voltaic cell activities">
+        <button type="button" aria-pressed={activity === 'voltaic'} onClick={() => setActivity('voltaic')}>Build a Voltaic cell</button>
+        <button type="button" aria-pressed={activity === 'lemon'} onClick={() => setActivity('lemon')}>Activity 4.6 - Lemon battery</button>
+      </nav>}
       {activity === '4.1' && <MagneticEffectExperiment />}
       {activity === '4.2' && <ElectromagnetExperiment />}
       {activity === '4.2.2' && <LiftingMagnetPreview />}
@@ -63,6 +81,7 @@ export default function ChapterFourActivities() {
       {activity === 'lemon' && <LemonBatteryPreview />}
       {activity === 'drycell' && <DryCellPreview />}
       {activity === 'battery' && <BatteryComparisonPreview />}
+      </>}
     </div>
   );
 }

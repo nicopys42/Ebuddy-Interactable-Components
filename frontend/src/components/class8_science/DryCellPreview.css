@@ -30,6 +30,7 @@
 .dry-cell-contact { fill: #526c61; }
 .dry-cell-bulb { fill: #fffef9; stroke: #a2b3a6; stroke-width: 2; }
 .dry-cell-bulb.is-on { fill: #ffe791; filter: drop-shadow(0 0 9px #f6cd55); }
+.dry-cell-bulb-base { fill: #c5d1ca; stroke: #72887c; stroke-width: 2; }
 .dry-cell-filament { fill: none; stroke: #9c844a; stroke-width: 2; }
 .dry-cell-reaction { fill: #fff5c8; animation: dry-cell-pulse 1.4s ease-in-out infinite alternate; }
 @keyframes dry-cell-pulse { from { opacity: .3; } to { opacity: 1; } }

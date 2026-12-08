@@ -7,6 +7,7 @@
 .lb-tray-title { fill: #668579; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
 .lb-label, .lb-small { fill: #526b60; font-size: 14px; font-family: inherit; }
 .lb-small { font-size: 17px; font-weight: 700; }
+.lb-success { fill: #285b45; font: 600 14px sans-serif; }
 .lb-table { fill: none; stroke: #a9bbb0; stroke-width: 3; stroke-linecap: round; }
 .lb-lemon { fill: url(#lb-lemon-fill); stroke: #caa63b; stroke-width: 2; }
 .lb-copper { fill: none; stroke: #bd7041; stroke-width: 7; stroke-linecap: round; }
