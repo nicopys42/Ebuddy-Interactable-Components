@@ -12,6 +12,8 @@ import {
 import MagnetLab from './class6_science/MagnetLab.jsx';
 import NutrientLab from './class6_science/NutrientLab.jsx';
 import MeasurementLab from './class6_science/MeasurementLab';
+import MaterialsLab from './class6_science/MaterialsLab';
+import TemperatureLab from './class6_science/TemperatureLab';
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
   'How does photosynthesis work?',
@@ -147,6 +149,8 @@ export default function StudyWorkspace({
                 { id: 'ch3', label: 'Ch 3: Mindful Eating' },
                 { id: 'ch4', label: 'Ch 4: Exploring Magnets' },
                 { id: 'ch5', label: 'Ch 5: Length & Motion' },
+                { id: 'ch6', label: 'Ch 6: Materials' },
+                { id: 'ch7', label: 'Ch 7: Temperature' },
               ].map((ch) => (
                 <button
                   key={ch.id}
@@ -181,6 +185,8 @@ export default function StudyWorkspace({
               {selectedClass6Chapter === 'ch3' && <NutrientLab />}
               {selectedClass6Chapter === 'ch4' && <MagnetLab />}
               {selectedClass6Chapter === 'ch5' && <MeasurementLab />}
+              {selectedClass6Chapter === 'ch6' && <MaterialsLab />}
+              {selectedClass6Chapter === 'ch7' && <TemperatureLab />}
               <div style={{ height: '220px', flexShrink: 0 }} aria-hidden="true" />
             </div>
           </div>
