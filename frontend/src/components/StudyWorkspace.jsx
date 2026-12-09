@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import ReflectionGame from './class10_science/physics/ReflectionGame.jsx';
 import GeometricOpticsSimulation from './class10_science/physics/GeometricOpticsSimulation.jsx';
+import RefractionExplorer from './class10_science/physics/RefractionExplorer.jsx';
 import { startVoiceRecognition } from '../services/speechService.js';
 
 const TRY_ASKING_PROMPTS = [
@@ -25,6 +26,18 @@ const GEOMETRIC_OPTICS_TOPICS = new Set([
   'spherical-mirror-ray-diagrams',
   'mirror-sign-convention',
   'mirror-formula-and-magnification',
+  'refraction-of-light',
+  'refraction-through-glass-slab',
+  'refractive-index',
+  'refraction-by-spherical-lenses',
+  'image-formation-by-lenses',
+  'lens-ray-diagrams',
+  'lens-sign-convention',
+  'lens-formula-and-magnification',
+  'power-of-a-lens',
+]);
+
+const REFRACTION_TOPICS = new Set([
   'refraction-of-light',
   'refraction-through-glass-slab',
   'refractive-index',
@@ -239,9 +252,12 @@ export default function StudyWorkspace({
             {canvasOpen && activeTopic?.topicId === 'reflection-of-light' ? (
               <ReflectionGame />
             ) : null}
-            {canvasOpen && GEOMETRIC_OPTICS_TOPICS.has(activeTopic?.topicId) ? (
+            {canvasOpen && REFRACTION_TOPICS.has(activeTopic?.topicId) ? (
+              <RefractionExplorer />
+            ) : null}
+            {canvasOpen && GEOMETRIC_OPTICS_TOPICS.has(activeTopic?.topicId) && !REFRACTION_TOPICS.has(activeTopic?.topicId) ? (
               <GeometricOpticsSimulation />
-            ) : canvasOpen && activeTopic?.topicId !== 'reflection-of-light' ? (
+            ) : canvasOpen && !GEOMETRIC_OPTICS_TOPICS.has(activeTopic?.topicId) && activeTopic?.topicId !== 'reflection-of-light' ? (
               <div className="visual-pending">
                 <span>VISUAL</span>
                 <p>
