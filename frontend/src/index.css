@@ -1,3 +1,4 @@
+@import "tailwindcss";
 :root {
   --bg-app: #f8f9fb;
   --bg-surface: #ffffff;
