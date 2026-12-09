@@ -16,6 +16,7 @@ import CellStructure22 from './class9_science/Chapter2/2.2 Cell';
 import CellInterior23 from './class9_science/Chapter2/2.3 Cell';
 import CellDivision24 from './class9_science/Chapter2/2.4 Cell';
 import CellTheory25 from './class9_science/Chapter2/2.5 Cell';
+import Tissue from './class9_science/Chapter 3/3.1 Tissue';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -49,6 +50,14 @@ const CURRICULUM = {
         { id: '2.5', label: '2.5 . Cell Theory', component: CellTheory25},
       ],
     },
+     {
+      id: '3',
+      label: '03 · Tissues in action',
+      topics: [
+        { id: '3.1', label: '3.1 · Animal and Plant Tissues', component: Tissue },
+      ],
+    },
+
     
 
   ],

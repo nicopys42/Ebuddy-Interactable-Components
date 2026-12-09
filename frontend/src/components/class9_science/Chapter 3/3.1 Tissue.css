@@ -1,0 +1,267 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+
+/* 3.1 Why are Plant and Animal Tissues Different? · Slide 1 · same tokens as 2.2 to 2.4, prefixed --ts-* */
+.ts31 {
+  --ts-bg: #f8fafc; --ts-ink: #111827; --ts-muted: #374151; --ts-line: #e2e8f0;
+  --ts-accent: #059669; --ts-good: #059669; --ts-bad: #c0392b;
+  --ts-tint-a: #f1f5f9; --ts-tint-b: #ecfdf5;
+  --ts-arc: #6b4a35; --ts-gold: #f5b82e;
+  font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45;
+  color: var(--ts-ink); background: var(--ts-bg); border: 1px solid #e2e8f0; border-radius: 14px;
+  width: 100%; max-width: 100%; padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  .ts31 {
+    --ts-bg: #0e1c29; --ts-ink: #e6f0f7; --ts-muted: #9db4c6; --ts-line: #2a4256;
+    --ts-accent: #5bb2ea; --ts-good: #5cc88d; --ts-bad: #f08b73;
+    --ts-tint-a: #17364b; --ts-tint-b: #1d3a2c;
+    border-color: #2a4256;
+  }
+}
+.ts31 *, .ts31 *::before, .ts31 *::after { box-sizing: border-box; }
+
+.ts-hero { padding: 0 0 8px; border-bottom: 1px solid var(--ts-line); }
+.ts-hero h1 { font-size: 17px; font-weight: 600; margin: 2px 0 0; }
+
+.ts-steps { display: flex; gap: 6px; }
+.ts-step { flex: 1; height: 14px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative; }
+.ts-step::before { content: ""; position: absolute; inset: 3px 0; border-radius: 4px; background: var(--ts-line); transition: background 0.3s; }
+.ts-step.done::before { background: var(--ts-good); }
+.ts-step.now::before { background: var(--ts-ink); }
+.ts-step:focus-visible, .ts-btn:focus-visible, .ts-chip:focus-visible, .ts-opt:focus-visible { outline: 3px solid var(--ts-ink); outline-offset: 2px; }
+
+.ts-card { animation: ts-slide 0.32s ease-out both; }
+@keyframes ts-slide { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 24px)); } to { opacity: 1; transform: none; } }
+.ts-card h2 { font-size: 15px; font-weight: 600; margin: 4px 0; }
+.ts-lead { margin: 0 0 10px; }
+.ts-note { color: var(--ts-muted); margin: 4px 0 10px; }
+
+.ts-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 18px; margin: 4px -18px -12px; border-top: 1px solid var(--ts-line); background: var(--ts-tint-a); border-radius: 0 0 14px 14px; }
+.ts-nav-mid { flex: 1; text-align: center; color: var(--ts-muted); font-size: 0.9rem; }
+
+.ts-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.ts-count { color: var(--ts-muted); font-size: 0.9rem; }
+.ts-btn { font: inherit; font-size: 13px; font-weight: 500; background: #111827; border: 1px solid #111827; color: #fff; border-radius: 8px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
+.ts-btn.ts-ghost { background: var(--ts-bg); color: var(--ts-ink); border-color: #cbd5e1; }
+.ts-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ts-chip { font: inherit; font-size: 13px; font-weight: 500; background: var(--ts-tint-a); color: var(--ts-ink); border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+.ts-chip:hover { border-color: var(--ts-accent); }
+.ts-chip.on { background: #111827; border-color: #111827; color: #fff; }
+
+.ts-callout { border-left: 4px solid var(--ts-accent); background: var(--ts-tint-a); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 10px 0; }
+
+.ts-opts { display: grid; gap: 8px; }
+.ts-opt { font: inherit; text-align: left; cursor: pointer; color: var(--ts-ink); background: var(--ts-bg); border: 2px solid var(--ts-line); border-radius: 10px; padding: 10px 14px; min-height: 44px; }
+.ts-opt:hover:not(:disabled) { border-color: var(--ts-accent); }
+.ts-opt.right { border-color: var(--ts-good); background: color-mix(in srgb, var(--ts-good) 18%, var(--ts-bg)); }
+.ts-opt.wrong { border-color: var(--ts-bad); background: color-mix(in srgb, var(--ts-bad) 18%, var(--ts-bg)); }
+.ts-opt:disabled { cursor: default; }
+.ts-score { text-align: center; font-size: 2rem; font-weight: 700; color: var(--ts-good); }
+
+/* ---------- stage: always a light warm gym so the white-background PNG/JPGs blend in ---------- */
+.ts-stage { border-radius: 10px; overflow: hidden; background: linear-gradient(#fff4e0, #fbe3bd); max-width: 520px; margin: 8px auto; }
+.ts-svg { display: block; width: 100%; height: auto; }
+.ts-floor { fill: #d9a566; }
+.ts-floorline { stroke: #b87f40; stroke-width: 2; fill: none; }
+.ts-arc { fill: none; stroke: var(--ts-arc); stroke-width: 20; stroke-linecap: round; opacity: 0.88; }
+.ts-shadow { fill: rgba(60, 35, 10, 0.28); transform-box: fill-box; transform-origin: center; animation: ts-shadow 0.9s ease-in-out infinite; }
+.ts-girl { mix-blend-mode: multiply; } /* hides the white JPG background */
+
+.ts-bounce { animation: ts-bounce 0.9s ease-in-out infinite; }
+@keyframes ts-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes ts-shadow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.82); opacity: 0.6; } }
+
+.ts-link { fill: none; stroke: #5a4332; stroke-width: 1.4; opacity: 0.55; transition: opacity 0.2s, stroke-width 0.2s; }
+.ts-link.on { stroke: var(--ts-gold); stroke-width: 3; opacity: 1; stroke-dasharray: 6 5; animation: ts-flow 0.9s linear infinite; }
+@keyframes ts-flow { to { stroke-dashoffset: -22; } }
+
+/* numbered dots on the body */
+.ts-hot { cursor: pointer; outline: none; }
+.ts-hotdot { fill: #111827; stroke: #fff; stroke-width: 2; }
+.ts-hot.seen .ts-hotdot { fill: var(--ts-good); }
+.ts-hot.on .ts-hotdot { fill: var(--ts-gold); stroke: #111827; }
+.ts-hot.on .ts-hotnum { fill: #111827; }
+.ts-hotnum { fill: #fff; font-size: 11px; font-weight: 700; pointer-events: none; }
+.ts-hotring { fill: none; stroke: #111827; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ts-ping 1.8s ease-out infinite; }
+.ts-hot.seen .ts-hotring { animation: none; opacity: 0; }
+.ts-hot.on .ts-hotring { animation: ts-ping 1.8s ease-out infinite; opacity: 1; stroke: var(--ts-gold); }
+@keyframes ts-ping { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.3); opacity: 0; } }
+.ts-hot:focus-visible .ts-hotdot, .ts-thumb:focus-visible .ts-thumbring { stroke: #111827; stroke-width: 4; }
+
+/* circles on the arc */
+.ts-thumb { cursor: pointer; outline: none; }
+.ts-thumbring { fill: #fff; stroke: #3b2a1f; stroke-width: 3; transition: stroke 0.2s; }
+.ts-thumb.on .ts-thumbring { stroke: var(--ts-gold); stroke-width: 5; }
+.ts-thumb:hover .ts-thumbring { stroke: var(--ts-gold); }
+
+/* ---------- detail card ---------- */
+.ts-detail { display: grid; grid-template-columns: 170px 1fr; gap: 14px; align-items: start; border: 1px solid var(--ts-line); background: var(--ts-tint-b); border-radius: 10px; padding: 12px; margin: 4px 0 8px; animation: ts-pop 0.35s ease-out both; }
+@keyframes ts-pop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+.ts-info h3 { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+.ts-info p { margin: 4px 0; }
+.ts-part { color: var(--ts-muted); }
+.ts-info ul { margin: 6px 0 0; padding-left: 18px; }
+.ts-info li { margin: 2px 0; }
+@media (max-width: 480px) { .ts-detail { grid-template-columns: 1fr; } .ts-pic { margin: 0 auto; } .ts-nav-mid { display: none; } }
+
+.ts-pic { position: relative; width: 170px; height: 170px; border-radius: 50%; background: #fff; border: 4px solid var(--ts-arc); overflow: hidden; }
+.ts-pic img, .ts-pic svg { display: block; width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+.ts-pic svg { padding: 0; }
+.ts-svgtxt { font-size: 9px; font-weight: 700; fill: #3a2a20; }
+
+/* little life per tissue (the picture itself, not decoration) */
+.ts-anim-heart img, .ts-beat { animation: ts-beat 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ts-beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.07); } 40% { transform: scale(0.98); } }
+.ts-anim-stomach img, .ts-squeeze { animation: ts-squeeze 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ts-squeeze { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.94, 1.05); } }
+.ts-anim-knee img, .ts-pull { animation: ts-pull 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ts-pull { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.92); } }
+.ts-glow { animation: ts-glow 2.4s ease-in-out infinite; }
+.ts-anim-bone img { animation: ts-glow 2.4s ease-in-out infinite; }
+@keyframes ts-glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.12) saturate(1.2); } }
+.ts-shimmer { animation: ts-glow 3s ease-in-out infinite; }
+
+/* signal pulse across the picture: nerve message, skin shimmer */
+.ts-sweep { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.ts-anim-nervous .ts-sweep, .ts-anim-skin .ts-sweep { opacity: 1; background: linear-gradient(100deg, transparent 35%, rgba(245, 184, 46, 0.55) 50%, transparent 65%); background-size: 250% 100%; animation: ts-sweep 2.2s linear infinite; mix-blend-mode: multiply; }
+.ts-anim-skin .ts-sweep { background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.7) 50%, transparent 65%); mix-blend-mode: normal; }
+@keyframes ts-sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-card, .ts-detail, .ts-bounce, .ts-shadow, .ts-hotring, .ts-link.on, .ts-beat, .ts-squeeze, .ts-pull, .ts-glow, .ts-shimmer,
+  .ts-anim-heart img, .ts-anim-stomach img, .ts-anim-knee img, .ts-anim-bone img, .ts-sweep { animation: none !important; }
+  .ts31 * { transition: none !important; }
+}
+
+/* ================= SLIDE 2 ================= */
+/* 3.1 Why are Plant and Animal Tissues Different? · Slide 2 · same tokens as slide 1, prefixed --t2-* */
+.ts2 {
+  --t2-bg: #f8fafc; --t2-ink: #111827; --t2-muted: #374151; --t2-line: #e2e8f0;
+  --t2-accent: #059669; --t2-good: #059669;
+  --t2-tint-a: #f1f5f9; --t2-tint-b: #ecfdf5;
+  --t2-plant: #4f7a24; --t2-plant-bg: #eef6e0; --t2-animal: #b9525b; --t2-animal-bg: #fdecec;
+  --t2-gold: #f5b82e;
+  font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45;
+  color: var(--t2-ink); background: var(--t2-bg); border: 1px solid #e2e8f0; border-radius: 14px;
+  width: 100%; max-width: 100%; padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  .ts2 {
+    --t2-bg: #0e1c29; --t2-ink: #e6f0f7; --t2-muted: #9db4c6; --t2-line: #2a4256;
+    --t2-accent: #5bb2ea; --t2-good: #5cc88d;
+    --t2-tint-a: #17364b; --t2-tint-b: #1d3a2c;
+    border-color: #2a4256;
+  }
+}
+.ts2 *, .ts2 *::before, .ts2 *::after { box-sizing: border-box; }
+
+.ts2-hero { padding: 0 0 8px; border-bottom: 1px solid var(--t2-line); }
+.ts2-hero h1 { font-size: 17px; font-weight: 600; margin: 2px 0 0; }
+
+/* tabs */
+.ts2-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
+.ts2-tab { font: inherit; font-size: 13px; font-weight: 500; flex: 1 1 120px; min-height: 38px; padding: 6px 10px; cursor: pointer; color: var(--t2-ink); background: var(--t2-tint-a); border: 1px solid #cbd5e1; border-radius: 8px; }
+.ts2-tab:hover { border-color: var(--t2-accent); }
+.ts2-tab.done { border-color: var(--t2-good); }
+.ts2-tab.now { background: #111827; border-color: #111827; color: #fff; }
+.ts2-tab:focus-visible, .ts2-btn:focus-visible, .ts2-chip:focus-visible, .ts2-dot:focus-visible, .ts2-slider input:focus-visible { outline: 3px solid var(--t2-ink); outline-offset: 2px; }
+
+.ts2-card { animation: ts2-slide 0.32s ease-out both; }
+@keyframes ts2-slide { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 24px)); } to { opacity: 1; transform: none; } }
+.ts2-lead { margin: 6px 0 8px; }
+
+.ts2-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; }
+.ts2-btn { font: inherit; font-size: 13px; font-weight: 500; background: #111827; border: 1px solid #111827; color: #fff; border-radius: 8px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
+.ts2-btn.ts2-ghost { background: var(--t2-bg); color: var(--t2-ink); border-color: #cbd5e1; }
+.ts2-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ts2-chip { font: inherit; font-size: 13px; font-weight: 500; background: var(--t2-tint-a); color: var(--t2-ink); border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+.ts2-chip:hover { border-color: var(--t2-accent); }
+.ts2-chip.on { background: #111827; border-color: #111827; color: #fff; }
+.ts2-callout { border-left: 4px solid var(--t2-accent); background: var(--t2-tint-a); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 10px 0; }
+
+.ts2-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 18px; margin: 4px -18px -12px; border-top: 1px solid var(--t2-line); background: var(--t2-tint-a); border-radius: 0 0 14px 14px; }
+.ts2-nav-mid { flex: 1; text-align: center; color: var(--t2-muted); font-size: 0.9rem; }
+
+/* side by side panes */
+.ts2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .ts2-grid { grid-template-columns: 1fr; } .ts2-nav-mid { display: none; } }
+.ts2-pane { border: 1px solid var(--t2-line); border-radius: 10px; padding: 8px; background: var(--t2-bg); min-width: 0; }
+.ts2-ptitle { font-size: 14px; font-weight: 700; margin: 0 0 6px; }
+.ts2-ptitle.plant { color: var(--t2-plant); }
+.ts2-ptitle.animal { color: var(--t2-animal); }
+@media (prefers-color-scheme: dark) { .ts2-ptitle.plant { color: #9bd16a; } .ts2-ptitle.animal { color: #f08b93; } }
+
+/* pictures sit on a light panel in both themes so the white-background SVGs blend in */
+.ts2-fig { position: relative; width: 100%; aspect-ratio: 1408 / 768; border-radius: 8px; overflow: hidden; }
+.ts2-fig.plant { background: var(--t2-plant-bg); }
+.ts2-fig.animal { background: var(--t2-animal-bg); }
+.ts2-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.ts2-dot { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: #111827; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.ts2-dot::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #111827; animation: ts2-ping 1.9s ease-out infinite; }
+.ts2-dot.on { background: var(--t2-gold); color: #111827; border-color: #111827; }
+.ts2-dot.on::after { border-color: var(--t2-gold); }
+@keyframes ts2-ping { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.2); opacity: 0; } }
+.ts2-debug { position: absolute; left: 6px; bottom: 6px; background: #111827; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+
+.ts2-note { min-height: 3.2em; margin: 6px 0; color: var(--t2-muted); font-size: 0.95rem; }
+.ts2-note strong { color: var(--t2-ink); }
+.ts2-cap { margin: 2px 0 0; font-weight: 700; text-align: center; font-size: 0.95rem; }
+
+/* animated strips */
+.ts2-strip { width: 100%; height: auto; display: block; border-radius: 8px; background: #fff7e6; margin-top: 6px; }
+.ts2-wall { fill: #dff0c6; stroke: #4f7a24; stroke-width: 7; }
+.ts2-squish { fill: #f3b4b4; stroke: #b9525b; stroke-width: 3; transform-box: fill-box; transform-origin: center bottom; animation: ts2-squish 2.4s ease-in-out infinite; }
+@keyframes ts2-squish { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.22, 0.74); } }
+.ts2-push { animation: ts2-push 2.4s ease-in-out infinite; }
+@keyframes ts2-push { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+.ts2-arrow { fill: none; stroke: #111827; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ts2-sun { fill: #f5b82e; animation: ts2-glow 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ts2-ray { stroke: #f5b82e; stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+@keyframes ts2-glow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.ts2-leaf { fill: #7fbf4d; stroke: #3f6f1c; stroke-width: 2.5; }
+.ts2-vein { stroke: #3f6f1c; stroke-width: 1.5; }
+.ts2-gut { fill: none; stroke: #e98c8c; stroke-width: 20; stroke-linecap: round; opacity: 0.85; }
+.ts2-xylem { fill: #cfe6f7; stroke: #3a8fd4; stroke-width: 2; }
+.ts2-phloem { fill: #fde3c4; stroke: #e8832a; stroke-width: 2; }
+.ts2-loop { fill: none; stroke: #e7a6ab; stroke-width: 14; opacity: 0.8; }
+.ts2-heart { fill: #c8333f; animation: ts2-glow 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ts2-svgtxt { font-size: 11px; font-weight: 700; fill: #3a2a20; }
+
+/* growth bars: plant grows at the tip only, animal grows all over */
+.ts2-gbar { display: flex; align-items: flex-end; gap: 2px; height: 70px; padding: 8px 10px; margin-top: 6px; border-radius: 8px; background: #fff7e6; overflow: hidden; }
+.ts2-seg { display: block; height: 28px; border-radius: 4px; }
+.ts2-seg.old { width: 12%; background: #7fbf4d; }
+.ts2-seg.tip { width: 8%; background: var(--t2-gold); animation: ts2-tip 2.6s ease-in-out infinite; }
+@keyframes ts2-tip { 0%, 100% { width: 8%; } 50% { width: 22%; } }
+.ts2-seg.all { width: 9%; height: 24px; background: #e98c8c; animation: ts2-all 2.6s ease-in-out infinite; }
+@keyframes ts2-all { 0%, 100% { width: 9%; height: 24px; } 50% { width: 13%; height: 42px; } }
+
+/* compare slider */
+.ts2-wipewrap { max-width: 640px; margin: 0 auto; }
+.ts2-wipe { position: relative; width: 100%; aspect-ratio: 1408 / 768; border-radius: 10px; overflow: hidden; background: linear-gradient(90deg, var(--t2-plant-bg), var(--t2-animal-bg)); }
+.ts2-wimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ts2-wline { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #111827; }
+.ts2-wtag { position: absolute; top: 8px; padding: 2px 10px; border-radius: 6px; background: #111827; color: #fff; font-size: 12px; font-weight: 700; }
+.ts2-wtag.l { left: 8px; } .ts2-wtag.r { right: 8px; }
+.ts2-slider { display: block; font-weight: 700; margin: 10px 0; }
+.ts2-slider input { display: block; width: 100%; margin-top: 6px; accent-color: var(--t2-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ts2-card, .ts2-dot::after, .ts2-squish, .ts2-push, .ts2-sun, .ts2-heart, .ts2-seg { animation: none !important; }
+  .ts2 * { transition: none !important; }
+}
+.ts2-btn:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; opacity: 1; }
+/* slide progress bars */
+.sb { display: flex; gap: 6px; margin: 6px 0 2px; }
+.sb-step { flex: 1; height: 14px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative; }
+.sb-step::before { content: ""; position: absolute; inset: 3px 0; border-radius: 4px; background: #e2e8f0; transition: background 0.3s; }
+
+.sb-step.now::before { background: #111827; }
+.sb-step:disabled { cursor: not-allowed; opacity: 0.6; }
+.sb-step:focus-visible { outline: 3px solid #111827; outline-offset: 2px; }
+@media (prefers-color-scheme: dark) {
+  .sb-step::before { background: #2a4256; }
+  .sb-step.done::before { background: #5cc88d; }
+  .sb-step.now::before { background: #e6f0f7; }
+}
