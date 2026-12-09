@@ -1,0 +1,1871 @@
+/* =========================================
+   TOPIC 2 — THE LIFE I HOLD
+   Nature-inspired visual theme
+========================================= */
+
+.life-hold-container {
+  --life-green: #397d62;
+  --life-dark: #315c50;
+  --life-mint: #e8f6e9;
+  --life-aqua: #dff5f3;
+  --life-blue: #55b9cf;
+  --life-yellow: #fff0bd;
+  --life-coral: #f6c9b9;
+  --life-text: #526d68;
+
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  color: var(--life-text);
+  padding-bottom: 30px;
+}
+
+.life-hold-container * {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   COMMON SECTION STYLING
+========================================= */
+
+.life-section {
+  position: relative;
+  padding: 30px;
+  overflow: hidden;
+  border: 1px solid rgba(117, 177, 151, 0.28);
+  border-radius: 25px;
+  background: linear-gradient(135deg, #eff9ec, #e7f7f3);
+  box-shadow: 0 8px 24px rgba(72, 126, 103, 0.07);
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.life-section:hover {
+  box-shadow: 0 13px 30px rgba(72, 126, 103, 0.12);
+}
+
+.life-section h2 {
+  margin: 9px 0 12px;
+  color: var(--life-dark);
+  font-size: clamp(21px, 2.5vw, 27px);
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.life-section > p {
+  max-width: 850px;
+  margin: 0 0 22px;
+  color: var(--life-text);
+  font-size: 15.5px;
+  line-height: 1.8;
+}
+
+.life-eyebrow {
+  display: inline-block;
+  color: #438d78;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 1.5px;
+}
+
+/* =========================================
+   SECTION 1 — RIVER TYPES
+========================================= */
+
+.river-types-section {
+  background: linear-gradient(135deg, #e5f7f1, #edf8e9);
+}
+
+.river-type-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.river-type-tabs button {
+  padding: 12px 19px;
+  border: 2px solid #d4e9df;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #52756a;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.river-type-tabs button:hover {
+  transform: translateY(-3px);
+  border-color: #78b99a;
+  box-shadow: 0 6px 14px rgba(72, 126, 103, 0.12);
+}
+
+.river-type-tabs button.active {
+  border-color: #459b83;
+  background: #d5f1e5;
+  color: #286e5c;
+  box-shadow: 0 4px 12px rgba(69, 155, 131, 0.15);
+}
+
+/* Animated landscape */
+
+.river-type-scene {
+  position: relative;
+  min-height: 270px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 21px;
+  background: linear-gradient(#bde9ec 0%, #e4f5d9 65%, #a8d49a 100%);
+  isolation: isolate;
+}
+
+.river-type-scene::before,
+.river-type-scene::after {
+  position: absolute;
+  bottom: 70px;
+  width: 65%;
+  height: 120px;
+  border-radius: 50% 50% 0 0;
+  content: "";
+  z-index: -1;
+}
+
+.river-type-scene::before {
+  left: -12%;
+  background: #83bd8c;
+}
+
+.river-type-scene::after {
+  right: -15%;
+  bottom: 55px;
+  background: #6eaf7c;
+}
+
+.river-type-sun {
+  position: absolute;
+  top: 20px;
+  right: 55px;
+  font-size: 43px;
+  animation: life-sun-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes life-sun-glow {
+  from {
+    transform: scale(0.96);
+    filter: drop-shadow(0 0 3px #ffe9a3);
+  }
+  to {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 13px #ffe9a3);
+  }
+}
+
+.river-type-cloud {
+  position: absolute;
+  top: 28px;
+  left: 14%;
+  font-size: 42px;
+  animation: life-cloud-move 9s ease-in-out infinite alternate;
+}
+
+@keyframes life-cloud-move {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(45px);
+  }
+}
+
+/* Flowing river */
+
+.river-type-water {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 83px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #76d3d9, #3ca9c3);
+  clip-path: polygon(
+    0 25%,
+    15% 10%,
+    30% 30%,
+    48% 5%,
+    65% 24%,
+    82% 8%,
+    100% 25%,
+    100% 100%,
+    0 100%
+  );
+}
+
+.river-type-water span {
+  white-space: nowrap;
+  font-size: 28px;
+  letter-spacing: 10px;
+  animation: life-water-flow 3s linear infinite;
+}
+
+@keyframes life-water-flow {
+  from {
+    transform: translateX(-30px);
+  }
+  to {
+    transform: translateX(30px);
+  }
+}
+
+/* Seasonal river has less visible water */
+.river-type-scene.seasonal .river-type-water {
+  height: 38px;
+  background: linear-gradient(180deg, #a8dce0, #79c1ce);
+}
+
+.river-type-scene.seasonal .river-type-water span {
+  opacity: 0.7;
+  animation-duration: 5s;
+}
+
+.river-type-caption {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: min(82%, 420px);
+  padding: 15px 20px;
+  transform: translate(-50%, -35%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 6px 20px rgba(55, 100, 91, 0.1);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.river-type-caption h3 {
+  margin: 0 0 5px;
+  color: #317b6c;
+  font-size: 19px;
+}
+
+.river-type-caption p {
+  margin: 0;
+  color: #607c75;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   SECTION 2 — WILDLIFE CARDS
+========================================= */
+
+.wildlife-section {
+  background: linear-gradient(135deg, #fff5df, #f4f8e7);
+}
+
+.wildlife-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.wildlife-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 185px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px 10px;
+  overflow: hidden;
+  border: 2px solid #e6e8cf;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #476b5b;
+  cursor: pointer;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.wildlife-card::before {
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: #e6f4d8;
+  content: "";
+  transition: transform 0.4s ease;
+}
+
+.wildlife-card:hover::before {
+  transform: scale(2.1);
+}
+
+.wildlife-card:hover {
+  z-index: 2;
+  transform: translateY(-8px) rotate(-1deg);
+  border-color: #9bc99e;
+  box-shadow: 0 13px 24px rgba(92, 137, 91, 0.16);
+}
+
+.wildlife-card.selected {
+  transform: translateY(-5px);
+  border-color: #55a77c;
+  background: #e5f7e8;
+  box-shadow: 0 8px 20px rgba(75, 143, 99, 0.16);
+}
+
+.wildlife-emoji {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 83px;
+  height: 83px;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf6e6;
+  font-size: 48px;
+  transition: transform 0.35s ease;
+}
+
+.wildlife-card:hover .wildlife-emoji {
+  transform: scale(1.16) rotate(7deg);
+}
+
+.wildlife-card strong,
+.wildlife-card small {
+  position: relative;
+  z-index: 1;
+}
+
+.wildlife-card strong {
+  color: #416d58;
+  font-size: 13px;
+  text-align: center;
+}
+
+.wildlife-card small {
+  color: #8b9d8d;
+  font-size: 11px;
+}
+
+.wildlife-discovery {
+  margin-top: 20px;
+  padding: 22px;
+  border: 2px dashed #a9ce9b;
+  border-radius: 17px;
+  background: #f0f9e8;
+  animation: life-discovery-enter 0.35s ease both;
+}
+
+.wildlife-discovery > span {
+  color: #7c9c4d;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+}
+
+.wildlife-discovery h3 {
+  margin: 8px 0;
+  color: #416f54;
+  font-size: 20px;
+}
+
+.wildlife-discovery p {
+  margin: 0;
+  color: #647c68;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+@keyframes life-discovery-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   SECTION 3 — DELTA
+========================================= */
+
+.delta-section {
+  background: linear-gradient(135deg, #e4f6f2, #eaf4ff);
+}
+
+.delta-scene::before {
+  position: absolute;
+  right: -10%;
+  bottom: -35px;
+  left: -10%;
+  height: 150px;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(#72d0d8, #329fb9);
+  content: "";
+  z-index: -1;
+}
+
+@keyframes delta-river-flow {
+  from {
+    transform: translateX(-50%) scaleX(0.95);
+  }
+  to {
+    transform: translateX(-50%) scaleX(1.08);
+  }
+}
+
+.branch-one {
+  top: 95px;
+  left: -65px;
+}
+
+.branch-two {
+  top: 130px;
+  right: -65px;
+  animation-delay: -1s;
+}
+
+.branch-three {
+  top: 170px;
+  left: -20px;
+  animation-delay: -0.5s;
+}
+
+@keyframes delta-tree-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes delta-animal-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.delta-discover-button {
+  margin-top: 18px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 13px;
+  background: #388f86;
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(56, 143, 134, 0.18);
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease;
+}
+
+.delta-discover-button:hover {
+  transform: translateY(-3px);
+  background: #287a72;
+}
+
+.delta-discovery {
+  margin-top: 17px;
+  padding: 20px;
+  border: 1px solid #b7e0d2;
+  border-radius: 16px;
+  background: #effaf3;
+  animation: life-discovery-enter 0.35s ease both;
+}
+
+.delta-discovery h3 {
+  margin: 0 0 8px;
+  color: #347c69;
+}
+
+.delta-discovery p {
+  margin: 0;
+  color: #607c70;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 850px) {
+  .wildlife-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .life-section {
+    padding: 20px 16px;
+    border-radius: 19px;
+  }
+
+  .life-section > p {
+    font-size: 14px;
+  }
+
+  .river-type-scene {
+    min-height: 250px;
+  }
+
+  .river-type-caption {
+    width: 90%;
+  }
+
+  .wildlife-grid {
+    gap: 10px;
+  }
+
+  .wildlife-card {
+    min-height: 155px;
+    padding: 13px 8px;
+  }
+
+  .wildlife-emoji {
+    width: 68px;
+    height: 68px;
+    font-size: 39px;
+  }
+
+  .delta-scene {
+    min-height: 235px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .life-hold-container *,
+  .life-hold-container *::before,
+  .life-hold-container *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   INTERACTIVE RIVER SEASON SIMULATOR
+========================================= */
+
+.season-selector {
+  margin: 20px 0;
+}
+
+.season-selector > span {
+  display: block;
+  margin-bottom: 10px;
+  color: #638477;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+}
+
+.season-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.season-buttons button {
+  padding: 10px 16px;
+  border: 2px solid #d9e9df;
+  border-radius: 13px;
+  background: white;
+  color: #59776a;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.season-buttons button:hover {
+  transform: translateY(-3px);
+  border-color: #81bba0;
+}
+
+.season-buttons button.active {
+  border-color: #4c9d83;
+  background: #d8f1e5;
+  color: #286c57;
+  box-shadow: 0 4px 12px rgba(65, 139, 107, 0.14);
+}
+
+/* Landscape frame */
+
+.river-simulator {
+  position: relative;
+  height: 320px;
+  overflow: hidden;
+  border: 3px solid white;
+  border-radius: 22px;
+  background: linear-gradient(#bce9ee 0%, #e0f2d8 75%);
+  isolation: isolate;
+  transition: background 0.8s ease;
+}
+
+.simulator-sky {
+  position: absolute;
+  inset: 0 0 45% 0;
+  overflow: hidden;
+  z-index: -3;
+  background: linear-gradient(#a9e1ec, #e1f4df);
+  transition: background 0.8s ease;
+}
+
+.simulator-sun {
+  position: absolute;
+  top: 18px;
+  right: 9%;
+  font-size: 45px;
+  animation: simulator-sun-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes simulator-sun-glow {
+  to {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 15px #ffe69b);
+  }
+}
+
+.simulator-cloud {
+  position: absolute;
+  top: 35px;
+  font-size: 42px;
+  opacity: 0.9;
+  animation: simulator-cloud-move 9s ease-in-out infinite alternate;
+}
+
+.cloud-one {
+  left: 16%;
+}
+.cloud-two {
+  top: 65px;
+  left: 60%;
+  animation-delay: -4s;
+}
+
+@keyframes simulator-cloud-move {
+  to {
+    transform: translateX(45px);
+  }
+}
+
+/* Mountains */
+
+.simulator-mountains {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  width: 100%;
+  height: 125px;
+  z-index: -2;
+}
+
+.simulator-mountain {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-right: 125px solid transparent;
+  border-bottom: 120px solid #91b8a1;
+  border-left: 125px solid transparent;
+}
+
+.simulator-mountain::after {
+  position: absolute;
+  top: 20px;
+  left: -32px;
+  width: 0;
+  height: 0;
+  border-right: 32px solid transparent;
+  border-bottom: 39px solid #f5f4e7;
+  border-left: 32px solid transparent;
+  content: "";
+}
+
+.mountain-one {
+  left: 10%;
+}
+.mountain-two {
+  left: 52%;
+  transform: scale(0.8);
+  transform-origin: bottom;
+  border-bottom-color: #a4c4a9;
+}
+
+/* Hills */
+
+.simulator-hills {
+  position: absolute;
+  bottom: 55px;
+  left: -5%;
+  width: 110%;
+  height: 125px;
+  z-index: -1;
+  border-radius: 50% 50% 0 0;
+  background: #81bc83;
+}
+
+.simulator-tree {
+  position: absolute;
+  bottom: 55px;
+  font-size: 40px;
+  transform-origin: bottom;
+  animation: simulator-tree-sway 3s ease-in-out infinite alternate;
+}
+
+.tree-one {
+  left: 13%;
+}
+.tree-two {
+  right: 15%;
+  animation-delay: -1.5s;
+}
+
+@keyframes simulator-tree-sway {
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+/* Riverbed */
+
+.simulator-riverbed {
+  position: absolute;
+  right: -5%;
+  bottom: 0;
+  left: -5%;
+  height: 100px;
+  overflow: hidden;
+  background: #b8b18a;
+  clip-path: polygon(
+    0 15%,
+    18% 0,
+    35% 20%,
+    53% 4%,
+    72% 18%,
+    88% 3%,
+    100% 16%,
+    100% 100%,
+    0 100%
+  );
+  transition:
+    height 0.8s ease,
+    background 0.8s ease;
+}
+
+.simulator-water {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--water-height, 45%);
+  overflow: hidden;
+  background: linear-gradient(180deg, #80dce1, #239bb9);
+  transition: height 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.water-ripple {
+  position: absolute;
+  top: 25%;
+  left: -20%;
+  width: 140%;
+  height: 12px;
+  border-top: 4px solid rgba(239, 255, 255, 0.8);
+  border-radius: 50%;
+  animation: simulator-ripple 3s linear infinite;
+}
+
+.ripple-two {
+  top: 55%;
+  animation-delay: -1s;
+  animation-duration: 4s;
+}
+
+.ripple-three {
+  top: 75%;
+  animation-delay: -2s;
+  animation-duration: 3.5s;
+}
+
+@keyframes simulator-ripple {
+  from {
+    transform: translateX(-10%);
+  }
+  to {
+    transform: translateX(10%);
+  }
+}
+
+/* Perennial river: water remains in every season */
+
+.river-simulator.perennial.summer {
+  --water-height: 48%;
+}
+
+.river-simulator.perennial.rainy {
+  --water-height: 78%;
+}
+
+.river-simulator.perennial.after-rain {
+  --water-height: 55%;
+}
+
+/* Seasonal river: water changes dramatically */
+
+.river-simulator.seasonal.summer {
+  --water-height: 5%;
+}
+
+.river-simulator.seasonal.rainy {
+  --water-height: 90%;
+}
+
+.river-simulator.seasonal.after-rain {
+  --water-height: 23%;
+}
+
+/* Seasonal dry riverbed */
+
+.river-simulator.seasonal.summer .simulator-riverbed {
+  background: #c8aa7c;
+}
+
+.river-simulator.seasonal.summer .simulator-water {
+  background: #7bcbd0;
+}
+
+.river-simulator.seasonal.summer .water-ripple {
+  opacity: 0;
+}
+
+/* Rainy weather */
+
+.river-simulator.rainy .simulator-sky {
+  background: linear-gradient(#91b8c8, #c4ded7);
+}
+
+.river-simulator.rainy .simulator-sun {
+  opacity: 0.15;
+}
+
+.river-simulator.rainy .simulator-cloud {
+  filter: grayscale(0.7);
+  opacity: 1;
+}
+
+/* Rain animation */
+
+.simulator-rain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.simulator-rain span {
+  position: absolute;
+  top: -25px;
+  left: calc(var(--drop-index) * 4.7%);
+  color: #268bb7;
+  font-size: 15px;
+  animation: simulator-rain-fall 1.2s linear infinite;
+  animation-delay: calc(var(--drop-index) * -0.17s);
+}
+
+@keyframes simulator-rain-fall {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(290px);
+    opacity: 0.2;
+  }
+}
+
+/* Dry river message */
+
+.dry-river-message {
+  position: absolute;
+  bottom: 17px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  padding: 8px 13px;
+  transform: translateX(-50%);
+  border: 1px solid #e4d0a7;
+  border-radius: 20px;
+  background: #fff7e6;
+  color: #876a43;
+  font-size: 12px;
+  animation: dry-message-enter 0.5s ease both;
+}
+
+@keyframes dry-message-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Season label */
+
+.simulator-season-label {
+  position: absolute;
+  top: 14px;
+  left: 15px;
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #456c62;
+  font-size: 12px;
+  font-weight: 800;
+  backdrop-filter: blur(5px);
+}
+
+/* Explanation panel */
+
+.season-learning-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid #d5eadd;
+  border-radius: 18px;
+  background: #ffffff;
+  animation: season-panel-enter 0.35s ease both;
+}
+
+@keyframes season-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.season-learning-icon {
+  display: grid;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 15px;
+  background: #e2f5e9;
+  font-size: 26px;
+}
+
+.season-learning-panel h3 {
+  margin: 6px 0;
+  color: #397b65;
+  font-size: 19px;
+}
+
+.season-learning-panel p {
+  margin: 0;
+  color: #637b70;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+  .river-simulator {
+    height: 260px;
+  }
+
+  .simulator-mountains {
+    top: 65px;
+    transform: scale(0.8);
+    transform-origin: bottom center;
+  }
+
+  .season-buttons button {
+    flex: 1 1 40%;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .season-learning-panel {
+    padding: 16px;
+  }
+}
+
+/* =========================================
+   DELTA FORMATION INTERACTIVE MODEL
+========================================= */
+
+.delta-section {
+  background: linear-gradient(135deg, #e5f5eb, #e4f4f8);
+}
+
+.delta-step-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin: 24px 0 18px;
+}
+
+.delta-step-controls button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 15px;
+  border: 2px solid #d7e9df;
+  border-radius: 17px;
+  background: #fff;
+  color: #527466;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.delta-step-controls button > span {
+  font-size: 25px;
+}
+
+.delta-step-controls button small {
+  color: #83a093;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.delta-step-controls button strong {
+  font-size: 13px;
+}
+
+.delta-step-controls button:hover {
+  transform: translateY(-4px);
+  border-color: #7cbba0;
+}
+
+.delta-step-controls button.active {
+  border-color: #429c82;
+  background: #d9f2e5;
+  box-shadow: 0 5px 14px rgba(64, 145, 116, 0.13);
+}
+
+/* Main landscape */
+
+.delta-model {
+  position: relative;
+  height: 370px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 23px;
+  background: #bfe8e9;
+  isolation: isolate;
+}
+
+.delta-model-sky {
+  position: absolute;
+  inset: 0 0 45% 0;
+  z-index: -3;
+  background: linear-gradient(#a9dfea, #e3f3d8);
+}
+
+.delta-model-sun {
+  position: absolute;
+  top: 17px;
+  right: 10%;
+  font-size: 42px;
+  animation: delta-sun-pulse 3s ease-in-out infinite alternate;
+}
+
+@keyframes delta-sun-pulse {
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.delta-model-cloud {
+  position: absolute;
+  top: 28px;
+  left: 15%;
+  font-size: 42px;
+  animation: delta-cloud-drift 8s ease-in-out infinite alternate;
+}
+
+@keyframes delta-cloud-drift {
+  to {
+    transform: translateX(45px);
+  }
+}
+
+/* Land */
+
+.delta-model-land {
+  position: absolute;
+  inset: 85px 0 0;
+  z-index: -1;
+  background: linear-gradient(150deg, #b2d58d, #78b879 65%, #4b9e83);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.delta-model-hill {
+  position: absolute;
+  top: -40px;
+  width: 55%;
+  height: 130px;
+  border-radius: 50%;
+  background: #85bd85;
+}
+
+.hill-left {
+  left: -10%;
+}
+.hill-right {
+  right: -10%;
+  background: #9bca8d;
+}
+
+/* Main river flowing towards sea */
+
+.delta-model-river {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 95px;
+  height: 245px;
+  transform: translateX(-50%);
+  border-right: 27px solid #5bc5d4;
+  border-left: 27px solid #5bc5d4;
+  border-radius: 0 0 48% 48%;
+  background: rgba(66, 184, 207, 0.8);
+  transition: width 1s ease;
+  animation: delta-main-flow 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes delta-main-flow {
+  from {
+    filter: brightness(0.97);
+  }
+  to {
+    filter: brightness(1.12);
+  }
+}
+
+.delta-water-shine {
+  position: absolute;
+  left: 5px;
+  width: 15px;
+  height: 5px;
+  border-radius: 10px;
+  background: white;
+  animation: delta-shine-flow 2s linear infinite;
+}
+
+.shine-one {
+  top: 40px;
+}
+.shine-two {
+  top: 100px;
+  animation-delay: -0.7s;
+}
+.shine-three {
+  top: 165px;
+  animation-delay: -1.3s;
+}
+
+@keyframes delta-shine-flow {
+  from {
+    transform: translateY(-10px);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateY(35px);
+    opacity: 1;
+  }
+}
+
+/* Three channels */
+
+.delta-channel {
+  position: absolute;
+  top: 185px;
+  width: 32%;
+  height: 115px;
+  border-top: 15px solid #55c2d1;
+  border-radius: 50%;
+  opacity: 0;
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+}
+
+.channel-left {
+  left: 4%;
+  transform: rotate(15deg) translateY(-15px);
+}
+
+.channel-center {
+  left: 34%;
+  transform: translateY(-15px);
+}
+
+.channel-right {
+  right: 4%;
+  transform: rotate(-15deg) translateY(-15px);
+}
+
+/* Step 1: only main river */
+
+.delta-river .delta-channel {
+  opacity: 0;
+}
+
+/* Step 2: branches appear */
+
+.delta-model.delta-branches .delta-channel,
+.delta-model.delta-delta .delta-channel {
+  opacity: 1;
+  transform: rotate(0deg) translateY(0);
+}
+
+.delta-model.delta-branches .delta-channel {
+  animation: delta-channel-appear 0.9s ease both;
+}
+
+@keyframes delta-channel-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Step 3: widen the delta channels */
+
+.delta-model.delta-delta .delta-model-river {
+  width: 125px;
+}
+
+.delta-model.delta-delta .delta-channel {
+  border-top-width: 19px;
+  border-color: #39b5c8;
+}
+
+/* Vegetation */
+
+.delta-green-patch {
+  position: absolute;
+  z-index: 2;
+  font-size: 36px;
+  transform-origin: bottom center;
+  animation: delta-mangrove-sway 3s ease-in-out infinite alternate;
+}
+
+.patch-one {
+  bottom: 38px;
+  left: 9%;
+}
+
+.patch-two {
+  bottom: 48px;
+  left: 76%;
+  animation-delay: -1s;
+}
+
+.patch-three {
+  bottom: 15px;
+  right: 9%;
+  animation-delay: -2s;
+}
+
+@keyframes delta-mangrove-sway {
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* Wildlife */
+
+.delta-creature {
+  position: absolute;
+  z-index: 3;
+  font-size: 28px;
+  animation: delta-wildlife-move 2.5s ease-in-out infinite;
+}
+
+.creature-one {
+  bottom: 30px;
+  left: 24%;
+}
+
+.creature-two {
+  bottom: 17px;
+  left: 65%;
+  animation-delay: -1s;
+}
+
+.creature-three {
+  bottom: 70px;
+  right: 22%;
+  animation-delay: -1.7s;
+}
+
+@keyframes delta-wildlife-move {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Sea */
+
+.delta-model-sea {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: 75px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  background: linear-gradient(#65cad7, #279dbb);
+  color: white;
+}
+
+.delta-model-sea strong {
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.delta-model-sea small {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.delta-sea-wave {
+  position: absolute;
+  top: 4px;
+  color: #e7ffff;
+  animation: delta-sea-wave 3s ease-in-out infinite alternate;
+}
+
+.wave-one {
+  left: 12%;
+}
+.wave-two {
+  left: 55%;
+  animation-delay: -1s;
+}
+.wave-three {
+  right: 12%;
+  animation-delay: -2s;
+}
+
+@keyframes delta-sea-wave {
+  to {
+    transform: translateX(18px);
+  }
+}
+
+/* Labels */
+
+.delta-model-label {
+  position: absolute;
+  z-index: 5;
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #397568;
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.label-river {
+  top: 120px;
+  left: 53%;
+}
+
+.label-branches {
+  top: 205px;
+  left: 12%;
+}
+
+.label-delta {
+  top: 245px;
+  right: 12%;
+}
+
+.delta-model.delta-river .label-river,
+.delta-model.delta-branches .label-branches,
+.delta-model.delta-delta .label-delta {
+  opacity: 1;
+}
+
+/* Explanation */
+
+.delta-explanation {
+  min-height: 135px;
+  margin-top: 18px;
+  padding: 21px;
+  border: 1px solid #cce7d8;
+  border-radius: 18px;
+  background: white;
+  animation: delta-explanation-enter 0.4s ease both;
+}
+
+@keyframes delta-explanation-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.delta-explanation > span {
+  color: #5a9c7b;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+}
+
+.delta-explanation h3 {
+  margin: 8px 0;
+  color: #376e5b;
+  font-size: 20px;
+}
+
+.delta-explanation p {
+  margin: 0;
+  color: #617b70;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.delta-discovery-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 14px 17px;
+  border: 1px dashed #dfc77d;
+  border-radius: 14px;
+  background: #fff7dc;
+}
+
+.delta-discovery-tip > span {
+  font-size: 20px;
+}
+
+.delta-discovery-tip p {
+  margin: 0;
+  color: #806a3e;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.delta-discover-button {
+  margin-top: 18px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 13px;
+  background: #388f86;
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.delta-discover-button:hover {
+  transform: translateY(-3px);
+  background: #287a72;
+}
+
+.delta-discovery {
+  margin-top: 17px;
+  padding: 20px;
+  border: 1px solid #b7e0d2;
+  border-radius: 16px;
+  background: #effaf3;
+  animation: delta-explanation-enter 0.4s ease both;
+}
+
+.delta-discovery h3 {
+  margin: 0 0 8px;
+  color: #347c69;
+}
+
+.delta-discovery p {
+  margin: 0;
+  color: #607c70;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.delta-mangrove-wildlife {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.delta-mangrove-wildlife span {
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: white;
+  color: #497760;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 650px) {
+  .delta-step-controls {
+    gap: 7px;
+  }
+
+  .delta-step-controls button {
+    padding: 11px 8px;
+  }
+
+  .delta-step-controls button strong {
+    font-size: 11px;
+  }
+
+  .delta-model {
+    height: 300px;
+  }
+
+  .delta-model-label {
+    font-size: 9px;
+    padding: 5px 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delta-section *,
+  .delta-section *::before,
+  .delta-section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   DELTA: DEPTH, BRANCHING AND SEDIMENT
+========================================= */
+
+.delta-model {
+  perspective: 900px;
+  background: linear-gradient(#b8e6ec, #dff2d9);
+}
+
+.delta-model-land {
+  position: absolute;
+  inset: 85px 0 72px;
+  z-index: 1;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 100%, #b8d78d 0%, transparent 65%),
+    linear-gradient(150deg, #a9d18d, #75b77e 75%, #559c78);
+}
+
+/* Layered landscape gives the land depth */
+
+.delta-model-hill {
+  position: absolute;
+  top: -35px;
+  width: 65%;
+  height: 130px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #a5ce91, #75ad79);
+  box-shadow: inset 0 -12px 20px rgba(53, 120, 78, 0.12);
+}
+
+.hill-left {
+  left: -18%;
+}
+
+.hill-right {
+  right: -18%;
+  top: -15px;
+  background: linear-gradient(160deg, #b4d69a, #7dbb80);
+}
+
+/* The actual fan-shaped delta land */
+
+.delta-sediment-fan {
+  position: absolute;
+  top: 105px;
+  left: 50%;
+  width: 88%;
+  height: 180px;
+  transform: translateX(-50%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background:
+    radial-gradient(ellipse at 50% 15%, #e8d49a, transparent 65%),
+    linear-gradient(180deg, #c8d99a, #a8c77e 75%, #d2bd8a);
+  opacity: 0;
+  transition:
+    opacity 1s ease,
+    transform 1s ease;
+  filter: drop-shadow(0 8px 10px rgba(75, 105, 62, 0.2));
+}
+
+.delta-model.delta-delta .delta-sediment-fan {
+  opacity: 1;
+  transform: translateX(-50%) scaleY(1);
+}
+
+.delta-model.delta-branches .delta-sediment-fan {
+  opacity: 0.55;
+}
+
+/* Sediment particles */
+
+.delta-sediment {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b58d55;
+  opacity: 0;
+  box-shadow: 0 0 3px rgba(120, 90, 45, 0.3);
+}
+
+.delta-model.delta-delta .delta-sediment {
+  animation: delta-sediment-settle 2.4s ease-out forwards;
+  animation-delay: calc(var(--i) * 0.045s);
+}
+
+@keyframes delta-sediment-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-35px) scale(0.4);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(5px) scale(1.1);
+  }
+  100% {
+    opacity: 0.8;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* River system */
+
+.delta-river-system {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.delta-river-system path {
+  fill: none;
+  stroke: #4bbdce;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 2px rgba(29, 119, 146, 0.22));
+}
+
+.delta-river-main {
+  stroke-width: 48px;
+}
+
+.delta-river-branches path {
+  stroke-width: 17px;
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* Branches grow outward when selected */
+
+.delta-model.delta-branches .delta-river-branches path,
+.delta-model.delta-delta .delta-river-branches path {
+  opacity: 1;
+  animation:
+    delta-branch-flow 2.8s ease forwards,
+    delta-water-flow 2s linear infinite;
+}
+
+@keyframes delta-branch-flow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes delta-water-flow {
+  to {
+    stroke-dashoffset: -500;
+  }
+}
+
+/* Water shine on the main river */
+
+.delta-river-main {
+  stroke-dasharray: 18 22;
+  animation: delta-main-flow 2.2s linear infinite;
+}
+
+@keyframes delta-main-flow {
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+/* Labels appear at the appropriate stage */
+
+.delta-visual-label {
+  position: absolute;
+  z-index: 5;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #39715f;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(48, 98, 73, 0.12);
+  opacity: 0;
+  transform: translateY(7px);
+  transition: 0.4s ease;
+}
+
+.label-mouth {
+  top: 78px;
+  left: 54%;
+}
+
+.label-distributaries {
+  top: 175px;
+  left: 7%;
+}
+
+/* Separate the three labels clearly */
+
+.label-mouth {
+  top: 78px;
+  left: 54%;
+}
+
+.label-distributaries {
+  top: 175px;
+  left: 7%;
+}
+
+.label-sediment {
+  right: 5%;
+  bottom: 55px;
+}
+
+.label-delta {
+  right: 24%;
+  bottom: 15px;
+}
+
+.delta-model.delta-river .label-mouth,
+.delta-model.delta-branches .label-mouth,
+.delta-model.delta-branches .label-distributaries,
+.delta-model.delta-delta .delta-visual-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Vegetation becomes more prominent in the delta stage */
+
+.delta-green-patch {
+  z-index: 4;
+  filter: drop-shadow(0 4px 3px rgba(47, 92, 57, 0.2));
+  transition: transform 0.4s ease;
+}
+
+.delta-model.delta-delta .delta-green-patch {
+  transform: scale(1.15);
+}
+
+/* Keep sea visually in front at the bottom */
+
+.delta-model-sea {
+  z-index: 6;
+  height: 75px;
+  box-shadow: 0 -8px 20px rgba(44, 153, 178, 0.13);
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+  .delta-sediment-fan {
+    width: 100%;
+  }
+
+  .delta-river-main {
+    stroke-width: 35px;
+  }
+
+  .delta-river-branches path {
+    stroke-width: 12px;
+  }
+
+  .delta-visual-label {
+    font-size: 9px;
+    padding: 5px 8px;
+  }
+}

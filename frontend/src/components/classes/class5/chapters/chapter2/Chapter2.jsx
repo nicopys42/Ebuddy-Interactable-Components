@@ -1,6 +1,8 @@
 import React from "react";
 import "./Chapter2.css";
 import RiverJourney from "./activities/RiverJourney.jsx";
+import LifeIHold from "./activities/LifeIHold.jsx";
+import LifeSupport from "./activities/LifeSupport.jsx";
 
 const topics = [
   "Where I Begin, Where I Flow",
@@ -28,15 +30,14 @@ export default function Chapter2({ activeTopic = 0 }) {
         <h2>{topics[activeTopic]}</h2>
       </div>
 
-      {activeTopic === 0 ? (
-        <RiverJourney />
-      ) : (
+      {activeTopic === 0 && <RiverJourney />}
+
+      {activeTopic === 1 && <LifeIHold />}
+      {activeTopic === 2 && <LifeSupport />}
+      {activeTopic > 2 && (
         <div className="chapter2-coming-soon">
           <h3>🌱 This topic is coming soon!</h3>
-          <p>
-            We're building this lesson with interactive activities and
-            discoveries. Stay tuned!
-          </p>
+          <p>We're building this interactive lesson. Stay tuned!</p>
         </div>
       )}
     </div>

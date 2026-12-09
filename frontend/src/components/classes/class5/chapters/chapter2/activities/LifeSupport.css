@@ -1,0 +1,1461 @@
+.life-support {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  color: #315b50;
+  font-family: inherit;
+}
+
+.life-support-intro,
+.life-explorer,
+.life-thinking,
+.life-completion {
+  border: 1px solid #d6eadc;
+  border-radius: 24px;
+  padding: 26px;
+  background: linear-gradient(135deg, #f0faed, #e6f5f4);
+}
+
+.life-support h2 {
+  color: #285b4d;
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 8px 0;
+}
+
+.life-support p {
+  color: #647d75;
+  line-height: 1.7;
+}
+
+.life-eyebrow {
+  color: #3b9680;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.life-support-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.life-intro-landscape {
+  width: 260px;
+  flex-shrink: 0;
+  animation: landscape-float 4s ease-in-out infinite;
+}
+
+.life-intro-landscape svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.landscape-river-group {
+  filter: drop-shadow(0 3px 3px rgba(26, 115, 130, 0.16));
+}
+
+.river-reflection {
+  fill: none;
+  stroke: rgba(226, 255, 255, 0.8);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 7 12;
+  animation: natural-river-flow 3s linear infinite;
+}
+
+.reflection-two {
+  animation-delay: -0.8s;
+}
+
+.reflection-three {
+  animation-delay: -1.6s;
+}
+
+@keyframes natural-river-flow {
+  to {
+    stroke-dashoffset: -38;
+  }
+}
+
+.landscape-village {
+  transform-origin: center bottom;
+  animation: landscape-village-life 3s ease-in-out infinite;
+}
+
+.landscape-tree {
+  transform-origin: center bottom;
+  animation: landscape-tree-sway 3s ease-in-out infinite;
+}
+
+@keyframes landscape-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes landscape-village-life {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes landscape-tree-sway {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+/* Explorer Header & Tabs */
+
+.life-explorer {
+  background: #f8fcf8;
+}
+
+.life-explorer-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.life-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.life-progress {
+  padding: 8px 14px;
+  border-radius: 30px;
+  background: #e4f5eb;
+  color: #39866e;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.life-progress.gold {
+  background: #fff4d6;
+  color: #9b6f22;
+}
+
+.life-explorer-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.life-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 8px;
+  border: 1px solid #d9e9df;
+  border-radius: 14px;
+  background: white;
+  color: #52766a;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
+}
+
+.life-tab > span:first-child {
+  font-size: 20px;
+}
+
+.life-tab:hover {
+  transform: translateY(-4px);
+  border-color: #69b99d;
+  box-shadow: 0 8px 18px rgba(63, 140, 111, 0.13);
+}
+
+.life-tab.active {
+  background: #dcf4e9;
+  border: 2px solid #55a98b;
+  color: #276d57;
+  box-shadow: 0 5px 15px rgba(63, 140, 111, 0.12);
+}
+
+.life-visited-mark {
+  color: #31956e;
+  font-weight: 900;
+}
+
+/* Interactive Scene Stage */
+
+.life-world {
+  position: relative;
+  min-height: 400px;
+  overflow: hidden;
+  border: 3px solid white;
+  border-radius: 22px;
+  background: linear-gradient(#bce9eb 0%, #e2f3d7 64%, #a5d18e 100%);
+  box-shadow: 0 10px 24px rgba(61, 116, 96, 0.1);
+  transition: background 0.4s ease;
+}
+
+.life-world.is-active {
+  background: linear-gradient(#a6e3eb 0%, #d4f2c9 64%, #8cc777 100%);
+}
+
+.life-sky {
+  position: absolute;
+  inset: 0 0 35%;
+}
+
+.life-sun {
+  position: absolute;
+  top: 22px;
+  right: 120px;
+  font-size: 40px;
+  animation: life-sun-glow 3s ease-in-out infinite;
+}
+
+.life-cloud {
+  position: absolute;
+  font-size: 36px;
+  animation: life-cloud-move 9s ease-in-out infinite alternate;
+}
+
+.cloud-one {
+  top: 35px;
+  left: 12%;
+}
+
+.cloud-two {
+  top: 72px;
+  left: 62%;
+  animation-delay: -4s;
+}
+
+.life-hills {
+  position: absolute;
+  top: 27%;
+  left: -10%;
+  width: 120%;
+  height: 42%;
+}
+
+.life-hill {
+  position: absolute;
+  width: 65%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #9bcf92, #71b37d);
+}
+
+.hill-one {
+  left: -5%;
+}
+
+.hill-two {
+  right: -5%;
+  top: 15%;
+  background: linear-gradient(180deg, #b0d89c, #83bf83);
+}
+
+.life-scene-content {
+  position: absolute;
+  inset: 0 0 85px;
+  z-index: 2;
+}
+
+.life-scene-object,
+.life-factory-building,
+.life-boat,
+.life-person-one,
+.life-tree-one,
+.life-bird {
+  position: absolute;
+  font-size: clamp(38px, 6vw, 62px);
+  filter: drop-shadow(0 5px 4px rgba(39, 91, 68, 0.15));
+  animation: life-float 3s ease-in-out infinite;
+}
+
+/* Village Elements & Pipeline */
+
+.house-one {
+  bottom: 58px;
+  left: 14%;
+}
+
+.house-two {
+  bottom: 55px;
+  left: 33%;
+  animation-delay: -1s;
+}
+
+.school {
+  bottom: 56px;
+  right: 22%;
+}
+
+.person {
+  bottom: 55px;
+  left: 50%;
+}
+
+.water-sparkle {
+  position: absolute;
+  top: -16px;
+  right: -10px;
+  font-size: 20px;
+  animation: pop-bounce 0.7s ease infinite alternate;
+}
+
+.village-pipeline {
+  position: absolute;
+  bottom: 34px;
+  left: 16%;
+  width: 64%;
+  height: 10px;
+  border-radius: 99px;
+  background: #9bb8b3;
+  overflow: hidden;
+  border: 2px solid #ffffff;
+}
+
+.village-pipeline.flowing .pipe-stream {
+  width: 200%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #29b6f6 0 18px,
+    #b3e5fc 18px 32px
+  );
+  animation: life-water-flow 1.2s linear infinite;
+}
+
+/* Farming Elements & Growing Crops */
+
+.life-field {
+  position: absolute;
+  bottom: 24px;
+  left: 10%;
+  width: 80%;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  padding: 18px 16px 14px;
+  border-radius: 50% 50% 12px 12px;
+  background: repeating-linear-gradient(
+    90deg,
+    #80b86b,
+    #80b86b 25px,
+    #a3ce79 25px,
+    #a3ce79 50px
+  );
+}
+
+.crop-stalk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: scale(0.95);
+}
+
+.crop-stalk .crop-emoji {
+  font-size: 30px;
+  display: inline-block;
+  transition: font-size 0.4s ease;
+}
+
+.crop-stalk.grown {
+  transform: scale(1.28) translateY(-6px);
+}
+
+.crop-stalk.grown .crop-emoji {
+  font-size: 38px;
+  animation: crop-sway 2s ease-in-out infinite alternate;
+}
+
+.crop-splash {
+  position: absolute;
+  top: -18px;
+  font-size: 16px;
+  animation: pop-bounce 0.6s ease infinite alternate;
+}
+
+.harvest-basket {
+  position: absolute;
+  right: 12%;
+  bottom: 88px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(45, 95, 65, 0.15);
+  animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.life-irrigation {
+  position: absolute;
+  bottom: 4px;
+  left: 8%;
+  width: 84%;
+  height: 14px;
+  border-radius: 20px;
+  background: #88aeb5;
+  text-align: center;
+  color: white;
+  transition: background 0.3s ease;
+}
+
+.life-irrigation.canal-open {
+  background: #29a3c7;
+  box-shadow: 0 0 12px rgba(41, 163, 199, 0.45);
+}
+
+.life-irrigation span {
+  position: relative;
+  top: -26px;
+  opacity: 0.65;
+}
+
+.life-irrigation .water-flowing {
+  opacity: 1;
+  display: inline-block;
+  animation: life-water-flow 1.2s linear infinite;
+}
+
+/* Factory Elements & Gears */
+
+.life-factory-building {
+  left: 36%;
+  bottom: 30px;
+  font-size: 96px;
+}
+
+.factory-gear {
+  position: absolute;
+  right: -12px;
+  bottom: 12px;
+  font-size: 30px;
+  display: inline-block;
+}
+
+.factory-gear.spinning {
+  animation: spin-gear 2.5s linear infinite;
+}
+
+.factory-smoke {
+  position: absolute;
+  left: 41%;
+  bottom: 132px;
+  display: flex;
+  gap: 8px;
+  font-size: 24px;
+}
+
+.factory-smoke span {
+  animation: smoke-puff 2s ease-out infinite;
+}
+
+.factory-smoke span:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+.life-factory-pipe {
+  position: absolute;
+  left: 55%;
+  bottom: 64px;
+  font-size: 24px;
+  color: #248eb4;
+}
+
+.factory-conveyor {
+  position: absolute;
+  right: 12%;
+  bottom: 34px;
+  display: flex;
+  gap: 12px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #cfe3dc;
+  font-size: 22px;
+  opacity: 0.55;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.factory-conveyor.running {
+  opacity: 1;
+  transform: translateY(-3px);
+}
+
+.factory-conveyor.running span {
+  animation: pop-bounce 0.8s ease infinite alternate;
+}
+
+.factory-conveyor.running span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.factory-conveyor.running span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Livelihood Elements */
+
+.life-boat {
+  left: 20%;
+  bottom: 24px;
+  transition: left 1.4s ease-in-out;
+}
+
+.life-boat.rowing {
+  animation: boat-glide 4s ease-in-out infinite alternate;
+}
+
+.boat-wake {
+  font-size: 22px;
+  margin-left: 4px;
+}
+
+.life-person-one {
+  left: 46%;
+  bottom: 42px;
+}
+
+.life-tree-one {
+  right: 17%;
+  bottom: 38px;
+}
+
+.life-bird {
+  left: 66%;
+  bottom: 78px;
+}
+
+.life-bird.flying {
+  animation: bird-bob 1.5s ease-in-out infinite alternate;
+}
+
+/* Clickable Hotspot Pins */
+
+.life-hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.hotspot-wrapper {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.spot-house-one {
+  top: 28%;
+  left: 11%;
+}
+
+.spot-house-two {
+  top: 22%;
+  left: 31%;
+}
+
+.spot-school {
+  top: 28%;
+  right: 20%;
+}
+
+.spot-canal {
+  top: 34%;
+  left: 14%;
+}
+
+.spot-farmer {
+  top: 26%;
+  left: 45%;
+}
+
+.spot-pipe {
+  top: 34%;
+  left: 54%;
+}
+
+.spot-goods {
+  top: 32%;
+  right: 11%;
+}
+
+.spot-boatman {
+  top: 34%;
+  left: 20%;
+}
+
+.spot-bird {
+  top: 24%;
+  left: 62%;
+}
+
+.hotspot-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 2px solid #ffffff;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #276452;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(34, 88, 69, 0.18);
+  animation: pin-pulse 2.2s infinite;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.hotspot-pin:hover,
+.hotspot-pin.selected {
+  transform: scale(1.07);
+  background: #fff3cf;
+  border-color: #f3c65f;
+}
+
+.hotspot-popover {
+  margin-top: 6px;
+  max-width: 210px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #26594b;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 8px 18px rgba(23, 59, 49, 0.25);
+  animation: pop-in 0.22s ease-out;
+}
+
+/* Scene Caption */
+
+.life-scene-caption {
+  position: absolute;
+  z-index: 5;
+  left: 18px;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 270px;
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 5px 15px rgba(52, 99, 77, 0.12);
+}
+
+.life-scene-caption strong {
+  color: #2d745e;
+  font-size: 13px;
+}
+
+.life-scene-caption span {
+  color: #5c766b;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* River */
+
+.life-river {
+  position: absolute;
+  z-index: 3;
+  left: -5%;
+  bottom: -35px;
+  width: 110%;
+  height: 115px;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(180deg, #64c8d2, #269bb6);
+  box-shadow: 0 -8px 18px rgba(35, 143, 164, 0.16);
+}
+
+.life-river-shimmer {
+  position: absolute;
+  top: 20px;
+  width: 200%;
+  height: 5px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 35px,
+    rgba(255, 255, 255, 0.65) 35px 65px,
+    transparent 65px 95px
+  );
+  animation: life-water-flow 4s linear infinite;
+}
+
+.life-fish {
+  position: absolute;
+  top: 35px;
+  font-size: 23px;
+  animation: life-fish-swim 8s linear infinite;
+}
+
+.fish-one {
+  left: 15%;
+}
+
+.fish-two {
+  left: 70%;
+  animation-delay: -4s;
+}
+
+.life-wally {
+  position: absolute;
+  z-index: 8;
+  right: 8px;
+  top: 8px;
+  width: 105px;
+  height: 135px;
+  transition: transform 0.3s ease;
+}
+
+.life-wally.wally-cheer {
+  animation: pop-bounce 0.6s ease 2;
+}
+
+.life-wally .wally-mover {
+  position: relative !important;
+  left: 50% !important;
+  bottom: auto !important;
+  transform: translateX(-50%) scale(0.75) !important;
+  transform-origin: top center;
+}
+
+/* Interactive Control Bar */
+
+.life-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 2px solid #bce2cd;
+  border-radius: 16px;
+  background: #edf9f1;
+}
+
+.life-control strong {
+  color: #296e57;
+  font-size: 15px;
+}
+
+.life-control p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.life-switch {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 30px;
+  background: #3d997d;
+  color: white;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(54, 135, 105, 0.22);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.life-switch:hover {
+  transform: translateY(-2px);
+  background: #32836a;
+}
+
+.life-switch.on {
+  background: #247d9c;
+}
+
+/* Discovery & Wally Speech */
+
+.life-discovery {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+  margin-top: 16px;
+}
+
+.life-discovery-text,
+.life-wally-message {
+  padding: 22px;
+  border: 1px solid #dcebe1;
+  border-radius: 18px;
+  background: white;
+}
+
+.life-discovery h3 {
+  margin: 9px 0;
+  color: #32765f;
+  font-size: 22px;
+}
+
+.life-fact {
+  margin-top: 15px;
+  padding: 13px;
+  border-radius: 12px;
+  background: #fff4d8;
+  color: #806536;
+  line-height: 1.6;
+}
+
+.life-wally-message {
+  background: linear-gradient(145deg, #fff3d9, #fff9ec);
+  border-color: #f0d99e;
+}
+
+.life-wally-message span {
+  color: #a47c38;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.life-wally-message p {
+  color: #745f40;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Thinking Challenge & Simulator */
+
+.life-thinking {
+  background: linear-gradient(135deg, #f2edff, #f4f8ff);
+  border-color: #e3d8f5;
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease;
+}
+
+.life-thinking.dry-mode {
+  background: linear-gradient(135deg, #fdf3e4, #f9e6cf);
+  border-color: #e6c69c;
+}
+
+.life-thinking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dry-toggle-btn {
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #d97b38;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(217, 123, 56, 0.25);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+.dry-toggle-btn:hover {
+  transform: translateY(-2px);
+}
+
+.dry-toggle-btn.is-dry {
+  background: #2993a8;
+}
+
+.life-thinking-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.impact-card {
+  text-align: left;
+  padding: 14px 16px;
+  border: 1.5px solid #e3d9f2;
+  border-radius: 14px;
+  background: white;
+  color: #554e75;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.impact-card:hover {
+  transform: translateY(-2px);
+}
+
+.impact-card.open {
+  border-color: #8c7ae6;
+  background: #faf7ff;
+}
+
+.impact-card.dry.open {
+  border-color: #d97b38;
+  background: #fff9f2;
+}
+
+.impact-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.impact-arrow {
+  font-size: 18px;
+  color: #8c7ae6;
+}
+
+.impact-consequence {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #5c5870;
+  line-height: 1.5;
+}
+
+/* Mini Quiz */
+
+.life-mini-quiz {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #dfd5f2;
+  font-size: 14px;
+  color: #463f66;
+}
+
+.quiz-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.quiz-btn {
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #d5c9ed;
+  background: #ffffff;
+  color: #4b436b;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.quiz-btn:hover {
+  background: #f3eeff;
+}
+
+.quiz-btn.correct {
+  background: #dcf7e6;
+  border-color: #3da66d;
+  color: #216641;
+}
+
+.quiz-btn.wrong {
+  background: #ffe6e2;
+  border-color: #e06d5b;
+  color: #8f3527;
+}
+
+.quiz-feedback {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.quiz-feedback.success {
+  color: #26784b;
+}
+
+.quiz-feedback.retry {
+  color: #b54938;
+}
+
+/* Completion */
+
+.life-completion {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  background: #eaf8ed;
+}
+
+.life-completion.celebrate {
+  background: linear-gradient(135deg, #e5f9eb, #fff7db);
+  border-color: #ebd07a;
+}
+
+.life-completion > span {
+  font-size: 32px;
+}
+
+.life-completion strong {
+  color: #367a5d;
+}
+
+.life-completion p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.life-progress-track {
+  grid-column: 1 / -1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #d5e9d9;
+}
+
+.life-progress-track div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #55b88c, #299e9e);
+  transition: width 0.5s ease;
+}
+
+/* Keyframe Animations */
+
+@keyframes life-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes pop-bounce {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-5px) scale(1.12);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pin-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0);
+  }
+}
+
+@keyframes crop-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes spin-gear {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes smoke-puff {
+  0% {
+    opacity: 0.9;
+    transform: translateY(0) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.4);
+  }
+}
+
+@keyframes boat-glide {
+  from {
+    transform: translateX(0) translateY(0);
+  }
+  to {
+    transform: translateX(95px) translateY(-5px);
+  }
+}
+
+@keyframes bird-bob {
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+@keyframes life-sun-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(255, 194, 75, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(255, 194, 75, 0.6));
+  }
+}
+
+@keyframes life-cloud-move {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(12px);
+  }
+}
+
+@keyframes life-water-flow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-95px);
+  }
+}
+
+@keyframes life-fish-swim {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(90px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Responsive Breakpoints */
+
+@media (max-width: 700px) {
+  .life-support-intro,
+  .life-explorer,
+  .life-thinking,
+  .life-completion {
+    padding: 17px;
+  }
+
+  .life-support-intro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .life-intro-landscape {
+    width: min(100%, 280px);
+    align-self: center;
+  }
+
+  .life-explorer-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .life-discovery {
+    grid-template-columns: 1fr;
+  }
+
+  .life-world {
+    min-height: 360px;
+  }
+
+  .life-scene-caption {
+    max-width: 210px;
+    padding: 9px 12px;
+  }
+
+  .life-thinking-options {
+    grid-template-columns: 1fr;
+  }
+
+  .life-control {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .life-support *,
+  .life-support *::before,
+  .life-support *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Textbook Activity 1 */
+
+
+
+
+/* Compact Activity Toggle */
+
+.life-activity-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.life-activity-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border: 1px solid #e4c69f;
+  border-radius: 30px;
+  background: #fff6e9;
+  color: #896044;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.life-activity-trigger:hover {
+  background: #f8e8d2;
+  transform: translateY(-2px);
+}
+
+.activity-trigger-arrow {
+  font-size: 17px;
+  margin-left: 4px;
+}
+
+.life-activity-card-wrapper {
+  width: 100%;
+  animation: life-activity-pop .3s ease-out;
+}
+
+.life-activity-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 20px;
+  border: 1px solid #e8c9a7;
+  border-radius: 16px;
+  background: #fffaf1;
+  color: #79543d;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.life-activity-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(126, 88, 55, .13);
+}
+
+
+.life-activity-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid #e8c9a7;
+  border-radius: 16px;
+  background: #fffdf8;
+  color: #79543d;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.life-activity-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 22px rgba(126, 88, 55, 0.13);
+}
+
+.life-activity-icon {
+  font-size: 34px;
+}
+
+.life-activity-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.life-activity-card-text strong {
+  font-size: 16px;
+}
+
+.life-activity-card-text small {
+  color: #947c68;
+}
+
+.life-activity-arrow {
+  margin-left: auto;
+  font-size: 24px;
+}
+
+.life-activity-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(35, 39, 48, 0.58);
+  backdrop-filter: blur(6px);
+}
+
+.life-activity-modal {
+  position: relative;
+  width: min(520px, 100%);
+  padding: 32px;
+  border-radius: 24px;
+  background: #fffaf1;
+  color: #594b40;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: life-activity-pop 0.3s ease-out;
+}
+
+.life-activity-close {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  border: none;
+  background: transparent;
+  color: #80604a;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.life-activity-label {
+  color: #bb8050;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.life-activity-modal h2 {
+  margin: 18px 0 10px;
+  color: #80563f;
+}
+
+.life-poster-instructions {
+  margin: 22px 0;
+  padding: 20px;
+  border-radius: 16px;
+  background: #f7ead7;
+}
+
+.life-poster-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.life-poster-items span {
+  padding: 9px 13px;
+  border-radius: 20px;
+  background: white;
+  color: #795b45;
+  font-size: 13px;
+}
+
+.life-poster-tip {
+  padding: 15px;
+  border-radius: 14px;
+  background: #edf4e8;
+  color: #55714e;
+}
+
+.life-poster-tip p {
+  margin-bottom: 0;
+  color: #657960;
+}
+
+.life-activity-done {
+  margin-top: 20px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  background: #a86f49;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.life-activity-done:hover {
+  background: #895638;
+}
+
+@keyframes life-activity-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .life-activity-modal {
+    padding: 25px 20px;
+  }
+}
