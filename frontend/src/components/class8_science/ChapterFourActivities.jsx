@@ -13,6 +13,7 @@ import PuriCuriosity from './PuriCuriosity.jsx';
 import SandAndStars from './SandAndStars.jsx';
 import WireAndHeater from './WireAndHeater.jsx';
 import BallCuriosity from './BallCuriosity.jsx';
+import ChapterTenActivities, { opticsTopics } from './chapter10/ChapterTenActivities.jsx';
 import { WaterDropCuriosity, SpoonCuriosity, SugarCuriosity } from './MoreCuriosities.jsx';
 import './ChapterFourActivities.css';
 
@@ -20,6 +21,8 @@ export default function ChapterFourActivities() {
   const [activity, setActivity] = useState('4.1');
   const [chapter, setChapter] = useState('4');
   const [curiosity, setCuriosity] = useState('puri');
+  const [opticsTopic, setOpticsTopic] = useState('10.1');
+  const hasTopics = ['1', '4', '10'].includes(chapter);
   const curiosityComponents = { puri: PuriCuriosity, sand: SandAndStars, heater: WireAndHeater, ball: BallCuriosity, water: WaterDropCuriosity, spoon: SpoonCuriosity, sugar: SugarCuriosity };
   const CuriosityComponent = curiosityComponents[curiosity] || PuriCuriosity;
   const sectionFor = { '4.1': '4.1', '4.2': '4.1.1', '4.3': '4.1.1', '4.2.2': '4.1.2', '4.5': '4.2', appliance: '4.2', voltaic: '4.3.1', lemon: '4.3.1', drycell: '4.3.2', battery: '4.3.3' };
@@ -38,13 +41,20 @@ export default function ChapterFourActivities() {
     <div className="chapter-four-activities">
       <div className="chapter-four-selector">
         <label>Chapter
-          <select value={chapter} onChange={(event) => setChapter(event.target.value)}>
+          <select aria-label="Chapter" value={chapter} onChange={(event) => setChapter(event.target.value)}>
             {chapters.map((title, index) => <option key={title} value={String(index + 1)}>{String(index + 1).padStart(2, '0')} - {title}</option>)}
           </select>
         </label>
         <label>Topic
-          <select value={chapter === '4' ? section : chapter === '1' ? (curiosityComponents[curiosity] ? curiosity : 'puri') : ''} onChange={(event) => { if (chapter === '4') setActivity(defaultActivity[event.target.value]); else if (chapter === '1') setCuriosity(event.target.value); }} disabled={chapter !== '4' && chapter !== '1'}>
-            {chapter !== '4' && chapter !== '1' && <option value="">No activities available yet</option>}
+          <select aria-label="Topic" value={({ '1': curiosity, '4': section, '10': opticsTopic })[chapter] || ''} onChange={(event) => {
+            const topic = event.target.value;
+            if (chapter === '4') setActivity(defaultActivity[topic]);
+            if (chapter === '1') setCuriosity(topic);
+            if (chapter === '10') setOpticsTopic(topic);
+          }} disabled={!hasTopics}>
+            {!hasTopics && <option value="">No activities available yet</option>}
+            {chapter === '10' && Object.entries(opticsTopics).map(([number, topic]) =>
+              <option key={number} value={number}>{number} - {topic.title}</option>)}
             {chapter === '1' && <><option value="puri">A question to explore - Why is one side of a puri thinner?</option><option value="sand">A question to explore - Sand or stars?</option><option value="heater">A question to explore - Electricity and heat</option><option value="ball">A question to explore - A ball in the air</option><option value="water">A question to explore - A drop of water</option><option value="spoon">A question to explore - Reflections in a spoon</option><option value="sugar">A question to explore - Where did the sugar go?</option></>}
             {chapter === '4' && <>
               <option value="4.1">4.1 - Does an Electric Current Have a Magnetic Effect?</option>
@@ -58,7 +68,7 @@ export default function ChapterFourActivities() {
           </select>
         </label>
       </div>
-      {chapter === '1' ? <CuriosityComponent /> : chapter !== '4' ? <p className="chapter-four-empty">Activities for this chapter are not available yet.</p> : <>
+      {chapter === '10' ? <ChapterTenActivities key={opticsTopic} topic={opticsTopic} /> : chapter === '1' ? <CuriosityComponent /> : chapter !== '4' ? <p className="chapter-four-empty">Activities for this chapter are not available yet.</p> : <>
       {section === '4.1.1' && <nav className="chapter-four-examples" aria-label="Electromagnet activities">
         <button type="button" aria-pressed={activity === '4.2'} onClick={() => setActivity('4.2')}>Activity 4.2 - Make an electromagnet</button>
         <button type="button" aria-pressed={activity === '4.3'} onClick={() => setActivity('4.3')}>Activities 4.3 and 4.4 - Coil and compass</button>
