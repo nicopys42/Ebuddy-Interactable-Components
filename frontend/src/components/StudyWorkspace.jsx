@@ -14,6 +14,8 @@ import NutrientLab from './class6_science/NutrientLab.jsx';
 import MeasurementLab from './class6_science/MeasurementLab';
 import MaterialsLab from './class6_science/MaterialsLab';
 import TemperatureLab from './class6_science/TemperatureLab';
+import WaterStatesLab from './class6_science/WaterStatesLab.jsx';
+
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
   'How does photosynthesis work?',
@@ -63,8 +65,18 @@ export default function StudyWorkspace({
   }
 
   return (
-    <section className="workspace" aria-label="Study workspace">
-      <div className="workspace-subheader">
+    <section
+      className="workspace"
+      aria-label="Study workspace"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        overflow: 'hidden',
+        position: 'relative',
+      }}
+    >
+      <div className="workspace-subheader" style={{ flexShrink: 0 }}>
         <div className="book-selector-wrapper" ref={bookRef}>
           <button
             type="button"
@@ -108,14 +120,28 @@ export default function StudyWorkspace({
         </button>
       </div>
 
-      <div className="workspace-center" style={{ paddingBottom: '180px' }}>
+      {/* Scrollable Main Area with Guaranteed Clearance Above Floating Input Dock */}
+      <div
+        className="workspace-center"
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          alignItems: canvasOpen ? 'stretch' : undefined,
+          justifyContent: canvasOpen ? 'flex-start' : undefined,
+          paddingBottom: '210px',
+        }}
+      >
         {canvasOpen ? (
           <div
             className="canvas-panel"
             style={{
               width: '100%',
               maxWidth: '100%',
-              paddingBottom: '140px',
+              height: 'auto',
+              maxHeight: 'none',
+              overflow: 'visible',
+              paddingBottom: '40px',
             }}
           >
             <div className="study-stream-header">
@@ -151,6 +177,7 @@ export default function StudyWorkspace({
                 { id: 'ch5', label: 'Ch 5: Length & Motion' },
                 { id: 'ch6', label: 'Ch 6: Materials' },
                 { id: 'ch7', label: 'Ch 7: Temperature' },
+                { id: 'ch8', label: 'Ch 8: States of Water' },
               ].map((ch) => (
                 <button
                   key={ch.id}
@@ -180,6 +207,8 @@ export default function StudyWorkspace({
               style={{
                 display: 'block',
                 width: '100%',
+                height: 'auto',
+                overflow: 'visible',
               }}
             >
               {selectedClass6Chapter === 'ch3' && <NutrientLab />}
@@ -187,10 +216,12 @@ export default function StudyWorkspace({
               {selectedClass6Chapter === 'ch5' && <MeasurementLab />}
               {selectedClass6Chapter === 'ch6' && <MaterialsLab />}
               {selectedClass6Chapter === 'ch7' && <TemperatureLab />}
-              <div style={{ height: '220px', flexShrink: 0 }} aria-hidden="true" />
+              {selectedClass6Chapter === 'ch8' && <WaterStatesLab />}
             </div>
-          </div>
 
+            {/* Bottom spacer ensuring full scroll above floating input-dock */}
+            <div style={{ height: '180px', width: '100%', flexShrink: 0 }} aria-hidden="true" />
+          </div>
         ) : studyCards.length === 0 ? (
           <div className="welcome-card">
             <div className="welcome-badge">
@@ -220,7 +251,7 @@ export default function StudyWorkspace({
             </div>
           </div>
         ) : (
-          <div className="study-stream">
+          <div className="study-stream" style={{ paddingBottom: '180px' }}>
             <div className="study-stream-header">
               <span>
                 Study Session · Class {classLevel} {subject}

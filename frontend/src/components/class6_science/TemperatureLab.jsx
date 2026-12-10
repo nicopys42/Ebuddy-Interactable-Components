@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { RotateCcw, Thermometer, Sparkles, AlertTriangle, Sun, Activity } from 'lucide-react';
 
 // Section 7.3: Clinical Thermometer Scenarios (Activity 7.2)
@@ -57,6 +57,13 @@ export default function TemperatureLab({
     if (onSectionChange) onSectionChange(nextSection);
   };
 
+  // Continuous animation tick for steam, bubbles, and sensory waves
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setTick((t) => (t + 1) % 10000), 65);
+    return () => clearInterval(timer);
+  }, []);
+
   // 7.1 Hot or Cold Touch Experiment (Activity 7.1)
   const [internalHandsInTap, setInternalHandsInTap] = useState(false);
   const handsInTap = externalHandsInTap ?? internalHandsInTap;
@@ -104,7 +111,7 @@ export default function TemperatureLab({
     if (onLabSampleChange) onLabSampleChange(next);
   };
 
-  const [internalBulbPlacement, setInternalBulbPlacement] = useState('immersed'); // 'immersed' | 'touching_bottom' | 'taken_out'
+  const [internalBulbPlacement, setInternalBulbPlacement] = useState('immersed');
   const bulbPlacement = externalBulbPlacement ?? internalBulbPlacement;
   const setBulbPlacement = (valOrFn) => {
     const next = typeof valOrFn === 'function' ? valOrFn(bulbPlacement) : valOrFn;
@@ -113,12 +120,25 @@ export default function TemperatureLab({
   };
   const activeLabSample = LAB_SAMPLES.find((s) => s.id === labSampleId) || LAB_SAMPLES[0];
 
-  const displayedLabTemp =
+  // Target temperature based on placement, with smooth real-time column rise/drop
+  const targetLabTemp =
     bulbPlacement === 'taken_out'
-      ? Math.max(26, activeLabSample.tempC - 14)
+      ? 26 // Returns toward room air temperature when lifted out!
       : bulbPlacement === 'touching_bottom'
       ? Math.min(110, activeLabSample.tempC + 4)
       : activeLabSample.tempC;
+
+  const [animatedLabTemp, setAnimatedLabTemp] = useState(targetLabTemp);
+  useEffect(() => {
+    const stepTimer = setInterval(() => {
+      setAnimatedLabTemp((curr) => {
+        const diff = targetLabTemp - curr;
+        if (Math.abs(diff) < 0.4) return targetLabTemp;
+        return +(curr + diff * 0.18).toFixed(1);
+      });
+    }, 60);
+    return () => clearInterval(stepTimer);
+  }, [targetLabTemp]);
 
   // 7.5 Air Temperature & Weather
   const [internalWeatherDayIdx, setInternalWeatherDayIdx] = useState(0);
@@ -137,6 +157,7 @@ export default function TemperatureLab({
     setThermometerType('digital');
     setLabSampleId('warm_water');
     setBulbPlacement('immersed');
+    setAnimatedLabTemp(58);
     setWeatherDayIdx(0);
   };
 
@@ -173,7 +194,7 @@ export default function TemperatureLab({
         ))}
       </div>
 
-      {/* ==================== SECTION 7.1: HOT OR COLD? (ACTIVITY 7.1) ==================== */}
+      {/* ==================== SECTION 7.1: DYNAMIC HOT OR COLD TOUCH EXPERIMENT ==================== */}
       {section === '7.1' && (
         <>
           <div style={styles.controlBox}>
@@ -197,51 +218,67 @@ export default function TemperatureLab({
           </div>
 
           <div style={styles.stageWrapper}>
-            <svg viewBox="0 0 520 155" style={styles.svg}>
-              <rect x="0" y="0" width="520" height="155" fill="#f8fafc" rx="10" />
+            <svg viewBox="0 0 520 160" style={styles.svg}>
+              <rect x="0" y="0" width="520" height="160" fill="#f8fafc" rx="10" />
 
-              {/* Container A: Warm Water */}
-              <rect x="40" y="42" width="120" height="72" rx="8" fill="#fee2e2" stroke="#ef4444" strokeWidth="2" />
-              <text x="100" y="34" textAnchor="middle" fontSize="11" fontWeight="700" fill="#b91c1c">
-                A: Warm Water
+              {/* Container A: Warm Water with Rising Heat Wisps */}
+              <rect x="40" y="46" width="120" height="72" rx="8" fill="#fee2e2" stroke="#ef4444" strokeWidth="2" />
+              {[75, 100, 125].map((sx, idx) => {
+                const phase = ((tick * 1.4 + idx * 30) % 100) / 100;
+                return (
+                  <circle
+                    key={sx}
+                    cx={sx + Math.sin(tick * 0.15 + idx) * 3}
+                    cy={44 - phase * 18}
+                    r="2.8"
+                    fill="#ef4444"
+                    fillOpacity={0.7 - phase * 0.55}
+                  />
+                );
+              })}
+              <text x="100" y="24" textAnchor="middle" fontSize="11" fontWeight="700" fill="#b91c1c">
+                A: Warm Water (45 °C)
               </text>
-              {!handsInTap && (
-                <text x="100" y="82" textAnchor="middle" fontSize="11" fontWeight="700" fill="#991b1b">
-                  Left Hand Here
-                </text>
-              )}
 
               {/* Container B: Tap Water */}
-              <rect x="200" y="42" width="120" height="72" rx="8" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
-              <text x="260" y="34" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0369a1">
+              <rect x="200" y="46" width="120" height="72" rx="8" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
+              <text x="260" y="24" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0369a1">
                 B: Tap Water (26 °C)
               </text>
-              {handsInTap && (
-                <>
-                  <text x="260" y="72" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#b91c1c">
-                    Left Hand feels: COOL!
-                  </text>
-                  <text x="260" y="92" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#1d4ed8">
-                    Right Hand feels: WARM!
-                  </text>
-                </>
-              )}
 
-              {/* Container C: Ice-Cold Water */}
-              <rect x="360" y="42" width="120" height="72" rx="8" fill="#dbeafe" stroke="#2563eb" strokeWidth="2" />
-              <text x="420" y="34" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1d4ed8">
-                C: Ice-Cold Water
+              {/* Container C: Ice-Cold Water with Floating Ice Cubes */}
+              <rect x="360" y="46" width="120" height="72" rx="8" fill="#dbeafe" stroke="#2563eb" strokeWidth="2" />
+              <rect x="378" y={52 + Math.sin(tick * 0.12) * 2} width="18" height="14" rx="3" fill="#ffffff" stroke="#2563eb" />
+              <rect x="438" y={54 + Math.cos(tick * 0.12) * 2} width="18" height="14" rx="3" fill="#ffffff" stroke="#2563eb" />
+              <text x="420" y="24" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1d4ed8">
+                C: Ice-Cold Water (8 °C)
               </text>
-              {!handsInTap && (
-                <text x="420" y="82" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e40af">
-                  Right Hand Here
-                </text>
-              )}
 
-              <text x="260" y="138" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f172a">
+              {/* Animated Left & Right Hand Markers Transitioning Smoothly into Container B */}
+              <g
+                transform={`translate(${handsInTap ? 232 : 100}, 84)`}
+                style={{ transition: 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)' }}
+              >
+                <rect x="-26" y="-14" width="52" height="28" rx="14" fill="#ef4444" />
+                <text x="0" y="4" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffffff">
+                  {handsInTap ? 'COOL!' : 'Left Hand'}
+                </text>
+              </g>
+
+              <g
+                transform={`translate(${handsInTap ? 288 : 420}, 84)`}
+                style={{ transition: 'transform 0.55 cubic-bezier(0.22, 1, 0.36, 1)' }}
+              >
+                <rect x="-26" y="-14" width="52" height="28" rx="14" fill="#2563eb" />
+                <text x="0" y="4" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffffff">
+                  {handsInTap ? 'WARM!' : 'Right Hand'}
+                </text>
+              </g>
+
+              <text x="260" y="142" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f172a">
                 {handsInTap
-                  ? 'Same tap water feels cool to Left Hand and warm to Right Hand! We need a thermometer.'
-                  : 'Keep hands in A and C for 1 minute, then click Step 2 above.'}
+                  ? 'Same tap water feels COOL to Left Hand and WARM to Right Hand! Touch is relative.'
+                  : 'Keep hands in A and C for 1 minute, then click Step 2 to move both into Container B.'}
               </text>
             </svg>
           </div>
@@ -286,7 +323,6 @@ export default function TemperatureLab({
             <svg viewBox="0 0 520 150" style={styles.svg}>
               <rect x="0" y="0" width="520" height="150" fill="#f8fafc" rx="10" />
 
-              {/* Celsius Card */}
               <rect x="30" y="26" width="140" height="82" rx="10" fill="#ecfdf5" stroke="#10b981" strokeWidth="2" />
               <text x="100" y="50" textAnchor="middle" fontSize="11" fontWeight="700" fill="#047857">
                 Celsius Scale (°C)
@@ -295,7 +331,6 @@ export default function TemperatureLab({
                 {celsiusVal} °C
               </text>
 
-              {/* Fahrenheit Card */}
               <rect x="190" y="26" width="140" height="82" rx="10" fill="#eff6ff" stroke="#3b82f6" strokeWidth="2" />
               <text x="260" y="50" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1d4ed8">
                 Fahrenheit Scale (°F)
@@ -304,7 +339,6 @@ export default function TemperatureLab({
                 {fahrenheitVal} °F
               </text>
 
-              {/* Kelvin Card (SI Unit) */}
               <rect x="350" y="26" width="140" height="82" rx="10" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2" />
               <text x="420" y="50" textAnchor="middle" fontSize="11" fontWeight="700" fill="#b45309">
                 Kelvin Scale (SI Unit)
@@ -349,7 +383,7 @@ export default function TemperatureLab({
                   onClick={() => setThermometerType('digital')}
                   style={thermometerType === 'digital' ? styles.pillActive : styles.pill}
                 >
-                  Digital Clinical Thermometer (Safe & Easy)
+                  Digital Clinical Thermometer (Safe &amp; Easy)
                 </button>
                 <button
                   type="button"
@@ -368,7 +402,6 @@ export default function TemperatureLab({
 
               {thermometerType === 'digital' ? (
                 <>
-                  {/* Digital Thermometer Body */}
                   <rect x="95" y="44" width="330" height="44" rx="22" fill="#e2e8f0" stroke="#64748b" strokeWidth="2" />
                   <polygon points="65,66 95,54 95,78" fill="#94a3b8" />
                   <rect x="175" y="52" width="130" height="28" rx="5" fill="#ecfdf5" stroke="#059669" strokeWidth="1.5" />
@@ -379,7 +412,6 @@ export default function TemperatureLab({
                 </>
               ) : (
                 <>
-                  {/* Mercury Clinical Thermometer (35°C to 42°C) */}
                   <rect x="75" y="50" width="370" height="32" rx="16" fill="#ffffff" stroke="#475569" strokeWidth="2" />
                   <circle cx="92" cy="66" r="10" fill="#dc2626" />
                   <rect
@@ -425,7 +457,7 @@ export default function TemperatureLab({
         </>
       )}
 
-      {/* ==================== SECTION 7.4: LABORATORY THERMOMETER (ACTIVITIES 7.3–7.5) ==================== */}
+      {/* ==================== SECTION 7.4: DYNAMIC LABORATORY THERMOMETER ==================== */}
       {section === '7.4' && (
         <>
           <div style={styles.controlsGrid}>
@@ -475,12 +507,30 @@ export default function TemperatureLab({
               {/* Beaker */}
               <rect x="150" y="54" width="120" height="84" rx="6" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2" />
 
-              {/* Vertical Laboratory Thermometer */}
+              {/* Animated Boiling Bubbles or Ice Cubes inside Beaker */}
+              {activeLabSample.id === 'boiling_water' &&
+                [172, 195, 228, 250].map((bx, idx) => {
+                  const bPhase = ((tick * 1.9 + idx * 24) % 100) / 100;
+                  return (
+                    <circle key={bx} cx={bx} cy={132 - bPhase * 70} r="3.2" fill="#ffffff" fillOpacity="0.85" />
+                  );
+                })}
+              {activeLabSample.id === 'ice_water' && (
+                <>
+                  <rect x="166" y={62 + Math.sin(tick * 0.12) * 2} width="20" height="15" rx="3" fill="#ffffff" stroke="#0284c7" />
+                  <rect x="234" y={64 + Math.cos(tick * 0.12) * 2} width="20" height="15" rx="3" fill="#ffffff" stroke="#0284c7" />
+                </>
+              )}
+
+              {/* Smoothly Moving Vertical Laboratory Thermometer */}
               {(() => {
-                const yOffset = bulbPlacement === 'taken_out' ? -36 : bulbPlacement === 'touching_bottom' ? 14 : 0;
-                const fillHeight = ((displayedLabTemp + 10) / 120) * 74;
+                const yOffset = bulbPlacement === 'taken_out' ? -44 : bulbPlacement === 'touching_bottom' ? 14 : 0;
+                const fillHeight = Math.max(4, ((animatedLabTemp + 10) / 120) * 74);
                 return (
-                  <g transform={`translate(210, ${22 + yOffset})`}>
+                  <g
+                    transform={`translate(210, ${22 + yOffset})`}
+                    style={{ transition: 'transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  >
                     <rect x="-7" y="0" width="14" height="92" rx="7" fill="#ffffff" stroke="#334155" strokeWidth="1.5" />
                     <circle cx="0" cy="94" r="9" fill="#ef4444" />
                     <rect x="-3" y={88 - fillHeight} width="6" height={fillHeight} fill="#ef4444" />
@@ -488,15 +538,15 @@ export default function TemperatureLab({
                 );
               })()}
 
-              {/* Readout Info */}
-              <text x="385" y="68" textAnchor="middle" fontSize="13" fontWeight="800" fill={bulbPlacement === 'immersed' ? '#059669' : '#dc2626'}>
-                Reading: {displayedLabTemp} °C
+              {/* Live Readout Info */}
+              <text x="385" y="66" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={bulbPlacement === 'immersed' ? '#059669' : '#dc2626'}>
+                Live Reading: {animatedLabTemp.toFixed(1)} °C
               </text>
               <text x="385" y="88" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#334155">
                 {bulbPlacement === 'immersed'
-                  ? 'Correct! Vertical & bulb suspended.'
+                  ? 'Correct! Read while bulb is immersed.'
                   : bulbPlacement === 'taken_out'
-                  ? 'Level drops immediately in air!'
+                  ? 'Column drops toward room air (26 °C)!'
                   : 'Beaker bottom skews reading!'}
               </text>
 
@@ -513,7 +563,7 @@ export default function TemperatureLab({
         <>
           <div style={styles.controlBox}>
             <label style={styles.label}>
-              <Sun size={13} style={{ verticalAlign: 'middle' }} /> Activity 7.6: Track Daily Maximum & Minimum Air Temperatures:
+              <Sun size={13} style={{ verticalAlign: 'middle' }} /> Activity 7.6: Track Daily Maximum &amp; Minimum Air Temperatures:
             </label>
             <div style={styles.btnGroup}>
               {WEATHER_DAYS.map((w, idx) => (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FlaskConical,
   Utensils,
@@ -160,6 +160,15 @@ export default function NutrientLab({
     if (onSectionChange) onSectionChange(nextSection);
   };
 
+  // Continuous animation clock for dynamic reagent drops, reactions & farm-to-plate truck
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTick((t) => (t + 1) % 10000);
+    }, 65);
+    return () => clearInterval(timer);
+  }, []);
+
   // 3.1 Regional Food & Culinary Evolution
   const [internalRegionIdx, setInternalRegionIdx] = useState(initialRegionIdx);
   const regionIdx = externalRegionIdx ?? internalRegionIdx;
@@ -264,6 +273,12 @@ export default function NutrientLab({
     setFoodSourceMode('local');
     setActiveJourneyStep(6);
   }
+
+  // Dynamic animation helpers for 3.3 & 3.6
+  const dropPhase = (tick % 24) / 24;
+  const pulse = Math.sin(tick * 0.22);
+  const truckBaseX = 56 + ((activeJourneyStep - 1) / 5) * 380;
+  const truckBobY = Math.sin(tick * 0.45) * 1.4;
 
   return (
     <div style={styles.container}>
@@ -396,6 +411,164 @@ export default function NutrientLab({
                 ))}
               </div>
 
+              {/* Cartoon Illustration Box for Selected Deficiency */}
+              <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', overflow: 'hidden', background: '#ffffff' }}>
+                <svg viewBox="0 0 320 112" style={styles.svg}>
+                  <rect x="0" y="0" width="320" height="112" fill="#f8fafc" />
+
+                  {/* Left Panel: Cartoon Symptom Scene */}
+                  <rect x="8" y="8" width="185" height="96" rx="8" fill="#fff1f2" stroke="#fecdd3" />
+
+                  {/* Shared Cute Cartoon Character Head */}
+                  <circle cx="54" cy="44" r="17" fill="#fde68a" stroke="#92400e" strokeWidth="1.5" />
+                  {/* Hair */}
+                  <path d="M 37 41 Q 44 23, 55 26 Q 66 23, 71 41 Q 63 33, 54 34 Q 44 33, 37 41 Z" fill="#451a03" />
+
+                  {/* Case-Specific Cartoon Details */}
+                  {currentDef.id === 'vitA' && (
+                    <>
+                      {/* Dim Night Window + Squinting Eyes */}
+                      <rect x="14" y="14" width="20" height="24" rx="3" fill="#1e1b4b" />
+                      <circle cx="24" cy="23" r="4" fill="#facc15" />
+                      <path d="M 46 43 L 51 45 L 46 47 M 62 43 L 57 45 L 62 47" stroke="#451a03" strokeWidth="1.6" fill="none" />
+                      <path d="M 49 52 Q 54 49, 59 52" stroke="#451a03" strokeWidth="1.5" fill="none" />
+                      <rect x="38" y="62" width="32" height="28" rx="8" fill="#38bdf8" />
+                      <text x="134" y="45" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        Hard to see
+                      </text>
+                      <text x="134" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        in dim light!
+                      </text>
+                    </>
+                  )}
+
+                  {currentDef.id === 'vitB1' && (
+                    <>
+                      {/* Sad Eyes + Tingling Feet Waves */}
+                      <circle cx="48" cy="43" r="2" fill="#451a03" />
+                      <circle cx="60" cy="43" r="2" fill="#451a03" />
+                      <path d="M 49 53 Q 54 49, 59 53" stroke="#451a03" strokeWidth="1.5" fill="none" />
+                      <rect x="39" y="61" width="30" height="22" rx="6" fill="#facc15" />
+                      <line x1="46" y1="83" x2="42" y2="96" stroke="#92400e" strokeWidth="4" strokeLinecap="round" />
+                      <line x1="62" y1="83" x2="66" y2="96" stroke="#92400e" strokeWidth="4" strokeLinecap="round" />
+                      <path d="M 33 91 Q 36 87, 39 91 M 69 91 Q 72 87, 75 91" stroke="#dc2626" strokeWidth="1.5" fill="none" />
+                      <text x="134" y="45" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        Weak muscles &amp;
+                      </text>
+                      <text x="134" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        tingling hands/feet!
+                      </text>
+                    </>
+                  )}
+
+                  {currentDef.id === 'vitC' && (
+                    <>
+                      {/* Open Mouth with Red Bleeding Gums */}
+                      <circle cx="48" cy="41" r="2" fill="#451a03" />
+                      <circle cx="60" cy="41" r="2" fill="#451a03" />
+                      <ellipse cx="54" cy="52" rx="7" ry="4.5" fill="#ef4444" stroke="#991b1b" strokeWidth="1" />
+                      <rect x="49" y="50" width="10" height="2.5" fill="#ffffff" />
+                      <rect x="38" y="62" width="32" height="28" rx="8" fill="#4ade80" />
+                      <text x="134" y="45" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        Bleeding &amp;
+                      </text>
+                      <text x="134" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        swollen gums!
+                      </text>
+                    </>
+                  )}
+
+                  {currentDef.id === 'vitD' && (
+                    <>
+                      {/* Smiling Face but Soft Bowed Legs */}
+                      <circle cx="48" cy="42" r="2" fill="#451a03" />
+                      <circle cx="60" cy="42" r="2" fill="#451a03" />
+                      <path d="M 49 50 Q 54 54, 59 50" stroke="#451a03" strokeWidth="1.5" fill="none" />
+                      <rect x="40" y="61" width="28" height="20" rx="6" fill="#fbbf24" />
+                      <path d="M 46 81 Q 38 90, 46 98" stroke="#92400e" strokeWidth="4" fill="none" strokeLinecap="round" />
+                      <path d="M 62 81 Q 70 90, 62 98" stroke="#92400e" strokeWidth="4" fill="none" strokeLinecap="round" />
+                      <text x="134" y="45" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        Soft &amp; bent
+                      </text>
+                      <text x="134" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        bones (Rickets)!
+                      </text>
+                    </>
+                  )}
+
+                  {currentDef.id === 'calcium' && (
+                    <>
+                      {/* Toothache Cheek */}
+                      <circle cx="48" cy="42" r="2" fill="#451a03" />
+                      <circle cx="60" cy="42" r="2" fill="#451a03" />
+                      <circle cx="64" cy="50" r="5" fill="#fca5a5" />
+                      <path d="M 48 52 Q 53 49, 57 52" stroke="#451a03" strokeWidth="1.5" fill="none" />
+                      <rect x="38" y="62" width="32" height="28" rx="8" fill="#60a5fa" />
+                      <text x="134" y="45" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        Weak bones &amp;
+                      </text>
+                      <text x="134" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        tooth decay!
+                      </text>
+                    </>
+                  )}
+
+                  {currentDef.id === 'iodine' && (
+                    <>
+                      {/* Swollen Neck Highlight */}
+                      <circle cx="48" cy="42" r="2" fill="#451a03" />
+                      <circle cx="60" cy="42" r="2" fill="#451a03" />
+                      <path d="M 49 51 Q 54 53, 59 51" stroke="#451a03" strokeWidth="1.5" fill="none" />
+                      <ellipse cx="54" cy="63" rx="11" ry="6" fill="#fda4af" stroke="#e11d48" strokeWidth="1.5" />
+                      <rect x="38" y="68" width="32" height="24" rx="8" fill="#a78bfa" />
+                      <text x="134" y="45" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        Swelling at front
+                      </text>
+                      <text x="134" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        of the neck!
+                      </text>
+                    </>
+                  )}
+
+                  {currentDef.id === 'iron' && (
+                    <>
+                      {/* Tired Sleepy Eyes + Zzz */}
+                      <path d="M 45 43 Q 48 46, 51 43 M 57 43 Q 60 46, 63 43" stroke="#451a03" strokeWidth="1.6" fill="none" />
+                      <ellipse cx="54" cy="52" rx="3" ry="2.5" fill="#92400e" />
+                      <rect x="38" y="62" width="32" height="28" rx="8" fill="#94a3b8" />
+                      <text x="76" y="28" fontSize="9" fontWeight="800" fill="#475569">
+                        zZ
+                      </text>
+                      <text x="134" y="45" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        Tiredness &amp;
+                      </text>
+                      <text x="134" y="58" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9f1239">
+                        low blood iron!
+                      </text>
+                    </>
+                  )}
+
+                  {/* Right Panel: Healthy Cure Foods Badge */}
+                  <rect x="200" y="8" width="112" height="96" rx="8" fill="#ecfdf5" stroke="#a7f3d0" />
+                  <text x="256" y="25" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#065f46">
+                    Healthy Cure
+                  </text>
+                  {/* Cute Food Icons (Veggie/Fruit + Milk) */}
+                  <circle cx="238" cy="50" r="11" fill="#f97316" />
+                  <polygon points="234,39 238,31 242,39" fill="#16a34a" />
+                  <rect x="260" y="38" width="18" height="24" rx="3" fill="#ffffff" stroke="#0284c7" strokeWidth="1.5" />
+                  <text x="269" y="53" textAnchor="middle" fontSize="7" fontWeight="800" fill="#0284c7">
+                    +
+                  </text>
+                  <text x="256" y="82" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#047857">
+                    Eat {currentDef.nutrient.split(' ')[0]}
+                  </text>
+                  <text x="256" y="94" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#047857">
+                    rich foods!
+                  </text>
+                </svg>
+              </div>
+
               <div style={styles.infoCard}>
                 <div style={styles.infoRow}>
                   <strong>Deficiency Disease:</strong>{' '}
@@ -424,7 +597,7 @@ export default function NutrientLab({
         </>
       )}
 
-      {/* ==================== SECTION 3.3: VIRTUAL NUTRIENT TEST LAB ==================== */}
+      {/* ==================== SECTION 3.3: VIRTUAL NUTRIENT TEST LAB (DYNAMIC) ==================== */}
       {section === '3.3' && (
         <>
           <div style={styles.controlBox}>
@@ -443,8 +616,7 @@ export default function NutrientLab({
             </div>
           </div>
 
-          {/* 3 Interactive Chemical/Physical Test Stations */}
-          {/* 3 Interactive Chemical/Physical Test Stations (Buttons on Top for Instant Access) */}
+          {/* 3 Interactive Chemical/Physical Test Stations (Buttons on Top + Dynamic Animations) */}
           <div style={styles.testStationsGrid}>
             {/* Station 1: Starch (Iodine Test) */}
             <div style={styles.stationCard}>
@@ -456,13 +628,25 @@ export default function NutrientLab({
               >
                 <FlaskConical size={13} /> Add Iodine Drops
               </button>
-              <svg viewBox="0 0 150 75" style={styles.svg}>
-                <rect x="0" y="0" width="150" height="75" fill="#f8fafc" rx="6" />
-                <ellipse cx="75" cy="52" rx="44" ry="13" fill="#e2e8f0" />
+              <svg viewBox="0 0 150 85" style={styles.svg}>
+                <rect x="0" y="0" width="150" height="85" fill="#f8fafc" rx="6" />
+                {/* Dropper Nozzle & Animated Falling Iodine Droplet */}
+                <polygon points="71,21 79,21 76,29 74,29" fill="#92400e" />
+                {appliedTests.starch && (
+                  <circle
+                    cx="75"
+                    cy={31 + dropPhase * 22}
+                    r={3 - dropPhase * 0.8}
+                    fill="#b45309"
+                    fillOpacity={1 - dropPhase * 0.4}
+                  />
+                )}
+                {/* Watch Glass & Sample */}
+                <ellipse cx="75" cy="61" rx="46" ry="13" fill="#e2e8f0" />
                 <ellipse
                   cx="75"
-                  cy="49"
-                  rx="28"
+                  cy="58"
+                  rx={appliedTests.starch ? 28 + pulse * 1.5 : 28}
                   ry="9"
                   fill={
                     appliedTests.starch
@@ -473,7 +657,20 @@ export default function NutrientLab({
                   }
                   style={{ transition: 'fill 0.4s ease' }}
                 />
-                <text x="75" y="18" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">
+                {/* Expanding Reaction Ripple when Starch Positive */}
+                {appliedTests.starch && currentFood.starch && (
+                  <ellipse
+                    cx="75"
+                    cy="58"
+                    rx={14 + ((tick % 20) / 20) * 18}
+                    ry={4 + ((tick % 20) / 20) * 6}
+                    fill="none"
+                    stroke="#4338ca"
+                    strokeWidth="1.4"
+                    strokeOpacity={1 - (tick % 20) / 20}
+                  />
+                )}
+                <text x="75" y="14" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">
                   {appliedTests.starch
                     ? currentFood.starch
                       ? 'Blue-Black Colour!'
@@ -493,13 +690,45 @@ export default function NutrientLab({
               >
                 Press on Paper
               </button>
-              <svg viewBox="0 0 150 75" style={styles.svg}>
-                <rect x="0" y="0" width="150" height="75" fill="#f8fafc" rx="6" />
-                <rect x="34" y="24" width="82" height="42" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+              <svg viewBox="0 0 150 85" style={styles.svg}>
+                <rect x="0" y="0" width="150" height="85" fill="#f8fafc" rx="6" />
+                <rect x="32" y="28" width="86" height="46" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+                {/* Animated Gentle Press Pulse & Spreading Translucent Oily Patch */}
                 {appliedTests.fat && currentFood.fat && (
-                  <circle cx="75" cy="45" r="14" fill="#fef08a" fillOpacity="0.85" stroke="#eab308" strokeDasharray="3 2" />
+                  <>
+                    <circle
+                      cx="75"
+                      cy="51"
+                      r={14 + pulse * 2.2}
+                      fill="#fef08a"
+                      fillOpacity="0.88"
+                      stroke="#eab308"
+                      strokeDasharray="3 2"
+                    />
+                    <circle
+                      cx="75"
+                      cy="51"
+                      r={8 + ((tick % 25) / 25) * 10}
+                      fill="none"
+                      stroke="#ca8a04"
+                      strokeWidth="1.2"
+                      strokeOpacity={0.9 - (tick % 25) / 25}
+                    />
+                  </>
                 )}
-                <text x="75" y="16" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">
+                {appliedTests.fat && !currentFood.fat && (
+                  <rect
+                    x="56"
+                    y={44 + pulse * 1.5}
+                    width="38"
+                    height="14"
+                    rx="4"
+                    fill="#f1f5f9"
+                    stroke="#94a3b8"
+                    strokeDasharray="2 2"
+                  />
+                )}
+                <text x="75" y="15" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">
                   {appliedTests.fat
                     ? currentFood.fat
                       ? 'Oily Translucent Patch!'
@@ -519,15 +748,26 @@ export default function NutrientLab({
               >
                 Add Reagents
               </button>
-              <svg viewBox="0 0 150 75" style={styles.svg}>
-                <rect x="0" y="0" width="150" height="75" fill="#f8fafc" rx="6" />
-                <rect x="62" y="22" width="26" height="46" rx="11" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.5" />
+              <svg viewBox="0 0 150 85" style={styles.svg}>
+                <rect x="0" y="0" width="150" height="85" fill="#f8fafc" rx="6" />
+                {/* Animated Reagent Drop Entering Test Tube */}
+                {appliedTests.protein && (
+                  <circle
+                    cx="75"
+                    cy={20 + dropPhase * 22}
+                    r="2.6"
+                    fill="#2563eb"
+                    fillOpacity={1 - dropPhase * 0.5}
+                  />
+                )}
+                {/* Test Tube */}
+                <rect x="61" y="25" width="28" height="52" rx="12" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.5" />
                 <rect
-                  x="64"
-                  y="38"
-                  width="22"
-                  height="28"
-                  rx="9"
+                  x="63"
+                  y="42"
+                  width="24"
+                  height="33"
+                  rx="10"
                   fill={
                     appliedTests.protein
                       ? currentFood.protein
@@ -537,7 +777,22 @@ export default function NutrientLab({
                   }
                   style={{ transition: 'fill 0.4s ease' }}
                 />
-                <text x="75" y="15" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">
+                {/* Animated Reaction Bubbles Inside Test Tube */}
+                {appliedTests.protein &&
+                  [69, 75, 81].map((bx, idx) => {
+                    const bPhase = ((tick * 1.4 + idx * 30) % 100) / 100;
+                    return (
+                      <circle
+                        key={bx}
+                        cx={bx}
+                        cy={71 - bPhase * 24}
+                        r="2.1"
+                        fill="#ffffff"
+                        fillOpacity={0.85 - bPhase * 0.6}
+                      />
+                    );
+                  })}
+                <text x="75" y="14" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">
                   {appliedTests.protein
                     ? currentFood.protein
                       ? 'Turns Violet!'
@@ -657,7 +912,7 @@ export default function NutrientLab({
         </>
       )}
 
-      {/* ==================== SECTION 3.6: FOOD MILES (FARM TO PLATE) ==================== */}
+      {/* ==================== SECTION 3.6: FOOD MILES (DYNAMIC FARM TO PLATE) ==================== */}
       {section === '3.6' && (
         <>
           <div style={styles.controlBox}>
@@ -682,6 +937,89 @@ export default function NutrientLab({
                   Faraway Import (High Food Miles)
                 </button>
               </div>
+            </div>
+
+            {/* Dynamic Animated Farm-to-Plate Route Track */}
+            <div style={styles.routeStage}>
+              <svg viewBox="0 0 520 96" style={styles.svg}>
+                <rect x="0" y="0" width="520" height="96" fill="#ffffff" rx="8" />
+
+                {/* Route Road: Direct Green Path (Local) vs Long Winding Highway (Distant) */}
+                {foodSourceMode === 'local' ? (
+                  <line x1="56" y1="52" x2="436" y2="52" stroke="#10b981" strokeWidth="4" strokeDasharray="8 5" />
+                ) : (
+                  <path
+                    d="M 56 52 Q 150 22, 246 52 T 436 52"
+                    fill="none"
+                    stroke="#f59e0b"
+                    strokeWidth="4"
+                    strokeDasharray="8 5"
+                  />
+                )}
+
+                {/* 6 Milestone Nodes along the Route */}
+                {FARM_TO_PLATE_STEPS.map((s, idx) => {
+                  const cx = 56 + (idx / 5) * 380;
+                  const isReached = s.step <= activeJourneyStep;
+                  return (
+                    <g
+                      key={s.step}
+                      onClick={() => setActiveJourneyStep(s.step)}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      <circle
+                        cx={cx}
+                        cy="52"
+                        r={activeJourneyStep === s.step ? 9 : 6.5}
+                        fill={isReached ? (foodSourceMode === 'local' ? '#059669' : '#d97706') : '#cbd5e1'}
+                        stroke="#ffffff"
+                        strokeWidth="2"
+                      />
+                      <text x={cx} y="74" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#334155">
+                        Step {s.step}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Animated Transport Vehicle Moving Along Selected Step */}
+                <g
+                  transform={`translate(${truckBaseX}, ${28 + truckBobY})`}
+                  style={{ transition: 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)' }}
+                >
+                  {/* Exhaust Smoke Puffs (Larger in Distant Import Mode) */}
+                  {[0, 1].map((pIdx) => {
+                    const pPhase = ((tick * 1.6 + pIdx * 45) % 100) / 100;
+                    return (
+                      <circle
+                        key={pIdx}
+                        cx={-18 - pPhase * (foodSourceMode === 'distant' ? 24 : 10)}
+                        cy={4 - pPhase * 8}
+                        r={(foodSourceMode === 'distant' ? 4.2 : 2.2) * (1 - pPhase * 0.4)}
+                        fill="#94a3b8"
+                        fillOpacity={0.75 - pPhase * 0.6}
+                      />
+                    );
+                  })}
+                  <rect
+                    x="-14"
+                    y="-8"
+                    width="28"
+                    height="15"
+                    rx="3"
+                    fill={foodSourceMode === 'local' ? '#059669' : '#ea580c'}
+                  />
+                  <circle cx="-7" cy="8" r="3" fill="#1e293b" />
+                  <circle cx="7" cy="8" r="3" fill="#1e293b" />
+                </g>
+
+                {/* Live Food Miles & Freshness Readout */}
+                <text x="260" y="15" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={foodSourceMode === 'local' ? '#065f46' : '#b45309'}>
+                  {foodSourceMode === 'local'
+                    ? `Local Route · Est. Food Miles: ~${Math.round((activeJourneyStep / 6) * 25)} km · High Freshness`
+                    : `Long-Distance Route · Est. Food Miles: ~${Math.round((activeJourneyStep / 6) * 1200)} km · High Fuel & Packaging`}
+                </text>
+              </svg>
             </div>
 
             <div style={styles.stepsGrid}>
@@ -934,6 +1272,11 @@ const styles = {
   td: {
     padding: '6px 10px',
     borderBottom: '1px solid #f1f5f9',
+  },
+  routeStage: {
+    border: '1px solid #e2e8f0',
+    borderRadius: '8px',
+    overflow: 'hidden',
   },
   stepsGrid: {
     display: 'grid',
