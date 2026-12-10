@@ -59,4 +59,4 @@ See [PHET_SOURCE_REVIEW.md](./PHET_SOURCE_REVIEW.md) for the repository matrix a
 
 ## PR readiness
 
-Changes are committed locally on `feature/class10-refraction-phet`. The configured GitHub CLI account reports an invalid saved token, and the sandbox cannot resolve GitHub. A network-enabled push to `https://github.com/nicopys42/AnshulSingh-eBuddy10.git` was rejected by automatic review because it could not verify that this remote is a trusted destination for the repository contents. Therefore the branch has not been pushed and no PR has been opened. The user must explicitly approve this remote before the committed branch can be exported and a PR created.
+Changes are committed and pushed on `feature/class10-refraction-phet` to [nicopys42/Ebuddy-Interactable-Components](https://github.com/nicopys42/Ebuddy-Interactable-Components). Pull request [#2](https://github.com/nicopys42/Ebuddy-Interactable-Components/pull/2) targets `main`.
