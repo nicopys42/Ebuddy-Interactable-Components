@@ -1,0 +1,19 @@
+{
+  "chapterId": "chapter-12",
+  "title": "Magnetic Effects of Electric Current",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 195,
+  "pdfPageStart": 207,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"magnetic-field-field-lines","section":"12.1","title":"Magnetic Field and Field Lines","ncertPages":[195]},
+    {"topicId":"magnetic-field-current","section":"12.2","title":"Magnetic Field due to a Current","ncertPages":[197]},
+    {"topicId":"magnetic-field-straight-conductor","section":"12.2.1","title":"Magnetic Field due to a Current through a Straight Conductor","ncertPages":[198]},
+    {"topicId":"right-hand-thumb-rule","section":"12.2.2","title":"Right-Hand Thumb Rule","ncertPages":[199]},
+    {"topicId":"magnetic-field-circular-loop","section":"12.2.3","title":"Magnetic Field due to a Current through a Circular Loop","ncertPages":[200]},
+    {"topicId":"magnetic-field-solenoid","section":"12.2.4","title":"Magnetic Field due to a Current in a Solenoid","ncertPages":[201]},
+    {"topicId":"force-on-current-carrying-conductor","section":"12.3","title":"Force on a Current-carrying Conductor in a Magnetic Field","ncertPages":[203]},
+    {"topicId":"domestic-electric-circuits","section":"12.4","title":"Domestic Electric Circuits","ncertPages":[204]}
+  ]
+}

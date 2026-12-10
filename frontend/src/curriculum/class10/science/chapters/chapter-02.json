@@ -1,0 +1,27 @@
+{
+  "chapterId": "chapter-02",
+  "title": "Acids, Bases and Salts",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 17,
+  "pdfPageStart": 29,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"understanding-acid-base-properties","section":"2.1","title":"Understanding the Chemical Properties of Acids and Bases","ncertPages":[18]},
+    {"topicId":"acids-bases-laboratory","section":"2.1.1","title":"Acids and Bases in the Laboratory","ncertPages":[18]},
+    {"topicId":"acids-bases-metals","section":"2.1.2","title":"How Do Acids and Bases React with Metals?","ncertPages":[19]},
+    {"topicId":"metal-carbonates-acids","section":"2.1.3","title":"How Do Metal Carbonates and Hydrogencarbonates React with Acids?","ncertPages":[20]},
+    {"topicId":"acid-base-neutralisation","section":"2.1.4","title":"How Do Acids and Bases React with Each Other?","ncertPages":[21]},
+    {"topicId":"metallic-oxides-acids","section":"2.1.5","title":"Reaction of Metallic Oxides with Acids","ncertPages":[21]},
+    {"topicId":"nonmetallic-oxides-bases","section":"2.1.6","title":"Reaction of a Non-metallic Oxide with Base","ncertPages":[22]},
+    {"topicId":"common-acid-base-properties","section":"2.2","title":"What Do All Acids and All Bases Have in Common?","ncertPages":[22]},
+    {"topicId":"acids-bases-water-solution","section":"2.2.1","title":"What Happens to an Acid or a Base in a Water Solution?","ncertPages":[23]},
+    {"topicId":"strength-of-acid-base-solutions","section":"2.3","title":"How Strong Are Acid or Base Solutions?","ncertPages":[25]},
+    {"topicId":"importance-of-ph","section":"2.3.1","title":"Importance of pH in Everyday Life","ncertPages":[26]},
+    {"topicId":"more-about-salts","section":"2.4","title":"More About Salts","ncertPages":[28]},
+    {"topicId":"family-of-salts","section":"2.4.1","title":"Family of Salts","ncertPages":[28]},
+    {"topicId":"ph-of-salts","section":"2.4.2","title":"pH of Salts","ncertPages":[29]},
+    {"topicId":"chemicals-from-common-salt","section":"2.4.3","title":"Chemicals from Common Salt","ncertPages":[29]},
+    {"topicId":"crystals-of-salts","section":"2.4.4","title":"Are the Crystals of Salts Really Dry?","ncertPages":[32]}
+  ]
+}

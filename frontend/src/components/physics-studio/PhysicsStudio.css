@@ -1,0 +1,198 @@
+.topbar { min-height: 58px; height: auto; padding: 7px 14px; }
+.topbar-left { flex: 1 1 auto; gap: 8px; }
+.topbar-right { gap: 8px; }
+.studio-brand-mark { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 8px; background: #e8f6f6; color: #148b95; }
+.studio-mode-tag { padding: 5px 7px; border-radius: 999px; background: #edf7f1; color: #327255; font-size: 8px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
+.chapter-nav-trigger { flex: 0 0 auto; }
+.topbar-select { display: flex; align-items: center; gap: 5px; color: #64716c; font-size: 9px; font-weight: 700; letter-spacing: .05em; }
+.topbar-select select { max-width: 195px; height: 29px; padding: 0 23px 0 8px; border: 1px solid #dfe5e1; border-radius: 7px; background: white; color: #23332e; font: inherit; font-size: 10px; letter-spacing: 0; }
+.topbar-topic-select select { max-width: 190px; }
+.studio-progress-pill, .studio-xp-pill { display: flex; height: 29px; align-items: center; gap: 7px; padding: 0 9px; border: 1px solid #e2e8e5; border-radius: 999px; background: #f7faf9; white-space: nowrap; }
+.studio-progress-pill span { color: #6b7a74; font-size: 8px; font-weight: 750; letter-spacing: .06em; }
+.studio-progress-pill strong { color: #34463e; font-size: 11px; }
+.studio-xp-pill { border-color: #f3e3b6; background: #fffaf0; color: #805b13; }
+.studio-xp-pill span { color: #dba927; }
+.studio-xp-pill strong { font-size: 11px; }
+
+.physics-studio-layout { min-width: 0; }
+.physics-chapter-nav { display: flex; width: 252px; min-width: 252px; flex-direction: column; border-right: 1px solid #e1e8e5; background: #fff; transition: width .18s, min-width .18s; }
+.physics-chapter-nav.is-collapsed { width: 58px; min-width: 58px; }
+.chapter-nav-heading { display: flex; min-height: 48px; align-items: center; gap: 8px; padding: 8px 11px; border-bottom: 1px solid #edf1ef; }
+.chapter-nav-title { display: flex; min-width: 0; flex: 1; align-items: center; gap: 8px; color: #29786c; font-size: 10px; font-weight: 800; letter-spacing: .07em; white-space: nowrap; }
+.chapter-nav-collapse, .chapter-nav-mobile-close { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border: 1px solid #e4e9e7; border-radius: 8px; background: #fff; color: #65746f; }
+.chapter-nav-collapse:hover, .chapter-nav-mobile-close:hover { background: #f4f8f6; color: #1f5c51; }
+.chapter-nav-mobile-close { display: none; font-size: 20px; line-height: 1; }
+.physics-chapter-nav.is-collapsed .chapter-nav-heading { justify-content: center; padding: 8px 5px; }
+.physics-chapter-nav.is-collapsed .chapter-nav-title span, .physics-chapter-nav.is-collapsed .chapter-nav-caption, .physics-chapter-nav.is-collapsed .chapter-nav-footer,
+.physics-chapter-nav.is-collapsed .chapter-nav-chapter-name, .physics-chapter-nav.is-collapsed .chapter-nav-count, .physics-chapter-nav.is-collapsed .chapter-nav-chapter > svg, .physics-chapter-nav.is-collapsed .chapter-nav-topics { display: none; }
+.physics-chapter-nav.is-collapsed .chapter-nav-title { flex: 0 1 auto; }
+.physics-chapter-nav.is-collapsed .chapter-nav-collapse { display: none; }
+.physics-chapter-nav.is-collapsed .chapter-nav-chapter { justify-content: center; padding: 5px 2px; }
+.chapter-nav-caption { margin: 11px 13px 6px; color: #8b9994; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.chapter-nav-list { min-height: 0; flex: 1; overflow: auto; padding: 0 7px 10px; scrollbar-width: thin; }
+.chapter-nav-group { margin: 3px 0; }
+.chapter-nav-chapter { display: flex; width: 100%; min-height: 39px; align-items: center; gap: 7px; padding: 5px 7px; border: 0; border-radius: 8px; background: transparent; color: #394a43; text-align: left; }
+.chapter-nav-chapter:hover, .selected-chapter > .chapter-nav-chapter { background: #edf7f3; }
+.chapter-nav-number { display: grid; width: 26px; height: 26px; flex: 0 0 auto; place-items: center; border: 1px solid #dcebe5; border-radius: 8px; background: #f5faf7; color: #477467; font-size: 9px; font-weight: 800; }
+.selected-chapter .chapter-nav-number { border-color: #9dd5c2; background: #dff3eb; color: #176c53; }
+.chapter-nav-chapter-name { min-width: 0; flex: 1; font-size: 10px; font-weight: 650; line-height: 1.28; }
+.chapter-nav-count { color: #8b9994; font-size: 8px; white-space: nowrap; }
+.chapter-nav-chapter > svg { flex: 0 0 auto; color: #81918a; }
+.chapter-nav-topics { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 7px 14px; padding-left: 10px; border-left: 1px solid #dce8e3; }
+.chapter-nav-topic { display: flex; min-height: 29px; align-items: center; gap: 7px; padding: 4px 6px; border: 0; border-radius: 7px; background: transparent; color: #65736d; font: inherit; font-size: 9px; line-height: 1.25; text-align: left; }
+.chapter-nav-topic:hover { background: #f3f7f5; color: #28473c; }
+.chapter-nav-topic.active { background: #eaf5f0; color: #185d49; font-weight: 700; }
+.chapter-nav-topic-mark { display: grid; width: 15px; height: 15px; flex: 0 0 auto; place-items: center; border: 1px solid #d2ddd8; border-radius: 50%; color: #18815d; }
+.chapter-nav-topic-mark > span { width: 4px; height: 4px; border-radius: 50%; background: #b5c2bc; }
+.chapter-nav-empty { padding: 4px 7px; color: #8d9994; font-size: 9px; }
+.chapter-nav-footer { padding: 9px 12px; border-top: 1px solid #edf1ef; color: #87938e; font-size: 8px; line-height: 1.4; }
+.chapter-nav-scrim { display: none; }
+
+.physics-workspace { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; gap: 10px; padding: 14px 18px 12px; overflow: auto; background: #f7f9f8; }
+.studio-lesson-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; }
+.studio-lesson-heading h1 { margin: 2px 0 0; color: #182820; font-size: clamp(17px, 1.7vw, 24px); letter-spacing: -.025em; line-height: 1.2; }
+.studio-kicker { margin: 0; color: #718078; font-size: 9px; font-weight: 800; letter-spacing: .075em; }
+.studio-topic-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; color: #718078; font-size: 9px; text-align: right; }
+.studio-topic-state > span { padding: 5px 8px; border: 1px solid #e0e8e4; border-radius: 999px; background: white; }
+.studio-topic-state .is-complete { border-color: #a8dbc2; background: #edf9f2; color: #24764e; }
+.studio-topic-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 11px; border: 1px solid #e1ebe6; border-radius: 9px; background: white; }
+.studio-topic-intro p { margin: 0; color: #596a62; font-size: 10px; line-height: 1.45; }
+.studio-topic-intro strong { flex: 0 0 auto; color: #316c5b; font-family: 'Cambria Math', Cambria, serif; font-size: 12px; }
+
+.simulation-workspace { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid #d8e2dd; border-radius: 12px; background: #fff; box-shadow: 0 3px 12px rgba(37, 68, 53, .05); }
+.simulation-toolbar { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px 6px 12px; border-bottom: 1px solid #e8eeeb; background: #fff; }
+.simulation-toolbar-title { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.simulation-live-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #65bb94; box-shadow: 0 0 0 3px #e8f6ef; }
+.simulation-toolbar-title > div { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+.simulation-toolbar-title strong { overflow: hidden; color: #23332c; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.simulation-toolbar-title small { color: #83918a; font-size: 8px; }
+.simulation-toolbar-controls { display: flex; align-items: center; gap: 4px; }
+.simulation-toolbar-controls button { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border: 1px solid #e1e8e4; border-radius: 7px; background: #fff; color: #54655d; }
+.simulation-toolbar-controls button:hover:not(:disabled), .simulation-toolbar-controls button.pressed { border-color: #add4c3; background: #edf8f2; color: #22694e; }
+.simulation-toolbar-controls button:disabled { color: #bdc7c2; cursor: default; }
+.simulation-toolbar-divider { height: 19px; margin: 0 3px; border-left: 1px solid #e4eae7; }
+.simulation-zoom-value { min-width: 31px; color: #78867f; font-size: 8px; text-align: center; }
+.simulation-viewport { position: relative; min-height: 310px; max-height: min(58vh, 590px); overflow: auto; background: #f5f8f7; scrollbar-width: thin; }
+.simulation-scale { min-height: 100%; transform: scale(var(--simulation-zoom, 1)); transform-origin: center top; }
+.simulation-loading { display: grid; min-height: 300px; place-items: center; color: #73827b; font-size: 12px; }
+.simulation-supplementary { padding: 12px; border-top: 1px solid #e0e8e4; background: #fbfcfc; }
+.supplementary-label { margin: 0 0 8px; color: #74837c; font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.simulation-attribution { margin: 0; padding: 7px 10px; color: #829087; font-size: 8px; line-height: 1.4; }
+.simulation-attribution a { color: #316e5c; }
+.simulation-unavailable { display: flex; min-height: 310px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 30px; }
+.simulation-unavailable-kicker { color: #75877d; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.simulation-unavailable h2 { margin: 8px 0; color: #25382f; font-size: 20px; }
+.simulation-unavailable p { max-width: 520px; margin: 0; color: #64756c; font-size: 12px; line-height: 1.6; }
+.simulation-formula { margin-top: 14px; padding: 9px 12px; border-left: 3px solid #72b895; border-radius: 4px; background: #edf7f1; color: #27684c; font-family: 'Cambria Math', Cambria, serif; }
+.simulation-workspace:fullscreen { width: 100vw; height: 100vh; max-height: none; border: 0; border-radius: 0; background: #f4f8f6; }
+.simulation-workspace:fullscreen .simulation-viewport { max-height: none; min-height: 0; flex: 1; }
+.simulation-playing .refraction-ray { stroke-dasharray: 9 7; animation: ray-flow 1.2s linear infinite; }
+.simulation-playing .refraction-ray.incident { animation-direction: reverse; }
+@keyframes ray-flow { to { stroke-dashoffset: -32; } }
+
+.studio-activity-summary { display: flex; flex-wrap: wrap; gap: 6px; }
+.studio-activity-summary span { padding: 4px 7px; border: 1px solid #e3eae6; border-radius: 999px; background: white; color: #75857c; font-size: 8px; }
+.studio-learning-section { overflow: hidden; border: 1px solid #e1e8e4; border-radius: 11px; background: white; }
+.learning-tabs { display: flex; min-height: 39px; align-items: stretch; gap: 2px; padding: 0 9px; overflow-x: auto; border-bottom: 1px solid #e9eeeb; scrollbar-width: thin; }
+.learning-tabs button { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 0 11px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #7a8981; font: inherit; font-size: 10px; }
+.learning-tabs button:hover { color: #2d5e4d; }
+.learning-tabs button.active { border-bottom-color: #27835e; color: #23694e; font-weight: 750; }
+.studio-learning-panel { min-height: 100px; padding: 12px 14px; }
+.learning-copy { color: #4f6057; }
+.learning-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.learning-panel-heading p, .panel-eyebrow { margin: 0 0 5px; color: #77877e; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.learning-panel-heading h2, .simulation-guide h2, .challenge-guide h2 { margin: 0; color: #26382f; font-size: 15px; }
+.learning-panel-heading > span { color: #87948d; font-size: 9px; }
+.learning-concept { margin: 10px 0; color: #52655b; font-size: 10px; line-height: 1.55; }
+.learning-formula { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; padding: 8px 10px; border-left: 3px solid #55a987; border-radius: 4px; background: #f0f8f3; }
+.learning-formula strong { color: #286849; font-family: 'Cambria Math', Cambria, serif; font-size: 13px; }
+.learning-formula span { color: #708178; font-size: 9px; }
+.learning-sources { margin-top: 8px; color: #68796f; font-size: 9px; }
+.learning-sources summary { cursor: pointer; font-weight: 700; }
+.learning-sources p { margin: 5px 0; }
+.simulation-guide, .challenge-guide { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.simulation-guide h2 { font-size: 13px; }
+.simulation-guide p:not(.panel-eyebrow), .challenge-guide p:not(.panel-eyebrow) { max-width: 640px; margin: 5px 0 0; color: #68796f; font-size: 10px; line-height: 1.5; }
+.simulation-guide-formula { padding: 8px 11px; border: 1px solid #deebe4; border-radius: 8px; background: #f5faf7; color: #367358; font-family: 'Cambria Math', Cambria, serif; font-size: 11px; white-space: nowrap; }
+.challenge-guide-icon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid #f0dfac; border-radius: 50%; background: #fff9e6; color: #c19019; font-size: 19px; }
+.challenge-guide > div:last-child { flex: 1; }
+.empty-learning-state { padding: 10px; border-radius: 8px; background: #f4f7f5; }
+.empty-learning-state strong { color: #42564b; font-size: 10px; }
+.empty-learning-state p { margin: 4px 0 0; color: #738178; font-size: 10px; line-height: 1.5; }
+.notes-panel { display: flex; flex-direction: column; gap: 8px; }
+.personal-note-label { color: #45594d; font-size: 10px; font-weight: 750; }
+.notes-panel textarea { width: 100%; min-height: 72px; resize: vertical; padding: 9px 10px; border: 1px solid #dce7e1; border-radius: 8px; outline-color: #78b99a; color: #3f5147; font: inherit; font-size: 10px; line-height: 1.5; }
+.notes-panel textarea::placeholder { color: #a1ada6; }
+.oden-notes { display: flex; flex-direction: column; gap: 8px; }
+.oden-notes-heading { display: flex; align-items: center; justify-content: space-between; }
+.oden-notes-heading h3 { margin: 0; color: #43564b; font-size: 11px; }
+.oden-notes article { padding: 8px 10px; border: 1px solid #e6ede9; border-radius: 8px; background: #fbfcfb; }
+.oden-notes article > span { color: #718278; font-size: 8px; }
+.oden-notes article h4 { margin: 4px 0; color: #34483c; font-size: 10px; }
+.oden-notes article p { margin: 0; color: #64756a; font-size: 10px; line-height: 1.5; }
+.studio-composer { padding-top: 2px; }
+.studio-composer .composer-form { min-height: 42px; }
+.studio-composer .request-status, .studio-composer .request-error { margin: 0 0 5px; }
+
+.teacher-learning-actions { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #e7edea; border-radius: 10px; background: #f9fbfa; }
+.teacher-current-topic { display: flex; flex-direction: column; gap: 4px; }
+.teacher-current-topic span { color: #829087; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.teacher-current-topic strong { color: #30443a; font-size: 11px; line-height: 1.35; }
+.teacher-start-button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #27795b; border-radius: 8px; background: #247a5a; color: white; font: inherit; font-size: 10px; font-weight: 750; }
+.teacher-start-button:hover:not(:disabled) { background: #1e674c; }
+.teacher-start-button:disabled, .teacher-quick-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.teacher-quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.teacher-quick-actions button { display: inline-flex; min-height: 30px; align-items: center; justify-content: center; gap: 5px; padding: 4px; border: 1px solid #e0e8e4; border-radius: 7px; background: white; color: #5d7066; font: inherit; font-size: 8px; }
+.teacher-quick-actions button:hover:not(:disabled) { border-color: #b5d8c7; background: #f2faf5; color: #27694e; }
+
+@media (max-width: 1250px) {
+  .topbar-left { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .topbar-left::-webkit-scrollbar { display: none; }
+  .topbar-select select { max-width: 150px; }
+  .topbar-topic-select select { max-width: 150px; }
+  .topbar-right .model-pill, .topbar-right .status-pill { display: none; }
+  .physics-chapter-nav { width: 224px; min-width: 224px; }
+  .tutor-panel { width: 286px; }
+}
+
+@media (max-width: 900px) {
+  .physics-studio-layout { position: relative; flex-direction: column; overflow: auto; }
+  .physics-chapter-nav { position: fixed; z-index: 120; inset: 0 auto 0 54px; width: min(310px, calc(100vw - 65px)); min-width: 0; box-shadow: 12px 0 34px rgba(18, 36, 28, .18); transform: translateX(calc(-100% - 56px)); transition: transform .2s; }
+  .physics-chapter-nav.is-collapsed { width: min(310px, calc(100vw - 65px)); min-width: 0; }
+  .physics-chapter-nav.mobile-open { transform: translateX(0); }
+  .physics-chapter-nav.is-collapsed .chapter-nav-title span, .physics-chapter-nav.is-collapsed .chapter-nav-caption, .physics-chapter-nav.is-collapsed .chapter-nav-footer { display: initial; }
+  .physics-chapter-nav.is-collapsed .chapter-nav-heading { justify-content: flex-start; padding: 8px 11px; }
+  .physics-chapter-nav.is-collapsed .chapter-nav-collapse { display: grid; }
+  .physics-chapter-nav.is-collapsed .chapter-nav-chapter { justify-content: flex-start; padding: 5px 7px; }
+  .physics-chapter-nav.is-collapsed .chapter-nav-chapter-name, .physics-chapter-nav.is-collapsed .chapter-nav-count, .physics-chapter-nav.is-collapsed .chapter-nav-chapter > svg { display: initial; }
+  .physics-chapter-nav.is-collapsed .chapter-nav-topics { display: flex; }
+  .chapter-nav-mobile-close { display: grid; }
+  .chapter-nav-scrim { position: fixed; z-index: 119; inset: 0 0 0 54px; display: block; border: 0; background: rgba(17, 30, 24, .28); }
+  .physics-workspace { min-height: 70vh; overflow: visible; }
+  .tutor-panel { width: 100%; min-height: 180px; max-height: 480px; flex: 0 0 auto; border-top: 1px solid #e1e8e5; border-left: 0; }
+  .tutor-panel.collapsed { width: 100%; min-height: 50px; max-height: 50px; flex-direction: row; }
+}
+
+@media (max-width: 620px) {
+  .topbar { align-items: flex-start; gap: 5px; padding: 6px 8px; }
+  .topbar-left { flex-wrap: wrap; gap: 5px; }
+  .topbar-right { align-self: flex-start; }
+  .topbar-right .user-name { display: none; }
+  .brand-title { font-size: 9px; }
+  .brand-divider, .topbar-left .meta-pill-wrapper:nth-of-type(2) { display: none; }
+  .topbar-select { flex: 1 1 42%; }
+  .topbar-select select, .topbar-topic-select select { max-width: 100%; width: 100%; }
+  .topbar-topic-select { display: none; }
+  .studio-progress-pill { display: none; }
+  .physics-workspace { gap: 8px; padding: 10px 9px; }
+  .studio-lesson-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+  .studio-topic-state { justify-content: flex-start; }
+  .studio-topic-intro { align-items: flex-start; flex-direction: column; }
+  .simulation-toolbar { align-items: flex-start; flex-direction: column; }
+  .simulation-toolbar-controls { width: 100%; justify-content: flex-end; }
+  .simulation-viewport { min-height: 270px; max-height: 54vh; }
+  .simulation-unavailable { min-height: 250px; padding: 20px; }
+  .studio-learning-panel { padding: 10px; }
+  .simulation-guide, .challenge-guide { align-items: flex-start; flex-direction: column; }
+  .simulation-guide-formula { white-space: normal; }
+}

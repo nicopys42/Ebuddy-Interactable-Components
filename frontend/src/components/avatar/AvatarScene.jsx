@@ -151,7 +151,7 @@ export default function AvatarScene({ teacher, animation, speaking }) {
 				const time = clock.getElapsedTime();
 				const state = stateRef.current;
 				updateAvatarAnimation(model, state.animation, time, state.speaking);
-				updateLipSync(model, time, state.speaking);
+				updateLipSync(model, time, state.speaking || state.animation === 'talking');
 				updateFace(model, time);
 				renderer.render(scene, camera);
 				frameId = window.requestAnimationFrame(render);

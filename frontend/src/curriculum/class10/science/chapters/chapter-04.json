@@ -1,0 +1,27 @@
+{
+  "chapterId": "chapter-04",
+  "title": "Carbon and its Compounds",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 58,
+  "pdfPageStart": 70,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"carbon-covalent-bond","section":"4.1","title":"Bonding in Carbon: The Covalent Bond","ncertPages":[58]},
+    {"topicId":"versatile-nature-carbon","section":"4.2","title":"Versatile Nature of Carbon","ncertPages":[62]},
+    {"topicId":"saturated-unsaturated-carbon","section":"4.2.1","title":"Saturated and Unsaturated Carbon Compounds","ncertPages":[63]},
+    {"topicId":"carbon-chains-branches-rings","section":"4.2.2","title":"Chains, Branches and Rings","ncertPages":[64]},
+    {"topicId":"functional-groups-carbon","section":"4.2.3","title":"Will You Be My Friend?","ncertPages":[65]},
+    {"topicId":"homologous-series","section":"4.2.4","title":"Homologous Series","ncertPages":[66]},
+    {"topicId":"nomenclature-carbon-compounds","section":"4.2.5","title":"Nomenclature of Carbon Compounds","ncertPages":[67]},
+    {"topicId":"chemical-properties-carbon-compounds","section":"4.3","title":"Chemical Properties of Carbon Compounds","ncertPages":[69]},
+    {"topicId":"combustion-carbon-compounds","section":"4.3.1","title":"Combustion","ncertPages":[69]},
+    {"topicId":"oxidation-carbon-compounds","section":"4.3.2","title":"Oxidation","ncertPages":[70]},
+    {"topicId":"addition-reaction-carbon","section":"4.3.3","title":"Addition Reaction","ncertPages":[71]},
+    {"topicId":"substitution-reaction-carbon","section":"4.3.4","title":"Substitution Reaction","ncertPages":[71]},
+    {"topicId":"important-carbon-compounds-ethanol","section":"4.4","title":"Some Important Carbon Compounds: Ethanol and Ethanoic Acid","ncertPages":[71]},
+    {"topicId":"properties-ethanol","section":"4.4.1","title":"Properties of Ethanol","ncertPages":[72]},
+    {"topicId":"properties-ethanoic-acid","section":"4.4.2","title":"Properties of Ethanoic Acid","ncertPages":[73]},
+    {"topicId":"soaps-detergents","section":"4.5","title":"Soaps and Detergents","ncertPages":[74]}
+  ]
+}

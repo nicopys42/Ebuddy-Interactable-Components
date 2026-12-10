@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Check, FlaskConical, RotateCcw, Target, Trophy, Waves } from 'lucide-react';
+import { calculateRefraction } from './opticsCalculations.js';
 import './RefractionExplorer.css';
 
 const MEDIA = [
@@ -76,7 +77,17 @@ function RayDiagram({ incidentAngle, refractedAngle, showAngles, totalInternalRe
   );
 }
 
-export default function RefractionExplorer() {
+export default function RefractionExplorer({
+  mode,
+  onModeChange,
+  embedded = false,
+  paused = true,
+  showMeasurements: measurementOverride,
+  initialXp = 0,
+  topicId = 'refraction-of-light',
+  onExperimentStateChange,
+  onSimulationActivity,
+}) {
   const [tab, setTab] = useState('simulation');
   const [scenario, setScenario] = useState('rare-to-dense');
   const [materialName, setMaterialName] = useState('Water');
@@ -85,46 +96,61 @@ export default function RefractionExplorer() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [score, setScore] = useState(0);
-  const [xp, setXp] = useState(320);
+  const [sessionXp, setSessionXp] = useState(0);
+  const [xpBaseline, setXpBaseline] = useState(initialXp);
+  const activityStartedAtRef = useRef(Date.now());
+  const selectedTab = mode || tab;
+  const measurementVisible = measurementOverride === undefined ? showAngles : measurementOverride;
+  const xp = initialXp + sessionXp;
+
+  useEffect(() => {
+    const earnedElsewhere = initialXp - xpBaseline;
+    if (earnedElsewhere) setSessionXp((value) => Math.max(0, value - earnedElsewhere));
+    setXpBaseline(initialXp);
+  }, [initialXp, xpBaseline]);
 
   const material = MEDIA.find((medium) => medium.name === materialName) || MEDIA[0];
   const upper = scenario === 'rare-to-dense' ? { name: 'Air', n: 1 } : material;
   const lower = scenario === 'rare-to-dense' ? material : { name: 'Air', n: 1 };
-  const sinRefracted = (upper.n / lower.n) * Math.sin(incidentAngle * Math.PI / 180);
-  const totalInternalReflection = sinRefracted > 1;
-  const refractedAngle = totalInternalReflection ? incidentAngle : Math.asin(sinRefracted) * 180 / Math.PI;
-  const bending = upper.n < lower.n ? 'towards' : 'away';
-  const criticalAngle = upper.n > lower.n ? Math.asin(lower.n / upper.n) * 180 / Math.PI : null;
+  const opticalResult = calculateRefraction({ incidentIndex: upper.n, refractedIndex: lower.n, incidentAngle });
+  const { totalInternalReflection, criticalAngle } = opticalResult;
+  const refractedAngle = totalInternalReflection ? incidentAngle : opticalResult.refractedAngle;
+  const bending = opticalResult.bending === 'towards' ? 'towards' : 'away';
   const quizQuestion = QUESTIONS[questionIndex % QUESTIONS.length];
   const quizMaterial = MEDIA.find((medium) => medium.name === quizQuestion.material);
   const quizUpperN = quizQuestion.scenario === 'rare-to-dense' ? 1 : quizMaterial.n;
   const quizLowerN = quizQuestion.scenario === 'rare-to-dense' ? quizMaterial.n : 1;
-  const quizIsTir = (quizUpperN / quizLowerN) * Math.sin(quizQuestion.angle * Math.PI / 180) > 1;
+  const quizIsTir = calculateRefraction({ incidentIndex: quizUpperN, refractedIndex: quizLowerN, incidentAngle: quizQuestion.angle }).totalInternalReflection;
 
-  const currentView = tab === 'learn' ? <LearnPanel />
-    : tab === 'practice' ? <QuestionPanel question={quizQuestion} answer={answer} onAnswer={setAnswer} onNext={nextQuestion} feedback={feedbackFor(quizQuestion, answer)} />
-      : tab === 'challenge' ? <ChallengePanel question={quizQuestion} answer={answer} onAnswer={submitAnswer} onNext={nextQuestion} feedback={feedbackFor(quizQuestion, answer)} score={score} />
-        : (
-      <>
-        <div className="refraction-controls">
-          <fieldset className="scenario-control">
-            <legend>Choose the scenario</legend>
-            <div className="scenario-buttons">
-              <button type="button" className={scenario === 'rare-to-dense' ? 'selected' : ''} onClick={() => setScenario('rare-to-dense')}><Waves size={18} />Rare → Dense<span>Air to {material.name}</span></button>
-              <button type="button" className={scenario === 'dense-to-rare' ? 'selected' : ''} onClick={() => setScenario('dense-to-rare')}><span className="droplet-icon">◉</span>Dense → Rare<span>{material.name} to Air</span></button>
-            </div>
-          </fieldset>
-          <div className="angle-control">
-            <label htmlFor="incident-angle">Incident angle <output>{incidentAngle}°</output></label>
-            <input id="incident-angle" type="range" min="5" max="85" value={incidentAngle} onChange={(event) => setIncidentAngle(Number(event.target.value))} />
-            <label htmlFor="refraction-medium">Second medium</label>
-            <select id="refraction-medium" value={materialName} onChange={(event) => setMaterialName(event.target.value)}>{MEDIA.map((medium) => <option key={medium.name} value={medium.name}>{medium.icon} {medium.name} · n = {medium.n.toFixed(2)}</option>)}</select>
-          </div>
-          <QuickQuiz onCorrect={() => { setScore((value) => value + 1); setXp((value) => value + 20); }} />
-        </div>
-        <div className="explorer-footnote">Snell’s law: <strong>n₁ sin i = n₂ sin r</strong>{criticalAngle && <span> · Critical angle {criticalAngle.toFixed(1)}°</span>}</div>
-      </>
-    );
+  useEffect(() => {
+    onExperimentStateChange?.({
+      simulationType: 'refraction',
+      medium1: { name: upper.name, refractiveIndex: upper.n },
+      medium2: { name: lower.name, refractiveIndex: lower.n },
+      incidentAngle,
+      refractedAngle: totalInternalReflection ? null : Number(refractedAngle.toFixed(2)),
+      criticalAngle: criticalAngle === null ? null : Number(criticalAngle.toFixed(2)),
+      totalInternalReflection,
+      bending: totalInternalReflection ? 'internal-reflection' : bending,
+      learningMode: selectedTab,
+    });
+  }, [upper.name, upper.n, lower.name, lower.n, incidentAngle, refractedAngle, criticalAngle, totalInternalReflection, bending, selectedTab, onExperimentStateChange]);
+
+  function recordAnswer(correct, xpPoints, answerContext = {}) {
+    if (correct) {
+      setScore((value) => value + 1);
+      setSessionXp((value) => value + xpPoints);
+    }
+    const activityType = selectedTab === 'practice' ? 'practice-answer' : selectedTab === 'challenge' ? 'challenge-answer' : 'quick-quiz';
+    const elapsedTimeMs = Math.max(0, Date.now() - activityStartedAtRef.current);
+    activityStartedAtRef.current = Date.now();
+    onSimulationActivity?.({ topicId, activityType, correct, xpEarned: correct ? xpPoints : 0, elapsedTimeMs, ...answerContext });
+  }
+
+  const currentView = selectedTab === 'learn' ? <LearnPanel />
+    : selectedTab === 'practice' ? <QuestionPanel question={quizQuestion} answer={answer} onAnswer={submitAnswer} onNext={nextQuestion} feedback={feedbackFor(quizQuestion, answer)} />
+      : selectedTab === 'challenge' ? <ChallengePanel question={quizQuestion} answer={answer} onAnswer={submitAnswer} onNext={nextQuestion} feedback={feedbackFor(quizQuestion, answer)} score={score} />
+        : <QuickQuiz onResult={(correct, selectedAnswer) => recordAnswer(correct, 20, { studentPrediction: selectedAnswer, correctAnswer: 'towards', question: 'Which transition bends light towards the normal?' })} />;
 
   function feedbackFor(question, chosen) {
     if (!chosen) return '';
@@ -137,7 +163,11 @@ export default function RefractionExplorer() {
     if (!answer) {
       setAnswer(choice);
       const correct = (quizIsTir && choice === 'total') || (!quizIsTir && choice === quizQuestion.answer);
-      if (correct) { setScore((value) => value + 1); setXp((value) => value + 25); }
+      recordAnswer(correct, 25, {
+        studentPrediction: choice,
+        correctAnswer: quizIsTir ? 'total' : quizQuestion.answer,
+        question: quizQuestion.prompt,
+      });
     }
   }
 
@@ -162,18 +192,18 @@ export default function RefractionExplorer() {
   }
 
   return (
-    <section className="refraction-explorer" aria-label="Refraction Explorer learning game">
+    <section className={`refraction-explorer ${paused ? '' : 'is-playing'} ${embedded ? 'is-embedded' : ''}`} aria-label="Refraction Explorer learning game">
       <header className="explorer-topbar">
         <div className="explorer-brand-mark"><Waves size={27} /></div>
         <div className="explorer-brand"><h2>Refraction Explorer</h2><p>See it. Understand it. Play it!</p></div>
-        <nav className="explorer-tabs" aria-label="Explorer modes">{TABS.map(({ id, label, Icon }) => <button type="button" key={id} className={tab === id ? 'active' : ''} onClick={() => { setTab(id); setAnswer(''); if (id === 'practice' || id === 'challenge') applyQuestion(quizQuestion); }}><Icon size={17} /><span>{label}</span></button>)}</nav>
+        {!embedded && <nav className="explorer-tabs" aria-label="Explorer modes">{TABS.map(({ id, label, Icon }) => <button type="button" key={id} className={selectedTab === id ? 'active' : ''} onClick={() => { setTab(id); onModeChange?.(id); setAnswer(''); if (id === 'practice' || id === 'challenge') applyQuestion(quizQuestion); }}><Icon size={17} /><span>{label}</span></button>)}</nav>}
         <div className="explorer-xp"><span>✦</span> XP <strong>{xp}</strong></div>
       </header>
 
       <div className="explorer-main-grid">
         <div className="explorer-stage">
-          <div className="ray-stage-toolbar"><div className="direction-chip"><Waves size={19} /><span><strong>{upper.name} to {lower.name}</strong><small>{upper.n < lower.n ? 'Less dense → More dense' : 'More dense → Less dense'}</small></span></div><button type="button" className={`angle-toggle ${showAngles ? 'on' : ''}`} aria-pressed={showAngles} onClick={() => setShowAngles((value) => !value)}>Show angles <span /></button></div>
-          <RayDiagram incidentAngle={incidentAngle} refractedAngle={refractedAngle} showAngles={showAngles} totalInternalReflection={totalInternalReflection} upperName={upper.name} lowerName={lower.name} upperDensity={upper.n < lower.n ? 'less dense' : 'more dense'} lowerDensity={lower.n < upper.n ? 'less dense' : 'more dense'} />
+          <div className="ray-stage-toolbar"><div className="direction-chip"><Waves size={19} /><span><strong>{upper.name} to {lower.name}</strong><small>{upper.n < lower.n ? 'Less dense → More dense' : 'More dense → Less dense'}</small></span></div>{!embedded && <button type="button" className={`angle-toggle ${measurementVisible ? 'on' : ''}`} aria-pressed={measurementVisible} onClick={() => setShowAngles((value) => !value)}>Show angles <span /></button>}</div>
+          <RayDiagram incidentAngle={incidentAngle} refractedAngle={refractedAngle} showAngles={measurementVisible} totalInternalReflection={totalInternalReflection} upperName={upper.name} lowerName={lower.name} upperDensity={upper.n < lower.n ? 'less dense' : 'more dense'} lowerDensity={lower.n < upper.n ? 'less dense' : 'more dense'} />
           <div className="stage-caption"><span className="caption-dot" />Move the angle slider and watch the ray bend at the boundary.</div>
         </div>
         <aside className="explorer-side">
@@ -181,6 +211,23 @@ export default function RefractionExplorer() {
           <div className="direction-card"><div><Waves size={19} /><span><strong>{upper.name} → {lower.name}</strong><small>Refractive index: {upper.n.toFixed(2)} → {lower.n.toFixed(2)}</small></span></div><p>{totalInternalReflection ? 'The incident angle is greater than the critical angle.' : `The ray bends ${bending} the normal.`}</p></div>
         </aside>
       </div>
+
+      <div className="refraction-controls">
+        <fieldset className="scenario-control">
+          <legend>Choose the scenario</legend>
+          <div className="scenario-buttons">
+            <button type="button" className={scenario === 'rare-to-dense' ? 'selected' : ''} onClick={() => setScenario('rare-to-dense')}><Waves size={18} />Rare → Dense<span>Air to {material.name}</span></button>
+            <button type="button" className={scenario === 'dense-to-rare' ? 'selected' : ''} onClick={() => setScenario('dense-to-rare')}><span className="droplet-icon">◉</span>Dense → Rare<span>{material.name} to Air</span></button>
+          </div>
+        </fieldset>
+        <div className="angle-control">
+          <label htmlFor="incident-angle">Incident angle <output>{incidentAngle}°</output></label>
+          <input id="incident-angle" type="range" min="5" max="85" value={incidentAngle} onChange={(event) => setIncidentAngle(Number(event.target.value))} />
+          <label htmlFor="refraction-medium">Second medium</label>
+          <select id="refraction-medium" value={materialName} onChange={(event) => setMaterialName(event.target.value)}>{MEDIA.map((medium) => <option key={medium.name} value={medium.name}>{medium.icon} {medium.name} · n = {medium.n.toFixed(2)}</option>)}</select>
+        </div>
+      </div>
+      <div className="explorer-footnote">Snell’s law: <strong>n₁ sin i = n₂ sin r</strong>{criticalAngle && <span> · Critical angle {criticalAngle.toFixed(1)}°</span>}</div>
 
       <div className="explorer-bottom">
         <div className="explorer-mode-panel">{currentView}</div>
@@ -203,11 +250,11 @@ function ChallengePanel({ question, answer, onAnswer, onNext, feedback, score })
   return <div className="challenge-panel"><div><p className="panel-eyebrow">CHALLENGE {score + 1} · EARN 25 XP</p><h3>{question.prompt}</h3><p>Choose the path before checking the rule.</p></div><div className="answer-buttons"><button type="button" className={answer === 'towards' ? 'chosen' : ''} onClick={() => onAnswer('towards')}>Bends towards</button><button type="button" className={answer === 'away' ? 'chosen' : ''} onClick={() => onAnswer('away')}>Bends away</button><button type="button" className={answer === 'total' ? 'chosen' : ''} onClick={() => onAnswer('total')}>Total reflection</button></div>{answer && <p className="answer-feedback" role="status">{feedback}</p>}<button type="button" className="next-question" onClick={onNext}>Next challenge →</button></div>;
 }
 
-function QuickQuiz({ onCorrect }) {
+function QuickQuiz({ onResult }) {
   const [selected, setSelected] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const correct = selected === 'towards';
   function choose(value) { if (submitted) return; setSelected(value); }
-  function check() { if (!selected || submitted) return; setSubmitted(true); if (correct) onCorrect(); }
+  function check() { if (!selected || submitted) return; setSubmitted(true); onResult(correct, selected); }
   return <div className="quick-quiz"><h3><Target size={17} /> Quick quiz</h3><p>Light bends towards the normal when it travels from:</p><div className="quick-choices">{[['towards', 'Air to Water'], ['away', 'Water to Air'], ['straight', 'Along the normal']].map(([value, label]) => <button type="button" key={value} className={`${selected === value ? 'selected' : ''} ${submitted && value === 'towards' ? 'correct' : ''}`} onClick={() => choose(value)}><span>{submitted && value === 'towards' ? '✓' : selected === value ? '●' : '○'}</span>{label}</button>)}</div>{submitted ? <p className={`quick-feedback ${correct ? 'good' : 'try-again'}`} role="status">{correct ? 'Correct! +20 XP' : 'Answer: Air to Water bends towards the normal.'}</p> : <button type="button" className="quick-check" disabled={!selected} onClick={check}>Check answer</button>}</div>;
 }

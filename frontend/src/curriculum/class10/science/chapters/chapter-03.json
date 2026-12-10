@@ -1,0 +1,31 @@
+{
+  "chapterId": "chapter-03",
+  "title": "Metals and Non-metals",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 37,
+  "pdfPageStart": 49,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"physical-properties-metals-nonmetals","section":"3.1","title":"Physical Properties","ncertPages":[37]},
+    {"topicId":"metals-physical-properties","section":"3.1.1","title":"Metals","ncertPages":[37]},
+    {"topicId":"nonmetals-physical-properties","section":"3.1.2","title":"Non-metals","ncertPages":[39]},
+    {"topicId":"chemical-properties-metals","section":"3.2","title":"Chemical Properties of Metals","ncertPages":[40]},
+    {"topicId":"metals-burning-air","section":"3.2.1","title":"What Happens When Metals Are Burnt in Air?","ncertPages":[41]},
+    {"topicId":"metals-water","section":"3.2.2","title":"What Happens When Metals React with Water?","ncertPages":[42]},
+    {"topicId":"metals-acids","section":"3.2.3","title":"What Happens When Metals React with Acids?","ncertPages":[43]},
+    {"topicId":"metal-salt-solutions","section":"3.2.4","title":"How Do Metals React with Solutions of Other Metal Salts?","ncertPages":[44]},
+    {"topicId":"reactivity-series","section":"3.2.5","title":"The Reactivity Series","ncertPages":[45]},
+    {"topicId":"metal-nonmetal-reactions","section":"3.3","title":"How Do Metals and Non-metals React?","ncertPages":[46]},
+    {"topicId":"ionic-compounds","section":"3.3.1","title":"Properties of Ionic Compounds","ncertPages":[48]},
+    {"topicId":"occurrence-metals","section":"3.4","title":"Occurrence of Metals","ncertPages":[48]},
+    {"topicId":"extraction-metals","section":"3.4.1","title":"Extraction of Metals","ncertPages":[49]},
+    {"topicId":"enrichment-ores","section":"3.4.2","title":"Enrichment of Ores","ncertPages":[50]},
+    {"topicId":"extraction-low-activity-metals","section":"3.4.3","title":"Extracting Metals Low in the Activity Series","ncertPages":[51]},
+    {"topicId":"extraction-middle-activity-metals","section":"3.4.4","title":"Extracting Metals in the Middle of the Activity Series","ncertPages":[51]},
+    {"topicId":"extraction-high-activity-metals","section":"3.4.5","title":"Extracting Metals towards the Top of the Activity Series","ncertPages":[52]},
+    {"topicId":"refining-metals","section":"3.4.6","title":"Refining of Metals","ncertPages":[52]},
+    {"topicId":"corrosion-metals","section":"3.5","title":"Corrosion","ncertPages":[53]},
+    {"topicId":"prevention-corrosion","section":"3.5.1","title":"Prevention of Corrosion","ncertPages":[54]}
+  ]
+}

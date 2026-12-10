@@ -1,0 +1,20 @@
+{
+  "chapterId": "chapter-10",
+  "title": "The Human Eye and the Colourful World",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 161,
+  "pdfPageStart": 173,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"human-eye","section":"10.1","title":"The Human Eye","ncertPages":[161]},
+    {"topicId":"power-of-accommodation","section":"10.1.1","title":"Power of Accommodation","ncertPages":[162]},
+    {"topicId":"defects-of-vision","section":"10.2","title":"Defects of Vision and Their Correction","ncertPages":[162]},
+    {"topicId":"refraction-through-prism","section":"10.3","title":"Refraction of Light through a Prism","ncertPages":[165]},
+    {"topicId":"dispersion-white-light","section":"10.4","title":"Dispersion of White Light by a Glass Prism","ncertPages":[166]},
+    {"topicId":"atmospheric-refraction","section":"10.5","title":"Atmospheric Refraction","ncertPages":[168]},
+    {"topicId":"scattering-of-light","section":"10.6","title":"Scattering of Light","ncertPages":[169]},
+    {"topicId":"tyndall-effect","section":"10.6.1","title":"Tyndall Effect","ncertPages":[169]},
+    {"topicId":"blue-sky-scattering","section":"10.6.2","title":"Why Is the Colour of the Clear Sky Blue?","ncertPages":[169]}
+  ]
+}

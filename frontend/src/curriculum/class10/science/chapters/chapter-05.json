@@ -1,0 +1,24 @@
+{
+  "chapterId": "chapter-05",
+  "title": "Life Processes",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 79,
+  "pdfPageStart": 91,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"life-processes-introduction","section":"5.1","title":"What Are Life Processes?","ncertPages":[79]},
+    {"topicId":"nutrition","section":"5.2","title":"Nutrition","ncertPages":[81]},
+    {"topicId":"autotrophic-nutrition","section":"5.2.1","title":"Autotrophic Nutrition","ncertPages":[81]},
+    {"topicId":"heterotrophic-nutrition","section":"5.2.2","title":"Heterotrophic Nutrition","ncertPages":[84]},
+    {"topicId":"nutrition-in-organisms","section":"5.2.3","title":"How Do Organisms Obtain Their Nutrition?","ncertPages":[84]},
+    {"topicId":"human-nutrition","section":"5.2.4","title":"Nutrition in Human Beings","ncertPages":[84]},
+    {"topicId":"respiration","section":"5.3","title":"Respiration","ncertPages":[87]},
+    {"topicId":"transportation","section":"5.4","title":"Transportation","ncertPages":[91]},
+    {"topicId":"transportation-human-beings","section":"5.4.1","title":"Transportation in Human Beings","ncertPages":[91]},
+    {"topicId":"transportation-plants","section":"5.4.2","title":"Transportation in Plants","ncertPages":[94]},
+    {"topicId":"excretion","section":"5.5","title":"Excretion","ncertPages":[96]},
+    {"topicId":"excretion-human-beings","section":"5.5.1","title":"Excretion in Human Beings","ncertPages":[96]},
+    {"topicId":"excretion-plants","section":"5.5.2","title":"Excretion in Plants","ncertPages":[97]}
+  ]
+}

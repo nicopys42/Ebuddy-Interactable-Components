@@ -1,102 +1,60 @@
-import React, { useState, useRef, useEffect } from 'react';
-import {
-  BookOpen,
-  LayoutGrid,
-  Sparkles,
-  Mic,
-  ArrowUp,
-  ChevronDown,
-  Check,
-} from 'lucide-react';
-import ReflectionGame from './class10_science/physics/ReflectionGame.jsx';
-import GeometricOpticsSimulation from './class10_science/physics/GeometricOpticsSimulation.jsx';
-import RefractionExplorer from './class10_science/physics/RefractionExplorer.jsx';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUp, Mic } from 'lucide-react';
 import { startVoiceRecognition } from '../services/speechService.js';
+import { loadStudyNote, saveStudyNote } from '../services/notesService.js';
+import LearningTabs from './physics-studio/LearningTabs.jsx';
+import SimulationWorkspace from './physics-studio/SimulationWorkspace.jsx';
+import QuizPanel from './quizzes/QuizPanel.jsx';
 
-const TRY_ASKING_PROMPTS = [
-  'Explain chemical displacement reactions',
-  'How does photosynthesis work?',
-  "What are Newton's laws of motion?",
-];
-
-const GEOMETRIC_OPTICS_TOPICS = new Set([
-  'reflection-of-light',
-  'spherical-mirrors',
-  'image-formation-by-spherical-mirrors',
-  'spherical-mirror-ray-diagrams',
-  'mirror-sign-convention',
-  'mirror-formula-and-magnification',
-  'refraction-of-light',
-  'refraction-through-glass-slab',
-  'refractive-index',
-  'refraction-by-spherical-lenses',
-  'image-formation-by-lenses',
-  'lens-ray-diagrams',
-  'lens-sign-convention',
-  'lens-formula-and-magnification',
-  'power-of-a-lens',
-]);
-
-const REFRACTION_TOPICS = new Set([
-  'refraction-of-light',
-  'refraction-through-glass-slab',
-  'refractive-index',
-  'refraction-by-spherical-lenses',
-  'image-formation-by-lenses',
-  'lens-ray-diagrams',
-  'lens-sign-convention',
-  'lens-formula-and-magnification',
-  'power-of-a-lens',
-]);
-
-const getQuickChips = (subject) => [
-  `Explain an important ${subject} concept`,
-  'Show a real-life example',
-  'Ask me a quick check-in question',
-];
+const MODE_BY_TAB = {
+  learn: 'learn',
+  simulation: 'simulation',
+  practice: 'practice',
+  challenge: 'challenge',
+  notes: 'simulation',
+};
 
 export default function StudyWorkspace({
   classLevel,
   subject,
-  bookTitle,
-  books,
-  onSelectBook,
-  canvasOpen,
-  onToggleCanvas,
+  activeChapter,
+  topics,
+  activeTopic,
   studyCards,
   onSendPrompt,
   onResetSession,
-  chapters,
-  activeChapter,
-  onSelectChapter,
-  topics,
-  activeTopic,
-  onSelectTopic,
   requestStatus,
   requestError,
+  activeQuiz,
+  progress,
+  onSubmitQuiz,
+  onCompleteMirrorStage,
+  onExperimentStateChange,
+  onMirrorChallengeResult,
+  onSimulationActivity,
+  totalXp,
 }) {
+  const [activeTab, setActiveTab] = useState('simulation');
   const [inputValue, setInputValue] = useState('');
-  const [bookMenuOpen, setBookMenuOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
-  const bookRef = useRef(null);
+  const [personalNote, setPersonalNote] = useState(() => loadStudyNote(activeTopic?.topicId));
   const recognitionRef = useRef(null);
 
   useEffect(() => {
-    function handleOutside(e) {
-      if (bookRef.current && !bookRef.current.contains(e.target)) {
-        setBookMenuOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
+    setPersonalNote(loadStudyNote(activeTopic?.topicId));
+    setActiveTab('simulation');
+  }, [activeTopic?.topicId]);
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    const trimmed = inputValue.trim();
-    if (!trimmed) return;
-    onSendPrompt(trimmed);
+  useEffect(() => {
+    saveStudyNote(activeTopic?.topicId, personalNote);
+  }, [activeTopic?.topicId, personalNote]);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const prompt = inputValue.trim();
+    if (!prompt || requestStatus === 'loading') return;
+    onSendPrompt(prompt);
     setInputValue('');
   }
 
@@ -119,245 +77,114 @@ export default function StudyWorkspace({
     }
   }
 
+  const topicComplete = progress.completedTopicIds.includes(activeTopic?.topicId);
+  const activity = progress.simulationActivity?.[activeTopic?.topicId];
+
   return (
-    <section className="workspace" aria-label="Study workspace">
-      <div className="workspace-subheader">
-        <div className="book-selector-wrapper" ref={bookRef}>
-          <button
-            type="button"
-            className="book-selector"
-            onClick={() => setBookMenuOpen((prev) => !prev)}
-          >
-            <span className="book-icon-badge">
-              <BookOpen size={14} />
-            </span>
-            <span>{bookTitle}</span>
-            <ChevronDown size={13} />
-          </button>
-
-          {bookMenuOpen && (
-            <div className="dropdown-menu" style={{ minWidth: '215px' }}>
-              {books.map((book) => (
-                <button
-                  key={book}
-                  type="button"
-                  className={`dropdown-item ${book === bookTitle ? 'selected' : ''}`}
-                  onClick={() => {
-                    onSelectBook(book);
-                    setBookMenuOpen(false);
-                  }}
-                >
-                  <span>{book}</span>
-                  {book === bookTitle && <Check size={13} color="#10b981" />}
-                </button>
-              ))}
-            </div>
-          )}
+    <section className="physics-workspace" aria-label="Physics learning workspace">
+      <header className="studio-lesson-heading">
+        <div>
+          <p className="studio-kicker">CLASS {classLevel} {subject.toUpperCase()} · {activeChapter?.chapterId}</p>
+          <h1>{activeTopic?.title || activeChapter?.title || 'Select an NCERT topic'}</h1>
         </div>
-
-        <div className="lesson-selectors">
-          <label className="lesson-select-label">
-            <span>CHAPTER</span>
-            <select
-              value={activeChapter?.chapterId || ''}
-              onChange={(event) => onSelectChapter(event.target.value)}
-            >
-              {chapters.map((chapter) => (
-                <option key={chapter.chapterId} value={chapter.chapterId}>
-                  {chapter.chapterId.replace('chapter-', '')} · {chapter.title}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="lesson-select-label">
-            <span>TOPIC</span>
-            <select
-              value={activeTopic?.topicId || ''}
-              onChange={(event) => onSelectTopic(event.target.value)}
-              disabled={topics.length === 0}
-            >
-              {topics.length === 0 ? (
-                <option value="">Source review in progress</option>
-              ) : (
-                topics.map((topic) => (
-                  <option key={topic.topicId} value={topic.topicId}>
-                    {topic.section} · {topic.title}
-                  </option>
-                ))
-              )}
-            </select>
-          </label>
+        <div className="studio-topic-state">
+          <span>{activeTopic?.ncertPages?.length ? `NCERT p. ${activeTopic.ncertPages.join(', ')}` : 'NCERT source indexed'}</span>
+          <span className={topicComplete ? 'is-complete' : ''}>{topicComplete ? 'Topic complete' : 'In progress'}</span>
         </div>
+      </header>
 
-        <button
-          type="button"
-          className={`canvas-btn ${canvasOpen ? 'active' : ''}`}
-          onClick={onToggleCanvas}
-        >
-          <LayoutGrid size={14} />
-          <span>Canvas</span>
-        </button>
-      </div>
+      {activeTopic?.concepts?.length > 0 && <div className="studio-topic-intro" aria-label="Topic summary">
+        <p>{activeTopic.concepts[0]}</p>
+        {activeTopic.formulas?.[0] && <strong>{activeTopic.formulas[0].expression}</strong>}
+      </div>}
 
-      <div className="workspace-center">
-        <div className="lesson-main">
-          <header className="lesson-heading">
-            <div>
-              <p className="lesson-kicker">CLASS 10 SCIENCE · {activeChapter?.chapterId}</p>
-              <h1>{activeTopic?.title || activeChapter?.title}</h1>
-            </div>
-            <span className="lesson-source">
-              {activeTopic
-                ? `NCERT p. ${activeTopic.ncertPages.join(', ')}`
-                : `NCERT starts p. ${activeChapter?.printedPageStart}`}
-            </span>
-          </header>
+      <SimulationWorkspace
+        activeTopic={activeTopic}
+        activeTab={MODE_BY_TAB[activeTab] ? activeTab : 'simulation'}
+        progress={progress}
+        totalXp={totalXp}
+        onCompleteMirrorStage={onCompleteMirrorStage}
+        onExperimentStateChange={onExperimentStateChange}
+        onMirrorChallengeResult={onMirrorChallengeResult}
+        onSimulationActivity={onSimulationActivity}
+      />
 
-          <div className="lesson-body">
-            <section className="lesson-notes" aria-label="NCERT lesson notes">
-              {activeTopic ? (
-                <>
-                  {activeTopic.concepts.map((concept) => (
-                    <p key={concept}>{concept}</p>
-                  ))}
-                  {activeTopic.formulas.map((formula) => (
-                    <div className="lesson-formula" key={formula.expression}>
-                      <strong>{formula.expression}</strong>
-                      <span>
-                        {Object.entries(formula.symbols)
-                          .map(([symbol, meaning]) => `${symbol}: ${meaning}`)
-                          .join(' · ')}
-                      </span>
-                    </div>
-                  ))}
-                  <details className="lesson-source-details">
-                    <summary>NCERT activities and references</summary>
-                    <p>{activeTopic.activities.join(', ') || 'No activity listed for this section.'}</p>
-                    <p>{activeTopic.diagrams.join(', ') || 'No diagram reference listed for this section.'}</p>
-                  </details>
-                </>
-              ) : (
-                <div className="curriculum-pending">
-                  <strong>Chapter index verified</strong>
-                  <p>
-                    Detailed topics and page-level content are still being checked
-                    against the supplied textbook. No lesson content is generated
-                    until those references are verified.
-                  </p>
-                </div>
-              )}
-            </section>
+      {activity && <div className="studio-activity-summary" aria-live="polite">
+        <span>{activity.experimentsAttempted} attempts</span>
+        <span>{activity.correctAnswers} correct</span>
+        <span>{activity.incorrectAnswers} to revisit</span>
+        <span>{Math.floor((activity.learningTimeMs || 0) / 60000)} min recorded</span>
+      </div>}
 
-            {canvasOpen && activeTopic?.topicId === 'reflection-of-light' ? (
-              <ReflectionGame />
-            ) : null}
-            {canvasOpen && REFRACTION_TOPICS.has(activeTopic?.topicId) ? (
-              <RefractionExplorer />
-            ) : null}
-            {canvasOpen && GEOMETRIC_OPTICS_TOPICS.has(activeTopic?.topicId) && !REFRACTION_TOPICS.has(activeTopic?.topicId) ? (
-              <GeometricOpticsSimulation />
-            ) : canvasOpen && !GEOMETRIC_OPTICS_TOPICS.has(activeTopic?.topicId) && activeTopic?.topicId !== 'reflection-of-light' ? (
-              <div className="visual-pending">
-                <span>VISUAL</span>
-                <p>
-                  {activeTopic
-                    ? 'A source-matched interactive visual is not available for this topic yet.'
-                    : 'Visuals will appear when chapter content is verified.'}
-                </p>
-              </div>
-            ) : null}
-          </div>
-
-          {studyCards.length > 0 && (
-            <div className="study-stream lesson-conversation">
-              <div className="study-stream-header">
-                <span>Study conversation · Class {classLevel} {subject}</span>
-                <button type="button" className="reset-session-btn" onClick={onResetSession}>
-                  New Session
-                </button>
-              </div>
-              {studyCards.map((item) => (
-                <React.Fragment key={item.id}>
-                  <div className="study-user-bubble">{item.question}</div>
-                  <div className="study-card">
-                    <div className="study-card-tag">
-                      <Sparkles size={12} />
-                      <span>{item.tag}</span>
-                    </div>
-                    <h4>{item.title}</h4>
-                    <p>{item.summary}</p>
-                    {item.equation && <div className="study-equation">{item.equation}</div>}
-                    {item.sources?.length > 0 && (
-                      <p className="study-source-list">
-                        Source: {item.sources.map((source) =>
-                          `Chapter ${source.chapter}, p. ${source.page}${source.section ? ` (${source.section})` : ''}`,
-                        ).join('; ')}
-                      </p>
-                    )}
-                  </div>
-                </React.Fragment>
-              ))}
-            </div>
-          )}
+      <section className="studio-learning-section" aria-label="Learning activities">
+        <LearningTabs activeTab={activeTab} onChange={setActiveTab} />
+        <div className="studio-learning-panel">
+          {activeTab === 'learn' && <LearnContent topic={activeTopic} />}
+          {activeTab === 'simulation' && <SimulationGuide topic={activeTopic} />}
+          {activeTab === 'practice' && (activeQuiz ? <QuizPanel
+            key={activeQuiz.quizId}
+            quiz={activeQuiz}
+            previousAttempt={progress.quizAttempts[activeQuiz.quizId]}
+            onSubmit={onSubmitQuiz}
+          /> : <EmptyLearningState title="Practice" message="This topic has no reviewed NCERT quiz yet. Use the interactive prediction check in the simulation above." />)}
+          {activeTab === 'challenge' && <ChallengeGuide topic={activeTopic} />}
+          {activeTab === 'notes' && <NotesContent
+            topic={activeTopic}
+            cards={studyCards}
+            personalNote={personalNote}
+            onChangeNote={setPersonalNote}
+            onResetSession={onResetSession}
+          />}
         </div>
-      </div>
+      </section>
 
-      <div className="input-dock">
-        {requestStatus === 'loading' && (
-          <p className="request-status" role="status">Asking the configured teacher service…</p>
-        )}
-        {requestError && (
-          <p className="request-error" role="alert">{requestError}</p>
-        )}
+      <div className="studio-composer">
+        {requestStatus === 'loading' && <p className="request-status" role="status">Asking the configured teacher service…</p>}
+        {requestError && <p className="request-error" role="alert">{requestError}</p>}
         {voiceError && <p className="request-error" role="alert">{voiceError}</p>}
-        <div className="quick-chips">
-          {getQuickChips(subject).map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              className="quick-chip"
-              disabled={requestStatus === 'loading'}
-              onClick={() => onSendPrompt(chip)}
-            >
-              {chip}
-            </button>
-          ))}
-        </div>
-
         <form className="composer-form" onSubmit={handleSubmit}>
           <input
             type="text"
             className="composer-input"
-            placeholder="Ask about the selected NCERT topic..."
+            placeholder={`Ask Oden about ${activeTopic?.title || 'this chapter'}…`}
             value={inputValue}
             disabled={requestStatus === 'loading'}
-            onChange={(e) => setInputValue(e.target.value)}
+            onChange={(event) => setInputValue(event.target.value)}
           />
-
-          <button
-            type="button"
-            className={`composer-icon-btn ${listening ? 'listening' : ''}`}
-            onClick={toggleVoiceInput}
-            disabled={requestStatus === 'loading'}
-            title={listening ? 'Stop microphone' : 'Voice input'}
-            aria-label={listening ? 'Stop voice input' : 'Start voice input'}
-            aria-pressed={listening}
-          >
-            <Mic size={16} />
-          </button>
-
-          <button
-            type="submit"
-            className={`send-btn ${inputValue.trim() ? 'ready' : ''}`}
-            aria-label="Send message"
-            title="Send"
-            disabled={!inputValue.trim() || requestStatus === 'loading'}
-          >
-            <ArrowUp size={16} />
-          </button>
+          <button type="button" className={`composer-icon-btn ${listening ? 'listening' : ''}`} onClick={toggleVoiceInput} disabled={requestStatus === 'loading'} title={listening ? 'Stop microphone' : 'Voice input'} aria-label={listening ? 'Stop voice input' : 'Start voice input'} aria-pressed={listening}><Mic size={16} /></button>
+          <button type="submit" className={`send-btn ${inputValue.trim() ? 'ready' : ''}`} aria-label="Send message" title="Send" disabled={!inputValue.trim() || requestStatus === 'loading'}><ArrowUp size={16} /></button>
         </form>
       </div>
     </section>
   );
+}
+
+function LearnContent({ topic }) {
+  if (!topic) return <EmptyLearningState title="Learn" message="Choose a topic from the chapter navigation to see its indexed explanation." />;
+  return <div className="learning-copy">
+    <div className="learning-panel-heading"><div><p>LEARN · SECTION {topic.section || '—'}</p><h2>{topic.title}</h2></div><span>NCERT p. {topic.ncertPages?.join(', ') || '—'}</span></div>
+    {topic.concepts?.length ? topic.concepts.map((concept, index) => <p className="learning-concept" key={`${topic.topicId}-${index}`}>{concept}</p>) : <EmptyLearningState title="Source review in progress" message="The topic is indexed, but its explanation has not yet been reviewed against the textbook." />}
+    {topic.formulas?.map((formula) => <div className="learning-formula" key={formula.expression}><strong>{formula.expression}</strong><span>{Object.entries(formula.symbols || {}).map(([symbol, meaning]) => `${symbol}: ${meaning}`).join(' · ')}</span></div>)}
+    <details className="learning-sources"><summary>Activities and textbook references</summary><p>Activities: {topic.activities?.join(', ') || 'None indexed'}</p><p>Diagrams: {topic.diagrams?.join(', ') || 'None indexed'}</p></details>
+  </div>;
+}
+
+function SimulationGuide({ topic }) {
+  return <div className="simulation-guide"><div><p className="panel-eyebrow">EXPLORE</p><h2>Change one thing. Watch the model respond.</h2><p>{topic?.activities?.length ? `Try the NCERT activity references: ${topic.activities.join(', ')}.` : 'Use the controls in the simulation above to vary one quantity at a time, then compare the displayed values.'}</p></div><div className="simulation-guide-formula">{topic?.formulas?.[0]?.expression || 'Observe · Predict · Explain'}</div></div>;
+}
+
+function ChallengeGuide({ topic }) {
+  return <div className="challenge-guide"><div className="challenge-guide-icon">✦</div><div><p className="panel-eyebrow">CHALLENGE</p><h2>Predict first, then test your idea.</h2><p>{topic?.topicId?.includes('mirror') ? 'The mirror lab includes staged ray-diagram challenges. Move the object and explain the image before revealing the result.' : 'Use the simulation’s challenge mode to predict how the ray changes before checking the explanation.'}</p></div></div>;
+}
+
+function NotesContent({ topic, cards, personalNote, onChangeNote, onResetSession }) {
+  return <div className="notes-panel">
+    <label className="personal-note-label" htmlFor="physics-personal-note">My notes · {topic?.title || 'Physics'}</label>
+    <textarea id="physics-personal-note" value={personalNote} onChange={(event) => onChangeNote(event.target.value)} placeholder="Write an observation, question, or explanation to remember…" />
+    {cards.length > 0 && <div className="oden-notes"><div className="oden-notes-heading"><h3>Oden explanations</h3><button type="button" className="reset-session-btn" onClick={onResetSession}>New Session</button></div>{cards.map((item) => <article key={item.id}><span>{item.tag}</span><h4>{item.title}</h4><p>{item.summary}</p></article>)}</div>}
+  </div>;
+}
+
+function EmptyLearningState({ title, message }) {
+  return <div className="empty-learning-state"><strong>{title}</strong><p>{message}</p></div>;
 }

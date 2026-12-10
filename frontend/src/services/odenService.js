@@ -29,6 +29,95 @@ function requireText(value, field, maxLength = 12000) {
 	return value.trim();
 }
 
+export function validateSimulationContext(value) {
+	if (value === null || value === undefined) return null;
+	if (isRecord(value) && value.simulationType === 'refraction') {
+		const validateMedium = (medium, field) => {
+			if (!isRecord(medium)) throw new Error(`Simulation context has an invalid ${field}.`);
+			return {
+				name: requireText(medium.name, `${field}.name`, 60),
+				refractiveIndex: Number.isFinite(medium.refractiveIndex) && medium.refractiveIndex > 0
+					? medium.refractiveIndex
+					: (() => { throw new Error(`Simulation context has an invalid ${field}.refractiveIndex.`); })(),
+			};
+		};
+		if (!Number.isFinite(value.incidentAngle) || value.incidentAngle < 0 || value.incidentAngle > 90) {
+			throw new Error('Simulation context has an invalid incident angle.');
+		}
+		if (value.refractedAngle !== null && (!Number.isFinite(value.refractedAngle) || value.refractedAngle < 0 || value.refractedAngle > 90)) {
+			throw new Error('Simulation context has an invalid refracted angle.');
+		}
+		if (typeof value.totalInternalReflection !== 'boolean') {
+			throw new Error('Simulation context has an invalid total internal reflection state.');
+		}
+		return {
+			simulationType: 'refraction',
+			medium1: validateMedium(value.medium1, 'medium1'),
+			medium2: validateMedium(value.medium2, 'medium2'),
+			incidentAngle: value.incidentAngle,
+			refractedAngle: value.refractedAngle,
+			criticalAngle: Number.isFinite(value.criticalAngle) ? value.criticalAngle : null,
+			totalInternalReflection: value.totalInternalReflection,
+			bending: ['towards', 'away', 'internal-reflection'].includes(value.bending) ? value.bending : '',
+			learningMode: ['learn', 'simulation', 'practice', 'challenge'].includes(value.learningMode) ? value.learningMode : 'simulation',
+			studentPrediction: typeof value.studentPrediction === 'string' ? value.studentPrediction.slice(0, 80) : '',
+			correctAnswer: typeof value.correctAnswer === 'string' ? value.correctAnswer.slice(0, 80) : '',
+			wasCorrect: typeof value.wasCorrect === 'boolean' ? value.wasCorrect : null,
+			activityType: ['quick-quiz', 'practice-answer', 'challenge-answer'].includes(value.activityType) ? value.activityType : '',
+			question: typeof value.question === 'string' ? value.question.slice(0, 500) : '',
+		};
+	}
+	if (!isRecord(value) || !['concave', 'convex'].includes(value.mirrorType)) {
+		throw new Error('Simulation context has an invalid mirror type.');
+	}
+	if (!Number.isFinite(value.focalLength) || value.focalLength === 0) {
+		throw new Error('Simulation context has an invalid focal length.');
+	}
+	if ((value.mirrorType === 'concave' && value.focalLength >= 0)
+		|| (value.mirrorType === 'convex' && value.focalLength <= 0)) {
+		throw new Error('Simulation context focal length has the wrong Cartesian sign.');
+	}
+	if (!(typeof value.objectDistance === 'number' && value.objectDistance > 0)
+		&& value.objectDistance !== 'infinity') {
+		throw new Error('Simulation context has an invalid object distance.');
+	}
+	if (value.objectDistance === 'infinity'
+		? value.objectDistanceSigned !== -Infinity
+		: !Number.isFinite(value.objectDistanceSigned)
+			|| value.objectDistanceSigned >= 0
+			|| Math.abs(value.objectDistanceSigned + value.objectDistance) > 1e-6) {
+		throw new Error('Simulation context object distance has the wrong Cartesian sign.');
+	}
+	if (!(Number.isFinite(value.imageDistance) || value.imageDistance === 'infinity')) {
+		throw new Error('Simulation context has an invalid image distance.');
+	}
+	if (!['erect', 'inverted'].includes(value.imageOrientation)) {
+		throw new Error('Simulation context has an invalid image orientation.');
+	}
+	if (!['real', 'virtual', 'real (at infinity)'].includes(value.imageNature)) {
+		throw new Error('Simulation context has an invalid image nature.');
+	}
+	return {
+		mirrorType: value.mirrorType,
+		objectDistance: value.objectDistance,
+		objectDistanceSigned: Number.isFinite(value.objectDistanceSigned)
+			? value.objectDistanceSigned
+			: value.objectDistance === 'infinity' ? 'negative-infinity' : null,
+		focalLength: value.focalLength,
+		imageDistance: value.imageDistance,
+		imageOrientation: value.imageOrientation,
+		imageNature: value.imageNature,
+		imageSize: typeof value.imageSize === 'string' ? value.imageSize : '',
+		imagePosition: typeof value.imagePosition === 'string' ? value.imagePosition : '',
+		learningStage: requireText(value.learningStage, 'simulation.learningStage', 120),
+		studentPrediction: typeof value.studentPrediction === 'string' ? value.studentPrediction.slice(0, 80) : '',
+		correctAnswer: typeof value.correctAnswer === 'string' ? value.correctAnswer.slice(0, 80) : '',
+		wasCorrect: typeof value.wasCorrect === 'boolean' ? value.wasCorrect : null,
+		activityType: value.activityType === 'challenge-answer' ? value.activityType : '',
+		question: typeof value.question === 'string' ? value.question.slice(0, 500) : '',
+	};
+}
+
 export function validateTeacherResponse(value) {
 	if (!isRecord(value)) throw new Error('Oden response must be an object.');
 
@@ -91,12 +180,23 @@ export function validateTeacherResponse(value) {
 			correctAnswer: typeof value.quiz.correctAnswer === 'string' ? value.quiz.correctAnswer : '',
 			explanation: typeof value.quiz.explanation === 'string' ? value.quiz.explanation : '',
 		};
+		if (response.quiz.options.length > 0 && !response.quiz.options.includes(response.quiz.correctAnswer)) {
+			throw new Error('Oden quiz answer must match one of its options.');
+		}
 	}
 
 	if (value.sources !== undefined) {
 		if (!Array.isArray(value.sources)) throw new Error('Oden sources must be a list.');
 		response.sources = value.sources.map((source) => {
-			if (!isRecord(source) || !Number.isInteger(source.chapter) || !Number.isInteger(source.page)) {
+			if (
+				!isRecord(source)
+				|| !Number.isInteger(source.chapter)
+				|| source.chapter < 1
+				|| source.chapter > 13
+				|| !Number.isInteger(source.page)
+				|| source.page < 1
+				|| source.page > 232
+			) {
 				throw new Error('Oden source has an invalid chapter or page.');
 			}
 			return {
@@ -110,7 +210,7 @@ export function validateTeacherResponse(value) {
 	return response;
 }
 
-export async function askOdenTeacher({ question, chapterId, topicId, history = [], signal }) {
+export async function askOdenTeacher({ question, chapterId, topicId, history = [], simulation = null, signal }) {
 	const endpoint = import.meta.env.VITE_ODEN_TEACHER_URL;
 	if (!endpoint) {
 		throw new Error('Oden is not configured. Set VITE_ODEN_TEACHER_URL to the approved teacher endpoint.');
@@ -130,6 +230,7 @@ export async function askOdenTeacher({ question, chapterId, topicId, history = [
 				chapterId,
 				topicId,
 				history: history.slice(-12).map(({ role, text }) => ({ role, text })),
+				simulation: validateSimulationContext(simulation),
 			},
 		}),
 	});

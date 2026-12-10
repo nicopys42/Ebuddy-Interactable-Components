@@ -2,7 +2,18 @@
   "chapterId": "chapter-09",
   "title": "Light – Reflection and Refraction",
   "curriculumSource": "ncert-class10-science",
-  "sourceStatus": "section-reviewed",
+  "sourceStatus": "partial-review",
+  "reviewedContent": [
+    "Numbered section headings and printed page references",
+    "Concise topic summaries and formula references",
+    "Activity, example, and diagram identifiers"
+  ],
+  "pendingContent": [
+    "Activity procedures, observations, and conclusions",
+    "In-text questions and exercise questions",
+    "Worked-example solution steps",
+    "Complete diagram descriptions and numerical problem set"
+  ],
   "sourcePages": {
     "printed": [134, 160],
     "pdf": [146, 172]

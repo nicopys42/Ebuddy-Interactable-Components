@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  BookOpen,
   Captions,
   ChevronRight,
   ChevronLeft,
@@ -9,6 +10,10 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
+  Sparkles,
+  Lightbulb,
+  MessageCircle,
+  Target,
 } from 'lucide-react';
 import AvatarViewer from './avatar/AvatarViewer.jsx';
 import { getAvailableVoices, pauseOrResumeSpeech, speakText } from '../services/speechService.js';
@@ -32,6 +37,9 @@ export default function TutorPanel({
   transcript,
   speechRevision,
   avatarCommand,
+  activeTopic,
+  onSendPrompt,
+  requestStatus,
 }) {
   const [voices, setVoices] = useState([]);
   const [voiceURI, setVoiceURI] = useState('');
@@ -42,22 +50,6 @@ export default function TutorPanel({
   const [highlightRange, setHighlightRange] = useState(null);
   const [speechError, setSpeechError] = useState('');
   const utteranceRef = useRef(null);
-
-  if (collapsed) {
-    return (
-      <aside className="tutor-panel collapsed" aria-label="Tutor panel collapsed">
-        <button
-          type="button"
-          className="collapse-btn"
-          onClick={onToggleCollapse}
-          title="Expand tutor panel"
-          aria-label="Expand tutor panel"
-        >
-          <ChevronLeft size={16} />
-        </button>
-      </aside>
-    );
-  }
 
   const latestTutorMessage =
     [...transcript].reverse().find((item) => item.role === 'Leela')?.text || '';
@@ -121,6 +113,36 @@ export default function TutorPanel({
     if (utteranceRef.current) utteranceRef.current.volume = nextMuted ? 0 : 1;
   }
 
+  function sendTeachingPrompt(intent) {
+    if (!activeTopic || requestStatus === 'loading') return;
+    const prompts = {
+      teach: `Teach me ${activeTopic.title} in three short Class 10 steps. Explain the important idea and formula, if any.`,
+      diagram: `Explain the diagram and main visual idea for ${activeTopic.title}.`,
+      example: `Give me a real-life example of ${activeTopic.title}.`,
+      check: `Ask me one quick question about ${activeTopic.title}. Wait for my answer before revealing the solution.`,
+      formula: `Show and explain the important formula for ${activeTopic.title}.`,
+      hint: `Give me one small hint for ${activeTopic.title}. Do not reveal the full answer yet.`,
+      mistake: `Look at my last prediction in ${activeTopic.title}. Explain what I misunderstood and give me a hint to correct it.`,
+    };
+    onSendPrompt?.(prompts[intent]);
+  }
+
+  if (collapsed) {
+    return (
+      <aside className="tutor-panel collapsed" aria-label="Tutor panel collapsed">
+        <button
+          type="button"
+          className="collapse-btn"
+          onClick={onToggleCollapse}
+          title="Expand tutor panel"
+          aria-label="Expand tutor panel"
+        >
+          <ChevronLeft size={16} />
+        </button>
+      </aside>
+    );
+  }
+
   return (
     <aside className="tutor-panel" aria-label="AI Tutor Panel">
       <div className="tutor-panel-header">
@@ -146,6 +168,19 @@ export default function TutorPanel({
       </div>
 
       <AvatarViewer animation={avatarCommand?.animation} speaking={isSpeaking} />
+
+      <section className="teacher-learning-actions" aria-label="Teacher actions">
+        <div className="teacher-current-topic"><span>TEACHING NOW</span><strong>{activeTopic?.title || 'Choose a curriculum topic'}</strong></div>
+        <button type="button" className="teacher-start-button" onClick={() => sendTeachingPrompt('teach')} disabled={!activeTopic || requestStatus === 'loading'}><Sparkles size={15} /> Start teaching</button>
+        <div className="teacher-quick-actions">
+          <button type="button" onClick={() => sendTeachingPrompt('diagram')} disabled={!activeTopic || requestStatus === 'loading'}><Lightbulb size={14} /> Explain diagram</button>
+          <button type="button" onClick={() => sendTeachingPrompt('formula')} disabled={!activeTopic || requestStatus === 'loading'}><BookOpen size={14} /> Show formula</button>
+          <button type="button" onClick={() => sendTeachingPrompt('example')} disabled={!activeTopic || requestStatus === 'loading'}><BookOpen size={14} /> Real example</button>
+          <button type="button" onClick={() => sendTeachingPrompt('check')} disabled={!activeTopic || requestStatus === 'loading'}><Target size={14} /> Quick question</button>
+          <button type="button" onClick={() => sendTeachingPrompt('hint')} disabled={!activeTopic || requestStatus === 'loading'}><Lightbulb size={14} /> Give a hint</button>
+          <button type="button" onClick={() => sendTeachingPrompt('mistake')} disabled={!activeTopic || requestStatus === 'loading'}><MessageCircle size={14} /> Explain mistake</button>
+        </div>
+      </section>
 
       <div className="speech-toolbar" aria-label="Teacher speech controls">
         <button

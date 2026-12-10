@@ -1,0 +1,28 @@
+{
+  "chapterId": "chapter-07",
+  "title": "How do Organisms Reproduce?",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 113,
+  "pdfPageStart": 125,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"organism-reproduction","section":"7.1","title":"Do Organisms Create Exact Copies of Themselves?","ncertPages":[113]},
+    {"topicId":"importance-of-variation","section":"7.1.1","title":"The Importance of Variation","ncertPages":[114]},
+    {"topicId":"asexual-reproduction","section":"7.2","title":"Modes of Reproduction Used by Single Organisms","ncertPages":[115]},
+    {"topicId":"fission","section":"7.2.1","title":"Fission","ncertPages":[115]},
+    {"topicId":"fragmentation","section":"7.2.2","title":"Fragmentation","ncertPages":[116]},
+    {"topicId":"regeneration","section":"7.2.3","title":"Regeneration","ncertPages":[116]},
+    {"topicId":"budding","section":"7.2.4","title":"Budding","ncertPages":[117]},
+    {"topicId":"vegetative-propagation","section":"7.2.5","title":"Vegetative Propagation","ncertPages":[117]},
+    {"topicId":"spore-formation","section":"7.2.6","title":"Spore Formation","ncertPages":[118]},
+    {"topicId":"sexual-reproduction","section":"7.3","title":"Sexual Reproduction","ncertPages":[119]},
+    {"topicId":"why-sexual-reproduction","section":"7.3.1","title":"Why the Sexual Mode of Reproduction?","ncertPages":[119]},
+    {"topicId":"sexual-reproduction-flowering-plants","section":"7.3.2","title":"Sexual Reproduction in Flowering Plants","ncertPages":[120]},
+    {"topicId":"human-reproduction","section":"7.3.3","title":"Reproduction in Human Beings","ncertPages":[121]},
+    {"topicId":"male-reproductive-system","section":"7.3.3(a)","title":"Male Reproductive System","ncertPages":[121]},
+    {"topicId":"female-reproductive-system","section":"7.3.3(b)","title":"Female Reproductive System","ncertPages":[122]},
+    {"topicId":"unfertilised-egg","section":"7.3.3(c)","title":"What Happens When the Egg Is Not Fertilised?","ncertPages":[123]},
+    {"topicId":"reproductive-health","section":"7.3.3(d)","title":"Reproductive Health","ncertPages":[124]}
+  ]
+}
