@@ -1,28 +1,30 @@
 import React, { useState } from 'react';
-import MagneticEffectExperiment from './MagneticEffectExperiment.jsx';
-import ElectromagnetExperiment from './ElectromagnetExperiment.jsx';
-import CoilCompassExperiment from './CoilCompassExperiment.jsx';
-import HeatingEffectExperiment from './HeatingEffectExperiment.jsx';
-import LiftingMagnetPreview from './LiftingMagnetPreview.jsx';
-import ApplianceHeatingPreview from './ApplianceHeatingPreview.jsx';
-import VoltaicCellPreview from './VoltaicCellPreview.jsx';
-import LemonBatteryPreview from './LemonBatteryPreview.jsx';
-import DryCellPreview from './DryCellPreview.jsx';
-import BatteryComparisonPreview from './BatteryComparisonPreview.jsx';
-import PuriCuriosity from './PuriCuriosity.jsx';
-import SandAndStars from './SandAndStars.jsx';
-import WireAndHeater from './WireAndHeater.jsx';
-import BallCuriosity from './BallCuriosity.jsx';
+import MagneticEffectExperiment from './chapter4/MagneticEffectExperiment.jsx';
+import ElectromagnetExperiment from './chapter4/ElectromagnetExperiment.jsx';
+import CoilCompassExperiment from './chapter4/CoilCompassExperiment.jsx';
+import HeatingEffectExperiment from './chapter4/HeatingEffectExperiment.jsx';
+import LiftingMagnetPreview from './chapter4/LiftingMagnetPreview.jsx';
+import ApplianceHeatingPreview from './chapter4/ApplianceHeatingPreview.jsx';
+import VoltaicCellPreview from './chapter4/VoltaicCellPreview.jsx';
+import LemonBatteryPreview from './chapter4/LemonBatteryPreview.jsx';
+import DryCellPreview from './chapter4/DryCellPreview.jsx';
+import BatteryComparisonPreview from './chapter4/BatteryComparisonPreview.jsx';
+import PuriCuriosity from './chapter1/PuriCuriosity.jsx';
+import SandAndStars from './chapter1/SandAndStars.jsx';
+import WireAndHeater from './chapter1/WireAndHeater.jsx';
+import BallCuriosity from './chapter1/BallCuriosity.jsx';
 import ChapterTenActivities, { opticsTopics } from './chapter10/ChapterTenActivities.jsx';
-import { WaterDropCuriosity, SpoonCuriosity, SugarCuriosity } from './MoreCuriosities.jsx';
-import './ChapterFourActivities.css';
+import ChapterTwoActivities, { livingTopics } from './chapter2/ChapterTwoActivities.jsx';
+import { WaterDropCuriosity, SpoonCuriosity, SugarCuriosity } from './chapter1/MoreCuriosities.jsx';
+import './ClassEightScienceActivities.css';
 
-export default function ChapterFourActivities() {
+export default function ClassEightScienceActivities() {
   const [activity, setActivity] = useState('4.1');
   const [chapter, setChapter] = useState('4');
   const [curiosity, setCuriosity] = useState('puri');
   const [opticsTopic, setOpticsTopic] = useState('10.1');
-  const hasTopics = ['1', '4', '10'].includes(chapter);
+  const [livingTopic, setLivingTopic] = useState('2.1');
+  const hasTopics = ['1', '2', '4', '10'].includes(chapter);
   const curiosityComponents = { puri: PuriCuriosity, sand: SandAndStars, heater: WireAndHeater, ball: BallCuriosity, water: WaterDropCuriosity, spoon: SpoonCuriosity, sugar: SugarCuriosity };
   const CuriosityComponent = curiosityComponents[curiosity] || PuriCuriosity;
   const sectionFor = { '4.1': '4.1', '4.2': '4.1.1', '4.3': '4.1.1', '4.2.2': '4.1.2', '4.5': '4.2', appliance: '4.2', voltaic: '4.3.1', lemon: '4.3.1', drycell: '4.3.2', battery: '4.3.3' };
@@ -46,13 +48,16 @@ export default function ChapterFourActivities() {
           </select>
         </label>
         <label>Topic
-          <select aria-label="Topic" value={({ '1': curiosity, '4': section, '10': opticsTopic })[chapter] || ''} onChange={(event) => {
+          <select aria-label="Topic" value={({ '1': curiosity, '2': livingTopic, '4': section, '10': opticsTopic })[chapter] || ''} onChange={(event) => {
             const topic = event.target.value;
             if (chapter === '4') setActivity(defaultActivity[topic]);
             if (chapter === '1') setCuriosity(topic);
             if (chapter === '10') setOpticsTopic(topic);
+            if (chapter === '2') setLivingTopic(topic);
           }} disabled={!hasTopics}>
             {!hasTopics && <option value="">No activities available yet</option>}
+            {chapter === '2' && Object.entries(livingTopics).map(([number, topic]) =>
+              <option key={number} value={number}>{number} - {topic.title}</option>)}
             {chapter === '10' && Object.entries(opticsTopics).map(([number, topic]) =>
               <option key={number} value={number}>{number} - {topic.title}</option>)}
             {chapter === '1' && <><option value="puri">A question to explore - Why is one side of a puri thinner?</option><option value="sand">A question to explore - Sand or stars?</option><option value="heater">A question to explore - Electricity and heat</option><option value="ball">A question to explore - A ball in the air</option><option value="water">A question to explore - A drop of water</option><option value="spoon">A question to explore - Reflections in a spoon</option><option value="sugar">A question to explore - Where did the sugar go?</option></>}
@@ -68,7 +73,11 @@ export default function ChapterFourActivities() {
           </select>
         </label>
       </div>
-      {chapter === '10' ? <ChapterTenActivities key={opticsTopic} topic={opticsTopic} /> : chapter === '1' ? <CuriosityComponent /> : chapter !== '4' ? <p className="chapter-four-empty">Activities for this chapter are not available yet.</p> : <>
+      {chapter === '2' && <ChapterTwoActivities topic={livingTopic} />}
+      {chapter === '10' && <ChapterTenActivities key={opticsTopic} topic={opticsTopic} />}
+      {chapter === '1' && <CuriosityComponent />}
+      {!hasTopics && <p className="chapter-four-empty">Activities for this chapter are not available yet.</p>}
+      {chapter === '4' && <>
       {section === '4.1.1' && <nav className="chapter-four-examples" aria-label="Electromagnet activities">
         <button type="button" aria-pressed={activity === '4.2'} onClick={() => setActivity('4.2')}>Activity 4.2 - Make an electromagnet</button>
         <button type="button" aria-pressed={activity === '4.3'} onClick={() => setActivity('4.3')}>Activities 4.3 and 4.4 - Coil and compass</button>
