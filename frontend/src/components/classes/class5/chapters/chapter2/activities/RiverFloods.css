@@ -1,0 +1,503 @@
+
+.flood-lesson {
+  --flood-ink: #35453e;
+  --flood-muted: #72786e;
+  --flood-clay: #a85f49;
+  --flood-ochre: #d5a34e;
+  --flood-teal: #356f70;
+  --flood-deep: #234d55;
+  --flood-sage: #87966d;
+  --flood-paper: #fff9ed;
+  --flood-line: #e6dcc8;
+  color: var(--flood-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 8px 0 38px;
+}
+
+.flood-lesson * { box-sizing: border-box; }
+
+.flood-hero {
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 28px 32px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(115deg, #e8d7c0, #e9d6bb 58%, #b9c4b1);
+  border: 1px solid #ddcbb0;
+}
+
+.flood-hero-copy { max-width: 590px; }
+.flood-kicker, .flood-eyebrow {
+  color: #a15e48;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+}
+
+.flood-hero h2 {
+  font: 700 clamp(29px, 4vw, 40px)/1.12 Georgia, serif;
+  color: #354a43;
+  margin: 10px 0;
+}
+
+.flood-hero p {
+  color: #657068;
+  font-size: 13px;
+  line-height: 1.65;
+  max-width: 510px;
+  margin: 0;
+}
+
+.flood-hero-tag {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: #f9efdc;
+  color: #6e604c;
+  border: 1px solid #e4d1b1;
+  border-radius: 30px;
+  padding: 8px 13px;
+  margin-top: 16px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.flood-hero-tag span { font-size: 17px; }
+
+.flood-hero-art {
+  width: 190px;
+  height: 165px;
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #d6c39f;
+  border-radius: 48% 52% 45% 55%;
+  animation: flood-hero-float 4s ease-in-out infinite;
+}
+
+.hero-cloud { position: absolute; top: 8px; left: 32px; font-size: 43px; }
+.hero-house { position: absolute; bottom: 36px; left: 30px; font-size: 46px; }
+.hero-water { position: absolute; bottom: 13px; right: 22px; font-size: 54px; }
+.hero-tree { position: absolute; bottom: 35px; right: 15px; font-size: 35px; }
+
+@keyframes flood-hero-float {
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+.flood-activity-bar {
+  background: #fffaf0;
+  border: 1px solid var(--flood-line);
+  border-radius: 17px;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.flood-activity-heading { display: flex; gap: 10px; align-items: center; }
+.flood-activity-heading > span { font-size: 25px; }
+.flood-activity-heading strong { display: block; font-size: 13px; }
+.flood-activity-heading small { display: block; font-size: 10px; color: var(--flood-muted); margin-top: 3px; }
+
+.flood-activity-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.flood-activity-buttons button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e1d1b4;
+  background: #f3e9d8;
+  color: #66533d;
+  padding: 10px 13px;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.flood-activity-buttons button:hover { transform: translateY(-3px); background: #ead9ba; }
+.flood-activity-buttons button span { font-size: 17px; }
+
+.flood-section-heading { margin-bottom: 15px; }
+.flood-section-heading h3 {
+  color: #354a43;
+  font: 700 clamp(21px, 3vw, 28px) Georgia, serif;
+  margin: 7px 0;
+}
+.flood-section-heading p { color: var(--flood-muted); font-size: 12px; line-height: 1.6; margin: 0; }
+
+/* Flood simulator */
+.flood-simulator {
+  border: 1px solid #d9cfb8;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f8f0e2;
+}
+
+.flood-landscape {
+  height: 330px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #e8d9b9;
+}
+
+.flood-sky {
+  position: absolute;
+  inset: 0 0 43%;
+  background: linear-gradient(#c7d1c9, #e8d9b9);
+  z-index: 0;
+}
+
+.flood-sun {
+  position: absolute;
+  top: 16px;
+  right: 11%;
+  font-size: 34px;
+  opacity: .85;
+  transition: opacity .4s;
+}
+.high-flood .flood-sun { opacity: .25; }
+
+.rain-cloud {
+  position: absolute;
+  top: 20px;
+  font-size: 46px;
+  transition: transform .5s;
+}
+.cloud-left { left: 20%; }
+.cloud-right { left: 61%; top: 44px; }
+.high-flood .rain-cloud { transform: scale(1.25); }
+
+.rainfall-streaks {
+  position: absolute;
+  inset: 80px 0 0;
+  opacity: .7;
+  background-image: repeating-linear-gradient(
+    105deg,
+    transparent 0 18px,
+    #8da9a8 19px 21px,
+    transparent 22px 37px
+  );
+  animation: rain-fall .4s linear infinite;
+}
+
+@keyframes rain-fall {
+  from { background-position: 0 0; }
+  to { background-position: 0 35px; }
+}
+
+.flood-hill {
+  position: absolute;
+  bottom: 38%;
+  width: 65%;
+  height: 115px;
+  border-radius: 50% 50% 0 0;
+}
+.hill-left { left: -12%; background: #87956d; transform: rotate(-5deg); }
+.hill-right { right: -15%; background: #72865f; transform: rotate(7deg); }
+
+.flood-village {
+  position: absolute;
+  z-index: 4;
+  bottom: 32%;
+  left: 13%;
+  right: 11%;
+  height: 145px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  transition: transform .5s;
+}
+.flood-house { font-size: 43px; position: relative; z-index: 3; }
+.house-middle { font-size: 51px; }
+.flood-village-tree { font-size: 41px; }
+.flood-field { font-size: 25px; margin-bottom: 7px; }
+
+.flood-river-bed {
+  position: absolute;
+  z-index: 5;
+  bottom: 0;
+  left: -7%;
+  width: 114%;
+  height: 40%;
+  border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+  background: #9b9472;
+  overflow: hidden;
+  transition: height .6s ease;
+}
+.river-normal-bank {
+  position: absolute;
+  inset: 0;
+  background: #a39b78;
+}
+.river-water {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 82%;
+  background: linear-gradient(170deg, #71928b, #376d70 60%, #28575e);
+  border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+  overflow: hidden;
+}
+.flood-wave {
+  position: absolute;
+  height: 9px;
+  width: 160px;
+  border-top: 2px solid #d4e0c5a8;
+  border-radius: 50%;
+  animation: river-wave-flow 4s linear infinite;
+}
+.wave-one { top: 25%; left: 18%; }
+.wave-two { top: 58%; left: 64%; animation-delay: 1.4s; }
+
+@keyframes river-wave-flow {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(120px); }
+}
+
+.flood-fish { position: absolute; top: 40%; left: 36%; font-size: 23px; animation: fish-dart 4s infinite ease-in-out; }
+.flood-floating-leaf { position: absolute; top: 25%; left: 75%; font-size: 19px; animation: leaf-float 5s infinite ease-in-out; }
+
+@keyframes fish-dart {
+  50% { transform: translateX(30px) scaleX(-1); }
+}
+@keyframes leaf-float {
+  50% { transform: translate(22px, 8px) rotate(18deg); }
+}
+
+.flood-water-overlay {
+  position: absolute;
+  z-index: 6;
+  left: -8%;
+  bottom: -30%;
+  width: 116%;
+  height: var(--flood-level);
+  background: linear-gradient(165deg, #68968eeb, #326b70f2);
+  border-radius: 48% 52% 0 0 / 15% 15% 0 0;
+  transition: height .7s ease;
+  pointer-events: none;
+  opacity: .92;
+}
+.flood-water-wave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 13px;
+  border-top: 5px solid #c5d7b5;
+  border-radius: 50%;
+  animation: water-rise-wave 2s infinite ease-in-out;
+}
+@keyframes water-rise-wave {
+  50% { transform: translateY(5px) scaleX(.95); }
+}
+.flood-debris { position: absolute; top: 25%; font-size: 19px; animation: debris-drift 4s infinite; }
+.debris-one { left: 25%; }
+.debris-two { left: 67%; animation-delay: 1.2s; }
+@keyframes debris-drift { 50% { transform: translate(30px, 8px) rotate(20deg); } }
+
+.flood-level-label {
+  position: absolute;
+  z-index: 10;
+  top: 14px;
+  left: 14px;
+  background: #fff8e7e8;
+  color: #5d6552;
+  border: 1px solid #e4d5b8;
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: 10px;
+  font-weight: 900;
+}
+.flood-warning {
+  position: absolute;
+  z-index: 11;
+  top: 14px;
+  right: 14px;
+  background: #9b4f43;
+  color: #fff7e7;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 10px;
+  font-weight: 900;
+  animation: warning-pulse 1.5s infinite;
+}
+@keyframes warning-pulse { 50% { box-shadow: 0 0 0 5px #9b4f4330; } }
+
+.rainfall-control { padding: 18px 20px; background: #f8f0e2; }
+.rainfall-control-heading { display: flex; align-items: center; justify-content: space-between; }
+.rainfall-control-heading > div { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.rainfall-control-heading > div span { font-size: 20px; }
+.rainfall-value { color: #9b5543; font-size: 18px; font-weight: 900; }
+.rainfall-slider { width: 100%; accent-color: #a85f49; margin: 16px 0 5px; cursor: pointer; }
+.rainfall-scale { display: flex; justify-content: space-between; color: #85806f; font-size: 9px; }
+.river-status { margin-top: 13px; padding: 11px 13px; border-radius: 10px; font-size: 11px; line-height: 1.5; }
+.calm-status { background: #e5eadb; color: #546a4e; }
+.rising-status { background: #f3e2c2; color: #87613b; }
+.danger-status { background: #f0d4c9; color: #944c40; }
+
+.flood-explanation {
+  margin-top: 13px;
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  background: #eee5d5;
+  border: 1px solid #e1d4bf;
+  padding: 16px;
+  border-radius: 14px;
+}
+.flood-explanation-icon { font-size: 28px; }
+.flood-explanation strong { font: 700 15px Georgia, serif; color: #4b5949; }
+.flood-explanation p { margin: 5px 0 0; color: #6d7569; font-size: 11px; line-height: 1.65; }
+
+/* Flood impacts */
+.flood-impact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+.flood-impact-card {
+  position: relative;
+  min-height: 115px;
+  text-align: left;
+  padding: 15px;
+  border: 1px solid #e3d6c1;
+  border-radius: 15px;
+  background: #f8f0e2;
+  color: #52604e;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.flood-impact-card:hover { transform: translateY(-3px); border-color: #c6a578; }
+.flood-impact-card.active { background: #eee0c8; border-color: #b77a55; }
+.impact-card-icon { display: block; font-size: 27px; margin-bottom: 8px; }
+.flood-impact-card strong { font-size: 12px; }
+.impact-card-arrow { position: absolute; right: 13px; top: 13px; color: #a76a4a; }
+.flood-impact-card p { margin: 8px 0 0; font-size: 10px; line-height: 1.5; color: #6c7266; }
+
+/* Trees comparison */
+.tree-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.tree-scene { border-radius: 17px; padding: 15px; min-height: 220px; position: relative; overflow: hidden; }
+.forest-scene { background: #e3ead7; border: 1px solid #cdd8be; }
+.bare-scene { background: #efe0c9; border: 1px solid #e0c8a9; }
+.tree-scene-title { font-size: 12px; font-weight: 900; color: #4c5c48; }
+.tree-illustration { font-size: 34px; text-align: center; margin-top: 16px; }
+.tree-rain { text-align: center; font-size: 17px; letter-spacing: 10px; margin-top: 5px; animation: rain-fall .7s linear infinite; }
+.tree-soil { display: flex; justify-content: space-around; color: #527c65; font-weight: 900; font-size: 22px; }
+.runoff-arrows { text-align: center; color: #a65d47; font-size: 25px; letter-spacing: 8px; margin-top: 5px; animation: runoff-slide 1.2s infinite alternate; }
+@keyframes runoff-slide { to { transform: translateX(8px); } }
+.tree-scene p { font-size: 10px; color: #697266; line-height: 1.5; margin: 10px 0; }
+.tree-result { display: inline-block; background: #fff8e8; border-radius: 8px; padding: 6px 9px; color: #5b6a4e; font-size: 9px; font-weight: 900; }
+
+/* Rescue challenge */
+.rescue-card { padding: 19px; border-radius: 18px; background: #eee3d0; border: 1px solid #dfcfb4; }
+.rescue-story { display: flex; align-items: center; gap: 15px; }
+.rescue-illustration { font-size: 34px; background: #f8f0e1; padding: 12px; border-radius: 13px; }
+.rescue-story strong { font: 700 16px Georgia, serif; color: #4c5948; }
+.rescue-story p { font-size: 11px; color: #70766b; line-height: 1.5; margin: 5px 0 0; }
+.rescue-options { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+.rescue-choice { display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid #ded0b8; background: #fff9ed; border-radius: 11px; padding: 11px; color: #59634f; font: inherit; font-size: 11px; cursor: pointer; transition: .2s; }
+.rescue-choice > span { font-size: 21px; }
+.rescue-choice.selected { background: #e4e9d8; border-color: #82946c; }
+.rescue-check-button, .flood-primary-button {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  background: #4c6c5c;
+  color: #fff8e9;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.rescue-check-button:disabled { opacity: .45; cursor: not-allowed; }
+.rescue-feedback { margin-top: 12px; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6; }
+.rescue-feedback.correct { background: #e0ebd8; color: #4d6b4d; }
+.rescue-feedback.try-again { background: #f3e1cf; color: #895a42; }
+
+/* Wally and key takeaway */
+.flood-wally-row { display: flex; align-items: center; gap: 13px; }
+.flood-wally-row > :first-child { width: 75px; flex-shrink: 0; }
+.flood-wally-bubble { background: #eee5d5; border: 1px solid #dfd1ba; border-radius: 14px; padding: 12px 15px; color: #5c6857; font-size: 11px; line-height: 1.6; }
+.flood-takeaway { display: flex; gap: 13px; padding: 17px; background: #e4e9d9; border-left: 4px solid #8a9b6d; border-radius: 12px; }
+.flood-takeaway > span { font-size: 27px; }
+.flood-takeaway strong { font: 700 15px Georgia, serif; color: #4d5e49; }
+.flood-takeaway p { margin: 5px 0 0; font-size: 10px; line-height: 1.6; color: #687365; }
+
+/* Activity modals */
+.flood-modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: #172b2baa; display: grid; place-items: center; padding: 18px; backdrop-filter: blur(4px); }
+.flood-modal { position: relative; width: min(720px, 100%); max-height: 88vh; overflow-y: auto; padding: 27px; background: #fff9ed; border: 1px solid #e6d9c2; border-radius: 21px; box-shadow: 0 22px 70px #142b2b55; animation: flood-modal-in .25s ease-out; }
+@keyframes flood-modal-in { from { opacity: 0; transform: translateY(15px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.flood-modal-close { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #eee3d0; color: #635e50; font-size: 22px; cursor: pointer; }
+.flood-modal-icon { display: block; font-size: 35px; margin-bottom: 8px; }
+.flood-activity-content h3 { font: 700 26px Georgia, serif; color: #354a43; margin: 7px 0; }
+.flood-activity-content > p { font-size: 11px; line-height: 1.6; color: #72776a; }
+
+.matching-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 17px; }
+.matching-problems, .matching-effects { display: flex; flex-direction: column; gap: 7px; }
+.matching-problems > strong, .matching-effects > strong { font-size: 11px; color: #8d6146; margin-bottom: 3px; }
+.matching-problem, .matching-effect { display: flex; align-items: center; gap: 8px; text-align: left; padding: 9px; border: 1px solid #e6d9c3; border-radius: 9px; background: #f6eddf; color: #59624f; font: inherit; font-size: 10px; cursor: pointer; transition: .2s; }
+.matching-problem > span, .matching-effect > span { font-size: 17px; }
+.matching-problem b, .matching-effect b { margin-left: auto; color: #55745b; }
+.matching-problem.active, .matching-effect.active { background: #e2e9d8; border-color: #91a17b; }
+.matching-selected { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: #eee4d2; border-radius: 9px; padding: 10px; margin: 13px 0; font-size: 10px; color: #68705f; }
+.matching-selected strong { color: #465847; }
+.flood-primary-button { margin-top: 2px; }
+.flood-activity-feedback { margin-top: 12px; padding: 12px; background: #e4ebdc; color: #53694f; border-radius: 10px; }
+.flood-activity-feedback strong { font-size: 11px; }
+.flood-activity-feedback p { margin: 5px 0 0; font-size: 10px; line-height: 1.5; }
+.flood-reset-button { margin: 12px 0 0 8px; padding: 10px 13px; border: 1px solid #cfc4ad; border-radius: 9px; background: #f8f0e2; color: #6b6758; font-size: 10px; font-weight: 800; cursor: pointer; }
+
+/* Flood safety tabs */
+.safety-stage-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 17px 0 13px; }
+.safety-stage-tab { border: 1px solid #e0d5c1; border-radius: 11px; padding: 11px 5px; background: #f5eddf; color: #626b5c; display: flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 10px; font-weight: 900; cursor: pointer; }
+.safety-stage-tab span { font-size: 19px; }
+.safety-stage-tab.active.before { background: #e8e9d8; border-color: #98a17a; }
+.safety-stage-tab.active.during { background: #e1e8e8; border-color: #799a9c; }
+.safety-stage-tab.active.after { background: #f0e2ce; border-color: #c5a274; }
+
+.safety-tip-list { display: flex; flex-direction: column; gap: 8px; }
+.safety-tip { display: flex; align-items: center; gap: 10px; padding: 11px; border: 1px solid #e4d9c6; border-radius: 11px; background: #f8f1e5; text-align: left; color: #5d6757; cursor: pointer; transition: .2s; }
+.safety-tip:hover { transform: translateX(3px); }
+.safety-tip.completed { background: #e4ebdc; border-color: #a5b394; }
+.safety-tip-icon { font-size: 22px; }
+.safety-tip-copy { flex: 1; }
+.safety-tip-copy strong { display: block; font-size: 11px; }
+.safety-tip-copy small { display: block; color: #798071; font-size: 9px; line-height: 1.45; margin-top: 3px; }
+.safety-tip-check { width: 23px; height: 23px; display: grid; place-items: center; background: #e9e1d1; color: #6a715e; border-radius: 50%; font-weight: 900; }
+.safety-tip.completed .safety-tip-check { background: #55765d; color: white; }
+.safety-progress { margin-top: 12px; color: #65735e; font-size: 10px; font-weight: 900; text-align: right; }
+
+@media (max-width: 650px) {
+  .flood-hero { padding: 22px; }
+  .flood-hero-art { width: 105px; height: 105px; }
+  .hero-cloud { font-size: 28px; }
+  .hero-house { font-size: 32px; }
+  .hero-water { font-size: 35px; }
+  .hero-tree { font-size: 25px; }
+  .flood-activity-bar { align-items: flex-start; }
+  .flood-activity-buttons { width: 100%; }
+  .flood-activity-buttons button { flex: 1 1 100%; justify-content: center; }
+  .flood-landscape { height: 280px; }
+  .flood-village { left: 4%; right: 4%; }
+  .flood-house { font-size: 32px; }
+  .house-middle { font-size: 39px; }
+  .flood-impact-grid { grid-template-columns: repeat(2, 1fr); }
+  .tree-comparison { grid-template-columns: 1fr; }
+  .matching-layout { grid-template-columns: 1fr; }
+  .flood-modal { padding: 22px 16px; }
+  .safety-stage-tab { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood-lesson *, .flood-lesson *::before, .flood-lesson *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

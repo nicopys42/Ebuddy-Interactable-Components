@@ -3,7 +3,9 @@ import "./Chapter2.css";
 import RiverJourney from "./activities/RiverJourney.jsx";
 import LifeIHold from "./activities/LifeIHold.jsx";
 import LifeSupport from "./activities/LifeSupport.jsx";
-
+import Dams from "./activities/Dams.jsx";
+import Pollution from "./activities/Pollution.jsx";
+import RiverFloods from "./activities/RiverFloods.jsx";
 const topics = [
   "Where I Begin, Where I Flow",
   "The Life I Hold",
@@ -34,7 +36,10 @@ export default function Chapter2({ activeTopic = 0 }) {
 
       {activeTopic === 1 && <LifeIHold />}
       {activeTopic === 2 && <LifeSupport />}
-      {activeTopic > 2 && (
+      {activeTopic === 3 && <Dams />}
+      {activeTopic === 4 && <Pollution />}
+      {activeTopic === 5 && <RiverFloods />}
+      {activeTopic > 5 && (
         <div className="chapter2-coming-soon">
           <h3>🌱 This topic is coming soon!</h3>
           <p>We're building this interactive lesson. Stay tuned!</p>
