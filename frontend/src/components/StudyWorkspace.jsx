@@ -11,8 +11,11 @@ import {
   Check,
 } from 'lucide-react';
 
-// Chapter 2 Components
+// Chapter 2 Components.
 import AcidBaseLab from './acid-base-lab/AcidBaseLab.jsx';
+import RedroseIndicator from './acid-base-lab/RedroseIndicator.jsx';
+import TurmericIndicator from './acid-base-lab/TurmericIndicator.jsx';
+import NeutralisationReaction from './acid-base-lab/NeutralisationReaction.jsx';
 
 // Chapter 12 Components
 import RevolutionOfEarth from './chapter12/revolutionOfEarth.jsx';
@@ -73,7 +76,10 @@ export default function StudyWorkspace({
   }
 
   const CHAPTERS = [
-    { id: 'ch2', label: 'Chapter 2: Acids, Bases and Salts' },
+    { id: 'ch2', label: 'Chapter 2: 2.1.1 Litmus as an Indicator' },
+    { id: 'ch2-redrose', label: 'Chapter 2: 2.1.2 Red Rose as an Indicator' },
+    { id: 'ch2-turmeric', label: 'Chapter 2: 2.1.3 Turmeric as an Indicator' },
+    { id: 'ch2-neutralisation', label: 'Chapter 2: 2.2 Neutralisation Reaction' },
     { id: 'ch12-rotation', label: 'Chapter 12: Rotation of Earth' },
     { id: 'ch12-revolution', label: 'Chapter 12: Revolution of Earth' },
   ];
@@ -249,6 +255,13 @@ export default function StudyWorkspace({
             >
               {selectedChapter === 'ch2' && <AcidBaseLab />}
 
+              {selectedChapter === 'ch2-redrose' && <RedroseIndicator />}
+
+
+              {selectedChapter === 'ch2-turmeric' && <TurmericIndicator />}
+
+              {selectedChapter === 'ch2-neutralisation' && <NeutralisationReaction />}
+              
               {selectedChapter === 'ch12-rotation' && (
                 <RotationOfEarth />
               )}
