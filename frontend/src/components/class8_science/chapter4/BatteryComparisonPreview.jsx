@@ -62,7 +62,6 @@ export default function BatteryComparisonPreview() {
         </div>
       </div>
       <p className="battery-comparison-result" aria-live="polite">{message}</p>
-      <p className="battery-comparison-note">Illustration only. Rechargeable cells also wear out after many uses; use the correct charger for the cell.</p>
     </section>
   );
 }

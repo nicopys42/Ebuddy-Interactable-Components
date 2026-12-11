@@ -31,4 +31,3 @@
 .lb-controls button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
 .lb-controls .lb-keyboard { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lb-controls .lb-keyboard:focus-visible { position: static; width: auto; height: auto; padding: 9px 14px; clip-path: none; white-space: normal; }
-.lb-note { margin: 12px 0 0; color: #667f74; font-size: .82rem; line-height: 1.5; }

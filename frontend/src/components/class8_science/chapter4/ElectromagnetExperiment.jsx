@@ -152,7 +152,6 @@ export default function ElectromagnetExperiment() {
           {currentOn ? (twoCells ? 'With two cells, the stronger magnet can hold more clips.' : 'One cell makes the nail attract clips.') : 'The clips rest on the table.'}
         </p>
       </div>
-      <p className="electromagnet-caption">A simplified comparison. Drag the extra cell out to remove it. For the real activity, connect the cell for only a few seconds.</p>
     </section>
   );
 }

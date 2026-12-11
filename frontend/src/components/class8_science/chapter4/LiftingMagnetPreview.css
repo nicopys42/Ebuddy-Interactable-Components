@@ -36,5 +36,4 @@
 .lifting-preview-controls button:focus-visible { outline: 3px solid #d7a751; outline-offset: 2px; }
 .lifting-preview-move button { min-width: 43px; font-size: 1.1rem; }
 .lifting-preview-status { margin: 12px 0 0; color: #465e55; font-size: .9rem; line-height: 1.5; }
-.lifting-preview-caption { margin: 12px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { .lifting-preview-piece, .lifting-preview-switch { transition: none; } }

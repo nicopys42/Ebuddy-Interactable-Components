@@ -20,4 +20,3 @@
 .battery-comparison-cell-column button.battery-comparison-reset { background: transparent; color: #256d57; }
 .battery-comparison-cell-column button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
 .battery-comparison-result { min-height: 2.5em; margin: 0; color: #36534a; font-size: .91rem; line-height: 1.5; }
-.battery-comparison-note { margin: 10px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }

@@ -28,5 +28,4 @@
 .appliance-heat-controls .appliance-heat-primary:hover { background: #1a5845; }
 .appliance-heat-controls button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
 .appliance-heat-observation { margin: 12px 0 0; color: #465e55; font-size: .9rem; line-height: 1.5; }
-.appliance-heat-caption { margin: 12px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { .appliance-heat-flow path { animation: none; } .appliance-heat-element { transition: none; } }

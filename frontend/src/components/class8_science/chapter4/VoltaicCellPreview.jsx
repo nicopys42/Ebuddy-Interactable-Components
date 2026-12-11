@@ -112,7 +112,6 @@ export default function VoltaicCellPreview() {
       </div>
       <p className="voltaic-observation" aria-live="polite">{closed ? 'The lamp glows! Chemical reactions at the electrodes help current flow around the closed circuit.' : allPlaced ? 'The cell and circuit are ready. Close the switch to see what happens.' : 'Put the parts in place, then complete the circuit.'}</p>
       {closed && <p className="voltaic-ion-note">In the electrolyte: positive (+) ions move towards copper; negative (−) ions move towards zinc.</p>}
-      <p className="voltaic-note">Ion movement and reaction marks are a simplified illustration.</p>
     </section>
   );
 }

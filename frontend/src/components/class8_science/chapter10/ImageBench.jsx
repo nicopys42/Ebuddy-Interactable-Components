@@ -47,7 +47,6 @@ export default function ImageBench({ lens = false }) {
   const aperture = lens ? <circle cx="494" cy="118" r="69" /> : <path d={spoonBowl} />;
   return <Experiment source={lens ? 'Activity 10.9 · p. 163' : 'Activities 10.1–10.3 · pp. 153–156'}
     title={lens ? 'Can a lens turn a boat upside down?' : 'When does a spoon turn your face upside down?'}
-    prompt={`Drag the ${name} along the rail. Try the same distance with ${lens ? 'the other lens' : 'the other side of the spoon'}.`}
     observation={observation}>
     <Choices label={lens ? 'Lens type' : 'Side of spoon'} selected={side} onChange={setSide}
       options={lens ? ['Convex lens', 'Concave lens'] : ['Hollow side', 'Back of spoon']} />

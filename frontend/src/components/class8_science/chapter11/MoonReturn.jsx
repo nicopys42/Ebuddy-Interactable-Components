@@ -21,9 +21,9 @@ export default function MoonReturn() {
   const clock = Math.floor(minutes / 60) + ' h ' + String(minutes % 60).padStart(2, '0') + ' min';
   const aligned = elapsed === 0 || extra === extraMinutes;
   const observation = aligned
-    ? (elapsed === 0 ? 'The Moon is directly overhead.' : 'You face the Moon again, about 50 minutes later.')
-    : nextDay ? 'The Moon is still ahead of you. Turn Earth until the line meets it.'
-    : 'Your observing spot turns with Earth while the Moon moves along its orbit.';
+    ? (elapsed === 0 ? 'Moon overhead' : 'Moon overhead again · about 50 minutes later')
+    : nextDay ? 'The Moon has moved ahead.'
+    : 'Earth turns while the Moon moves along its orbit.';
 
   function advance() {
     if (nextDay) {
@@ -37,8 +37,7 @@ export default function MoonReturn() {
   }
 
   return <Scene source="Fig. 11.6 · p. 177" title="When will the Moon be overhead again?"
-    prompt="Start with the Moon overhead. Let one day pass, then use the slider to turn your observing spot towards the Moon again."
-    note="The Moon travels around Earth in the same direction that Earth turns. A place on Earth has to turn a little farther to face the Moon again. The extra time varies from day to day.">
+    note="Earth must turn a little farther to face the moving Moon again. The extra time varies each day.">
     <svg className="sky-art" viewBox="0 0 480 244" role="img" aria-label={clock + ' elapsed. ' + observation}>
       <defs><clipPath id={globeClip}><circle r="43"/></clipPath></defs>
       <text x="18" y="26" className="sky-small">View above the North Pole</text>

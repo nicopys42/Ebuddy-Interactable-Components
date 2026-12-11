@@ -125,7 +125,6 @@ export default function LemonBatteryPreview() {
         {['copper', 'iron'].map((name) => placed[name].length < LEMONS.length && <button key={name} className="lb-keyboard" type="button" onClick={() => setPlaced((old) => ({ ...old, [name]: [...old[name], LEMONS.findIndex((_, i) => !old[name].includes(i))] }))}>Place {name === 'iron' ? 'iron nail' : 'copper wire'} in next lemon</button>)}
         {!placed.led && <button className="lb-keyboard" type="button" onClick={() => setPlaced((old) => ({ ...old, led: true }))}>Attach LED</button>}
       </div>
-      <p className="lb-note" aria-live="polite">{complete ? 'The lemon juice conducts inside each cell. Connecting several cells can provide enough voltage for an LED.' : 'Keep the two metals apart in each lemon. Use several lemons in a chain to light an LED.'}</p>
     </section>
   );
 }

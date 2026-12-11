@@ -136,7 +136,6 @@ export default function DryCellPreview() {
       <p className="dry-cell-observation" aria-live="polite">
         {closed ? 'Chemical changes inside the cell provide energy to light the bulb.' : complete ? (circuit ? 'The circuit is connected. Close the switch to light the bulb.' : 'Your dry cell is assembled! Connect a bulb and switch to its terminals.') : `${placed.length} of ${PARTS.length} parts placed. Drag a part into the cell, or focus it and press Enter.`}
       </p>
-      <p className="dry-cell-caption">A simplified zinc-carbon dry cell. This is a model: never take a real cell apart.</p>
     </section>
   );
 }

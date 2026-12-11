@@ -33,7 +33,7 @@ export function RoadMirror() {
   const shape = 'M102 65 Q104 41 134 39 Q292 24 478 48 Q511 53 516 79 L525 154 Q527 180 496 188 Q316 215 128 197 Q100 194 96 169Z';
   return <Experiment title="Who can you see behind you?" source="Side-view mirrors · pp. 156–157"
     prompt="A car and a cyclist are behind you. Change the mirror and look for the cyclist."
-    observation={convex ? 'The cyclist comes into view. The convex mirror shows more of the road, and the same car looks smaller.' : 'The car fills much of the flat mirror. How much road can you see on either side?'}>
+    observation={convex ? 'Convex mirror → wider view, smaller images' : 'Flat mirror → narrower view'}>
     <Choices label="Vehicle mirror" options={['Flat mirror', 'Convex mirror']} selected={mirror} onChange={setMirror} />
     <svg className="optics-scene" viewBox="0 0 620 255" role="img" aria-label={convex ? 'Car and cyclist visible together in the convex mirror' : 'Car visible in the narrower view of the flat mirror'}>
       <defs><clipPath id={id}><path d={shape} /></clipPath></defs>
@@ -58,8 +58,7 @@ export function WaterLens() {
   const id = useId().replace(/:/g, '');
   const y = 132;
   return <Experiment source="Activity 10.8 · p. 162" title="Can one drop magnify a word?"
-    prompt="Drag the rounded water drop across the clear strip. Watch a letter as it crosses the rim."
-    observation="The curved drop acts like a tiny convex lens. Only the print seen through it looks bigger.">
+    observation="The curved drop acts as a convex lens.">
     <svg className="optics-scene" viewBox="0 0 620 252" aria-label="A draggable drop magnifies the print underneath">
       <defs><clipPath id={id}><circle cx={x} cy={y} r="46" /></clipPath></defs>
       <rect x="41" y="34" width="535" height="191" rx="4" fill="#e2dcc8" transform="rotate(1 310 126)"/>

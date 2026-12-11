@@ -57,7 +57,6 @@ export default function ApplianceHeatingPreview() {
         <strong>{currentOn ? 'Current on.' : 'Current off.'}</strong>{' '}
         {currentOn ? 'The element heats up and transfers heat to the water.' : 'The element is not receiving current.'}
       </p>
-      <p className="appliance-heat-caption">A simplified cutaway. The marks show heat moving, not a temperature reading.</p>
     </section>
   );
 }

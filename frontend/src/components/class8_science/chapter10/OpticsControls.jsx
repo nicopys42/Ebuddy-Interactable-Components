@@ -4,9 +4,9 @@ export function Experiment({ source, title, prompt, children, observation }) {
   return <section className="optics-lab">
     <p className="optics-source">{source}</p>
     <h2>{title}</h2>
-    <p className="optics-prompt">{prompt}</p>
+    {prompt && <p className="optics-prompt">{prompt}</p>}
     {children}
-    <p className="optics-observation" aria-live="polite">{observation}</p>
+    {observation && <p className="optics-observation" aria-live="polite">{observation}</p>}
   </section>;
 }
 

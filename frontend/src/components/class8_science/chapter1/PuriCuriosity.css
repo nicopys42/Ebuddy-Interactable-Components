@@ -22,5 +22,4 @@
 .puri-controls button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
 .puri-controls p { margin: 0; color: #36534a; font-weight: 600; }
 .puri-question { margin: 12px 0 0; font-size: .95rem; }
-.puri-curiosity .puri-note { margin: 12px 0 0; font-size: .77rem; color: #73857b; }
 @media (prefers-reduced-motion: reduce) { .puri-inside, .puri-top { transition: none; } .puri-flames path { animation: none; } }

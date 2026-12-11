@@ -204,7 +204,6 @@ export default function CoilCompassExperiment() {
         <button type="button" aria-label="Move compass right" onClick={() => nudge(15, 0)}>→</button>
         <button type="button" className="coil-compass-reset" onClick={() => setPosition(INITIAL_POSITION)}>Reset position</button>
       </div>
-      <p className="coil-compass-caption">Illustrative model: the needle follows the combined effect of the coil and Earth’s field. Its exact direction and strength vary in a real experiment.</p>
     </section>
   );
 }

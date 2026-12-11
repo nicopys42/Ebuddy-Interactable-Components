@@ -35,6 +35,5 @@ export default function PuriCuriosity() {
     </svg>
     <div className="puri-controls"><button type="button" onClick={() => setHeated((value) => !value)}>{heated ? 'Reset' : 'Heat the oil'}</button><p aria-live="polite">{questions ? 'What could be pushing the puri apart?' : heated ? 'Watch the puri…' : 'What do you think will happen?'}</p></div>
     {questions && <p className="puri-question">Why might the top be thinner than the bottom?</p>}
-    <p className="puri-note">A simplified cutaway, inspired by the textbook’s question.</p>
   </section>;
 }

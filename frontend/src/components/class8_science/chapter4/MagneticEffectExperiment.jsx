@@ -98,7 +98,6 @@ export default function MagneticEffectExperiment() {
             : 'The needle points in its original direction.'}
         </p>
       </div>
-      <p className="magnetic-effect-caption">The needle’s movement is illustrated; its exact angle can vary in a real experiment.</p>
     </section>
   );
 }

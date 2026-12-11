@@ -47,8 +47,7 @@ export function Shadow() {
     });
   }
   return <Scene source="Activity 11.3 · pp. 178–179" title="Can a stick tell you when a day has passed?"
-    prompt="Slide through the day and mark the shadow tip. Compare the time of the shortest shadow on two dates."
-    note="Earth’s rotation makes the Sun appear to cross the sky. The stick’s shadow is shortest when the Sun is highest. The interval between two successive solar noons averages 24 hours.">
+    note="Shortest shadow → solar noon. The interval between successive solar noons averages 24 hours.">
     <Choices label="Observation date" items={dates} value={day} onChange={changeDay}/>
     <svg className="sky-art sky-ground" viewBox="0 0 560 243" role="img" aria-label={`One metre stick at ${clock(minute)}, shadow about ${length} centimetres`}>
       <path d="M0 114 Q100 98 189 111 T355 109 T560 109 V243 H0Z" fill="#c5cfa8"/>
@@ -100,8 +99,7 @@ export function CalendarCycles() {
   const solar=365.25*years, lunar=months*lunarMonth, gap=solar-lunar;
   const scaleDays=36;
   return <Scene source="Sections 11.2.1–11.2.3 · pp. 179–182" title="Can twelve Moons keep up with the seasons?"
-    prompt="Count up to three years. When the gap is close to a month, try adding a lunar month."
-    note="Earth orbits the Sun in about 365¼ days. The extra hours add up to a leap day roughly every four years in a solar calendar. A luni-solar calendar sometimes adds a whole lunar month (Adhika Maasa) to keep its months near the same seasons.">
+    note="Solar calendars add a leap day roughly every four years. Luni-solar calendars add a lunar month (Adhika Maasa) when needed to stay in step with the seasons.">
     <div className="sky-chart">
       <div className="sky-row"><strong>{years} solar {years===1?'year':'years'}</strong><span>≈ {solar.toLocaleString('en-IN')} days</span></div>
       <div className="sky-row"><strong>{months} lunar months</strong><span>≈ {lunar.toLocaleString('en-IN')} days</span></div>

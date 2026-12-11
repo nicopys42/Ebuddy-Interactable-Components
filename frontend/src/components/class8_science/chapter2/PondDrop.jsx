@@ -42,8 +42,7 @@ export default function PondDrop() {
   const id = useId();
   function inspect(i) {setPicked(i); setPaused(true);}
   return <Scene source="Activities 2.4 and 2.6 · Table 2.1 · pp. 15–16" title="Who is moving in the pond drop?"
-    prompt="Watch the shapes move. Select one to pause the drop and identify it."
-    note={picked===null ? 'This illustrated sample contains three kinds of single-celled organisms. A real drop may contain a different mix.' : specimens[picked].clue}>
+    note={picked===null ? undefined : specimens[picked].clue}>
     <svg className="living-art living-pond" viewBox="0 0 580 300" aria-label="Illustrated pond water with three selectable organisms">
       <defs><radialGradient id={id}><stop stopColor="#f3f4d9"/><stop offset="1" stopColor="#d4e9d9"/></radialGradient>
         <marker id={id+'arrow'} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#365e50"/></marker>

@@ -115,7 +115,7 @@ export function SugarCuriosity() {
     else if (phase === 'stir') updateStir(stirring.current + (stirring.current < 0 ? -1 : 1) * Math.PI * 2);
     else reset();
   }
-  return <CuriosityFrame title="Where did the sugar go?" intro="Drag the spoon to scoop sugar, put it in the water, then stir in circles." question={phase === 'done' ? 'You cannot see the grains now. Is the sugar still there?' : 'What do you think will happen to the sugar?'} note="Dots represent sugar spread through the water; actual particles are far too small to see.">
+  return <CuriosityFrame title="Where did the sugar go?" intro="Drag the spoon to scoop sugar, put it in the water, then stir in circles." question={phase === 'done' ? 'You cannot see the grains now. Is the sugar still there?' : 'What do you think will happen to the sugar?'}>
     <svg className="more-curiosity-scene" viewBox="0 0 640 330" role="group" aria-label={`Sugar and water activity. ${instruction}`}>
       <path d="M75 236 Q82 283 130 283 Q178 283 185 236 Z" fill="#dfc0a1" stroke="#9a7658" strokeWidth="4" />
       <ellipse cx="130" cy="236" rx="55" ry="13" fill="#fffefa" stroke="#cabdae" strokeWidth="3" />

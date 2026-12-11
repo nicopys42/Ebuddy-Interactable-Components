@@ -38,8 +38,8 @@ export default function SunPaths() {
   const time = timeline.progress === 0 ? 'Sunrise' : timeline.progress === 1 ? 'Sunset'
     : Math.abs(timeline.progress-.5)<.006 ? 'Solar noon' : timeline.progress<.5 ? 'Morning' : 'Afternoon';
   return <Scene source="Our scientific heritage · p. 181" title="Does the Sun always rise due east?"
-    prompt="Stand at the same spot at 30° north. Choose a date and follow the Sun from sunrise to sunset. The dotted paths show the other dates."
-    note="Watch the sunrise point over a year. It moves northward from December to June (Uttarayan) and southward from June to December (Dakshinayan).">
+    prompt="View from 30° north. Dotted lines show the other seasons."
+    note="Northward (Uttarayan), December → June. Southward (Dakshinayan), June → December.">
     <Choices label="Seasonal path" items={Object.keys(seasons)} value={season} onChange={setSeason}/>
     <svg className="sky-art sky-ground" viewBox="0 0 540 265" role="img" aria-label={`${season}, ${time}. The Sun rises ${rise} and sets ${set}.`}>
       <text x="17" y="26">{date}</text>

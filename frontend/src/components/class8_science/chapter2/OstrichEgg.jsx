@@ -14,9 +14,8 @@ export default function OstrichEgg() {
   const [open,setOpen]=useState(true);
   const id=useId();
   return <Scene source="Ever heard of … · p. 15" title="Can you see an egg cell without a microscope?"
-    prompt={open ? 'Trace the layers from the hard eggshell through the albumen to the golden yolk.' : 'Open the cutaway to see where the cell is.'}
-    note={open ? 'Yes. The yolk is part of a single egg cell large enough to see with the naked eye. The eggshell and albumen surround that cell.' :
-      'An ostrich egg is about 13–17 cm long. A cell can be large enough to see with your own eyes.'}>
+    note={open ? 'The yolk is part of one egg cell. The albumen and shell surround it.' :
+      'Some cells are large enough to see with the naked eye.'}>
     <svg className="living-art" viewBox="0 0 580 270" role="img" aria-label={open?'Cutaway showing the eggshell, albumen (egg white), yolk, and air sac at the broad end. Two twisted strands in the white help hold the yolk near the centre.':'Whole ostrich egg with a size guide of about 13 to 17 centimetres'}>
       <defs><clipPath id={id}><path d={outline}/></clipPath>
         <radialGradient id={id+'shell'} cx=".36" cy=".28" r=".82"><stop stopColor="#fffcdf"/><stop offset=".68" stopColor="#ebd8aa"/><stop offset="1" stopColor="#c1ab81"/></radialGradient>

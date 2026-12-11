@@ -34,12 +34,11 @@ export default function CellLife() {
   const building = progress >= .48;
   const protein = progress >= .71;
   const stage = protein ? 'Protein forms' : building ? 'Instructions travel' : energy ? 'Energy and waste' : 'Materials enter';
-  const note = protein ? 'A ribosome uses the copied instruction to join amino acids into a protein. The cell uses energy to do this work.' :
-    building ? 'A copy of an instruction travels from the DNA in the nucleus to a ribosome in the cytoplasm.' :
-    energy ? 'Mitochondria help the cell release usable energy from nutrients using oxygen. Carbon dioxide leaves through the membrane.' :
-    'The membrane controls what moves in and out. Oxygen and nutrients enter the cell.';
+  const note = protein ? 'Ribosomes join amino acids to make proteins.' :
+    building ? 'Copied DNA instructions travel from the nucleus to a ribosome.' :
+    energy ? 'Mitochondria release usable energy from nutrients using oxygen.' :
+    'The membrane controls what enters and leaves the cell.';
   return <Scene source="Section 2.5 · pp. 23–24" title="What keeps a cell alive?"
-    prompt="Play the animation to see how the cell takes in materials, gets usable energy, and makes a protein."
     note={note}>
     <svg className="living-art" viewBox="0 0 580 276" role="img" aria-label={`Animal cell model. ${note}`}>
       <defs>
@@ -80,6 +79,6 @@ export default function CellLife() {
       </g>}
     </svg>
     <Playback timeline={timeline} label="Animation" valueText={stage} playLabel="Play cell animation"/>
-    {progress === 1 && <p className="living-note">The cell is the smallest unit that carries out life processes. A bacterium does the jobs it needs in one cell. In a person, specialised cells work together.</p>}
+    {progress === 1 && <p className="living-note">A cell is the smallest unit that carries out life processes.</p>}
   </Scene>;
 }

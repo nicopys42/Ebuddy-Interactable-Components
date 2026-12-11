@@ -13,11 +13,10 @@ export function Compost() {
   const p = time.progress;
   const day = Math.round(p*21);
   const remains = 1 - .86*p;
-  const note = day<5 ? 'Under the soil, fungi and bacteria begin breaking down the plant material.' :
-    day<15 ? 'The scraps soften and break into smaller pieces. Decomposers return nutrients to the soil.' :
-    'Much of the plant waste has become dark organic matter. Nutrients released into the soil can be taken up by roots.';
+  const note = day<5 ? 'Fungi and bacteria break down plant waste.' :
+    day<15 ? 'Decomposers return nutrients to the soil.' :
+    'Roots take up nutrients released into the soil.';
   return <Scene source="Activity 2.7 · pp. 18–19" title="Where did the buried peels go?"
-    prompt="Look through a cutaway garden bed. Slide through three weeks and follow the plant scraps under the soil."
     note={note}>
     <svg className="living-art" viewBox="0 0 580 256" role="img" aria-label={`Illustrated garden on day ${day}. ${note}`}>
       <rect width="580" height="256" fill="#e4eee2"/>
@@ -75,9 +74,8 @@ export function Dough() {
   const minutes = Math.round(time.progress*300);
   const clock=`${Math.floor(minutes/60)} h ${minutes%60} min`;
   return <Scene source="Activity 2.8 · pp. 20–21" title="What lifts the dough?"
-    prompt="Choose the bowl that gets yeast. Move time forward and compare the two cutaways."
-    note={time.progress===0 ? 'Both bowls start with the same dough and stay equally warm. Only the selected bowl gets yeast.' :
-      `In ${bowl}, yeast uses sugar and releases carbon dioxide. Gas pockets expand inside the dough and lift it.`}>
+    note={time.progress===0 ? 'Same dough and warmth. Only one bowl has yeast.' :
+      'Yeast releases carbon dioxide. Trapped gas makes the dough rise.'}>
     <div className="living-choice-line"><span>Add yeast to</span>
       <Choices label="Bowl with yeast" items={['Bowl A','Bowl B']} value={bowl} onChange={value=>{if(bowl!==value){time.seek(0);setBowl(value);}}}/></div>
     <svg className="living-art" viewBox="0 0 580 260" role="img" aria-label={`${bowl} has yeast. Elapsed time ${clock}. ${time.progress>0?'The dough with yeast is rising.':'Both bowls start at the same height.'}`}>

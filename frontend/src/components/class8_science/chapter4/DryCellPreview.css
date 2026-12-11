@@ -40,4 +40,3 @@
 .dry-cell-actions .dry-cell-primary { background: #256d57; border-color: #256d57; color: white; }
 .dry-cell-actions button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
 .dry-cell-observation { margin: 13px 0 0; color: #465e55; font-size: .9rem; line-height: 1.5; }
-.dry-cell-caption { margin: 10px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }

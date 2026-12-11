@@ -78,7 +78,6 @@ export default function HeatingEffectExperiment() {
           {currentOn ? 'Current through the wire makes it warm.' : (warmth === 0 ? 'No current is flowing.' : 'With no current, the wire cools.')}
         </p>
       </div>
-      <p className="heating-effect-caption">Wire colour and the indicator illustrate warmth, not a temperature reading. For a real experiment, follow your teacher’s guidance and don’t hold a hot wire.</p>
     </section>
   );
 }

@@ -43,7 +43,6 @@
 .electromagnet-button:hover { background: #115a46; }
 .electromagnet-button:focus-visible { outline: 3px solid #dda64c; outline-offset: 3px; }
 .electromagnet-observation { margin: 0; color: #41575b; font-size: .92rem; line-height: 1.5; }
-.electromagnet-caption { margin: 16px 0 0; color: #6c7d7d; font-size: .78rem; line-height: 1.45; }
 @media (max-width: 520px) {
   .electromagnet-experiment { padding: 10px; }
   .electromagnet-controls { align-items: flex-start; flex-direction: column; gap: 10px; }

@@ -37,5 +37,4 @@
 .coil-compass-move { color: #62766d; font-size: .82rem; }
 .coil-compass-move button:not(.coil-compass-reset) { padding: 3px 9px; font-size: 1rem; }
 .coil-compass-move .coil-compass-reset { padding: 4px 8px; }
-.coil-compass-caption { margin: 12px 0 0; color: #73857b; font-size: .77rem; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { .coil-compass-nail { transition: none; } }

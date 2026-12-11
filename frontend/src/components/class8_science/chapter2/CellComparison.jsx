@@ -33,12 +33,11 @@ export default function CellComparison() {
   const [view,setView]=useState('All parts');
   const visible=parts.filter(part=>view==='All parts' || (view==='Shared parts' ? part.animal : !part.animal));
   const notes = {
-    'All parts': 'Compare the labelled parts in both cells. The leaf cell has a firm wall, chloroplasts and a large central vacuole.',
-    'Shared parts': 'Both cells have a membrane, cytoplasm, a nucleus and mitochondria. Compare the small vacuole in the animal cell shown here with the large central vacuole in the leaf cell.',
-    'Plant features': 'The cell wall supports the leaf cell. Chloroplasts help it make food using light.',
+    'All parts': 'The leaf cell has a cell wall, chloroplasts and a large central vacuole.',
+    'Shared parts': 'Vacuoles can occur in both. The plant cell’s central vacuole is much larger.',
+    'Plant features': 'Cell wall → support. Chloroplasts → making food with light.',
   };
   return <Scene source="Section 2.1 · Fig. 2.5 · p. 13" title="What do animal and plant cells share?"
-    prompt="Follow each label to the two cells. Compare the shared parts, then look at what gives a leaf cell its shape and colour."
     note={notes[view]}>
     <Choices label="Comparison" items={['All parts','Shared parts','Plant features']} value={view} onChange={setView}/>
     <svg className="living-art" viewBox="0 0 600 271" role="img" aria-label={`Animal cell and leaf cell diagrams. Labels shown: ${visible.map(p=>p.name).join(', ')}.`}>

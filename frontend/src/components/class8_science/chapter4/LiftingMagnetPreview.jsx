@@ -138,7 +138,6 @@ export default function LiftingMagnetPreview() {
       <p className="lifting-preview-status" aria-live="polite">
         {carrying ? 'The electromagnet holds the iron. Switch off to release it.' : crane.on ? 'The magnet is on. Move it near an iron piece.' : 'The magnet is off. Move it over a piece and switch it on.'}
       </p>
-      <p className="lifting-preview-caption">A simplified illustration of how lifting electromagnets move iron and steel.</p>
     </section>
   );
 }

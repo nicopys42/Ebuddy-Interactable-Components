@@ -52,8 +52,7 @@ export default function CellSlides() {
     {name:'Cytoplasm', x:onion ? -13 : 12, y:onion ? 13 : 20, labelY:68},
   ];
   return <Scene source="Activities 2.2 and 2.3 · pp. 11–13" title="What changes when you swap the slide?"
-    prompt="Adjust the focus until the three parts come into view. Swap slides to find the same parts in a different cell."
-    note={sharp ? (onion ? 'The onion cell has a firm cell wall just outside its membrane. Look for the wall between neighbouring cells.' : 'Cheek cells have a flexible membrane. The stained nucleus sits within the surrounding cytoplasm.') : 'Look for the point where the boundaries become sharp.'}>
+    note={sharp ? (onion ? 'The cell wall lies outside the membrane.' : 'The nucleus lies within the cytoplasm.') : undefined}>
     <Choices label="Microscope slide" items={['Onion peel','Cheek cells']} value={slide} onChange={setSlide}/>
     <svg className="living-art" viewBox="0 0 600 274" role="img" aria-label={`${slide}, ${sharp ? 'nucleus, cytoplasm and cell membrane in focus' : 'out of focus'}`}>
       <defs><clipPath id={id}><circle r="103"/></clipPath></defs>

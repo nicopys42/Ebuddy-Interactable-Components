@@ -38,10 +38,9 @@ export default function MoonFace() {
   const facing = orbit-spin;
   const craterVisible = Math.cos(radians(facing)) > .025;
   return <Scene source="Section 11.1.3 · pp. 174–176" title="Why do we keep seeing the same side of the Moon?"
-    prompt="Follow the gold crater through one orbit. Then try the same orbit with the Moon’s spin switched off."
     note={mode==='Real Moon'
-      ? 'The Moon spins once in the time it takes to orbit Earth once. This keeps the same side turned towards us, even as sunlight falls on different parts of it.'
-      : 'In this imagined orbit the Moon keeps a fixed orientation in space. The crater moves out of our view and returns as the Moon goes around Earth.'}>
+      ? 'One spin per orbit keeps the same side facing Earth.'
+      : 'Without spin, different sides would face Earth during an orbit.'}>
     <Choices label="Moon rotation" items={['Real Moon','Imagine no spin']} value={mode} onChange={setMode}/>
     <svg className="sky-art" viewBox="0 0 560 265" role="img" aria-label={`${mode}. ${Math.round(orbit)} degrees around Earth. Gold crater ${craterVisible?'visible':'on the far side'}.`}>
       <text x="152" y="26" textAnchor="middle">Orbit from above</text>

@@ -28,9 +28,9 @@ export default function DentalMirror() {
   const tooth = teeth.indexOf(nearest) + 1;
   const found = Math.abs(x - teeth[3].x) < 16;
   return <Experiment title="What can a dentist see in a concave mirror?" source="Dental mirrors · p. 156"
-    prompt="Slide the mirror along the teeth. Can you find the tooth with a Y-shaped groove?"
-    observation={found ? 'There’s the Y! Compare the tiny groove on the tooth with its upright, enlarged reflection.' :
-      'Held close to a tooth, a concave mirror gives the dentist an upright, enlarged view of its surface.'}>
+    prompt="Find the Y-shaped groove."
+    observation={found ? 'Found it! An upright, enlarged image.' :
+      'A concave mirror magnifies a nearby tooth.'}>
     <svg className="optics-scene" viewBox="0 0 620 284" aria-label="A movable dental mirror shows the tooth beneath it in greater detail">
       <defs><clipPath id={aperture}><circle cy="95" r="57" /></clipPath></defs>
       <g transform="translate(0 213)"><ToothRow /></g>

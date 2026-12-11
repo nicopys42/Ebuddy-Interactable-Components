@@ -43,8 +43,7 @@ export function CellJobs() {
   const contraction = Math.sin(Math.PI * time.progress) ** 2;
   function change(next) { time.seek(0); setType(next); }
   return <Scene source="Section 2.1.1 · pp. 13–14" title="How does a cell’s shape help it do its job?"
-    prompt={nerve ? 'Follow the signal from the previous cell, through the green nerve cell and into the next one.' : 'Watch the muscle cell shorten and relax. Compare its length with the dotted outline.'}
-    note={nerve ? 'At each small gap, chemical messengers pass the signal to the next nerve cell. The long fibre carries the signal within a cell.' : 'Smooth muscle cells shorten and relax. Groups of them squeeze in waves to move food along the food pipe.'}>
+    note={nerve ? 'Chemical messengers carry the signal across the gaps between nerve cells.' : 'Waves of muscle contraction move food along the food pipe.'}>
     <Choices label="Cell to explore" items={['Nerve cell','Muscle cell']} value={type} onChange={change}/>
     <svg className="living-art" viewBox="0 0 580 248" role="img" aria-label={nerve ? 'Branched nerve cell with a long fibre' : 'Spindle-shaped smooth muscle cell compared with its resting length'}>
       {nerve ? <><Neuron progress={time.progress}/><text x="12" y="33">Previous cell</text><text x="568" y="46" textAnchor="end">Next cell</text><text x="110" y="230" textAnchor="middle">Receiving branches</text><text x="480" y="216">Branch tips</text></> :

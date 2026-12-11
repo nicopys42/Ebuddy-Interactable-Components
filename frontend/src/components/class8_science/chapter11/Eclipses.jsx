@@ -34,8 +34,8 @@ function EclipsePicture({ solar = false }) {
   const caster = solar ? 'Moon' : 'Earth';
   const receiver = solar ? 'Earth' : 'Moon';
   const caption = solar
-    ? 'At new Moon, the Moon can cast its shadow on part of Earth. People there see the Sun partly or fully covered.'
-    : 'At full Moon, the Moon can pass through Earth’s shadow. It darkens as Earth blocks the sunlight reaching it.';
+    ? 'New Moon · The Moon’s shadow falls on part of Earth.'
+    : 'Full Moon · Earth’s shadow falls on the Moon.';
   return <figure className="eclipse-picture">
     <h3>{solar?'Solar eclipse':'Lunar eclipse'}</h3>
     <svg viewBox="0 0 428 126" role="img"
@@ -65,8 +65,7 @@ function EclipsePicture({ solar = false }) {
 
 export default function Eclipses() {
   return <Scene source="A step further · p. 177" title="Whose shadow makes the eclipse?"
-    prompt="Start at the Sun in each picture. Follow the light to the middle object, then trace its shadow."
-    note="Why only sometimes? The Moon’s orbit is tilted. Most months the Moon’s shadow misses Earth at new Moon, and the full Moon passes above or below Earth’s shadow.">
+    note="The Moon’s tilted orbit makes most new and full Moons pass without an eclipse.">
     <div className="eclipse-comparison">
       <EclipsePicture solar/>
       <EclipsePicture/>

@@ -13,8 +13,7 @@ const tailFibres = [
 export default function VirusDiagram() {
   const id = useId();
   return <Scene source="Ever heard of … · p. 17" title="What does a bacteriophage look like?"
-    prompt="Find the rounded head, narrow tail and leg-like fibres in the textbook’s virus example."
-    note="A bacteriophage is a virus that infects bacteria. Viruses are acellular and can make copies of themselves only inside a living host cell.">
+    note="Bacteriophages infect bacteria. Viruses have no cells and multiply only inside living host cells.">
     <svg className="living-art" viewBox="0 0 580 252" role="img" aria-label="A bacteriophage with a rounded head, a narrow tail and six leg-like tail fibres">
       <defs>
         <radialGradient id={id+'head'} cx=".32" cy=".29" r=".74"><stop stopColor="#efac86"/><stop offset=".66" stopColor="#cb795e"/><stop offset="1" stopColor="#9f5147"/></radialGradient>

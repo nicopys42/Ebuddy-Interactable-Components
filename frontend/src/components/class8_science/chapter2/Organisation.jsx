@@ -41,10 +41,10 @@ function Label({ x, y, end, lineY, children }) {
 
 const levels = [
   ['Cell','Stomach muscle cell','One smooth muscle cell can shorten.'],
-  ['Tissue','Muscle tissue','Many smooth muscle cells form muscle tissue. Their combined contractions produce a squeeze.'],
-  ['Organ','Stomach','Layers of muscle in the stomach wall churn food. The folded inner lining allows the stomach to expand.'],
-  ['Organ system','Digestive system','Trace the route from mouth to food pipe, stomach, small intestine and large intestine. The liver also helps digestion.'],
-  ['Organism','Human being','The digestive system works with other organ systems to keep a whole person alive.'],
+  ['Tissue','Muscle tissue','Muscle cells work together to squeeze.'],
+  ['Organ','Stomach','Muscle layers churn food. The lining unfolds as the stomach expands.'],
+  ['Organ system','Digestive system','Organs work together to digest food.'],
+  ['Organism','Human being','Organ systems work together to keep one organism alive.'],
 ];
 
 function LevelDrawing({ index }) {
@@ -106,7 +106,7 @@ export default function Organisation() {
   },[]);
   const current=Math.round(zoom);
   return <Scene source="Section 2.2 · Fig. 2.7 · p. 14" title="Where does this one cell belong?"
-    prompt="Pinch two fingers together on the picture to pull back. Spread them to look closer, or use the scale below."
+    prompt="Pinch to zoom, or use the scale."
     note={levels[current][2]}>
     <svg ref={diagram} className="living-art living-pinch" viewBox="0 0 580 278" role="img" aria-label={levels[current][2]}
       onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>

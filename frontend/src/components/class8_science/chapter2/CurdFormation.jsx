@@ -37,12 +37,11 @@ export default function CurdFormation() {
   const setAmount = Math.max(0, Math.min(1, (progress-.24)/.6));
   const elapsed = Math.round(progress*8);
   const time = elapsed === 1 ? '1 hour' : `${elapsed} hours`;
-  const note = setAmount >= .9 ? 'The warm bowl has set into curd. In the cool bowl, the change happens more slowly, so the milk is still liquid at this point.' :
-    progress > .24 ? 'Bacteria in the starter, including Lactobacillus, turn milk sugar into lactic acid. As the milk becomes more acidic, its proteins form a soft set.' :
-    'Both bowls start with milk and the same amount of curd starter. Compare what happens when one stays warm and the other stays cool.';
+  const note = setAmount >= .9 ? 'Curd forms faster in warmth than in cool conditions.' :
+    progress > .24 ? 'Lactobacillus turns milk sugar into lactic acid, helping the milk set.' :
+    'Both bowls contain the same milk and starter.';
 
   return <Scene source="Activity 2.9 · pp. 21–22" title="Which bowl will set into curd?"
-    prompt="Move time forward and compare how the milk changes in the warm and cool bowls."
     note={note}>
     <svg className="living-art" viewBox="0 0 580 249" role="img"
       aria-label={`Two bowls with the same curd starter, after ${time}. ${note}`}>

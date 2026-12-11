@@ -39,7 +39,6 @@
 .voltaic-controls .voltaic-reset { background: white; color: #256d57; }
 .voltaic-observation { color: #465e55; margin: 10px 0 0; font-size: .9rem; }
 .voltaic-ion-note { color: #465e55; margin: 8px 0 0; font-size: .85rem; line-height: 1.4; }
-.voltaic-note { color: #73857b; margin: 10px 0 0; font-size: .77rem; line-height: 1.5; }
 @media (max-width: 520px) { .voltaic-workspace { grid-template-columns: 1fr; } .voltaic-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } .voltaic-parts > strong { grid-column: 1 / -1; } .voltaic-part { margin: 0; } }
 @media (prefers-reduced-motion: reduce) { .voltaic-reaction path, .voltaic-ion-positive, .voltaic-ion-negative { animation: none; } }
 

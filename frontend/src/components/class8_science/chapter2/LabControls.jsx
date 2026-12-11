@@ -4,9 +4,9 @@ export function Scene({ source, title, prompt, children, note }) {
   return <section className="living-lab">
     <p className="living-source">{source}</p>
     <h2>{title}</h2>
-    <p className="living-prompt">{prompt}</p>
+    {prompt && <p className="living-prompt">{prompt}</p>}
     {children}
-    <p className="living-note">{note}</p>
+    {note && <p className="living-note">{note}</p>}
   </section>;
 }
 

@@ -57,8 +57,7 @@ export default function SoilSuspension() {
   const [picked,setPicked]=useState(null);
   const arrow=useId();
   return <Scene source="Activities 2.5 and 2.6 · Table 2.2 · pp. 15–17" title="What can you spot in soil suspension?"
-    prompt="Inspect the four illustrated examples. Can you tell the two moulds apart by the tips of their threads?"
-    note={picked===null?'The book records these examples in soil suspension. Each is enlarged separately so you can see its shape.':specimens[picked].clue}>
+    note={picked===null?undefined:specimens[picked].clue}>
     <svg className="living-art" viewBox="0 0 580 350" aria-label="Four selectable soil-suspension examples, enlarged at different scales">
       <defs><marker id={arrow} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#526c58"/></marker></defs>
       <rect width="580" height="350" fill="#f2eddf"/>

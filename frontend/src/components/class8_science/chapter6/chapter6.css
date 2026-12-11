@@ -1,0 +1,44 @@
+.pressure-art { display:block; width:100%; height:auto; margin:12px 0; border:1px solid #d5ded1; border-radius:12px; background:#f6f3e8; }
+.pressure-art text { font:500 16px system-ui,sans-serif; fill:#2d5047; }
+.pressure-art .pressure-small { font-size:13px; }
+.pressure-art .pressure-strong { font-weight:700; }
+.pressure-range { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:12px 0; font-weight:600; font-size:.9rem; }
+.pressure-range input { min-width:80px; flex:1; accent-color:#367461; }
+.pressure-result { margin:10px 0; color:#2e554c; line-height:1.5; font-size:.95rem; }
+.pressure-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.pressure-column { min-width:0; }
+.pressure-drag-art { touch-action:none; }
+.pressure-column .optics-drag { cursor:ns-resize; touch-action:none; }
+.pressure-art [role=slider] { cursor:ns-resize; touch-action:none; }
+.pressure-art [role=button]:focus,.pressure-art [role=slider]:focus { outline:none; }
+.pressure-art [role=button]:focus-visible,.pressure-art [role=slider]:focus-visible { outline:2px solid #9a672c; outline-offset:4px; }
+.bucket-comparison { margin:0; min-width:0; }
+.bucket-comparison [role=slider] { cursor:grab; }
+.bucket-contact { margin-top:1rem; padding:.7rem; background:#f6f3e8; border:1px solid #d5ded1; border-radius:10px; }
+.bucket-contact-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.bucket-contact figure { margin:0; }
+.bucket-contact svg { width:100%; display:block; }
+.bucket-contact text { font:600 15px system-ui,sans-serif; fill:#2d5047; }
+.bucket-contact figcaption { font-size:.85rem; color:#395d51; }
+.pressure-actions { display:flex; flex-wrap:wrap; gap:8px; margin:.7rem 0; }
+.paper-setup { margin:0; min-width:0; }
+.pressure-pipe { cursor:grab; touch-action:none; }
+.pressure-pipe:active { cursor:grabbing; }
+.pressure-blow { touch-action:none; user-select:none; }
+.pressure-person { cursor:pointer; touch-action:none; }
+.weather-stage-controls { display:flex; align-items:center; gap:10px; margin:10px 0; }
+.weather-stage-readout { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+.weather-stage-readout output { font-size:.9rem; color:#395d51; }
+.living-lab .weather-loop-toggle { padding:3px 12px; font-size:.8rem; }
+.weather-art .weather-positive { fill:#a96a29; font-size:19px; font-weight:700; }
+.weather-art .weather-negative { fill:#386f91; font-size:19px; font-weight:700; }
+.weather-art .weather-tiny { font-size:11px; }
+.bottle-art [role=button] { cursor:pointer; }
+@media (max-width:600px) { .bucket-contact-pair { grid-template-columns:minmax(0,1fr); } }
+@media (prefers-reduced-motion:no-preference) {
+  .pressure-wind { stroke-dasharray:7 6; animation:pressure-air var(--wind-time,.6s) linear infinite; }
+  @keyframes pressure-air { to { stroke-dashoffset:-26; } }
+  .bottle-stream { stroke-dasharray:7 3; animation:bottle-flow .8s linear infinite; }
+  @keyframes bottle-flow { to { stroke-dashoffset:-20; } }
+}
+@media (max-width:600px) { .pressure-columns { grid-template-columns:minmax(0,1fr); } .pressure-column .pressure-art { max-height:360px; } }

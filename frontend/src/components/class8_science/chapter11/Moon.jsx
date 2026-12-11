@@ -47,8 +47,7 @@ export function MoonOrbit() {
     setT(Math.round(fraction*200)/200);
   }
   return <Scene source="Activities 11.1–11.2 · pp. 171–176" title="What does the Moon look like from Earth?"
-    prompt="Drag the Moon around Earth or slide through one full Moon to the next."
-    note="Sunlight always lights half the Moon. As the Moon orbits Earth, we see a changing fraction of that sunlit half.">
+    note="Sunlight lights half the Moon. We see different amounts of that sunlit half.">
     <svg className="sky-art" viewBox="0 0 560 255" role="img" aria-label={`Moon orbit and view from Earth: ${phaseName(t)}`}>
       <text x="157" y="25" textAnchor="middle">Orbit from above</text>
       {[86,124,162].map(h=><path key={h} d={`M306 ${h} h-47 m7 -4 l-7 4 7 4`} className="sky-ray"/>)}
@@ -83,10 +82,9 @@ export function MoonSky() {
   const daytime=time==='Afternoon (3 p.m.)';
   const tilt=Math.atan2(-133*Math.cos(moonAngle),225*Math.sin(moonAngle))*180/Math.PI;
   return <Scene source="Activity 11.1 · pp. 171–173" title="Where would you look for the Moon?"
-    prompt="Keep the phase fixed and change the time of day. Can you find both the Moon and the Sun above the horizon?"
-    note={newMoon?'At new Moon its sunlit face points away from Earth.':visible
-      ? (daytime?'The Moon can be visible in daylight when it is above the horizon and enough of its sunlit side faces us.':'Use the Sun and the horizon as landmarks. This simplified sky shows the order of positions.')
-      : 'At this observation time the Moon is below the horizon in the model.'}>
+    note={newMoon?'At new Moon, the sunlit half faces away from Earth.':visible
+      ? (daytime?'The Moon can be visible in daylight.':undefined)
+      : 'Moon below the horizon'}>
     <Choices label="Observation time" items={Object.keys(observationAngles)} value={time} onChange={setTime}/>
     <svg className={`sky-art ${daytime?'sky-afternoon':'sky-dawn'}`} viewBox="0 0 560 231" role="img" aria-label={time+', '+phaseName(t)+(visible?', Moon above or at the horizon':', Moon out of view')}>
       <path d="M55 179 A225 133 0 0 1 505 179" className="sky-orbit"/>

@@ -27,7 +27,7 @@ export function TorchTarget() {
   const end = polar(angle, angle === 0 ? 161 : 200);
   const left = polar(-angle, 40), right = polar(angle, 40);
   return <Experiment source="Activity 10.4 · pp. 157–158" title="Can you bounce light onto the target?"
-    prompt="Drag the torch in an arc around the mirror. Aim the returning beam at the ring."
+    prompt="Aim the reflected beam at the ring."
     observation={`Incidence ${angle}° · Reflection ${angle}°. ${angle === 0 ? 'Straight on! The beam returns along the same line.' : hit ? 'Target reached! Both angles are measured from the dashed normal.' : 'Measure from the dashed normal to each ray.'}`}>
     <svg className="optics-scene" viewBox="0 0 620 270" aria-label="A movable torch reflects a beam off a plane mirror">
       <path d="M310 18 V220" stroke="#738982" strokeWidth="1.8" strokeDasharray="5 5" />
@@ -111,7 +111,7 @@ export function MirrorBeams() {
   const transform = `translate(${mirrorX} ${benchY}) rotate(${tilt})`;
   const behaviour = curvature === 0 ? 'stay parallel' : curvature > 0 ? 'come together' : 'spread apart';
   return <Experiment title="Where do the beams go after the bounce?" source="Activity 10.6 · p. 160"
-    prompt="Slide the mirror by dragging its handle. Turn it by dragging the round knob at the top."
+    prompt="Handle → slide. Round knob → rotate."
     observation={`${type} · The reflected beams ${behaviour} as you move the mirror.`}>
     <Choices label="Mirror on the bench" options={options} selected={type} onChange={setType} />
     <div className="optics-mirror-bench">
@@ -162,7 +162,6 @@ export function LensBeams() {
   const lensShape = flat ? 'M-6 52 H6 V208 H-6Z' : converging ? 'M0 52 Q-34 130 0 208 Q34 130 0 52Z' : 'M-21 52 H21 Q-4 130 21 208 H-21 Q4 130 -21 52Z';
   const behaviour = flat ? 'stay parallel' : converging ? 'come together and cross' : 'spread apart';
   return <Experiment title="Where do the beams go after the glass?" source="Activity 10.10 · p. 164"
-    prompt="Drag the glass along the rail and follow the outgoing rays. Swap pieces to compare them at the same position."
     observation={`${type} · The beams pass through and ${behaviour}.`}>
     <Choices label="Glass on the bench" options={options} selected={type} onChange={setType} />
     <svg className="optics-scene optics-night" viewBox="0 0 620 265" aria-label={`Movable ${type.toLowerCase()}: the outgoing rays ${behaviour}`}>
