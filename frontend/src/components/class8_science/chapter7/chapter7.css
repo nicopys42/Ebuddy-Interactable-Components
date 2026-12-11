@@ -1,0 +1,52 @@
+.matter-chapter {
+  --matter-ink: #263d40;
+  --matter-water: #4b9da8;
+  --matter-edge: #617b7d;
+}
+.matter-chapter .living-lab { color: var(--matter-ink); }
+.matter-chapter .living-art { background: #f6f4e9; }
+.matter-chapter .living-art text { fill: var(--matter-ink); }
+.matter-chapter .living-art .matter-secondary { fill: #49676b; font-size: 14px; }
+.matter-chapter .living-art .matter-strong { font-weight: 700; }
+.matter-chapter .living-art .matter-on-dark { fill: #fffaf0; }
+.matter-chapter .living-art .matter-line { stroke: #83a09b; stroke-width: 1.5; fill: none; }
+.matter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.matter-controls output { color: #436465; font-size: .85rem; font-weight: 650; }
+.matter-chapter .matter-syringes .optics-drag:focus-visible { outline: none; }
+.matter-syringes .optics-drag:focus-visible .matter-grip { stroke: #a86524; stroke-width: 4; }
+.matter-syringes { touch-action: none; }
+.matter-push-meter { align-items: center; display: inline-flex; gap: 7px; color: #436465; font-size: .85rem; }
+.matter-push-meter meter { width: 100px; }
+.matter-mixing-stations { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.matter-mixing-status { margin: 6px 0 0; min-height: 2.5em; font-size: .82rem; color: #436465; }
+.matter-mixing-spoon { cursor: grab; touch-action: none; }
+.matter-mixing-spoon:active { cursor: grabbing; }
+.matter-mixing-station .living-art { touch-action: none; }
+.matter-chapter .living-art .matter-small-mark { font-size: 12px; font-weight: 650; }
+.matter-stir-guide { stroke: #628e85; stroke-width: 1.8; stroke-dasharray: 4 4; fill: none; pointer-events: none; }
+.matter-state-columns { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.matter-state-columns article { min-width: 0; padding: 10px; border: 1px solid #d9dfd1; border-radius: 11px; background: #f6f4e9; }
+.matter-state-columns h3 { margin: 0 0 6px; text-align: center; font-size: 1rem; }
+.matter-state-columns .matter-state-picture { border: none; background: none; }
+.matter-state-columns dl { margin: 6px 0 0; font-size: .82rem; line-height: 1.28; }
+.matter-state-columns dt { padding-top: 6px; margin-top: 7px; color: #43645e; font-weight: 650; border-top: 1px solid #d7ded2; }
+.matter-state-columns dd { margin: 2px 0 0; min-height: 2.55em; }
+@media (max-width: 600px) {
+  .matter-mixing-stations { grid-template-columns: minmax(0,1fr); }
+  .matter-state-columns { grid-template-columns: minmax(0,1fr); }
+  .matter-state-columns .matter-state-picture { max-height: 163px; }
+  .matter-state-columns dd { min-height: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .matter-sand-grain { transition: transform .55s ease-out; }
+  .matter-vibrate { animation: matter-vibrate .24s ease-in-out infinite alternate; }
+  .matter-drift { animation: matter-drift ease-in-out infinite alternate; }
+  .matter-gas-particle { animation: matter-gas-x linear infinite alternate, matter-gas-y linear infinite alternate; }
+  @keyframes matter-gas-x { from { cx: var(--gas-left); } to { cx: var(--gas-right); } }
+  @keyframes matter-gas-y { from { cy: var(--gas-top); } to { cy: var(--gas-bottom); } }
+  @keyframes matter-vibrate { from { transform: translate(-1px, 1px); } to { transform: translate(1px, -1px); } }
+  @keyframes matter-drift {
+    0% { transform: translate(0,0); }
+    100% { transform: translate(var(--drift-x),var(--drift-y)); }
+  }
+}

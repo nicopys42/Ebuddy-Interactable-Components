@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import ChapterFourActivities from './class8_science/ChapterFourActivities.jsx';
+import ClassEightScienceActivities from './class8_science/ClassEightScienceActivities.jsx';
 import {
   BookOpen,
   LayoutGrid,
@@ -118,7 +118,7 @@ export default function StudyWorkspace({
               </button>
             </div>
             {String(classLevel) === '8' && subject === 'Science' ? (
-              <ChapterFourActivities />
+              <ClassEightScienceActivities />
             ) : (
               <div className="canvas-grid-area">
                 Scratchpad & diagram board ready for Class {classLevel} {subject}.

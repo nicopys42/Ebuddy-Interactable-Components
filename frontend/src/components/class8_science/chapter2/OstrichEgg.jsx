@@ -5,8 +5,8 @@ const outline = 'M235 23 C282 23 331 103 331 163 C331 218 289 247 235 247 C181 2
 const shellLabel = ['Eggshell', 299, 69, 55, 'Hard protective covering'];
 const cutawayLabels = [
   shellLabel,
-  ['Albumen (egg white)', 303, 128, 124, 'Cushions the egg cell'],
-  ['Yolk', 253, 158, 193, 'Stores food for growth'],
+  ['Albumen (egg white)', 303, 128, 124, 'Provides nourishment'],
+  ['Yolk', 253, 158, 193, 'Part of a single egg cell'],
   ['Air sac', 248, 231, 236, 'Air pocket at the broad end'],
 ];
 
@@ -14,8 +14,8 @@ export default function OstrichEgg() {
   const [open,setOpen]=useState(true);
   const id=useId();
   return <Scene source="Ever heard of … · p. 15" title="Can you see an egg cell without a microscope?"
-    prompt="Trace the layers from the hard eggshell through the albumen to the golden yolk."
-    note={open ? 'Look for the two twisted strands in the albumen. They help hold the yolk near the centre of the egg.' :
+    prompt={open ? 'Trace the layers from the hard eggshell through the albumen to the golden yolk.' : 'Open the cutaway to see where the cell is.'}
+    note={open ? 'Yes. The yolk is part of a single egg cell large enough to see with the naked eye. The eggshell and albumen surround that cell.' :
       'An ostrich egg is about 13–17 cm long. A cell can be large enough to see with your own eyes.'}>
     <svg className="living-art" viewBox="0 0 580 270" role="img" aria-label={open?'Cutaway showing the eggshell, albumen (egg white), yolk, and air sac at the broad end. Two twisted strands in the white help hold the yolk near the centre.':'Whole ostrich egg with a size guide of about 13 to 17 centimetres'}>
       <defs><clipPath id={id}><path d={outline}/></clipPath>

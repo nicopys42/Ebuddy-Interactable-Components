@@ -18,7 +18,7 @@ export function Choices({ label, options, selected, onChange }) {
 }
 
 // Map pointer movement into the SVG's own coordinate system, including after resizing.
-export function DragControl({ label, min, max, value, valueText, fromPoint, onChange, children }) {
+export function DragControl({ label, min, max, value, valueText, fromPoint, onChange, onDragStart, onDragEnd, children }) {
   const drag = useRef(null);
   function at(event) {
     const matrix = event.currentTarget.ownerSVGElement.getScreenCTM();
@@ -32,6 +32,7 @@ export function DragControl({ label, min, max, value, valueText, fromPoint, onCh
     if (event.button !== 0 || drag.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { id: event.pointerId, offset: value - at(event) };
+    onDragStart?.();
   }
   function move(event) {
     if (drag.current?.id === event.pointerId) update(at(event) + drag.current.offset);
@@ -46,7 +47,11 @@ export function DragControl({ label, min, max, value, valueText, fromPoint, onCh
   }
   return <g className="optics-drag" role="slider" tabIndex="0" aria-label={label}
     aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={valueText}
-    onPointerDown={start} onPointerMove={move} onLostPointerCapture={() => { drag.current = null; }}
+    onPointerDown={start} onPointerMove={move} onLostPointerCapture={event => {
+      if (drag.current?.id !== event.pointerId) return;
+      drag.current = null;
+      onDragEnd?.();
+    }}
     onKeyDown={key}>{children}</g>;
 }
 
