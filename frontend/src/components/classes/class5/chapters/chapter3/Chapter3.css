@@ -1,0 +1,64 @@
+
+.chapter3-container {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  padding: 4px 0 25px;
+  color: #3d3048;
+}
+
+.chapter3-heading {
+  padding: 19px 22px;
+  border-radius: 15px;
+  background: #eee5d7;
+  border: 1px solid #e2d4bf;
+}
+
+.chapter3-heading > span,
+.chapter3-topic-heading > span {
+  color: #a3654d;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.3px;
+}
+
+.chapter3-heading h1 {
+  font: 700 clamp(25px, 3vw, 34px) Georgia, serif;
+  margin: 7px 0;
+  color: #49394e;
+}
+
+.chapter3-heading p {
+  margin: 0;
+  color: #77716a;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.chapter3-topic-heading {
+  padding: 5px 2px 8px;
+}
+
+.chapter3-topic-heading h2 {
+  color: #49394e;
+  font: 700 23px Georgia, serif;
+  margin: 5px 0 0;
+}
+
+.chapter3-coming-soon {
+  text-align: center;
+  padding: 40px 20px;
+  background: #f4ead9;
+  border: 1px solid #e4d5bf;
+  border-radius: 15px;
+}
+
+.chapter3-coming-soon h3 {
+  font: 700 20px Georgia, serif;
+  color: #60415e;
+}
+
+.chapter3-coming-soon p {
+  font-size: 11px;
+  color: #79716b;
+}

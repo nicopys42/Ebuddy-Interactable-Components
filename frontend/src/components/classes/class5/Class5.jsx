@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Chapter1 from "./chapters/chapter1/Chapter1.jsx";
 import Chapter2 from "./chapters/chapter2/Chapter2.jsx";
+import Chapter3 from "./chapters/chapter3/Chapter3.jsx";
 import "./Class5.css";
 const chapters = {
   chapter1: {
@@ -25,6 +26,17 @@ const chapters = {
       "What Pollutes Me and Why It Matters",
       "When a River Floods",
       "When a River Runs Dry!",
+    ],
+  },
+  chapter3: {
+    title: "Chapter 3: The Mystery of Food",
+    topics: [
+      "The Forgotten Tiffin Box!",
+      "Why Does Food Spoil?",
+      "How Do We Preserve Food?",
+      "Food Choices and Seasonal Foods",
+      "Chew Right!",
+      "Food in Our Body",
     ],
   },
 };
@@ -94,7 +106,7 @@ function Class5() {
       )}
 
       {selectedChapter === "chapter2" && <Chapter2 activeTopic={activeTopic} />}
-
+      {selectedChapter === "chapter3" && <Chapter3 activeTopic={activeTopic} />}
       {!selectedChapter && (
         <div className="class5-empty-state">
           <h2>Welcome to Class 5! 🌍</h2>
