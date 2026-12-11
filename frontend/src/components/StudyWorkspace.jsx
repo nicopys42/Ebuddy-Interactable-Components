@@ -18,6 +18,10 @@ import CellDivision24 from './class9_science/Chapter2/2.4 Cell';
 import CellTheory25 from './class9_science/Chapter2/2.5 Cell';
 import Tissue from './class9_science/Chapter 3/3.1 Tissue';
 import TissueGrowth from './class9_science/Chapter 3/3.2 Tissue';
+import AnimalTissue from './class9_science/Chapter 3/3.3 Tissue';
+
+
+
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
   'How does photosynthesis work?',
@@ -56,6 +60,7 @@ const CURRICULUM = {
       topics: [
         { id: '3.1', label: '3.1 · Animal and Plant Tissues', component: Tissue },
         { id: '3.2', label: '3.2 . Tissue and its growth', component: TissueGrowth},
+        { id: '3.3', label: '3.3 · Animal Tissues', component: AnimalTissue },
       ],
     },
 
