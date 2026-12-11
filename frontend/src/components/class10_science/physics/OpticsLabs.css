@@ -1,1 +1,50 @@
 .optics-lab{width:100%;color:#f5f5ff;padding:clamp(14px,2.2vw,26px);box-sizing:border-box;background:linear-gradient(145deg,#101a34,#182344 62%,#12182d);border:1px solid #ffffff20;border-radius:20px}.optics-lab-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}.optics-eyebrow{font-size:10px;letter-spacing:.16em;color:#a99bff;font-weight:800}.optics-lab-heading h2{font-size:clamp(18px,2vw,25px);margin:5px 0;color:white}.optics-lab-heading p{font-size:13px;color:#b5bfd8;margin:0}.optics-formula{padding:10px 14px;border-radius:12px;background:#7b50d52b;border:1px solid #ad89ff55;color:#e0d1ff;font-weight:800;white-space:nowrap}.optics-diagram-wrap{width:100%;border:1px solid #98dfff38;border-radius:16px;overflow:hidden;background:#111b37}.optics-diagram-wrap svg{display:block;width:100%;height:auto;min-height:260px}.lab-label{font:700 15px system-ui,sans-serif;fill:#f3f5ff}.lab-label.muted{fill:#aab6d2;font-size:13px}.lab-angle{font:700 15px system-ui,sans-serif;fill:#ffe08a}.lab-angle.pink{fill:#efb7ff;font-size:12px}.lab-ray{fill:none;stroke-width:4;stroke-linecap:round}.lab-ray.incident,.lab-ray.emergent{stroke:#ffcf70}.lab-ray.refracted{stroke:#64f4ed}.lab-ray.lens-ray-a{stroke:#ffcb70;stroke-width:2.4}.lab-ray.lens-ray-b{stroke:#68e8f4;stroke-width:2.4}.lab-object{stroke:#ffc96f;stroke-width:5}.lab-image{stroke:#62edee;stroke-width:5}.lab-image.virtual{stroke-dasharray:7 5}.optics-controls{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:12px;margin-top:14px}.optics-controls label{display:flex;flex-direction:column;gap:8px;background:#0b1328a8;border:1px solid #ffffff15;border-radius:12px;padding:12px;color:#d9def0;font-size:12px}.optics-controls output{color:#d9c1ff;font-weight:800}.optics-controls input{width:100%;accent-color:#9a5fff}.optics-controls select{background:#202d50;color:#f5f5ff;border:1px solid #ffffff22;border-radius:8px;padding:9px}.optics-results{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.optics-results div{flex:1 1 130px;padding:11px 13px;border-radius:12px;background:#ffffff09;border:1px solid #ffffff13}.optics-results span,.optics-results strong{display:block}.optics-results span{font-size:11px;color:#aab5d1;margin-bottom:5px}.optics-results strong{font-size:14px;color:#f4efff}.optics-explanation{font-size:13px;line-height:1.5;color:#c5cce0;margin:12px 2px 0}@media(max-width:650px){.optics-lab-heading{flex-direction:column}.optics-controls{grid-template-columns:1fr}.optics-diagram-wrap svg{min-height:190px}}
+
+/* Classroom lab treatment: paper-like drawing surface, restrained controls, high contrast. */
+.optics-lab{color:#29343b;background:#f6f4ed;border:1px solid #d6d2c8;border-radius:12px;box-shadow:0 2px 10px #1823360b}
+.optics-lab-heading h2{color:#25323a;font-weight:650;letter-spacing:-.025em}
+.optics-lab-heading p{color:#657078}
+.optics-eyebrow{color:#527566;letter-spacing:.11em}
+.optics-formula{background:#e7eee8;border:1px solid #cbd8ce;border-radius:6px;color:#355646;font-family:Georgia,serif;font-weight:600}
+.optics-diagram-wrap{border:1px solid #d2d0c6;border-radius:8px;background:#f0eee5}
+.optics-diagram-wrap svg>rect:first-child{fill:#f0eee5!important}
+.lab-label{fill:#29343b}
+.lab-label.muted{fill:#667078}
+.lab-angle{fill:#96581f}
+.lab-angle.pink{fill:#835273}
+.lab-ray.incident,.lab-ray.emergent{stroke:#bd752b}
+.lab-ray.refracted{stroke:#287f88}
+.lab-ray.lens-ray-a{stroke:#bd752b}
+.lab-ray.lens-ray-b{stroke:#287f88}
+.lab-ray.lens-extension{stroke:#748078;stroke-width:1.8;stroke-dasharray:6 5}
+.lab-object{stroke:#bd752b}
+.lab-image{stroke:#287f88}
+.optics-controls label{background:#fffefa;border:1px solid #dedbd1;border-radius:7px;color:#48545b}
+.optics-controls output{color:#315f4c;font-variant-numeric:tabular-nums}
+.optics-controls input{accent-color:#56856b}
+.optics-controls select{background:#fffefa;color:#29343b;border:1px solid #d6d2c8;border-radius:5px}
+.optics-results div{background:#fffefa;border:1px solid #dedbd1;border-radius:7px}
+.optics-results span{color:#6d777c}
+.optics-results strong{color:#29343b;font-weight:650;font-variant-numeric:tabular-nums}
+.optics-explanation{color:#4e5b60}
+.circuit-parts{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.circuit-parts button{min-height:34px;padding:6px 11px;border:1px solid #d5d1c7;border-radius:6px;background:#fffefa;color:#46534f;font:inherit;font-size:12px;cursor:pointer}
+.circuit-parts button.active{border-color:#789b83;background:#e8efe8;color:#365d47}
+.circuit-parts .switch-button{margin-left:auto}
+.circuit-parts button:focus-visible,.optics-controls input:focus-visible,.optics-controls select:focus-visible{outline:3px solid #8bb6a0;outline-offset:2px}
+.simulation-check{display:grid;grid-template-columns:minmax(180px,1.1fr) minmax(260px,2fr);gap:10px 18px;align-items:center;margin-top:16px;padding:14px 0 0;border-top:1px solid #d6d2c8}
+.simulation-check-kicker{font-size:9px;letter-spacing:.12em;color:#527566;font-weight:750}
+.simulation-check h3{margin:5px 0 0;color:#29343b;font-size:14px;font-weight:600;line-height:1.4}
+.simulation-check-choices{display:flex;flex-wrap:wrap;gap:7px}
+.simulation-check-choices button,.simulation-check-submit,.simulation-check-feedback button{min-height:34px;padding:7px 11px;border:1px solid #d6d2c8;border-radius:6px;background:#fffefa;color:#46534f;font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.simulation-check-choices button.selected{border-color:#648d71;background:#edf3ed;color:#315a42}
+.simulation-check-choices button.correct-answer{border-color:#648d71;background:#e6f0e5}
+.simulation-check-choices button:disabled{cursor:default;opacity:.84}
+.simulation-check-submit{grid-column:2;justify-self:start;background:#385f4b;border-color:#385f4b;color:#fff}
+.simulation-check-submit:disabled{opacity:.45;cursor:not-allowed}
+.simulation-check-feedback{grid-column:2;padding:10px 12px;border-radius:6px;background:#f2eee3;color:#46534f;font-size:12px}
+.simulation-check-feedback.is-correct{background:#e9f0e7}.simulation-check-feedback.is-incorrect{background:#f4ece6}
+.simulation-check-feedback span{font-weight:700}.simulation-check-feedback p{margin:5px 0 8px;line-height:1.45}
+.simulation-check-feedback button{min-height:28px;padding:4px 8px}
+.domestic-controls{margin-top:12px}
+@media(max-width:650px){.simulation-check{grid-template-columns:1fr}.simulation-check-submit,.simulation-check-feedback{grid-column:1}}

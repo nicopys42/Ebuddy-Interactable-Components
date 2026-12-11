@@ -42,8 +42,8 @@ function RayDiagram({ incidentAngle, refractedAngle, showAngles, totalInternalRe
   return (
     <svg className="refraction-ray-svg" viewBox="0 0 840 420" role="img" aria-label={`Light travels from ${upperName} into ${lowerName}. Incident angle ${incidentAngle} degrees${totalInternalReflection ? ', total internal reflection' : `, refracted angle ${Math.round(refractedAngle)} degrees`}.`}>
       <defs>
-        <linearGradient id="refraction-air" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#1c3d77" /><stop offset="1" stopColor="#246fc5" /></linearGradient>
-        <linearGradient id="refraction-water" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#058ec9" /><stop offset="1" stopColor="#063d84" /></linearGradient>
+        <linearGradient id="refraction-air" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#dbeaf0" /><stop offset="1" stopColor="#b8dce4" /></linearGradient>
+        <linearGradient id="refraction-water" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#80c2c9" /><stop offset="1" stopColor="#4f919e" /></linearGradient>
         <marker id="ray-arrow-yellow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ffd86d" /></marker>
         <marker id="ray-arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#67f2f5" /></marker>
         <pattern id="water-ripples" width="74" height="16" patternUnits="userSpaceOnUse"><path d="M0 8 Q18 0 37 8 T74 8" fill="none" stroke="#9beaff" strokeOpacity=".32" strokeWidth="2" /></pattern>

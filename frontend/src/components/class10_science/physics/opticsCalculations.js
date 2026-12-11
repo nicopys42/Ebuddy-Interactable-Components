@@ -48,3 +48,29 @@ export function calculateLensImage({ lensType, objectDistance, focalLength }) {
     atInfinity,
   };
 }
+
+export function calculatePrismRefraction({ incidentAngle, prismIndex, apexAngle = 60 }) {
+  positive(prismIndex, 'prismIndex');
+  if (!Number.isFinite(incidentAngle) || incidentAngle <= 0 || incidentAngle >= 90) throw new RangeError('incidentAngle must be between 0 and 90 degrees.');
+  if (!Number.isFinite(apexAngle) || apexAngle <= 0 || apexAngle >= 180) throw new RangeError('apexAngle must be between 0 and 180 degrees.');
+  const firstInternalAngle = Math.asin(Math.sin(incidentAngle * DEG) / prismIndex) / DEG;
+  const secondInternalAngle = apexAngle - firstInternalAngle;
+  const sineEmergent = prismIndex * Math.sin(secondInternalAngle * DEG);
+  const totalInternalReflection = sineEmergent > 1;
+  const emergentAngle = totalInternalReflection ? null : Math.asin(Math.min(1, sineEmergent)) / DEG;
+  return {
+    incidentAngle,
+    firstInternalAngle,
+    secondInternalAngle,
+    emergentAngle,
+    totalInternalReflection,
+    deviation: totalInternalReflection ? null : incidentAngle + emergentAngle - apexAngle,
+  };
+}
+
+export function calculateRayleighScatteringRatio({ shorterWavelengthNm = 450, longerWavelengthNm = 650 } = {}) {
+  positive(shorterWavelengthNm, 'shorterWavelengthNm');
+  positive(longerWavelengthNm, 'longerWavelengthNm');
+  if (shorterWavelengthNm >= longerWavelengthNm) throw new RangeError('The first wavelength must be shorter than the second.');
+  return (longerWavelengthNm / shorterWavelengthNm) ** 4;
+}

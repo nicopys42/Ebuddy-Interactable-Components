@@ -1,7 +1,7 @@
 # eBuddy Physics Studio implementation report
 
 **Branch:** `feature/class10-refraction-phet`  
-**Report date:** 2026-12-10  
+**Report date:** 2026-12-11
 **Project:** eBuddy AI Tutor, Class 10 Science
 
 ## Summary
@@ -14,14 +14,14 @@ The app now has a full-page Physics Studio layout using the existing React appli
 |---|---|---|
 | Reflection | Reflection Explorer and Spherical Mirror Lab | Original ray geometry, mirror cases, formulas, ray toggles and challenge activities. |
 | Refraction | Refraction Explorer | Snell's law, medium/index selection, angle control, critical angle and total internal reflection. |
-| Glass slab | Glass Slab Lab | Interactive incident angle, refractive index and thickness; calculates refracted angle and lateral shift. |
-| Lenses | Lens Image Lab | Convex/concave lens formula, image distance, magnification, nature and orientation. Diagram is an instructional model rather than a full optical ray tracer. |
-| Human eye and colour | Vision & Colour Lab | Interactive accommodation and vision-correction schematics, prism dispersion, atmospheric refraction and scattering. Atmospheric/scattering views are qualitative; prism incidence changes the displayed spectrum spread schematically. |
-| Electricity | Electricity Lab | Ohm's law with V–I graph, resistance factors, series/parallel equivalent resistance, Joule heating and power calculations. Circuit view is schematic; there is no drag-and-connect circuit builder or branch-by-branch meter model. |
-| Magnetism | Magnetism Lab | Qualitative views for straight conductors, circular loops, solenoids, current/field force direction and domestic circuit safety. Domestic wiring is a labelled educational diagram only; field strength is illustrative rather than a calibrated field solver. |
+| Glass slab | Glass Slab Lab | Interactive incident angle, refractive index and thickness; calculates refraction, both face normals, emergence angle and lateral shift; includes a prediction check. |
+| Lenses | Lens Image Lab | Convex/concave lens formula, Cartesian signs, image distance, magnification, nature, orientation, power, principal-ray construction and a prediction check. The diagram is a paraxial teaching model, not a full optical ray tracer. |
+| Human eye and colour | Vision & Colour Lab | Eye anatomy and accommodation, myopia/hypermetropia/presbyopia correction, Snell-calculated prism dispersion, atmospheric refraction effects, Tyndall effect and wavelength-dependent scattering; includes understanding checks. Atmospheric and scattering pictures are explanatory models, not numerical weather/particle solvers. |
+| Electricity | Electricity Lab | Click-to-add/remove bulb, resistor, ammeter and voltmeter; open/close switch; voltage/current readings; Ohm's law V–I graph; material/length/area/temperature resistance experiment; per-branch series/parallel readings; Joule heating and consistent power calculations. Circuit is a low-voltage series builder, not arbitrary drag-and-connect or a nodal circuit solver. |
+| Magnetism | Magnetism Lab | Current/distance-dependent straight-wire field, loop and solenoid field equations, turns/core controls, current/field reversal, Fleming-rule force magnitude/direction, and a domestic wiring fault/fuse activity. Field-line and household diagrams are schematic; the iron-core model uses idealised permeability and is not a calibrated field solver. |
 | Supplementary PhET | Geometric Optics: Basics | User-provided standalone HTML remains an optional supplementary simulation and is attributed in the UI. It is not source-integrated into React. |
 
-Chapter 9–12 curriculum topic IDs are mapped to these labs; related topics share an activity. A topic appearing in the registry does not mean each listed activity is a separate, complete simulation.
+Every topic record in Chapters 9–12 resolves to an interactive lab, with related curriculum topics sharing a focused activity. These four chapters contain the Physics topics covered by the brief; Chemistry, Biology and Environment chapters 1–8 and 13 are outside this Physics simulation set. The curriculum-to-registry test checks this coverage. The 24 learning experiences are represented by topic-specific modes and shared lab engines, not 24 independent codebases.
 
 ## Files added or modified
 
@@ -30,6 +30,8 @@ Key additions:
 - `frontend/src/components/physics-studio/` — registry, workspace, tabs, sidebar, metadata and studio styles.
 - `frontend/src/components/class10_science/physics/` — spherical mirror, refraction, slab, lens, vision, electricity and magnetism activities and calculations.
 - `frontend/src/services/physics/` — electricity calculations.
+- `frontend/src/services/physics/magnetismCalculations.js` — straight wire, loop, solenoid and conductor-force equations.
+- `frontend/src/components/physics-studio/SimulationCheck.jsx` — prediction checks connected to progress and XP.
 - `frontend/src/services/progressService.js` and `frontend/src/services/notesService.js` — local persistence for progress and notes.
 - `frontend/tests/core.test.js` — tests for optics, electricity and progress behavior.
 - `docs/PHET_SOURCE_REVIEW.md` — source/build and licensing review notes.
@@ -53,6 +55,7 @@ See [PHET_SOURCE_REVIEW.md](./PHET_SOURCE_REVIEW.md) for the repository matrix a
 - `cd frontend && npm test` — passed.
 - `cd frontend && npm run build` — passed.
 - `git diff --check` — passed.
+- A browser screenshot check was attempted, but the installed Chromium binary requires newer system glibc libraries than this environment provides.
 - `npm run` shows no lint script in this frontend package.
 - Vite reports the existing `AvatarScene` chunk at approximately 528 kB, above its 500 kB advisory threshold.
 - No browser-based visual/responsive or live Oden integration run is recorded in this report.

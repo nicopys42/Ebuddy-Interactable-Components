@@ -7,8 +7,10 @@ import { completeMirrorStage, emptyProgress, MIRROR_STAGE_IDS, recordMirrorChall
 import { calculateMirrorImage, getImagePositionLabel } from '../src/components/class10_science/physics/mirrorCalculations.js';
 import { createImageQuestion, getRayRuleOptions } from '../src/components/class10_science/physics/physicsQuestionGenerator.js';
 import { buildPrincipalRays, getFocusAlignment } from '../src/components/class10_science/physics/rayTracing.js';
-import { calculateGlassSlab, calculateLensImage, calculateRefraction } from '../src/components/class10_science/physics/opticsCalculations.js';
-import { calculateEquivalentResistance, calculateHeating, calculateOhmsLaw, calculatePower, calculateResistance } from '../src/services/physics/electricityCalculations.js';
+import { calculateGlassSlab, calculateLensImage, calculatePrismRefraction, calculateRayleighScatteringRatio, calculateRefraction } from '../src/components/class10_science/physics/opticsCalculations.js';
+import { calculateEquivalentResistance, calculateHeating, calculateOhmsLaw, calculateParallelMeasurements, calculatePower, calculateResistance, calculateSeriesMeasurements, calculateWireResistance } from '../src/services/physics/electricityCalculations.js';
+import { fieldAtLoopCenter, fieldAroundStraightWire, fieldInsideSolenoid, forceOnConductor } from '../src/services/physics/magnetismCalculations.js';
+import { getSimulationForTopic } from '../src/components/physics-studio/SimulationRegistry.js';
 
 const curriculumRoot = resolve('src/curriculum/class10/science');
 
@@ -262,4 +264,46 @@ test('recording an experiment logs an attempt and time without marking an answer
   assert.equal(progress.simulationActivity['ohms-law'].incorrectAnswers, 0);
   assert.equal(progress.simulationActivity['ohms-law'].xpEarned, 0);
   assert.equal(progress.simulationActivity['ohms-law'].learningTimeMs, 1200);
+});
+
+test('all reviewed physics topics in Chapters 9 through 12 resolve to a simulation', () => {
+  for (const chapterId of ['chapter-09', 'chapter-10', 'chapter-11', 'chapter-12']) {
+    const chapter = JSON.parse(readFileSync(resolve(curriculumRoot, 'chapters', `${chapterId}.json`), 'utf8'));
+    for (const topic of chapter.topics) assert.ok(getSimulationForTopic(topic.topicId), `${topic.topicId} has a registered simulation`);
+  }
+});
+
+test('prism dispersion follows Snell refraction and blue scatters more than red', () => {
+  const red = calculatePrismRefraction({ incidentAngle: 45, prismIndex: 1.514 });
+  const violet = calculatePrismRefraction({ incidentAngle: 45, prismIndex: 1.532 });
+  assert.equal(red.totalInternalReflection, false);
+  assert.ok(violet.deviation > red.deviation);
+  assert.ok(calculateRayleighScatteringRatio() > 4);
+});
+
+test('series and parallel branch readings obey circuit laws', () => {
+  const series = calculateSeriesMeasurements({ resistors: [4, 6], voltage: 10 });
+  assert.equal(series.equivalentResistance, 10);
+  assert.equal(series.branches[0].current, series.branches[1].current);
+  assert.ok(Math.abs(series.branches.reduce((sum, branch) => sum + branch.voltage, 0) - 10) < 1e-10);
+  const parallel = calculateParallelMeasurements({ resistors: [4, 6], voltage: 12 });
+  assert.equal(parallel.branches[0].voltage, parallel.branches[1].voltage);
+  assert.ok(Math.abs(parallel.totalCurrent - parallel.branches.reduce((sum, branch) => sum + branch.current, 0)) < 1e-10);
+});
+
+test('wire resistance uses material, geometry and temperature; rejects invalid dimensions', () => {
+  const thin = calculateWireResistance({ material: 'copper', length: 2, areaMm2: 1, temperatureC: 20 });
+  const thick = calculateWireResistance({ material: 'copper', length: 2, areaMm2: 2, temperatureC: 20 });
+  const warmer = calculateWireResistance({ material: 'copper', length: 2, areaMm2: 1, temperatureC: 80 });
+  assert.ok(Math.abs(thin.resistance / thick.resistance - 2) < 1e-10);
+  assert.ok(warmer.resistance > thin.resistance);
+  assert.throws(() => calculateWireResistance({ material: 'wood', length: 1, areaMm2: 1 }));
+});
+
+test('magnetic field and force models respond to current, distance, turns and angle', () => {
+  assert.ok(fieldAroundStraightWire({ current: 4, radiusCm: 2 }) > fieldAroundStraightWire({ current: 2, radiusCm: 2 }));
+  assert.ok(fieldAtLoopCenter({ current: 3, turns: 10, radiusCm: 5 }) > fieldAtLoopCenter({ current: 3, turns: 5, radiusCm: 5 }));
+  assert.ok(fieldInsideSolenoid({ current: 3, turns: 100, lengthCm: 50, relativePermeability: 100 }) > fieldInsideSolenoid({ current: 3, turns: 100, lengthCm: 50 }));
+  assert.equal(forceOnConductor({ magneticFieldT: .2, current: 2, lengthM: .5, angleDegrees: 0 }), 0);
+  assert.ok(Math.abs(forceOnConductor({ magneticFieldT: .2, current: 2, lengthM: .5, angleDegrees: 90 }) - .2) < 1e-10);
 });
