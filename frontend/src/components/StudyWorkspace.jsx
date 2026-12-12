@@ -19,6 +19,8 @@ import CellTheory25 from './class9_science/Chapter2/2.5 Cell';
 import Tissue from './class9_science/Chapter 3/3.1 Tissue';
 import TissueGrowth from './class9_science/Chapter 3/3.2 Tissue';
 import AnimalTissue from './class9_science/Chapter 3/3.3 Tissue';
+import MusculoskeletalSystem from './class9_science/Chapter 3/3.4 Tissue';
+import JointSystem from './class9_science/Chapter 3/3.5 Tissue';
 
 
 
@@ -61,6 +63,8 @@ const CURRICULUM = {
         { id: '3.1', label: '3.1 · Animal and Plant Tissues', component: Tissue },
         { id: '3.2', label: '3.2 . Tissue and its growth', component: TissueGrowth},
         { id: '3.3', label: '3.3 · Animal Tissues', component: AnimalTissue },
+        { id: '3.4', label: '3.4 .  The Musculoskeletal System', component: MusculoskeletalSystem},
+        { id: '3.5', label: '3.5 . Types of Joints', component:JointSystem}
       ],
     },
 
