@@ -1,0 +1,22 @@
+{
+  "chapterId": "chapter-11",
+  "title": "Electricity",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 171,
+  "pdfPageStart": 183,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"electric-current-circuit","section":"11.1","title":"Electric Current and Circuit","ncertPages":[171]},
+    {"topicId":"electric-potential-difference","section":"11.2","title":"Electric Potential and Potential Difference","ncertPages":[173]},
+    {"topicId":"circuit-diagram","section":"11.3","title":"Circuit Diagram","ncertPages":[174]},
+    {"topicId":"ohms-law","section":"11.4","title":"Ohm’s Law","ncertPages":[175]},
+    {"topicId":"factors-resistance","section":"11.5","title":"Factors on Which the Resistance of a Conductor Depends","ncertPages":[177]},
+    {"topicId":"resistance-system-resistors","section":"11.6","title":"Resistance of a System of Resistors","ncertPages":[178]},
+    {"topicId":"resistors-series","section":"11.6.1","title":"Resistors in Series","ncertPages":[182]},
+    {"topicId":"resistors-parallel","section":"11.6.2","title":"Resistors in Parallel","ncertPages":[185]},
+    {"topicId":"heating-effect-electric-current","section":"11.7","title":"Heating Effect of Electric Current","ncertPages":[188]},
+    {"topicId":"practical-heating-effect","section":"11.7.1","title":"Practical Applications of Heating Effect of Electric Current","ncertPages":[190]},
+    {"topicId":"electric-power","section":"11.8","title":"Electric Power","ncertPages":[191]}
+  ]
+}

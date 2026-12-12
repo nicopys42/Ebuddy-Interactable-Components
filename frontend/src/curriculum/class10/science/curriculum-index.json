@@ -1,0 +1,89 @@
+{
+  "curriculumId": "ncert-class10-science",
+  "source": {
+    "title": "Science: Textbook for Class X",
+    "edition": "Reprint 2026-27",
+    "pdfPageCount": 232,
+    "pageReferences": "Printed NCERT page numbers, not PDF viewer page indexes"
+  },
+  "chapters": [
+    {
+      "chapterId": "chapter-01",
+      "title": "Chemical Reactions and Equations",
+      "printedPageStart": 1,
+      "dataFile": "chapters/chapter-01.json"
+    },
+    {
+      "chapterId": "chapter-02",
+      "title": "Acids, Bases and Salts",
+      "printedPageStart": 17,
+      "dataFile": "chapters/chapter-02.json"
+    },
+    {
+      "chapterId": "chapter-03",
+      "title": "Metals and Non-metals",
+      "printedPageStart": 37,
+      "dataFile": "chapters/chapter-03.json"
+    },
+    {
+      "chapterId": "chapter-04",
+      "title": "Carbon and its Compounds",
+      "printedPageStart": 58,
+      "dataFile": "chapters/chapter-04.json"
+    },
+    {
+      "chapterId": "chapter-05",
+      "title": "Life Processes",
+      "printedPageStart": 79,
+      "dataFile": "chapters/chapter-05.json"
+    },
+    {
+      "chapterId": "chapter-06",
+      "title": "Control and Coordination",
+      "printedPageStart": 100,
+      "dataFile": "chapters/chapter-06.json"
+    },
+    {
+      "chapterId": "chapter-07",
+      "title": "How do Organisms Reproduce?",
+      "printedPageStart": 113,
+      "dataFile": "chapters/chapter-07.json"
+    },
+    {
+      "chapterId": "chapter-08",
+      "title": "Heredity",
+      "printedPageStart": 128,
+      "dataFile": "chapters/chapter-08.json"
+    },
+    {
+      "chapterId": "chapter-09",
+      "title": "Light – Reflection and Refraction",
+      "printedPageStart": 134,
+      "dataFile": "chapters/chapter-09.json"
+    },
+    {
+      "chapterId": "chapter-10",
+      "title": "The Human Eye and the Colourful World",
+      "printedPageStart": 161,
+      "dataFile": "chapters/chapter-10.json"
+    },
+    {
+      "chapterId": "chapter-11",
+      "title": "Electricity",
+      "printedPageStart": 171,
+      "dataFile": "chapters/chapter-11.json"
+    },
+    {
+      "chapterId": "chapter-12",
+      "title": "Magnetic Effects of Electric Current",
+      "printedPageStart": 195,
+      "dataFile": "chapters/chapter-12.json"
+    },
+    {
+      "chapterId": "chapter-13",
+      "title": "Our Environment",
+      "printedPageStart": 208,
+      "dataFile": "chapters/chapter-13.json"
+    }
+  ]
+}

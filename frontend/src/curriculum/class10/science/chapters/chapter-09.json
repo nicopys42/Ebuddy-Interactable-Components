@@ -1,0 +1,326 @@
+{
+  "chapterId": "chapter-09",
+  "title": "Light – Reflection and Refraction",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "partial-review",
+  "reviewedContent": [
+    "Numbered section headings and printed page references",
+    "Concise topic summaries and formula references",
+    "Activity, example, and diagram identifiers"
+  ],
+  "pendingContent": [
+    "Activity procedures, observations, and conclusions",
+    "In-text questions and exercise questions",
+    "Worked-example solution steps",
+    "Complete diagram descriptions and numerical problem set"
+  ],
+  "sourcePages": {
+    "printed": [134, 160],
+    "pdf": [146, 172]
+  },
+  "contentPolicy": "Concept notes are concise paraphrases. Printed page references are from the NCERT page footer, not PDF viewer indexes.",
+  "topics": [
+    {
+      "topicId": "reflection-of-light",
+      "section": "9.1",
+      "title": "Reflection of Light",
+      "ncertPages": [134],
+      "difficulty": "beginner",
+      "prerequisites": ["incident ray", "angle measurement"],
+      "concepts": [
+        "A ray of light striking a reflecting surface is the incident ray; the ray leaving it is the reflected ray.",
+        "The angles of incidence and reflection are measured from the normal, and the law of reflection states that they are equal.",
+        "The incident ray, reflected ray, and normal lie in the same plane."
+      ],
+      "formulas": [
+        {
+          "expression": "angle of incidence = angle of reflection",
+          "symbols": { "i": "angle between the incident ray and normal", "r": "angle between the reflected ray and normal" }
+        }
+      ],
+      "diagrams": ["Figure 9.1"],
+      "activities": ["Activity 9.1"],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "spherical-mirrors",
+      "section": "9.2",
+      "title": "Spherical Mirrors",
+      "ncertPages": [135],
+      "difficulty": "beginner",
+      "prerequisites": ["reflection-of-light"],
+      "concepts": [
+        "A spherical mirror has a reflecting surface that forms part of a sphere.",
+        "A concave mirror reflects from its inner curved surface; a convex mirror reflects from its outer curved surface.",
+        "The pole, centre of curvature, radius of curvature, principal axis, principal focus, and focal length describe the mirror's geometry."
+      ],
+      "formulas": [],
+      "diagrams": ["Figures 9.1–9.2"],
+      "activities": ["Activity 9.2"],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "image-formation-by-spherical-mirrors",
+      "section": "9.2.1",
+      "title": "Image Formation by Spherical Mirrors",
+      "ncertPages": [137],
+      "difficulty": "intermediate",
+      "prerequisites": ["spherical-mirrors"],
+      "concepts": [
+        "The position and nature of an image formed by a concave mirror depend on the object's position relative to the principal focus and centre of curvature.",
+        "A convex mirror forms a virtual, erect, diminished image for the object positions considered in the chapter."
+      ],
+      "formulas": [],
+      "diagrams": ["Figures 9.3–9.8", "Tables 9.1–9.2"],
+      "activities": ["Activities 9.3–9.6"],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "spherical-mirror-ray-diagrams",
+      "section": "9.2.2",
+      "title": "Representation of Images Formed by Spherical Mirrors",
+      "ncertPages": [138],
+      "difficulty": "intermediate",
+      "prerequisites": ["image-formation-by-spherical-mirrors"],
+      "concepts": [
+        "Ray diagrams locate an image by tracing selected rays from an object through reflection at the mirror."
+      ],
+      "formulas": [],
+      "diagrams": ["Figures 9.3–9.8"],
+      "activities": [],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "mirror-sign-convention",
+      "section": "9.2.3",
+      "title": "Sign Convention for Reflection by Spherical Mirrors",
+      "ncertPages": [142],
+      "difficulty": "intermediate",
+      "prerequisites": ["spherical-mirrors"],
+      "concepts": [
+        "The New Cartesian Sign Convention measures distances from the pole along the principal axis and assigns signs according to direction.",
+        "Heights above and below the principal axis use opposite signs, so object and image heights must follow the same convention."
+      ],
+      "formulas": [],
+      "diagrams": ["Figure 9.9"],
+      "activities": [],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "mirror-formula-and-magnification",
+      "section": "9.2.4",
+      "title": "Mirror Formula and Magnification",
+      "ncertPages": [143],
+      "difficulty": "intermediate",
+      "prerequisites": ["mirror-sign-convention"],
+      "concepts": [
+        "The mirror formula relates object distance, image distance, and focal length.",
+        "Linear magnification compares image height with object height and is also related to image and object distances."
+      ],
+      "formulas": [
+        {
+          "expression": "1/v + 1/u = 1/f",
+          "symbols": { "u": "object distance from the pole", "v": "image distance from the pole", "f": "focal length" }
+        },
+        {
+          "expression": "m = h_i/h_o = -v/u",
+          "symbols": { "m": "linear magnification", "h_i": "image height", "h_o": "object height", "u": "object distance", "v": "image distance" }
+        }
+      ],
+      "diagrams": ["Figure 9.9"],
+      "activities": [],
+      "examples": ["Example 9.1", "Example 9.2"],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "refraction-of-light",
+      "section": "9.3",
+      "title": "Refraction of Light",
+      "ncertPages": [145],
+      "difficulty": "beginner",
+      "prerequisites": ["light travels in a straight line", "reflection-of-light"],
+      "concepts": [
+        "Refraction is the change in direction of light when it passes obliquely from one transparent medium into another.",
+        "The change in direction is associated with a change in the speed of light in the new medium."
+      ],
+      "formulas": [],
+      "diagrams": ["Figures 9.10–9.11"],
+      "activities": ["Activities 9.7–9.9"],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "refraction-through-glass-slab",
+      "section": "9.3.1",
+      "title": "Refraction through a Rectangular Glass Slab",
+      "ncertPages": [146],
+      "difficulty": "beginner",
+      "prerequisites": ["refraction-of-light"],
+      "concepts": [
+        "A ray bends at each face of a rectangular glass slab; the emergent ray is parallel to the incident ray and shifted sideways."
+      ],
+      "formulas": [],
+      "diagrams": ["Figure 9.10"],
+      "activities": ["Activity 9.10"],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "refractive-index",
+      "section": "9.3.2",
+      "title": "The Refractive Index",
+      "ncertPages": [148],
+      "difficulty": "intermediate",
+      "prerequisites": ["refraction-of-light", "speed and distance"],
+      "concepts": [
+        "Refractive index compares the speed of light in two media; the absolute refractive index compares a medium with vacuum."
+      ],
+      "formulas": [
+        {
+          "expression": "n = c/v",
+          "symbols": { "n": "absolute refractive index", "c": "speed of light in vacuum", "v": "speed of light in the medium" }
+        },
+        {
+          "expression": "n_21 = v_1/v_2",
+          "symbols": { "n_21": "refractive index of medium 2 relative to medium 1", "v_1": "speed of light in medium 1", "v_2": "speed of light in medium 2" }
+        }
+      ],
+      "diagrams": ["Figure 9.11", "Table 9.3"],
+      "activities": [],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "refraction-by-spherical-lenses",
+      "section": "9.3.3",
+      "title": "Refraction by Spherical Lenses",
+      "ncertPages": [150],
+      "difficulty": "beginner",
+      "prerequisites": ["refraction-of-light"],
+      "concepts": [
+        "A convex lens is thicker at the centre and converges parallel rays; a concave lens is thinner at the centre and diverges parallel rays."
+      ],
+      "formulas": [],
+      "diagrams": ["Figure 9.12"],
+      "activities": ["Activity 9.11"],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "image-formation-by-lenses",
+      "section": "9.3.4",
+      "title": "Image Formation by Lenses",
+      "ncertPages": [152],
+      "difficulty": "intermediate",
+      "prerequisites": ["refraction-by-spherical-lenses"],
+      "concepts": [
+        "For a convex lens, image position and nature vary with object position; the chapter summarizes the cases in a table.",
+        "A concave lens forms a virtual, erect, diminished image for the object positions considered in the chapter."
+      ],
+      "formulas": [],
+      "diagrams": ["Figures 9.13–9.17", "Tables 9.4–9.5"],
+      "activities": ["Activities 9.12–9.13"],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "lens-ray-diagrams",
+      "section": "9.3.5",
+      "title": "Image Formation in Lenses Using Ray Diagrams",
+      "ncertPages": [153],
+      "difficulty": "intermediate",
+      "prerequisites": ["image-formation-by-lenses"],
+      "concepts": [
+        "Principal rays are traced through a lens to construct and locate an image."
+      ],
+      "formulas": [],
+      "diagrams": ["Figures 9.13–9.17"],
+      "activities": [],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "lens-sign-convention",
+      "section": "9.3.6",
+      "title": "Sign Convention for Spherical Lenses",
+      "ncertPages": [155],
+      "difficulty": "intermediate",
+      "prerequisites": ["lens-ray-diagrams"],
+      "concepts": [
+        "The New Cartesian Sign Convention assigns signs to object distance, image distance, focal length, and heights using the optical centre and principal axis as references."
+      ],
+      "formulas": [],
+      "diagrams": [],
+      "activities": [],
+      "examples": [],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "lens-formula-and-magnification",
+      "section": "9.3.7",
+      "title": "Lens Formula and Magnification",
+      "ncertPages": [155],
+      "difficulty": "intermediate",
+      "prerequisites": ["lens-sign-convention"],
+      "concepts": [
+        "The lens formula relates object distance, image distance, and focal length; magnification compares image and object heights."
+      ],
+      "formulas": [
+        {
+          "expression": "1/v - 1/u = 1/f",
+          "symbols": { "u": "object distance from the optical centre", "v": "image distance from the optical centre", "f": "focal length" }
+        },
+        {
+          "expression": "m = h_i/h_o = v/u",
+          "symbols": { "m": "linear magnification", "h_i": "image height", "h_o": "object height", "u": "object distance", "v": "image distance" }
+        }
+      ],
+      "diagrams": [],
+      "activities": [],
+      "examples": ["Example 9.3", "Example 9.4"],
+      "practiceQuestions": []
+    },
+    {
+      "topicId": "power-of-a-lens",
+      "section": "9.3.8",
+      "title": "Power of a Lens",
+      "ncertPages": [157],
+      "difficulty": "beginner",
+      "prerequisites": ["lens-formula-and-magnification"],
+      "concepts": [
+        "The power of a lens is the reciprocal of its focal length when focal length is expressed in metres; its SI unit is the dioptre."
+      ],
+      "formulas": [
+        {
+          "expression": "P = 1/f",
+          "symbols": { "P": "power in dioptres", "f": "focal length in metres" }
+        }
+      ],
+      "diagrams": [],
+      "activities": [],
+      "examples": [],
+      "practiceQuestions": []
+    }
+  ],
+  "quizzes": [
+    {
+      "quizId": "reflection-law-angle-01",
+      "topicId": "reflection-of-light",
+      "type": "multiple-choice",
+      "difficulty": "beginner",
+      "question": "A ray strikes a plane mirror at 35° to the normal. What is its angle of reflection?",
+      "options": ["35°", "55°", "70°", "0°"],
+      "correctAnswer": "35°",
+      "explanation": "The law of reflection states that the angle of incidence equals the angle of reflection. Both angles are measured from the normal.",
+      "ncertPages": [134]
+    }
+  ],
+  "chapterActivities": ["Activity 9.1", "Activity 9.2", "Activity 9.3", "Activity 9.4", "Activity 9.5", "Activity 9.6", "Activity 9.7", "Activity 9.8", "Activity 9.9", "Activity 9.10", "Activity 9.11", "Activity 9.12", "Activity 9.13"],
+  "chapterExamples": ["Example 9.1", "Example 9.2", "Example 9.3", "Example 9.4"],
+  "exercisePageRange": [158, 160]
+}

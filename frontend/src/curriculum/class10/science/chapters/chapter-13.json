@@ -1,0 +1,16 @@
+{
+  "chapterId": "chapter-13",
+  "title": "Our Environment",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 208,
+  "pdfPageStart": 220,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"ecosystem-components","section":"13.1","title":"Ecosystem: What Are Its Components?","ncertPages":[208]},
+    {"topicId":"food-chains-webs","section":"13.1.1","title":"Food Chains and Webs","ncertPages":[210]},
+    {"topicId":"human-activities-environment","section":"13.2","title":"How Do Our Activities Affect the Environment?","ncertPages":[212]},
+    {"topicId":"ozone-layer-depletion","section":"13.2.1","title":"Ozone Layer and How It Is Getting Depleted","ncertPages":[212]},
+    {"topicId":"managing-garbage","section":"13.2.2","title":"Managing the Garbage We Produce","ncertPages":[213]}
+  ]
+}

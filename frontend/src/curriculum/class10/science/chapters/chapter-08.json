@@ -1,0 +1,17 @@
+{
+  "chapterId": "chapter-08",
+  "title": "Heredity",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 128,
+  "pdfPageStart": 140,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"accumulation-of-variation","section":"8.1","title":"Accumulation of Variation During Reproduction","ncertPages":[128]},
+    {"topicId":"heredity","section":"8.2","title":"Heredity","ncertPages":[129]},
+    {"topicId":"inherited-traits","section":"8.2.1","title":"Inherited Traits","ncertPages":[129]},
+    {"topicId":"rules-inheritance-traits","section":"8.2.2","title":"Rules for the Inheritance of Traits: Mendel’s Contributions","ncertPages":[129]},
+    {"topicId":"expression-of-traits","section":"8.2.3","title":"How Do These Traits Get Expressed?","ncertPages":[131]},
+    {"topicId":"sex-determination","section":"8.2.4","title":"Sex Determination","ncertPages":[132]}
+  ]
+}

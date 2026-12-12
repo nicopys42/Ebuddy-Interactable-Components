@@ -1,0 +1,23 @@
+{
+  "chapterId": "chapter-01",
+  "title": "Chemical Reactions and Equations",
+  "curriculumSource": "ncert-class10-science",
+  "sourceStatus": "headings-indexed",
+  "printedPageStart": 1,
+  "pdfPageStart": 13,
+  "topicContentStatus": "Headings and page references indexed; explanations and activities not yet extracted.",
+  "topics": [
+    {"topicId":"chemical-equations","section":"1.1","title":"Chemical Equations","ncertPages":[2]},
+    {"topicId":"writing-a-chemical-equation","section":"1.1.1","title":"Writing a Chemical Equation","ncertPages":[3]},
+    {"topicId":"balanced-chemical-equations","section":"1.1.2","title":"Balanced Chemical Equations","ncertPages":[3]},
+    {"topicId":"types-of-chemical-reactions","section":"1.2","title":"Types of Chemical Reactions","ncertPages":[6]},
+    {"topicId":"combination-reaction","section":"1.2.1","title":"Combination Reaction","ncertPages":[6]},
+    {"topicId":"decomposition-reaction","section":"1.2.2","title":"Decomposition Reaction","ncertPages":[8]},
+    {"topicId":"displacement-reaction","section":"1.2.3","title":"Displacement Reaction","ncertPages":[10]},
+    {"topicId":"double-displacement-reaction","section":"1.2.4","title":"Double Displacement Reaction","ncertPages":[11]},
+    {"topicId":"oxidation-and-reduction","section":"1.2.5","title":"Oxidation and Reduction","ncertPages":[12]},
+    {"topicId":"oxidation-in-everyday-life","section":"1.3","title":"Have You Observed the Effects of Oxidation Reactions in Everyday Life?","ncertPages":[13]},
+    {"topicId":"corrosion","section":"1.3.1","title":"Corrosion","ncertPages":[13]},
+    {"topicId":"rancidity","section":"1.3.2","title":"Rancidity","ncertPages":[13]}
+  ]
+}

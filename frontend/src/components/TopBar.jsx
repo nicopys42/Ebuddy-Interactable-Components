@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ChevronDown, Sparkles, MoreVertical, Check } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Sparkles, MoreVertical, Check, PanelLeft, Waves } from 'lucide-react';
 
 function PillDropdown({ label, value, options, onChange }) {
   const [open, setOpen] = useState(false);
@@ -20,6 +20,7 @@ function PillDropdown({ label, value, options, onChange }) {
       <button
         type="button"
         className="meta-pill"
+        disabled={options.length === 1}
         onClick={() => setOpen((prev) => !prev)}
       >
         <span className="meta-pill-label">{label}</span>
@@ -56,13 +57,26 @@ export default function TopBar({
   onChangeEdition,
   subject,
   onChangeSubject,
-  connected,
-  onToggleConnection,
+  serviceConfigured,
   onResetSession,
+  chapters = [],
+  activeChapter,
+  topics = [],
+  activeTopic,
+  onSelectChapter,
+  onSelectTopic,
+  bookTitle,
+  books = [],
+  onSelectBook,
+  completedTopics = 0,
+  totalTopics = 0,
+  xp = 0,
+  onToggleChapterNavigation,
 }) {
   return (
     <header className="topbar">
       <div className="topbar-left">
+        <button type="button" className="icon-plain-btn chapter-nav-trigger" onClick={onToggleChapterNavigation} aria-label="Toggle chapter navigation" title="Chapter navigation"><PanelLeft size={16} /></button>
         <button
           type="button"
           className="icon-plain-btn"
@@ -74,45 +88,52 @@ export default function TopBar({
         </button>
 
         <span className="brand-divider" />
+        <span className="studio-brand-mark"><Waves size={17} /></span>
         <span className="brand-title">EBUDDY AI TUTOR</span>
+        <span className="studio-mode-tag">PHYSICS STUDIO</span>
 
         <PillDropdown
           label="CLASS"
           value={classLevel}
-          options={['8', '9', '10', '11', '12']}
+          options={['10']}
           onChange={onChangeClass}
         />
 
         <PillDropdown
           label="EDITION"
           value={edition}
-          options={['Current (2024)', 'Revised (2025)', 'Archive (2022)']}
+          options={['NCERT Reprint 2026-27']}
           onChange={onChangeEdition}
         />
 
         <PillDropdown
           label="SUBJECT"
           value={subject}
-          options={['Science', 'Maths', 'Social Studies', 'English']}
+          options={['Science']}
           onChange={onChangeSubject}
         />
+
+        {bookTitle && books.length > 0 && <PillDropdown label="BOOK" value={bookTitle} options={books} onChange={onSelectBook} />}
+        <label className="topbar-select"><span>CHAPTER</span><select value={activeChapter?.chapterId || ''} onChange={(event) => onSelectChapter?.(event.target.value)} aria-label="Select chapter">
+          {chapters.map((chapter) => <option key={chapter.chapterId} value={chapter.chapterId}>{chapter.chapterId.replace('chapter-', '')} · {chapter.title}</option>)}
+        </select></label>
+        <label className="topbar-select topbar-topic-select"><span>TOPIC</span><select value={activeTopic?.topicId || ''} onChange={(event) => onSelectTopic?.(event.target.value)} disabled={!topics.length} aria-label="Select topic">
+          {topics.map((topic) => <option key={topic.topicId} value={topic.topicId}>{topic.title}</option>)}
+        </select></label>
       </div>
 
       <div className="topbar-right">
+        <div className="studio-progress-pill" title="Completed curriculum topics"><span>PROGRESS</span><strong>{completedTopics}/{totalTopics}</strong></div>
+        <div className="studio-xp-pill" title="XP earned from recorded learning activity"><span>✦</span><strong>{xp} XP</strong></div>
         <div className="model-pill" title="Active AI Model">
           <Sparkles size={13} color="#4b5563" />
-          <span>Qwen3.5</span>
+          <span>NCERT TEACHER</span>
         </div>
 
-        <button
-          type="button"
-          className="status-pill"
-          onClick={onToggleConnection}
-          title="Click to toggle voice connection status"
-        >
-          <span className={`status-dot ${connected ? 'connected' : ''}`} />
-          <span>{connected ? 'CONNECTED' : 'DISCONNECTED'}</span>
-        </button>
+        <div className="status-pill" title="Oden endpoint configuration">
+          <span className={`status-dot ${serviceConfigured ? 'connected' : ''}`} />
+          <span>{serviceConfigured ? 'ODEN URL SET' : 'ODEN NOT CONFIGURED'}</span>
+        </div>
 
         <div className="user-chip">
           <div className="user-avatar-circle" aria-hidden="true">
