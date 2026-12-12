@@ -35,7 +35,7 @@ export default function MagnetismLab({ topicId, onSimulationActivity }) {
   const isSolenoid = mode === 'solenoid';
   const isForce = mode === 'force';
   const isDomestic = mode === 'domestic';
-  const relativePermeability = core === 'iron' ? 100 : 1;
+  const relativePermeability = core === 'iron' ? 1000 : 1;
   const fieldMicroTesla = useMemo(() => fieldAroundStraightWire({ current, radiusCm: wireRadius }), [current, wireRadius]);
   const loopMilliTesla = useMemo(() => fieldAtLoopCenter({ current, turns, radiusCm: coilRadius }), [current, turns, coilRadius]);
   const solenoidMilliTesla = useMemo(() => fieldInsideSolenoid({ current, turns, lengthCm: coilLength, relativePermeability }), [current, turns, coilLength, relativePermeability]);
@@ -71,7 +71,7 @@ export default function MagnetismLab({ topicId, onSimulationActivity }) {
         {isLoop && <RangeControl label="Loop radius" value={coilRadius} unit="cm" min={2} max={12} onChange={setCoilRadius} />}
         {isSolenoid && <>
           <RangeControl label="Solenoid length" value={coilLength} unit="cm" min={10} max={50} onChange={setCoilLength} />
-          <label>Core material<select value={core} onChange={(event) => setCore(event.target.value)}><option value="air">Air core</option><option value="iron">Soft iron · idealised</option></select></label>
+          <label>Core material<select value={core} onChange={(event) => setCore(event.target.value)}><option value="air">Air core</option><option value="iron">Soft iron · simplified saturation</option></select></label>
         </>}
         {isForce && <>
           <RangeControl label="Magnetic field" value={fieldMilliTesla} unit="mT" min={1} max={10} onChange={setFieldMilliTesla} />
@@ -104,7 +104,7 @@ export default function MagnetismLab({ topicId, onSimulationActivity }) {
         : isForce ? 'Force grows with field strength, current and the length of wire in the field. It is zero when the wire runs parallel to the field. Reverse either the field or current to reverse the force.'
           : isStraight ? `At ${wireRadius} cm from the wire, the ideal long-wire equation gives ${fieldMicroTesla.toFixed(1)} μT. Magnetic field direction wraps around the current; the right-hand thumb rule relates the two.`
             : isLoop ? 'At the centre of a circular coil, the field is perpendicular to the plane of the loop. More turns and more current produce a stronger field.'
-              : `For a long solenoid, the ideal model gives ${solenoidMilliTesla.toFixed(3)} mT. The soft-iron option uses a simplified constant permeability; real iron saturates, so this is not a calibrated electromagnet model.`}</p>
+              : `For this long-solenoid model, the field is ${solenoidMilliTesla.toFixed(1)} mT. Iron raises the field at first, then the model levels off near 1.6 T to show magnetic saturation. Real iron has a more complex material-specific curve.`}</p>
       <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} {...checkFor(mode)} />
     </section>
   );

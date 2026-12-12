@@ -16,7 +16,9 @@ export function fieldAtLoopCenter({ current, turns = 1, radiusCm }) {
 
 export function fieldInsideSolenoid({ current, turns, lengthCm, relativePermeability = 1 }) {
   positive(current, 'current'); positive(turns, 'turns'); positive(lengthCm, 'lengthCm'); positive(relativePermeability, 'relativePermeability');
-  return MU0 * relativePermeability * (turns / (lengthCm / 100)) * current * 1e3;
+  const idealFieldTesla = MU0 * relativePermeability * (turns / (lengthCm / 100)) * current;
+  // A simple saturation curve keeps the classroom model finite; it is not an iron B-H curve.
+  return 1.6 * Math.tanh(idealFieldTesla / 1.6) * 1e3;
 }
 
 export function forceOnConductor({ magneticFieldT, current, lengthM, angleDegrees = 90 }) {

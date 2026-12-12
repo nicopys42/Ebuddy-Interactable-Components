@@ -71,6 +71,14 @@ export const SIMULATIONS = {
     formulas: ['V = IR', 'R = ρL/A', 'H = I²Rt', 'P = VI'], supportsMeasurements: false, supportsPlayback: false,
     Component: lazy(() => import('../class10_science/physics/ElectricityLab.jsx')),
   },
+  'circuit-builder': {
+    id: 'circuit-builder', title: 'Build a Circuit',
+    description: 'Connect low-voltage cells, wires and resistors; compare node voltages and branch currents.',
+    sourceType: 'original', attribution: 'Original eBuddy nodal-analysis learning activity.', license: null,
+    controls: ['connect grid points with wire or resistor', 'cell voltage', 'series and parallel examples', 'remove component and clear circuit'],
+    formulas: ['Kirchhoff current law', 'V = IR'], supportsMeasurements: true, supportsPlayback: false,
+    Component: lazy(() => import('../class10_science/physics/CircuitNetworkLab.jsx')),
+  },
   'magnetism-lab': {
     id: 'magnetism-lab', title: 'Magnetism Lab',
     description: 'Qualitative models of magnetic fields, electromagnets, force and domestic circuit safety.',
@@ -120,9 +128,9 @@ const TOPIC_SIMULATION = new Map([
   ['scattering-of-light', 'vision-lab'],
   ['tyndall-effect', 'vision-lab'],
   ['blue-sky-scattering', 'vision-lab'],
-  ['electric-current-circuit', 'electricity-lab'],
-  ['electric-potential-difference', 'electricity-lab'],
-  ['circuit-diagram', 'electricity-lab'],
+  ['electric-current-circuit', 'circuit-builder'],
+  ['electric-potential-difference', 'circuit-builder'],
+  ['circuit-diagram', 'circuit-builder'],
   ['ohms-law', 'electricity-lab'],
   ['factors-resistance', 'electricity-lab'],
   ['resistance-system-resistors', 'electricity-lab'],
@@ -150,6 +158,7 @@ const chapterForSimulation = {
   reflection: 'chapter-09', mirrors: 'chapter-09', refraction: 'chapter-09', 'glass-slab': 'chapter-09',
   'lens-lab': 'chapter-09', 'geometric-optics-basics': 'chapter-09', 'vision-lab': 'chapter-10',
   'electricity-lab': 'chapter-11', 'magnetism-lab': 'chapter-12',
+  'circuit-builder': 'chapter-11',
 };
 
 for (const [key, simulation] of Object.entries(SIMULATIONS)) {

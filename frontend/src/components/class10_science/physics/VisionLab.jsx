@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { calculatePrismRefraction, calculateRayleighScatteringRatio } from './opticsCalculations.js';
+import { calculateAtmosphericRefraction } from '../../../services/physics/atmosphereCalculations.js';
 import './OpticsLabs.css';
 import SimulationCheck from '../../physics-studio/SimulationCheck.jsx';
 
@@ -34,6 +35,7 @@ export default function VisionLab({ topicId, onSimulationActivity }) {
     { color: '#56866a', index: 1.522 }, { color: '#4d8490', index: 1.526 }, { color: '#586d9b', index: 1.529 }, { color: '#765e91', index: 1.532 },
   ].map((entry) => ({ ...entry, ray: calculatePrismRefraction({ incidentAngle: effectiveAngle, prismIndex: entry.index }) }));
   const scatteringRatio = calculateRayleighScatteringRatio({});
+  const atmosphericResult = calculateAtmosphericRefraction({ trueElevationDeg: Math.max(0.1, solarAltitude), densityChange: airLayers });
   const title = titleFor(mode);
   const check = checkFor(mode);
 
@@ -60,6 +62,7 @@ export default function VisionLab({ topicId, onSimulationActivity }) {
         </>}
         {mode === 'atmosphere' && <>
           <label>Effect<select value={atmosphereEffect} onChange={(event) => setAtmosphereEffect(event.target.value)}><option value="star-position">Apparent star position</option><option value="twinkling">Twinkling of a star</option><option value="sunrise">Early sunrise and late sunset</option></select></label>
+          <RangeControl label="True elevation" value={solarAltitude} unit="°" min={1} max={90} onChange={setSolarAltitude} />
           <RangeControl label="Change in air density by layer" value={airLayers} unit="%" min={0} max={100} onChange={setAirLayers} />
         </>}
         {mode === 'sky' && <RangeControl label="Sun above the horizon" value={solarAltitude} unit="°" min={0} max={90} onChange={setSolarAltitude} />}
@@ -82,6 +85,7 @@ export default function VisionLab({ topicId, onSimulationActivity }) {
       </div>}
       {mode === 'scattering' && <div className="optics-results"><Result label="Rayleigh comparison" value={`Blue is scattered ≈ ${scatteringRatio.toFixed(1)}× as strongly as red`} /><Result label="Wavelength selected" value={wavelength === 'blue' ? '450 nm · short' : '650 nm · long'} /><Result label="Particle amount" value={`${particles}% relative`} /></div>}
       {mode === 'sky' && <div className="optics-results"><Result label="Sun position" value={solarAltitude === 0 ? 'At the horizon' : `${solarAltitude}° above horizon`} /><Result label="Short wavelength scattering" value={`${(scatteringRatio * particles / 100).toFixed(1)} relative units`} /></div>}
+      {mode === 'atmosphere' && <div className="optics-results"><Result label="True elevation" value={`${solarAltitude}°`} /><Result label="Apparent elevation" value={`${(solarAltitude + atmosphericResult.refraction).toFixed(2)}°`} /><Result label="Atmospheric shift" value={`${atmosphericResult.refraction.toFixed(2)}°`} /></div>}
       {mode === 'tyndall' && <div className="optics-results"><Result label="Beam visibility" value={particleType === 'solution' ? 'Path is hard to see' : 'Path is visible from the side'} /><Result label="Particle scale" value={particleType === 'solution' ? 'Molecules' : particleType === 'colloid' ? 'Colloidal particles' : 'Suspended particles'} /></div>}
 
       <p className="optics-explanation">{explanationFor(mode, { near, defect, corrected, effectiveAngle, red, violet, airLayers, atmosphereEffect, solarAltitude, particles, particleType, scatteringRatio })}</p>
