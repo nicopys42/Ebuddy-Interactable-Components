@@ -20,6 +20,7 @@ export function Choices({ label, items, value, onChange }) {
 export function useTimeline(duration = 5000) {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [restartId, setRestartId] = useState(0);
   const current = useRef(0);
   function seek(value) {
     setPlaying(false);
@@ -29,6 +30,12 @@ export function useTimeline(duration = 5000) {
   function toggle() {
     if (current.current >= 1) seek(0);
     setPlaying(active => !active);
+  }
+  function restart() {
+    current.current = 0;
+    setProgress(0);
+    setPlaying(true);
+    setRestartId(value => value + 1);
   }
   useEffect(() => {
     if (!playing) return;
@@ -43,8 +50,8 @@ export function useTimeline(duration = 5000) {
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [duration, playing]);
-  return { progress, playing, seek, toggle };
+  }, [duration, playing, restartId]);
+  return { progress, playing, seek, toggle, restart };
 }
 
 export function Playback({ timeline, label, valueText, playLabel }) {
