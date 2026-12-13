@@ -4,6 +4,7 @@ import FoodSpoilage from "./activities/FoodSpoilage.jsx";
 import FoodPreservation from "./activities/FoodPreservation.jsx";
 import FoodChoices from "./activities/FoodChoices.jsx";
 import ChewRight from "./activities/ChewRight.jsx";
+import FoodInOurBody from "./activities/FoodInOurBody.jsx";
 import "./Chapter3.css";
 
 const topics = [
@@ -38,8 +39,9 @@ export default function Chapter3({ activeTopic = 0 }) {
       {activeTopic === 2 && <FoodPreservation />}
       {activeTopic === 3 && <FoodChoices />}
       {activeTopic === 4 && <ChewRight />}
+      {activeTopic === 5 && <FoodInOurBody />}
 
-      {activeTopic > 4 && (
+      {activeTopic > 5 && (
         <div className="chapter3-coming-soon">
           <h3>🔎 New case files are being prepared!</h3>
           <p>More food mysteries will be available soon.</p>

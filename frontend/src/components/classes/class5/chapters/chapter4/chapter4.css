@@ -1,0 +1,199 @@
+
+.chapter4 {
+  width: 100%;
+  min-width: 0;
+  animation: chapter4-fade-in 0.4s ease both;
+}
+
+.chapter4-placeholder,
+.chapter4-not-found {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 470px;
+  padding: 35px 22px;
+  overflow: hidden;
+  border: 1px solid #e5eddf;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 15% 15%, #e5f5d8 0, transparent 30%),
+    radial-gradient(circle at 90% 85%, #fff0d6 0, transparent 32%),
+    #fffdf5;
+  text-align: center;
+}
+
+.chapter4-placeholder-art {
+  position: relative;
+  display: grid;
+  width: 145px;
+  height: 145px;
+  margin-bottom: 20px;
+  place-items: center;
+  border: 1px solid #dcebd1;
+  border-radius: 42% 58% 52% 48% / 48% 42% 58% 52%;
+  background: linear-gradient(145deg, #e5f7d8, #fff3d9);
+  box-shadow: 0 14px 35px #527c3615;
+  animation: chapter4-float 4s ease-in-out infinite;
+}
+
+.chapter4-placeholder-icon {
+  font-size: 68px;
+  filter: drop-shadow(0 8px 5px #526d3020);
+}
+
+.chapter4-placeholder-sparkle {
+  position: absolute;
+  color: #e3ac43;
+  animation: chapter4-twinkle 2s ease-in-out infinite;
+}
+
+.chapter4-placeholder-sparkle.sparkle-one {
+  top: 12px;
+  right: 18px;
+  font-size: 25px;
+}
+
+.chapter4-placeholder-sparkle.sparkle-two {
+  bottom: 17px;
+  left: 12px;
+  font-size: 29px;
+  animation-delay: 0.6s;
+}
+
+.chapter4-placeholder-sparkle.sparkle-three {
+  top: 40px;
+  left: -15px;
+  font-size: 18px;
+  animation-delay: 1s;
+}
+
+.chapter4-placeholder-label {
+  color: #6d9b65;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.chapter4-placeholder h2 {
+  margin: 9px 0 3px;
+  color: #294b38;
+  font-family: "Baloo 2", "Nunito", sans-serif;
+  font-size: clamp(27px, 4vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.chapter4-placeholder > p {
+  margin: 4px 0 20px;
+  color: #7b8b7e;
+  font-size: 13px;
+}
+
+.chapter4-placeholder-message {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  max-width: 390px;
+  padding: 15px 18px;
+  border: 1px solid #e7e9d5;
+  border-radius: 15px;
+  background: #fff;
+  text-align: left;
+  box-shadow: 0 8px 20px #334b2910;
+}
+
+.chapter4-placeholder-message > span {
+  font-size: 29px;
+}
+
+.chapter4-placeholder-message strong {
+  color: #4d8054;
+  font-size: 13px;
+}
+
+.chapter4-placeholder-message p {
+  margin: 3px 0 0;
+  color: #829084;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.chapter4-not-found > span {
+  font-size: 60px;
+  animation: chapter4-float 3s ease-in-out infinite;
+}
+
+.chapter4-not-found h2 {
+  margin: 15px 0 5px;
+  color: #315c40;
+  font-family: "Baloo 2", sans-serif;
+  font-size: 28px;
+}
+
+.chapter4-not-found p {
+  color: #829084;
+  font-size: 13px;
+}
+
+@keyframes chapter4-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chapter4-float {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+
+@keyframes chapter4-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.8) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(18deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .chapter4-placeholder,
+  .chapter4-not-found {
+    min-height: 390px;
+    padding: 25px 15px;
+    border-radius: 17px;
+  }
+
+  .chapter4-placeholder-art {
+    width: 120px;
+    height: 120px;
+  }
+
+  .chapter4-placeholder-icon {
+    font-size: 56px;
+  }
+
+  .chapter4-placeholder-message {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter4-placeholder-art,
+  .chapter4-placeholder-sparkle,
+  .chapter4-not-found > span {
+    animation: none;
+  }
+}
