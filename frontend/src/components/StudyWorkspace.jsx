@@ -17,6 +17,7 @@ import TemperatureLab from './class6_science/TemperatureLab';
 import WaterStatesLab from './class6_science/WaterStatesLab.jsx';
 import SeparationLab from './class6_science/SeparationLab.jsx';
 import LivingCreaturesLab from './class6_science/LivingCreaturesLab.jsx';
+import NatureTreasuresLab from './class6_science/NatureTreasuresLab.jsx';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -182,6 +183,7 @@ export default function StudyWorkspace({
                 { id: 'ch8', label: 'Ch 8: States of Water' },
                 { id: 'ch9', label: 'Ch 9: Separation Methods' },
                 { id: 'ch10', label: 'Ch 10: Living Creatures' },
+                { id: 'ch11', label: "Ch 11: Nature's Treasures" },
               ].map((ch) => (
                 <button
                   key={ch.id}
@@ -223,6 +225,7 @@ export default function StudyWorkspace({
               {selectedClass6Chapter === 'ch8' && <WaterStatesLab />}
               {selectedClass6Chapter === 'ch9' && <SeparationLab />}
               {selectedClass6Chapter === 'ch10' && <LivingCreaturesLab />}
+              {selectedClass6Chapter === 'ch11' && <NatureTreasuresLab />}
             </div>
 
             {/* Bottom spacer ensuring full scroll above floating input-dock */}
