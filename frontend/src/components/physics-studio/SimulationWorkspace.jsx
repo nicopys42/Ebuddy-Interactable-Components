@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { ClipboardCheck, Maximize2, Minus, Pause, Play, Plus, RotateCcw, Ruler, X } from 'lucide-react';
 import { getSimulationForTopic, SIMULATIONS } from './SimulationRegistry.js';
 import SimulationMetadata from './SimulationMetadata.jsx';
+import ExperimentQuest from './ExperimentQuest.jsx';
 
 export default function SimulationWorkspace({
   activeTopic,
@@ -20,6 +21,10 @@ export default function SimulationWorkspace({
   const [resetVersion, setResetVersion] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [selectedExperience, setSelectedExperience] = useState('guided');
+  const [questExploredCount, setQuestExploredCount] = useState(0);
+  const [questIsExploring, setQuestIsExploring] = useState(false);
+  const [questStreak, setQuestStreak] = useState(0);
+  const lastQuestInteractionAt = useRef(0);
   const activityStartedAtRef = useRef(Date.now());
   const simulation = getSimulationForTopic(activeTopic?.topicId);
   const supplementary = simulation?.supplementary ? SIMULATIONS[simulation.supplementary] : null;
@@ -43,6 +48,8 @@ export default function SimulationWorkspace({
     setShowMeasurements(true);
     setResetVersion((value) => value + 1);
     setSelectedExperience('guided');
+    setQuestExploredCount(0);
+    setQuestIsExploring(false);
     activityStartedAtRef.current = Date.now();
   }, [activeTopic?.topicId]);
 
@@ -71,6 +78,21 @@ export default function SimulationWorkspace({
     onSimulationActivity?.({ topicId: activeTopic.topicId, activityType: 'experiment-observation', correct: null, xpEarned: 0, elapsedTimeMs });
   }
 
+  function recordQuestExploration(event) {
+    if (!questIsExploring) return;
+    if (!event.target.closest('.simulation-scale')) return;
+    if (event.target.closest('.simulation-check')) return;
+    if (!event.target.closest('[role="button"], [role="slider"], input, select, .circuit-parts button, .mirror-action-buttons button, .optics-controls button')) return;
+    const now = Date.now();
+    if (now - lastQuestInteractionAt.current < 250) return;
+    lastQuestInteractionAt.current = now;
+    setQuestExploredCount((value) => Math.min(2, value + 1));
+  }
+
+  function selfReportQuestExploration() {
+    setQuestExploredCount((value) => Math.min(2, value + 1));
+  }
+
   return (
     <section ref={hostRef} className={`simulation-workspace ${playing ? 'simulation-playing' : ''} ${fullscreen ? 'simulation-is-fullscreen' : ''}`} aria-label={`${displaySimulation?.title || 'Physics'} simulation workspace`}>
       <div className="simulation-toolbar">
@@ -96,7 +118,7 @@ export default function SimulationWorkspace({
         <button type="button" role="tab" aria-selected={selectedExperience === 'phet'} className={selectedExperience === 'phet' ? 'active' : ''} onClick={() => {setSelectedExperience('phet'); setResetVersion(v=>v+1);}}>Explore in PhET ↗</button>
       </div>}
 
-      <div className="simulation-viewport">
+      <div className="simulation-viewport" onPointerUpCapture={recordQuestExploration} onChangeCapture={recordQuestExploration} onClickCapture={recordQuestExploration}>
         {displaySimulation && Component ? (
           <>
             <div className="simulation-scale" style={{ '--simulation-zoom': zoom }}>
@@ -128,6 +150,7 @@ export default function SimulationWorkspace({
           </div>
         )}
       </div>
+      {simulation && <ExperimentQuest topicId={activeTopic?.topicId} onActivity={onSimulationActivity} exploredCount={questExploredCount} onExplored={selectedExperience === 'phet' ? selfReportQuestExploration : undefined} onExploreStart={setQuestIsExploring} streak={questStreak} onStreakChange={setQuestStreak} />}
       {displaySimulation && <SimulationMetadata simulation={displaySimulation} />}
     </section>
   );

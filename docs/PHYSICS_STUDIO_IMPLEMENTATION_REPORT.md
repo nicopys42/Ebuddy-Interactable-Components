@@ -6,7 +6,7 @@
 
 ## Summary
 
-The app now has a full-page Physics Studio layout using the existing React application and curriculum records. It adds chapter/topic navigation, a large simulation workspace, play/reset/zoom/fullscreen/measurement controls, learning tabs, local notes, a collapsible Oden teacher panel, and local progress/XP tracking. Simulations are lazy-loaded through a central registry.
+The app now has a full-page Physics Studio layout using the existing React application and curriculum records. It adds chapter/topic navigation, a large simulation workspace, play/reset/zoom/fullscreen/measurement controls, learning tabs, local notes, a collapsible Oden teacher panel, and local progress/XP tracking. Simulations are lazy-loaded through a central registry. Each guided activity now also has a topic-aware Experiment Mission: predict, change settings twice, explain the result, earn XP and build a streak. Completion is saved per topic in browser storage.
 
 ## Implemented learning activities
 
@@ -36,6 +36,7 @@ Key additions:
 - `frontend/src/components/class10_science/physics/CircuitNetworkLab.jsx` — student-operated circuit builder.
 - `frontend/src/components/class10_science/physics/PhetSimulationFrame.jsx` — attributed, unmodified PhET web simulations with short observation prompts.
 - `frontend/src/components/physics-studio/SimulationCheck.jsx` — prediction checks connected to progress and XP.
+- `frontend/src/components/physics-studio/ExperimentQuest.jsx` — three-step, topic-aware prediction/exploration/explanation mission with streaks and one-time XP rewards.
 - `frontend/src/services/progressService.js` and `frontend/src/services/notesService.js` — local persistence for progress and notes.
 - `frontend/tests/core.test.js` — tests for optics, electricity and progress behavior.
 - `docs/PHET_SOURCE_REVIEW.md` — source/build and licensing review notes.
