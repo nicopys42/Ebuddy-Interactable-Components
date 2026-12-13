@@ -38,6 +38,7 @@ export const SIMULATIONS = {
     supportsMeasurements: true,
     supportsPlayback: true,
     Component: lazy(() => import('../class10_science/physics/RefractionExplorer.jsx')),
+    supplementary: 'phet-bending-light',
   },
   'glass-slab': {
     id: 'glass-slab-lab', title: 'Glass Slab Lab',
@@ -54,6 +55,7 @@ export const SIMULATIONS = {
     controls: ['lens type', 'object distance', 'focal length'], formulas: ['1/v − 1/u = 1/f', 'm = v/u'],
     supportsMeasurements: false, supportsPlayback: false,
     Component: lazy(() => import('../class10_science/physics/LensLab.jsx')),
+    supplementary: 'geometric-optics-basics',
   },
   'vision-lab': {
     id: 'vision-and-colour-lab', title: 'Vision & Colour Lab',
@@ -62,6 +64,7 @@ export const SIMULATIONS = {
     controls: ['near/far accommodation', 'vision defect and corrective lens', 'prism rotation and incidence angle', 'atmospheric layers and scattering inputs'],
     formulas: ['Snell’s law in a prism', 'Rayleigh scattering varies approximately as 1/λ⁴'], supportsMeasurements: false, supportsPlayback: false,
     Component: lazy(() => import('../class10_science/physics/VisionLab.jsx')),
+    supplementary: 'phet-color-vision',
   },
   'electricity-lab': {
     id: 'electricity-lab', title: 'Electricity Lab',
@@ -78,6 +81,7 @@ export const SIMULATIONS = {
     controls: ['connect grid points with wire or resistor', 'cell voltage', 'series and parallel examples', 'remove component and clear circuit'],
     formulas: ['Kirchhoff current law', 'V = IR'], supportsMeasurements: true, supportsPlayback: false,
     Component: lazy(() => import('../class10_science/physics/CircuitNetworkLab.jsx')),
+    supplementary: 'phet-circuit-kit',
   },
   'magnetism-lab': {
     id: 'magnetism-lab', title: 'Magnetism Lab',
@@ -86,6 +90,35 @@ export const SIMULATIONS = {
     controls: ['current and field direction', 'wire distance', 'coil turns and radius', 'solenoid length and core material', 'force angle', 'domestic circuit fault and fuse'],
     formulas: ['B = μ₀I/(2πr)', 'B = μ₀NI/(2R)', 'B ≈ μ₀μᵣNI/L', 'F = BIL sin θ'], supportsMeasurements: false, supportsPlayback: false,
     Component: lazy(() => import('../class10_science/physics/MagnetismLab.jsx')),
+    supplementary: 'phet-magnets',
+  },
+  'phet-bending-light': {
+    id: 'phet-bending-light', title: 'PhET: Bending Light', description: 'Open PhET exploration of refraction, reflection and total internal reflection.',
+    sourceType: 'phet-iframe', attribution: 'PhET Interactive Simulations, University of Colorado Boulder.', license: 'CC BY-NC 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/', sourceUrl: 'https://phet.colorado.edu/en/simulations/bending-light',
+    controls: ['move the laser', 'change materials', 'inspect the protractor and ray paths'], supportsMeasurements: false, supportsPlayback: false,
+    phetKey: 'bending-light', Component: lazy(() => import('../class10_science/physics/PhetSimulationFrame.jsx')),
+  },
+  'phet-circuit-kit': {
+    id: 'phet-circuit-kit', title: 'PhET: Circuit Construction Kit', description: 'Build real-time DC series and parallel circuits, then measure them.',
+    sourceType: 'phet-iframe', attribution: 'PhET Interactive Simulations, University of Colorado Boulder.', license: 'CC BY-NC 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/', sourceUrl: 'https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc',
+    controls: ['drag batteries and components', 'connect wires', 'add ammeter and voltmeter'], supportsMeasurements: false, supportsPlayback: false,
+    phetKey: 'circuit-construction-kit', Component: lazy(() => import('../class10_science/physics/PhetSimulationFrame.jsx')),
+  },
+  'phet-magnets': {
+    id: 'phet-magnets', title: 'PhET: Magnets and Electromagnets', description: 'Investigate how a battery and coil make an electromagnet.',
+    sourceType: 'phet-iframe', attribution: 'PhET Interactive Simulations, University of Colorado Boulder.', license: 'CC BY-NC 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/', sourceUrl: 'https://phet.colorado.edu/en/simulations/magnets-and-electromagnets',
+    controls: ['place a compass', 'reverse current', 'change electromagnet settings'], supportsMeasurements: false, supportsPlayback: false,
+    phetKey: 'magnets-and-electromagnets', Component: lazy(() => import('../class10_science/physics/PhetSimulationFrame.jsx')),
+  },
+  'phet-color-vision': {
+    id: 'phet-color-vision', title: 'PhET: Color Vision', description: 'Explore how filters and eye receptors perceive coloured light.',
+    sourceType: 'phet-iframe', attribution: 'PhET Interactive Simulations, University of Colorado Boulder.', license: 'CC BY-NC 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/', sourceUrl: 'https://phet.colorado.edu/en/simulations/color-vision',
+    controls: ['change light colour', 'combine red, green and blue sources', 'inspect colour through the eye model'], supportsMeasurements: false, supportsPlayback: false,
+    phetKey: 'color-vision', Component: lazy(() => import('../class10_science/physics/PhetSimulationFrame.jsx')),
   },
   'geometric-optics-basics': {
     id: 'geometric-optics-basics',
@@ -159,6 +192,8 @@ const chapterForSimulation = {
   'lens-lab': 'chapter-09', 'geometric-optics-basics': 'chapter-09', 'vision-lab': 'chapter-10',
   'electricity-lab': 'chapter-11', 'magnetism-lab': 'chapter-12',
   'circuit-builder': 'chapter-11',
+  'phet-bending-light': 'chapter-09', 'phet-circuit-kit': 'chapter-11', 'phet-magnets': 'chapter-12',
+  'phet-color-vision': 'chapter-10',
 };
 
 for (const [key, simulation] of Object.entries(SIMULATIONS)) {

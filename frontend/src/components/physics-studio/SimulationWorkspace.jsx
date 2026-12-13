@@ -19,9 +19,12 @@ export default function SimulationWorkspace({
   const [showMeasurements, setShowMeasurements] = useState(true);
   const [resetVersion, setResetVersion] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
+  const [selectedExperience, setSelectedExperience] = useState('guided');
   const activityStartedAtRef = useRef(Date.now());
   const simulation = getSimulationForTopic(activeTopic?.topicId);
-  const Component = simulation?.Component;
+  const supplementary = simulation?.supplementary ? SIMULATIONS[simulation.supplementary] : null;
+  const displaySimulation = supplementary && selectedExperience === 'phet' ? supplementary : simulation;
+  const Component = displaySimulation?.Component;
   const activityMode = activeTab === 'learn' || activeTab === 'practice' || activeTab === 'challenge'
     ? activeTab
     : 'simulation';
@@ -39,6 +42,7 @@ export default function SimulationWorkspace({
     setZoom(1);
     setShowMeasurements(true);
     setResetVersion((value) => value + 1);
+    setSelectedExperience('guided');
     activityStartedAtRef.current = Date.now();
   }, [activeTopic?.topicId]);
 
@@ -68,30 +72,35 @@ export default function SimulationWorkspace({
   }
 
   return (
-    <section ref={hostRef} className={`simulation-workspace ${playing ? 'simulation-playing' : ''} ${fullscreen ? 'simulation-is-fullscreen' : ''}`} aria-label={`${simulation?.title || 'Physics'} simulation workspace`}>
+    <section ref={hostRef} className={`simulation-workspace ${playing ? 'simulation-playing' : ''} ${fullscreen ? 'simulation-is-fullscreen' : ''}`} aria-label={`${displaySimulation?.title || 'Physics'} simulation workspace`}>
       <div className="simulation-toolbar">
         <div className="simulation-toolbar-title">
           <span className="simulation-live-dot" />
-          <div><strong>{simulation?.title || 'Physics simulation'}</strong><small>{simulation ? 'Interactive workspace' : 'No simulation for this topic yet'}</small></div>
+          <div><strong>{displaySimulation?.title || 'Physics simulation'}</strong><small>{simulation ? selectedExperience === 'phet' ? 'PhET open exploration' : 'Guided eBuddy activity' : 'No simulation for this topic yet'}</small></div>
         </div>
         <div className="simulation-toolbar-controls" aria-label="Simulation controls">
-          <button type="button" onClick={() => setPlaying((value) => !value)} disabled={!simulation?.supportsPlayback} aria-label={playing ? 'Pause simulation' : 'Play simulation'} title={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
-          <button type="button" onClick={resetSimulation} disabled={!simulation} aria-label="Reset simulation" title="Reset"><RotateCcw size={15} /></button>
+          <button type="button" onClick={() => setPlaying((value) => !value)} disabled={!displaySimulation?.supportsPlayback} aria-label={playing ? 'Pause simulation' : 'Play simulation'} title={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
+          <button type="button" onClick={resetSimulation} disabled={!displaySimulation} aria-label="Reset simulation" title="Reset"><RotateCcw size={15} /></button>
           <button type="button" onClick={recordExploration} disabled={!simulation} aria-label="Record an experiment observation" title="Record an observation"><ClipboardCheck size={15} /></button>
           <span className="simulation-toolbar-divider" />
-          <button type="button" onClick={() => setZoom((value) => Math.max(.8, Number((value - .1).toFixed(1))))} disabled={!simulation || zoom <= .8} aria-label="Zoom out" title="Zoom out"><Minus size={15} /></button>
+          <button type="button" onClick={() => setZoom((value) => Math.max(.8, Number((value - .1).toFixed(1))))} disabled={!displaySimulation || zoom <= .8} aria-label="Zoom out" title="Zoom out"><Minus size={15} /></button>
           <span className="simulation-zoom-value">{Math.round(zoom * 100)}%</span>
-          <button type="button" onClick={() => setZoom((value) => Math.min(1.4, Number((value + .1).toFixed(1))))} disabled={!simulation || zoom >= 1.4} aria-label="Zoom in" title="Zoom in"><Plus size={15} /></button>
-          <button type="button" className={showMeasurements ? 'pressed' : ''} onClick={() => setShowMeasurements((value) => !value)} disabled={!simulation?.supportsMeasurements} aria-pressed={showMeasurements} aria-label="Toggle measurements" title="Toggle angles and measurements"><Ruler size={15} /></button>
-          <button type="button" onClick={toggleFullscreen} disabled={!simulation} aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'} title={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}>{fullscreen ? <X size={15} /> : <Maximize2 size={15} />}</button>
+          <button type="button" onClick={() => setZoom((value) => Math.min(1.4, Number((value + .1).toFixed(1))))} disabled={!displaySimulation || zoom >= 1.4} aria-label="Zoom in" title="Zoom in"><Plus size={15} /></button>
+          <button type="button" className={showMeasurements ? 'pressed' : ''} onClick={() => setShowMeasurements((value) => !value)} disabled={!displaySimulation?.supportsMeasurements} aria-pressed={showMeasurements} aria-label="Toggle measurements" title="Toggle angles and measurements"><Ruler size={15} /></button>
+          <button type="button" onClick={toggleFullscreen} disabled={!displaySimulation} aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'} title={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}>{fullscreen ? <X size={15} /> : <Maximize2 size={15} />}</button>
         </div>
       </div>
 
+      {supplementary && <div className="simulation-experience-tabs" role="tablist" aria-label="Choose a simulation experience">
+        <button type="button" role="tab" aria-selected={selectedExperience === 'guided'} className={selectedExperience === 'guided' ? 'active' : ''} onClick={() => {setSelectedExperience('guided'); setResetVersion(v=>v+1);}}>Guided eBuddy lab</button>
+        <button type="button" role="tab" aria-selected={selectedExperience === 'phet'} className={selectedExperience === 'phet' ? 'active' : ''} onClick={() => {setSelectedExperience('phet'); setResetVersion(v=>v+1);}}>Explore in PhET ↗</button>
+      </div>}
+
       <div className="simulation-viewport">
-        {simulation && Component ? (
+        {displaySimulation && Component ? (
           <>
             <div className="simulation-scale" style={{ '--simulation-zoom': zoom }}>
-              <Suspense fallback={<div className="simulation-loading" role="status">Loading {simulation.title}…</div>}>
+              <Suspense fallback={<div className="simulation-loading" role="status">Loading {displaySimulation.title}…</div>}>
                 <Component
                   key={`${activeTopic.topicId}-${resetVersion}`}
                   mode={activityMode}
@@ -100,6 +109,7 @@ export default function SimulationWorkspace({
                   showMeasurements={showMeasurements}
                   initialXp={totalXp}
                   topicId={activeTopic.topicId}
+                  simulationId={displaySimulation.phetKey}
                   progress={progress}
                   onExperimentStateChange={onExperimentStateChange}
                   onCompleteStage={onCompleteMirrorStage}
@@ -108,13 +118,6 @@ export default function SimulationWorkspace({
                 />
               </Suspense>
             </div>
-            {simulation.supplementary && <div className="simulation-supplementary">
-              <p className="supplementary-label">Additional comparison activity</p>
-              <Suspense fallback={<div className="simulation-loading">Loading supplementary simulation…</div>}>
-                {React.createElement(SIMULATIONS[simulation.supplementary].Component)}
-              </Suspense>
-              <SimulationMetadata simulation={SIMULATIONS[simulation.supplementary]} />
-            </div>}
           </>
         ) : (
           <div className="simulation-unavailable">
@@ -125,7 +128,7 @@ export default function SimulationWorkspace({
           </div>
         )}
       </div>
-      {simulation && !simulation.supplementary && <SimulationMetadata simulation={simulation} />}
+      {displaySimulation && <SimulationMetadata simulation={displaySimulation} />}
     </section>
   );
 }

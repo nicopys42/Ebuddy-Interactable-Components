@@ -29,7 +29,8 @@ function polarPoint(cx, cy, radius, degrees) {
   return { x: cx + radius * Math.cos(radians), y: cy + radius * Math.sin(radians) };
 }
 
-function RayDiagram({ incidentAngle, refractedAngle, showAngles, totalInternalReflection, upperName, lowerName, upperDensity, lowerDensity }) {
+function RayDiagram({ incidentAngle, refractedAngle, showAngles, totalInternalReflection, upperName, lowerName, upperDensity, lowerDensity, onIncidentAngleChange }) {
+  const dragging = useRef(false);
   const cx = 420;
   const cy = 212;
   const incomingEnd = { x: cx - Math.sin(incidentAngle * Math.PI / 180) * 225, y: cy - Math.cos(incidentAngle * Math.PI / 180) * 225 };
@@ -40,7 +41,14 @@ function RayDiagram({ incidentAngle, refractedAngle, showAngles, totalInternalRe
   const refractedArcEnd = polarPoint(cx, cy, 48, totalInternalReflection ? -90 + incidentAngle : 90 - refractedAngle);
 
   return (
-    <svg className="refraction-ray-svg" viewBox="0 0 840 420" role="img" aria-label={`Light travels from ${upperName} into ${lowerName}. Incident angle ${incidentAngle} degrees${totalInternalReflection ? ', total internal reflection' : `, refracted angle ${Math.round(refractedAngle)} degrees`}.`}>
+    <svg className="refraction-ray-svg" viewBox="0 0 840 420" role="img" aria-label={`Light travels from ${upperName} into ${lowerName}. Incident angle ${incidentAngle} degrees${totalInternalReflection ? ', total internal reflection' : `, refracted angle ${Math.round(refractedAngle)} degrees`}.`} onPointerMove={(event) => {
+      if (!dragging.current) return;
+      const svg = event.currentTarget;
+      const point = svg.createSVGPoint();
+      point.x = event.clientX; point.y = event.clientY;
+      const local = point.matrixTransform(svg.getScreenCTM().inverse());
+      onIncidentAngleChange(Math.max(5, Math.min(85, Math.round(Math.atan2(Math.abs(local.x - cx), Math.abs(cy - local.y)) * 180 / Math.PI))));
+    }} onPointerUp={() => { dragging.current = false; }} onPointerCancel={() => { dragging.current = false; }}>
       <defs>
         <linearGradient id="refraction-air" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#dbeaf0" /><stop offset="1" stopColor="#b8dce4" /></linearGradient>
         <linearGradient id="refraction-water" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#80c2c9" /><stop offset="1" stopColor="#4f919e" /></linearGradient>
@@ -54,6 +62,7 @@ function RayDiagram({ incidentAngle, refractedAngle, showAngles, totalInternalRe
       <path d="M0 212 Q42 200 84 212 T168 212 T252 212 T336 212 T420 212 T504 212 T588 212 T672 212 T756 212 T840 212" fill="none" stroke="#72e0ff" strokeWidth="3" />
       <line x1={cx} y1="48" x2={cx} y2="374" className="refraction-normal" />
       <line x1={incomingEnd.x} y1={incomingEnd.y} x2={cx} y2={cy} className="refraction-ray incident" markerEnd="url(#ray-arrow-yellow)" />
+      <circle cx={incomingEnd.x} cy={incomingEnd.y} r="15" className="ray-drag-handle" role="slider" aria-label="Drag to change the incident angle" aria-valuemin="5" aria-valuemax="85" aria-valuenow={incidentAngle} tabIndex="0" onPointerDown={(event) => { dragging.current = true; event.currentTarget.setPointerCapture(event.pointerId); }} onKeyDown={(event) => { if (event.key === 'ArrowUp' || event.key === 'ArrowRight') onIncidentAngleChange(Math.min(85, incidentAngle + 1)); if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') onIncidentAngleChange(Math.max(5, incidentAngle - 1)); }} />
       <line x1={cx} y1={cy} x2={outgoingEnd.x} y2={outgoingEnd.y} className={`refraction-ray ${totalInternalReflection ? 'reflected' : 'bent'}`} markerEnd="url(#ray-arrow-cyan)" />
       <circle cx={cx} cy={cy} r="6" className="refraction-contact" />
       <rect x="370" y="32" width="100" height="34" rx="17" className="normal-label-bg" />
@@ -203,12 +212,12 @@ export default function RefractionExplorer({
       <div className="explorer-main-grid">
         <div className="explorer-stage">
           <div className="ray-stage-toolbar"><div className="direction-chip"><Waves size={19} /><span><strong>{upper.name} to {lower.name}</strong><small>{upper.n < lower.n ? 'Less dense → More dense' : 'More dense → Less dense'}</small></span></div>{!embedded && <button type="button" className={`angle-toggle ${measurementVisible ? 'on' : ''}`} aria-pressed={measurementVisible} onClick={() => setShowAngles((value) => !value)}>Show angles <span /></button>}</div>
-          <RayDiagram incidentAngle={incidentAngle} refractedAngle={refractedAngle} showAngles={measurementVisible} totalInternalReflection={totalInternalReflection} upperName={upper.name} lowerName={lower.name} upperDensity={upper.n < lower.n ? 'less dense' : 'more dense'} lowerDensity={lower.n < upper.n ? 'less dense' : 'more dense'} />
-          <div className="stage-caption"><span className="caption-dot" />Move the angle slider and watch the ray bend at the boundary.</div>
+          <RayDiagram incidentAngle={incidentAngle} refractedAngle={refractedAngle} showAngles={measurementVisible} totalInternalReflection={totalInternalReflection} upperName={upper.name} lowerName={lower.name} upperDensity={upper.n < lower.n ? 'less dense' : 'more dense'} lowerDensity={lower.n < upper.n ? 'less dense' : 'more dense'} onIncidentAngleChange={setIncidentAngle} />
+          <div className="stage-caption"><span className="caption-dot" />Drag the ray end or use the angle slider. Change material and notice the measured angles.</div>
         </div>
         <aside className="explorer-side">
           <div className="happening-card"><h3><span>✦</span> What’s happening?</h3><p>When light travels from a <strong>{upper.n < lower.n ? 'less dense' : 'more dense'}</strong> medium ({upper.name}) to a <strong>{lower.n < upper.n ? 'less dense' : 'more dense'}</strong> medium ({lower.name}), it bends <b>{totalInternalReflection ? 'back into the denser medium' : `${bending} the normal`}</b>.</p><div className="mini-rule"><span>i = {incidentAngle}°</span><span className="mini-normal" /><span>{totalInternalReflection ? 'TIR' : `r ≈ ${Math.round(refractedAngle)}°`}</span></div></div>
-          <div className="direction-card"><div><Waves size={19} /><span><strong>{upper.name} → {lower.name}</strong><small>Refractive index: {upper.n.toFixed(2)} → {lower.n.toFixed(2)}</small></span></div><p>{totalInternalReflection ? 'The incident angle is greater than the critical angle.' : `The ray bends ${bending} the normal.`}</p></div>
+          <div className="direction-card"><div><Waves size={19} /><span><strong>{upper.name} → {lower.name}</strong><small>Refractive index: {upper.n.toFixed(2)} → {lower.n.toFixed(2)}</small></span></div><p>{totalInternalReflection ? 'The incident angle is greater than the critical angle.' : `The ray bends ${bending} the normal.`}</p><div className="ray-measurements"><span>Speed in {upper.name}<b>{(300 / upper.n).toFixed(0)} million m/s</b></span><span>Speed in {lower.name}<b>{(300 / lower.n).toFixed(0)} million m/s</b></span></div></div>
         </aside>
       </div>
 

@@ -1,7 +1,7 @@
 # eBuddy Physics Studio implementation report
 
 **Branch:** `feature/class10-refraction-phet`  
-**Report date:** 2026-12-12
+**Report date:** 2026-12-13
 **Project:** eBuddy AI Tutor, Class 10 Science
 
 ## Summary
@@ -13,12 +13,12 @@ The app now has a full-page Physics Studio layout using the existing React appli
 | Area | Implemented activity | Scope and limits |
 |---|---|---|
 | Reflection | Reflection Explorer and Spherical Mirror Lab | Original ray geometry, mirror cases, formulas, ray toggles and challenge activities. |
-| Refraction | Refraction Explorer | Snell's law, medium/index selection, angle control, critical angle and total internal reflection. |
+| Refraction | Refraction Explorer plus PhET Bending Light | Snell's law, medium/index selection, direct ray dragging, live incidence/refraction angles, medium speed comparison, critical angle and total internal reflection. Students can switch to the original PhET Bending Light for open exploration. |
 | Glass slab | Glass Slab Lab | Interactive incident angle, refractive index and thickness; calculates refraction, both face normals, emergence angle and lateral shift; includes a prediction check. |
-| Lenses | Lens Image Lab | Convex/concave lens formula, Cartesian signs, image distance, magnification, nature, orientation, power, principal-ray construction and a prediction check. The diagram is a paraxial teaching model, not a full optical ray tracer. |
-| Human eye and colour | Vision & Colour Lab | Eye anatomy and accommodation, myopia/hypermetropia/presbyopia correction, Snell-calculated prism dispersion, a layered plane-parallel atmospheric refraction estimate with apparent-angle readout, Tyndall effect and wavelength-dependent scattering; includes understanding checks. Atmospheric and scattering models omit detailed weather, Earth curvature and particle-size distributions. |
-| Electricity | Electricity Lab and Build a Circuit | Click-to-add/remove bulb, resistor, ammeter and voltmeter; open/close switch; voltage/current readings; Ohm's law V–I graph; material/length/area/temperature resistance experiment; per-branch series/parallel readings; Joule heating and consistent power calculations. The new grid builder connects wires and resistors between points, solves node voltages and branch currents for series/parallel networks, and flags open circuits and wire shorts. It is a low-voltage teaching solver rather than a full circuit-design package. |
-| Magnetism | Magnetism Lab | Current/distance-dependent straight-wire field, loop and solenoid field equations, turns/core controls, current/field reversal, Fleming-rule force magnitude/direction, and a domestic wiring fault/fuse activity. Field-line and household diagrams are schematic; the iron-core model uses a simplified saturation curve, not a material-specific B–H curve or calibrated field solver. |
+| Lenses | Lens Image Lab plus PhET Geometric Optics | Convex/concave lens formula, Cartesian signs, image distance, magnification, nature, orientation, power, principal-ray construction and a prediction check. Students can switch to Geometric Optics for open exploration. The guided diagram is a paraxial teaching model, not a full optical ray tracer. |
+| Human eye and colour | Vision & Colour Lab plus PhET Color Vision | Eye anatomy and accommodation, myopia/hypermetropia/presbyopia correction, Snell-calculated prism dispersion, a layered plane-parallel atmospheric refraction estimate with apparent-angle readout, Tyndall effect and wavelength-dependent scattering; includes understanding checks. A selectable PhET color-mixing activity extends exploration. Atmospheric and scattering models omit detailed weather, Earth curvature and particle-size distributions. |
+| Electricity | Electricity Lab, Build a Circuit and PhET Circuit Construction Kit | Click-to-add/remove bulb, resistor, ammeter and voltmeter; open/close switch; voltage/current readings; Ohm's law V–I graph; material/length/area/temperature resistance experiment; per-branch series/parallel readings; Joule heating and consistent power calculations. The grid builder solves node voltages and branch currents and flags open circuits and wire shorts. A separate PhET experience offers hands-on component placement, wiring and meters. |
+| Magnetism | Magnetism Lab plus PhET Magnets and Electromagnets | Current/distance-dependent straight-wire field, loop and solenoid equations, turns/core controls, current/field reversal, Fleming-rule force magnitude/direction, and a domestic wiring fault/fuse activity. A separate PhET experience allows students to build an electromagnet and observe a compass. The iron-core model is a simplified saturation curve, not a material-specific B–H curve. |
 | Supplementary PhET | Geometric Optics: Basics | User-provided standalone HTML remains an optional supplementary simulation and is attributed in the UI. It is not source-integrated into React. |
 
 Every topic record in Chapters 9–12 resolves to an interactive lab, with related curriculum topics sharing a focused activity. These four chapters contain the Physics topics covered by the brief; Chemistry, Biology and Environment chapters 1–8 and 13 are outside this Physics simulation set. The curriculum-to-registry test checks this coverage. The 24 learning experiences are represented by topic-specific modes and shared lab engines, not 24 independent codebases.
@@ -34,6 +34,7 @@ Key additions:
 - `frontend/src/services/physics/dcNetworkSolver.js` and `dcNetworkSolver.test.js` — DC nodal solver with wire-short detection and series/parallel/open-network coverage.
 - `frontend/src/services/physics/atmosphereCalculations.js` — illustrative layered-atmosphere refraction estimate.
 - `frontend/src/components/class10_science/physics/CircuitNetworkLab.jsx` — student-operated circuit builder.
+- `frontend/src/components/class10_science/physics/PhetSimulationFrame.jsx` — attributed, unmodified PhET web simulations with short observation prompts.
 - `frontend/src/components/physics-studio/SimulationCheck.jsx` — prediction checks connected to progress and XP.
 - `frontend/src/services/progressService.js` and `frontend/src/services/notesService.js` — local persistence for progress and notes.
 - `frontend/tests/core.test.js` — tests for optics, electricity and progress behavior.
@@ -50,6 +51,8 @@ Progress and notes use browser local storage. The workspace includes an explicit
 ## PhET source and licensing
 
 No PhET repository source code was copied. The source review documents repositories, build characteristics, known repository status, the locally supplied standalone activity, and remaining per-release license checks. The local Geometric Optics: Basics file is labeled CC BY-NC 4.0 in the UI. Do not distribute it in a commercial product without the required PhET permission. Several legacy repositories are archived or no longer maintained, and the exact license of every candidate repository/release has not been fully audited; no source-derived release is claimed.
+
+The online Bending Light, Color Vision, Circuit Construction Kit: DC and Magnets and Electromagnets activities load from PhET in iframes; their source files are not copied. The UI includes PhET's required human-readable attribution. PhET's current licensing page says its regular HTML simulations are CC BY-NC 4.0; a separate commercial license is required for commercial use.
 
 See [PHET_SOURCE_REVIEW.md](./PHET_SOURCE_REVIEW.md) for the repository matrix and audit limitations.
 

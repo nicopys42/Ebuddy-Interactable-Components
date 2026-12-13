@@ -338,3 +338,4 @@
 .learn-facts article{border-color:#d6d2c8;border-radius:6px;background:#fffefa}.learn-facts strong,.panel-eyebrow{color:#496a57}.learn-facts span{color:#536168}
 .answer-buttons button{border-color:#d6d2c8;border-radius:6px;background:#fffefa;color:#46555b}.answer-buttons button.chosen{border-color:#668b75;background:#e8efe8;color:#315646}
 @media(max-width:700px){.refraction-explorer{border-radius:8px;padding:10px}}
+.ray-drag-handle{fill:#ffd86d;fill-opacity:.2;stroke:#fff2bb;stroke-width:3;cursor:grab;touch-action:none}.ray-drag-handle:hover,.ray-drag-handle:focus{fill-opacity:.65;stroke-width:4;outline:none}.ray-measurements{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.ray-measurements span{padding:7px;border-radius:8px;background:#ffffff0d;color:#aebbdc;font-size:9px}.ray-measurements b{display:block;margin-top:3px;color:#f4eeff;font-size:11px}
