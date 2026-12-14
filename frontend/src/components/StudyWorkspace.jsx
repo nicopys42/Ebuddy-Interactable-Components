@@ -22,7 +22,10 @@ import AnimalTissue from './class9_science/Chapter 3/3.3 Tissue';
 import MusculoskeletalSystem from './class9_science/Chapter 3/3.4 Tissue';
 import JointSystem from './class9_science/Chapter 3/3.5 Tissue';
 import Skeletal from './class9_science/Chapter 3/3.6 Tissue';
-
+import StraightLine from './class9_science/Chapter 4/4.1 Motion';
+import GraphRepresentation from './class9_science/Chapter 4/4.2 Motion';
+import KinematicEquation from './class9_science/Chapter 4/4.3 Motion';
+import MotionPlane from './class9_science/Chapter 4/4.4 Motion';
 
 
 const TRY_ASKING_PROMPTS = [
@@ -69,6 +72,17 @@ const CURRICULUM = {
         { id: '3.6', label: '3.6 . Skeletal System', component:Skeletal},
       ],
     },
+    {
+      id: '4',
+      label: '04. Describing Motion Around us',
+      topics: [
+        {id: '4.1', label: '4.1 . Motion in a Straight Line',component:StraightLine},
+        {id: '4.2', label: '4.2 . Graphical Representation of Motion', component:GraphRepresentation},
+        {id: '4.3', label: '4.3 . Kinematic Equations ', component:KinematicEquation},
+        {id: '4.4', label: '4.4 . Motion in a Plane', component:MotionPlane},
+        
+      ]
+    }
 
     
 
@@ -235,7 +249,8 @@ export default function StudyWorkspace({
             <div className="canvas-grid-area"
             style = {{
               width:'100%',
-              minHeight: '380px',
+              
+              minHeight: '65vh',
               display: 'block',
               overflowY: 'auto',
             }}

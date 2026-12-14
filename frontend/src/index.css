@@ -536,7 +536,7 @@ button {
 
 .canvas-panel {
   width: 100%;
-  max-width: 660px;
+  max-width: none;
   background: #ffffff;
   border: 1.5px solid #e5e7eb;
   border-radius: 18px;
@@ -547,7 +547,8 @@ button {
 }
 
 .canvas-grid-area {
-  height: 220px;
+  height: auto;
+  min-height: 60vh;
   border-radius: 12px;
   border: 1px dashed #cbd5e1;
   background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
@@ -805,3 +806,4 @@ button {
     border-top: 1px solid var(--border-subtle);
   }
 }
+
