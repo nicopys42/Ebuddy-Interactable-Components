@@ -9,8 +9,10 @@ import {
   ChevronDown,
   Check,
 } from 'lucide-react';
-import MagnetLab from './class6_science/MagnetLab.jsx';
+import WonderOfScienceLab from './class6_science/WonderOfScienceLab.jsx';
+import DiversityLab from './class6_science/DiversityLab.jsx';
 import NutrientLab from './class6_science/NutrientLab.jsx';
+import MagnetLab from './class6_science/MagnetLab.jsx';
 import MeasurementLab from './class6_science/MeasurementLab';
 import MaterialsLab from './class6_science/MaterialsLab';
 import TemperatureLab from './class6_science/TemperatureLab';
@@ -47,7 +49,7 @@ export default function StudyWorkspace({
   const [inputValue, setInputValue] = useState('');
   const [bookMenuOpen, setBookMenuOpen] = useState(false);
   const [listening, setListening] = useState(false);
-  const [selectedClass6Chapter, setSelectedClass6Chapter] = useState('ch3');
+  const [selectedClass6Chapter, setSelectedClass6Chapter] = useState('ch1');
   const bookRef = useRef(null);
 
   useEffect(() => {
@@ -173,9 +175,11 @@ export default function StudyWorkspace({
               }}
             >
               <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>
-                Class 6 Curiosity Labs:
+                Class 6 Curiosity Labs (Ch 1–12):
               </span>
               {[
+                { id: 'ch1', label: 'Ch 1: Wonder of Science' },
+                { id: 'ch2', label: 'Ch 2: Living Diversity' },
                 { id: 'ch3', label: 'Ch 3: Mindful Eating' },
                 { id: 'ch4', label: 'Ch 4: Exploring Magnets' },
                 { id: 'ch5', label: 'Ch 5: Length & Motion' },
@@ -219,6 +223,8 @@ export default function StudyWorkspace({
                 overflow: 'visible',
               }}
             >
+              {selectedClass6Chapter === 'ch1' && <WonderOfScienceLab />}
+              {selectedClass6Chapter === 'ch2' && <DiversityLab />}
               {selectedClass6Chapter === 'ch3' && <NutrientLab />}
               {selectedClass6Chapter === 'ch4' && <MagnetLab />}
               {selectedClass6Chapter === 'ch5' && <MeasurementLab />}
