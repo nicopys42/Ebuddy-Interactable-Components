@@ -26,6 +26,11 @@ import StraightLine from './class9_science/Chapter 4/4.1 Motion';
 import GraphRepresentation from './class9_science/Chapter 4/4.2 Motion';
 import KinematicEquation from './class9_science/Chapter 4/4.3 Motion';
 import MotionPlane from './class9_science/Chapter 4/4.4 Motion';
+import AsexualReproduction from './class9_science/Chapter 11/11.1 Reproduction';
+import SexualReproduction from './class9_science/Chapter 11/11.2 Reproduction';
+import AnimalsReproduction from './class9_science/Chapter 11/11.3 Reproduction';
+import variation from './class9_science/Chapter 11/11.4 Reproduction';
+import HumanBeings from './class9_science/Chapter 11/11.5 Reproduction';
 
 
 const TRY_ASKING_PROMPTS = [
@@ -81,7 +86,20 @@ const CURRICULUM = {
         {id: '4.3', label: '4.3 . Kinematic Equations ', component:KinematicEquation},
         {id: '4.4', label: '4.4 . Motion in a Plane', component:MotionPlane},
         
+      ],
+    },
+    {
+      id: '11',
+      label: '11. Reproduction',
+      topics:[
+        {id: '11.1', label: '11.1 . Asexual Reproduction',component:AsexualReproduction},
+        {id: '11.2', label: '11.2 . Sexual Reproduction in Plants', component:SexualReproduction},
+        {id: '11.3', label: '11.3 . Sexual Reproduction in Animals', component:AnimalsReproduction},
+        {id: '11.4', label: '11.4 . Variation in Reproduction in Animals ', component:variation},
+        {id: '11.5', label: '11.5 . Reproduction in HumanBeings', component:HumanBeings},
+
       ]
+
     }
 
     
