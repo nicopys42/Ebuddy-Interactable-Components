@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Muscle } from './BodyCells.jsx';
 import { Scene } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 function Stomach() {
   return <g strokeLinejoin="round">
@@ -105,6 +106,9 @@ export default function Organisation() {
     return ()=>svg.removeEventListener('wheel',wheel);
   },[]);
   const current=Math.round(zoom);
+  useObservation('stomach', current === 2,
+    'Zoom out from the cell until you recognise the whole organ.',
+    'Different tissues work together in the stomach.');
   return <Scene source="Section 2.2 · Fig. 2.7 · p. 14" title="Where does this one cell belong?"
     prompt="Pinch to zoom, or use the scale."
     note={levels[current][2]}>

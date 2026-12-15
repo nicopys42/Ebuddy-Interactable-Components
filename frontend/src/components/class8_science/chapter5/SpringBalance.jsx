@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { Draggable, useReturn } from './ForceTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const items=[{name:'School bag',mass:1,x:83,y:132},{name:'Pencil box',mass:.5,x:85,y:261}];
 function Item({ index }) {
@@ -19,6 +20,9 @@ export default function SpringBalance() {
   const [moon,setMoon]=useState(false),[chosen,setChosen]=useState(null),[positions,setPositions]=useState(items.map(({x,y})=>({x,y})));
   const weight=chosen===null?0:items[chosen].mass*(moon?1.6:10);
   const reading=Math.max(0,Math.min(10,useReturn(weight))), needle=85+reading*14;
+  useObservation('weight', moon && chosen !== null,
+    'Hang an object and take its reading on the Moon.',
+    'The same object weighs less on the Moon.');
   const spring=Array.from({length:25},(_,i)=>`${i%2?292:268},${72+(needle-72)*i/24}`).join(' ');
   function resetItem(index) {setPositions(old=>old.map((p,i)=>i===index?{x:items[i].x,y:items[i].y}:p));}
   return <Scene source="Activities 5.9–5.12 · pp. 73–75" title="Hang an object on the spring balance">

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import './MoreCuriosities.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 function CuriosityFrame({ title, intro, children, question, note }) {
   return <section className="more-curiosity"><p className="more-curiosity-kicker">CHAPTER 1 · A QUESTION TO EXPLORE</p><h2>{title}</h2><p>{intro}</p>{children}<p className="more-curiosity-question">{question}</p>{note && <p className="more-curiosity-note">{note}</p>}</section>;
@@ -7,6 +8,9 @@ function CuriosityFrame({ title, intro, children, question, note }) {
 
 export function WaterDropCuriosity() {
   const [zoom, setZoom] = useState(false);
+  useObservation('drop', zoom,
+    'Look inside the clear drop. Does it still look empty?',
+    'A clear-looking drop can hold a world of living things.');
   return <CuriosityFrame title="What could be hiding in a drop?" intro="Look at a drop of water, then look closer." question={zoom ? 'What else could be living where we cannot see it?' : 'Does a clear drop look empty to you?'} note="An imagined view: water samples vary, and not every drop contains microorganisms.">
     <button type="button" className="water-drop-button" onClick={() => setZoom((value) => !value)} aria-label={zoom ? 'Return to the water drop' : 'Look inside the water drop'} aria-pressed={zoom}>
     <svg className={`more-curiosity-scene water-drop-scene ${zoom ? 'is-zoomed' : ''}`} viewBox="0 0 640 330" role="img" aria-label={zoom ? 'An imagined magnified view of microorganisms that may be in a water sample.' : 'A clear drop of water.'}>
@@ -32,6 +36,9 @@ function Face({ x, y, scale = 1, inverted = false }) {
 
 export function SpoonCuriosity() {
   const [inside, setInside] = useState(true);
+  useObservation('spoon', !inside,
+    'Turn the spoon. Does your face turn too?',
+    'The two sides of the same spoon give different views.');
   return <CuriosityFrame title="What happens to your reflection in a spoon?" intro="Look at your face in the two sides of a shiny spoon." question="Why might the two sides show different images?" note="Illustration for a face held some distance away. Very close to the inner side, the reflection can appear upright.">
     <svg className="more-curiosity-scene" viewBox="0 0 640 330" role="img" aria-label={`A face reflected in the ${inside ? 'inner side of a spoon, upside down at a suitable distance' : 'outer side of a spoon, upright and smaller'}.`}>
       <defs><linearGradient id="spoon-silver" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#f9ffff" /><stop offset=".55" stopColor="#a9c0c2" /><stop offset="1" stopColor="#edf6f3" /></linearGradient></defs>
@@ -115,6 +122,9 @@ export function SugarCuriosity() {
     else if (phase === 'stir') updateStir(stirring.current + (stirring.current < 0 ? -1 : 1) * Math.PI * 2);
     else reset();
   }
+  useObservation('sugar', phase === 'done',
+    'Can you make the grains disappear using the spoon?',
+    'The sugar grains disappeared into the water. Where might the sugar be now?');
   return <CuriosityFrame title="Where did the sugar go?" intro="Drag the spoon to scoop sugar, put it in the water, then stir in circles." question={phase === 'done' ? 'You cannot see the grains now. Is the sugar still there?' : 'What do you think will happen to the sugar?'}>
     <svg className="more-curiosity-scene" viewBox="0 0 640 330" role="group" aria-label={`Sugar and water activity. ${instruction}`}>
       <path d="M75 236 Q82 283 130 283 Q178 283 185 236 Z" fill="#dfc0a1" stroke="#9a7658" strokeWidth="4" />

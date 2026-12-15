@@ -1,6 +1,6 @@
 ﻿import React, { useId } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
-import { useWeatherLoop } from '../chapter6/WeatherShapes.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const TAU=Math.PI*2;
 const cycle=value=>((value%1)+1)%1;
@@ -111,7 +111,7 @@ function Dolphin({ p }) {
     <path d="M0 0 H560 V210 H0Z" fill="#eef5f0"/>
     <text x="23" y="26" className="force-strong">Dolphin · swimming</text>
     {Array.from({length:7},(_,i)=>{
-      const x=cycle(i/7-p)*650-45,y=49+(i%3)*49;
+      const x=i*93-45,y=49+(i%3)*49;
       return <path key={i} d={`M${x} ${y} q20 -3 38 0`} stroke="#d0e4e1" strokeWidth="1" fill="none"/>
     })}
     <path d="M0 190 Q40 186 80 190 T160 190 T240 190 T320 190 T400 190 T480 190 T560 190 V210 H0Z" fill="#dbeceb"/>
@@ -178,7 +178,7 @@ function Bird({ p }) {
     <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#9fb9bd"/><stop offset=".6" stopColor="#b8ccca"/><stop offset="1" stopColor="#e5e9dc"/></linearGradient></defs>
     <text x="23" y="26" className="force-strong">Bird · flying</text>
     {Array.from({length:4},(_,i)=>{
-      const x=i*240-150-(p*960)%240;
+      const x=i*240-150-(p*8*240)%240;
       return <path key={i} d={`M${x} 173 q15 -14 27 -5 q12 -23 29 -7 q17 -4 29 12Z`} fill="#e4ebdf"/>
     })}
     <g transform={`translate(${3*Math.sin(phase*.5)**2} ${bob})`}>
@@ -199,11 +199,42 @@ function Bird({ p }) {
   </svg>;
 }
 
+const animals = [
+  { name: 'Deer', Drawing: Deer, cycles: 9, finding: 'Leg muscles extend the limbs as the hooves push against the ground.' },
+  { name: 'Dolphin', Drawing: Dolphin, cycles: 4, finding: 'Muscles in the trunk move the tail flukes up and down.' },
+  { name: 'Bird', Drawing: Bird, cycles: 8, finding: 'Chest muscles power the wing strokes.' },
+];
+
+// One illustrated cycle per animal. CSS selects the pose without a per-frame React render.
+const PoseStrip = React.memo(function PoseStrip({ Drawing, cycles }) {
+  const frames = 16;
+  const duration = 6 / cycles;
+  return <span className="muscle-poses" aria-hidden="true" style={{ '--stride': duration + 's' }}>
+    {Array.from({ length: frames }, (_, i) => <span className="muscle-pose" key={i}
+      style={{ animationDelay: (i ? (i / frames - 1) * duration : 0) + 's' }}>
+      <Drawing p={i / frames / cycles}/>
+    </span>)}
+  </span>;
+});
+
 export default function MuscularForce() {
-  const loop=useWeatherLoop(0,6000);
+  const [playing, setPlaying] = React.useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [picked, setPicked] = React.useState('');
+  const [inspected, setInspected] = React.useState([]);
+  useObservation('muscles', inspected.length === 3, 'Tap each animal to catch its muscles at work.',
+    'Leg, trunk and chest muscles power three different ways of moving.');
+  function inspect(name) {
+    setPicked(picked === name ? '' : name);
+    setInspected(previous => previous.includes(name) ? previous : [...previous, name]);
+  }
   return <Scene source="Section 5.4.1 · pp. 66–67" title="Muscular force makes animals move">
-    <p className="force-result">Muscles contract and relax to move body parts.</p>
-    <button type="button" onClick={loop.toggle} aria-label={loop.playing?'Pause animal animations':'Play animal animations'}>{loop.playing?'Pause':'Play'}</button>
-    <div className="muscular-animals"><Deer p={loop.progress}/><Dolphin p={loop.progress}/><Bird p={loop.progress}/></div>
+    <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause animal animations' : 'Play animal animations'}>{playing ? 'Pause' : 'Play'}</button>
+    <div className="muscular-animals">{animals.map(({ name, Drawing, cycles, finding }) =>
+      <button type="button" key={name} className="muscle-study" onClick={() => inspect(name)}
+        aria-label={'Inspect ' + name.toLowerCase() + ' muscles'} aria-pressed={picked === name}
+        style={{ '--pose-play': playing && picked !== name ? 'running' : 'paused' }}>
+        <PoseStrip Drawing={Drawing} cycles={cycles}/>
+        {picked === name && <span className="muscle-finding">{finding}</span>}
+      </button>)}</div>
   </Scene>;
 }

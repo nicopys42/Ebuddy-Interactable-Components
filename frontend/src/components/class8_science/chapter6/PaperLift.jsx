@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { DragControl } from '../chapter10/OpticsControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
-function PaperSetup({ folded }) {
+function PaperSetup({ folded, onLift }) {
   const [pull,setPull] = useState(0);
   const travel = pull*(folded?.9:.22);
   const left = folded?90:22;
@@ -20,7 +21,7 @@ function PaperSetup({ folded }) {
         <ellipse cx="140" cy="225" rx="7" ry="3" fill="#a58c57"/>
         <path d="M140 225 V139" stroke="#927044" strokeWidth="7" strokeLinecap="round"/>
         <DragControl label={name+' paper stick'} min={0} max={100} value={pull} valueText={name+' sheet, upward pull '+pull+' percent'}
-          fromPoint={p=>139-p.y} onChange={setPull} onDragEnd={()=>setPull(0)}>
+          fromPoint={p=>139-p.y} onChange={value => { setPull(value); if (value > 12) onLift(true); }} onDragEnd={()=>setPull(0)}>
           <rect x="122" y="123" width="36" height="29" rx="9" fill="#39746c"/>
           <path d="M140 145 v-15 m-5 5 5 -5 5 5" stroke="white" fill="none" strokeWidth="1.7"/>
           <rect x="114" y="114" width="52" height="48" fill="transparent"/>
@@ -34,7 +35,11 @@ function PaperSetup({ folded }) {
 }
 
 export default function PaperLift() {
+  const [folded, setFolded] = useState(false);
+  const [flat, setFlat] = useState(false);
+  useObservation('paper', folded && flat, 'Try the same lift on both sticks.',
+    'The larger sheet resists the sudden lift more strongly.');
   return <Scene source="Activity 6.3 · pp. 85–86" title="Which sheet is harder to lift?">
-    <div className="pressure-columns"><PaperSetup folded/><PaperSetup/></div>
+    <div className="pressure-columns"><PaperSetup folded onLift={setFolded}/><PaperSetup onLift={setFlat}/></div>
   </Scene>;
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Choices, Scene } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const tau = 2 * Math.PI;
 const observationAngles = { Sunrise:0, 'Afternoon (3 p.m.)':3*Math.PI/4, Sunset:Math.PI };
@@ -37,6 +38,9 @@ function MonthSlider({ t, change }) {
 
 export function MoonOrbit() {
   const [t,setT] = useState(0);
+  useObservation('phase', Math.abs(t - .5) <= .012,
+    'Move the Moon between Earth and the Sun.',
+    'At new Moon the illuminated half faces away from Earth.');
   const cx=164, cy=132, radius=78;
   const x=cx-radius*Math.cos(t*tau), y=cy+radius*Math.sin(t*tau);
   function locate(event) {
@@ -80,6 +84,9 @@ export function MoonSky() {
   const newMoon=t===.5;
   const visible=Math.sin(moonAngle)>=-.0001 && !newMoon;
   const daytime=time==='Afternoon (3 p.m.)';
+  useObservation('daytime', daytime && visible,
+    'Can you place a visible Moon in the afternoon sky?',
+    'The Moon can be above the horizon in daylight.');
   const tilt=Math.atan2(-133*Math.cos(moonAngle),225*Math.sin(moonAngle))*180/Math.PI;
   return <Scene source="Activity 11.1 · pp. 171–173" title="Where would you look for the Moon?"
     note={newMoon?'At new Moon, the sunlit half faces away from Earth.':visible

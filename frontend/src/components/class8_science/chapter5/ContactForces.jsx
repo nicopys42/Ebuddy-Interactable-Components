@@ -2,6 +2,7 @@
 import { Scene } from '../chapter2/LabControls.jsx';
 import { DragControl, Grip } from '../chapter10/OpticsControls.jsx';
 import { ForceArrow, Hand, InteractionPair, useReturn } from './ForceTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 export function ShapeChange() {
   const [stretch,setStretch]=useState(0),[dragging,setDragging]=useState(false);
@@ -9,6 +10,9 @@ export function ShapeChange() {
   const release=()=>{setDragging(false);setStretch(0);};
   const rx=70+amount*.4, ry=4900/rx;
   const action=amount>10?'Pull · stretched':amount< -10?'Push · squeezed':'Push inwards or pull outwards';
+  useObservation('shape', amount < -15,
+    'Push the sides together. Watch the other dimension.',
+    'Squeezing the ball changes its shape.');
   return <Scene source="Section 5.2 · pp. 64–65" title="Push or pull to change the shape">
     <svg className="force-art force-interactive" viewBox="0 0 560 340" role="group" onPointerUp={release} onPointerCancel={release}
       onKeyDown={event=>{if(event.target.getAttribute('role')==='slider'&&['Enter',' ','Escape'].includes(event.key)){event.preventDefault();release();}}}

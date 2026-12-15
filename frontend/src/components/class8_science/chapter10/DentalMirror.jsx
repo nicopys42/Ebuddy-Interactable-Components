@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { DragControl, Experiment, Grip } from './OpticsControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const teeth = [
   { x: 116, angle: -9, groove: 'M-12 -5 Q-4 -2 0 2 T12 7' },
@@ -27,6 +28,9 @@ export default function DentalMirror() {
   const nearest = teeth.reduce((a, b) => Math.abs(a.x - x) <= Math.abs(b.x - x) ? a : b);
   const tooth = teeth.indexOf(nearest) + 1;
   const found = Math.abs(x - teeth[3].x) < 16;
+  useObservation('tooth', found,
+    'Slide the mirror until a Y-shaped groove appears.',
+    'A concave mirror can enlarge the upright image of a nearby tooth.');
   return <Experiment title="What can a dentist see in a concave mirror?" source="Dental mirrors · p. 156"
     prompt="Find the Y-shaped groove."
     observation={found ? 'Found it! An upright, enlarged image.' :

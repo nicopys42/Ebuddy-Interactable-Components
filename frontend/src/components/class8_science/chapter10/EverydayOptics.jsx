@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { Choices, DragControl, Experiment, Grip } from './OpticsControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 function Traffic() {
   return <g>
@@ -29,17 +30,26 @@ function Traffic() {
 export function RoadMirror() {
   const [mirror, setMirror] = useState('Flat mirror');
   const convex = mirror === 'Convex mirror';
+  const concave = mirror === 'Concave mirror';
+  // A model rear-view scene with traffic beyond twice the concave mirror's focal length.
+  const view = convex ? 'translate(0px, 0px) scale(1)' : concave
+    ? 'translate(720px, 316px) scale(-1.27)' : 'translate(-275px, -122px) scale(1.89)';
+  useObservation('rear', concave,
+    'Would the same road look upright in every mirror?',
+    'The concave test mirror inverts the distant traffic.');
+  const description = concave ? 'A distant car appears upside down in the concave test mirror.'
+    : convex ? 'Car and cyclist visible together in the convex mirror' : 'Car visible in the narrower view of the flat mirror';
   const id = useId().replace(/:/g, '');
   const shape = 'M102 65 Q104 41 134 39 Q292 24 478 48 Q511 53 516 79 L525 154 Q527 180 496 188 Q316 215 128 197 Q100 194 96 169Z';
   return <Experiment title="Who can you see behind you?" source="Side-view mirrors · pp. 156–157"
     prompt="A car and a cyclist are behind you. Change the mirror and look for the cyclist."
-    observation={convex ? 'Convex mirror → wider view, smaller images' : 'Flat mirror → narrower view'}>
-    <Choices label="Vehicle mirror" options={['Flat mirror', 'Convex mirror']} selected={mirror} onChange={setMirror} />
-    <svg className="optics-scene" viewBox="0 0 620 255" role="img" aria-label={convex ? 'Car and cyclist visible together in the convex mirror' : 'Car visible in the narrower view of the flat mirror'}>
+    observation={concave ? 'Test mirror · Distant traffic appears upside down. A convex side-view mirror keeps it upright and shows a wider area.' : convex ? 'Convex mirror → wider view, smaller images' : 'Flat mirror → narrower view'}>
+    <Choices label="Vehicle mirror" options={['Flat mirror', 'Convex mirror', 'Concave mirror']} selected={mirror} onChange={setMirror} />
+    <svg className="optics-scene" viewBox="0 0 620 255" role="img" aria-label={description}>
       <defs><clipPath id={id}><path d={shape} /></clipPath></defs>
       <path d="M506 141 Q532 187 601 203 L599 235 Q520 225 483 184Z" fill="#405e64" />
       <path d={shape} fill="#dcebec" stroke="#324c55" strokeWidth="18" />
-      <g clipPath={`url(#${id})`}><g style={{transform: convex ? 'translate(0px, 0px) scale(1)' : 'translate(-275px, -122px) scale(1.89)'}} className="optics-traffic"><Traffic /></g></g>
+      <g clipPath={`url(#${id})`}><g key={concave} style={{transform: view}} className="optics-traffic"><Traffic /></g></g>
       <path d={shape} fill="none" stroke="#627a80" strokeWidth="3" />
     </svg>
   </Experiment>;
@@ -56,6 +66,9 @@ function PrintSample() {
 export function WaterLens() {
   const [x, setX] = useState(166);
   const id = useId().replace(/:/g, '');
+  useObservation('drop', x >= 370,
+    'Slide the drop to magnify the end of a line.',
+    'A curved water drop magnifies the print beneath it.');
   const y = 132;
   return <Experiment source="Activity 10.8 · p. 162" title="Can one drop magnify a word?"
     observation="The curved drop acts as a convex lens.">

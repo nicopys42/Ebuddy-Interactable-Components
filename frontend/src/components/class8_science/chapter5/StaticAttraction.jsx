@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { Draggable } from './ForceTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const start={x:385,y:85};
 const papers=Array.from({length:9},(_,i)=>({x:309+(i%5)*31,y:264+Math.floor(i/5)*15}));
@@ -17,6 +18,9 @@ export default function StaticAttraction() {
     last.current=next;setRuler(next);
   }
   const charged=charge>=1;
+  useObservation('ruler', charged && ruler.y > 175 && papers.some(paper => Math.abs(ruler.x - paper.x) < 88),
+    'Can the ruler lift paper without touching it?',
+    'A charged ruler attracts nearby paper pieces.');
   return <Scene source="Electrostatic force · Activity 5.6 · p. 70" title="Rub the ruler, then bring it near the paper">
     <svg className="force-art force-interactive" viewBox="0 0 560 340" role="group" aria-label="Drag the plastic ruler back and forth on the polythene. Once charged, bring it close above the paper pieces to attract them without touching.">
       <path d="M25 291 H535 V307 H25Z" fill="#d7bd99" stroke="#aa906c" strokeWidth="1.5"/>

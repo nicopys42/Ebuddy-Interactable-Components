@@ -1,5 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const bowl = { x:55, y:205 };
 const glass = { x:181, y:169 };
@@ -92,7 +93,7 @@ function IngredientDish({ sugar, scooped }) {
   </g>;
 }
 
-function MixingStation({ sugar, reveal }) {
+function MixingStation({ sugar, reveal, onFinish }) {
   const name = sugar ? 'Sugar' : 'Sand';
   const lowerName = name.toLowerCase();
   const arrow = useId();
@@ -103,6 +104,7 @@ function MixingStation({ sugar, reveal }) {
   const drag = useRef(null);
   const added = phase==='mix';
   const finished = stirred===1;
+  React.useEffect(() => { if (finished) onFinish(true); }, [finished, onFinish]);
   const instruction = phase==='scoop' ? `Drag the spoon to the ${lowerName} dish.` :
     phase==='carry' ? 'Drop the spoonful into the water.' :
     finished ? (sugar ? 'Sugar has dissolved.' : 'Sand grains are still visible.') : 'Move the spoon in circles in the water.';
@@ -206,16 +208,19 @@ function MixingStation({ sugar, reveal }) {
 export default function DissolvingLevels() {
   const [round,setRound] = useState(0);
   const [reveal,setReveal] = useState(true);
+  const [sugarDone, setSugarDone] = useState(false);
+  const [sandDone, setSandDone] = useState(false);
+  useObservation('mixing', sugarDone && sandDone, 'Try both spoons. Which grains remain when you stop stirring?',
+    'Sugar dissolves in the water. Sand settles back to the bottom.');
   return <Scene source="Activity 7.7 · pp. 108–109" title="What happens when you stir sugar and sand?"
-    prompt="Drag each spoon to its dish. Drop one spoonful into each glass, then stir in circles. Compare the marks A (water only), B (solid added) and C (after stirring)."
-    note="Sugar particles spread among the water particles as the sugar dissolves. Stirring can lift sand grains, but they settle again when you stop.">
+    note="A marks the starting level, B the level after adding the solid, and C the level after stirring.">
     <div className="matter-mixing-stations" key={round}>
-      <MixingStation sugar reveal={reveal}/>
-      <MixingStation reveal={reveal}/>
+      <MixingStation sugar reveal={reveal} onFinish={setSugarDone}/>
+      <MixingStation reveal={reveal} onFinish={setSandDone}/>
     </div>
     <div className="matter-controls">
       <button type="button" aria-pressed={reveal} onClick={()=>setReveal(value=>!value)}>{reveal?'Hide particles':'Show particles'}</button>
-      <button type="button" onClick={()=>setRound(value=>value+1)}>Reset both glasses</button>
+      <button type="button" onClick={()=>{setSugarDone(false); setSandDone(false); setRound(value=>value+1);}}>Reset both glasses</button>
       {reveal && <output>Blue dots show water. Gold dots among them show dissolved sugar.</output>}
     </div>
   </Scene>;

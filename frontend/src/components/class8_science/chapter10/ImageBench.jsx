@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { Choices, DragControl, Experiment, Grip } from './OpticsControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 function Face() {
   return <g>
@@ -27,20 +28,26 @@ export default function ImageBench({ lens = false }) {
   const [position, setPosition] = useState(lens ? 50 : 295);
   const id = useId().replace(/:/g, '');
   const converging = side === 'Hollow side' || side === 'Convex lens';
-  const distance = lens ? position : 345 - position;
-  const objectX = lens ? 96 + .84 * distance : position;
+  const rawDistance = lens ? position : 345 - position;
+  // A small detent makes the exact focal distances reachable on a narrow touch screen.
+  const distance = [100, 200].find(mark => Math.abs(mark - rawDistance) <= 2) ?? rawDistance;
+  const objectX = lens ? 96 + .84 * distance : 345 - distance;
   const focalLength = converging ? 100 : -100;
   const atFocus = distance === focalLength;
   const magnification = focalLength / (focalLength - distance);
   const inverted = magnification < 0;
   const size = Math.abs(magnification);
   const scale = Math.min(6, size);
-  const sizeWord = size === 1 ? 'the same size' : size > 1 ? 'larger' : 'smaller';
+  const comparison = size === 1 ? 'the same size as' : size > 1 ? 'larger than' : 'smaller than';
   const ObjectDrawing = lens ? Boat : Face;
   const name = lens ? 'boat' : 'face';
   const sideLabel = lens ? side : converging ? 'Concave side' : 'Convex side';
   const observation = atFocus ? 'At this distance the rays leave parallel. Move a little either way to find the image again.'
-    : `${sideLabel} · The image is ${inverted ? 'upside down' : 'upright'} and ${sizeWord} ${size === 1 ? 'as' : 'than'} the ${name}.`;
+    : `${sideLabel} · The image is ${inverted ? 'upside down' : 'upright'} and ${comparison} the ${name}.`;
+  useObservation(lens ? 'boat' : 'spoon', converging && distance === 200,
+    lens ? 'Bring the boat to 2F with the convex lens.' : 'Slide your face to 2F on the hollow side.',
+    lens ? 'At 2F the convex lens forms an inverted image the size of the boat.'
+      : 'At 2F the hollow side gives an inverted image the size of your face.');
   const profile = converging ? 'M345 93 Q324 131 345 170 Q366 131 345 93Z' :
     'M334 93 H356 Q345 131 356 170 H334 Q345 131 334 93Z';
   const spoonBowl = 'M494 37 C531 37 556 72 556 113 C556 155 532 186 494 186 C456 186 432 155 432 113 C432 72 457 37 494 37Z';
@@ -61,7 +68,13 @@ export default function ImageBench({ lens = false }) {
       <text x="32" y="39" className="optics-label">On the rail</text>
       <text x="494" y="25" textAnchor="middle" className="optics-label">{lens ? 'What you see' : 'In the spoon'}</text>
       <path d="M42 183 H352" stroke="#adbdb6" strokeWidth="5" strokeLinecap="round" />
-      {Array.from({ length: 16 }, (_, i) => <path key={i} d={`M${43 + i * 20} 186 v7`} stroke="#9caea7" />)}
+      {[1, 2].map(multiple => {
+        const x = lens ? 96 + .84 * multiple * Math.abs(focalLength) : 345 - multiple * Math.abs(focalLength);
+        return <g key={multiple} className="optics-distance">
+          <path d={`M${x} 151 V202`} stroke="#688c7c" strokeDasharray="3 3"/>
+          <text x={x} y="218" textAnchor="middle">{multiple === 1 ? 'F' : '2F'}</text>
+        </g>;
+      })}
       {lens ? <>
         <g transform="translate(38 132)">
           <text y="-29" textAnchor="middle" className="optics-label">Your eye</text>
@@ -74,7 +87,7 @@ export default function ImageBench({ lens = false }) {
         <g stroke="#667c83" fill="none" strokeLinecap="round"><path d={converging ? 'M330 91 Q357 131 333 162' : 'M350 91 Q323 131 347 162'} strokeWidth="5" /><path d={converging ? 'M333 162 l-3 20' : 'M347 162 l3 20'} strokeWidth="7" /></g>}
       <text x={lens ? 96 : 345} y="216" textAnchor="middle" className="optics-label">{sideLabel}</text>
       <DragControl label={lens ? 'Boat position' : 'Face position'} value={position} min={lens ? 40 : 45} max={lens ? 300 : 305}
-        valueText={`Distance from ${lens ? 'lens' : 'spoon'}: ${distance} model units`} onChange={setPosition} fromPoint={p => lens ? (p.x - 96) / .84 : p.x}>
+        valueText={`${Number((distance / Math.abs(focalLength)).toFixed(2))} focal lengths from the ${lens ? 'lens' : 'spoon'}`} onChange={setPosition} fromPoint={p => lens ? (p.x - 96) / .84 : p.x}>
         <g transform={`translate(${objectX} 132)`}><rect x="-30" y="-37" width="60" height="100" fill="transparent" />
           <ObjectDrawing /><path d="M0 32 v11" stroke="#75958d" strokeWidth="2" /></g>
         <Grip x={objectX} y={183} />
@@ -86,6 +99,9 @@ export default function ImageBench({ lens = false }) {
       </g>
       {lens && <path d="M444 99 Q452 72 474 65" fill="none" stroke="white" strokeWidth="5" strokeLinecap="round" />}
       <text x={lens ? 355 : 43} y="217" textAnchor={lens ? 'end' : 'start'} className="optics-label">Farther</text>
+      <text x="32" y="245" className="optics-label">{!lens && !converging
+        ? 'Distance marks · focus behind the spoon'
+        : 'F = one focal length from the ' + (lens ? 'lens' : 'spoon')}</text>
     </svg>
   </Experiment>;
 }

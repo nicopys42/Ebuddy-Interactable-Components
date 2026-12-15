@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const startingSurface = 106;
 const ground = 300;
@@ -15,6 +16,9 @@ export default function BottlePressure() {
   const holes = different?variedHoles:equalHoles;
   const deepestOpen = Math.max(startingSurface,...opened.map(i=>holes[i].y));
   const flow = opened.some(i=>holes[i].y>surface+.05);
+  useObservation('holes', !different && opened.length >= 2 && flow,
+    'Open two holes at the same height and compare their jets.',
+    'Water pushes sideways at both openings.');
   useEffect(()=>{
     if (!flow) return;
     let frame, previous;

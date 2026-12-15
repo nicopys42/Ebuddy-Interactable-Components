@@ -19,9 +19,10 @@ import ChapterSevenActivities, { matterTopics } from './chapter7/ChapterSevenAct
 import ChapterElevenActivities, { skyTopics } from './chapter11/ChapterElevenActivities.jsx';
 import ChapterSixActivities, { pressureTopics } from './chapter6/ChapterSixActivities.jsx';
 import ChapterFiveActivities, { forceTopics } from './chapter5/ChapterFiveActivities.jsx';
-import Saturation from './chapter9/Saturation.jsx';
+import ChapterNineActivities, { solutionTopics } from './chapter9/ChapterNineActivities.jsx';
 import { WaterDropCuriosity, SpoonCuriosity, SugarCuriosity } from './chapter1/MoreCuriosities.jsx';
 import './ClassEightScienceActivities.css';
+import { ChapterFieldNotes } from './ScienceDiscoveries.jsx';
 
 export default function ClassEightScienceActivities() {
   const [activity, setActivity] = useState('4.1');
@@ -33,6 +34,7 @@ export default function ClassEightScienceActivities() {
   const [skyTopic, setSkyTopic] = useState('11.1');
   const [pressureTopic, setPressureTopic] = useState('6.1');
   const [forceTopic, setForceTopic] = useState('5.1');
+  const [solutionTopic, setSolutionTopic] = useState('9.1');
   const hasTopics = ['1', '2', '4', '5', '6', '7', '9', '10', '11'].includes(chapter);
   const curiosityComponents = { puri: PuriCuriosity, sand: SandAndStars, heater: WireAndHeater, ball: BallCuriosity, water: WaterDropCuriosity, spoon: SpoonCuriosity, sugar: SugarCuriosity };
   const CuriosityComponent = curiosityComponents[curiosity] || PuriCuriosity;
@@ -57,7 +59,7 @@ export default function ClassEightScienceActivities() {
           </select>
         </label>
         <label>Topic
-          <select aria-label="Topic" value={({ '1': curiosity, '2': livingTopic, '4': section, '5': forceTopic, '6': pressureTopic, '7': matterTopic, '9': '9.2', '10': opticsTopic, '11': skyTopic })[chapter] || ''} onChange={(event) => {
+          <select aria-label="Topic" value={({ '1': curiosity, '2': livingTopic, '4': section, '5': forceTopic, '6': pressureTopic, '7': matterTopic, '9': solutionTopic, '10': opticsTopic, '11': skyTopic })[chapter] || ''} onChange={(event) => {
             const topic = event.target.value;
             if (chapter === '4') setActivity(defaultActivity[topic]);
             if (chapter === '1') setCuriosity(topic);
@@ -67,9 +69,11 @@ export default function ClassEightScienceActivities() {
             if (chapter === '11') setSkyTopic(topic);
             if (chapter === '6') setPressureTopic(topic);
             if (chapter === '5') setForceTopic(topic);
+            if (chapter === '9') setSolutionTopic(topic);
           }} disabled={!hasTopics}>
             {!hasTopics && <option value="">No activities available yet</option>}
-            {chapter === '9' && <option value="9.2">9.2 - How Much Solute Can a Fixed Amount of Solvent Dissolve?</option>}
+            {chapter === '9' && Object.entries(solutionTopics).map(([number, topic]) =>
+              <option key={number} value={number}>{number} - {topic.title}</option>)}
             {chapter === '5' && Object.entries(forceTopics).map(([number, topic]) =>
               <option key={number} value={number}>{number} - {topic.title}</option>)}
             {chapter === '6' && Object.entries(pressureTopics).map(([number, topic]) =>
@@ -95,15 +99,16 @@ export default function ClassEightScienceActivities() {
           </select>
         </label>
       </div>
+      {chapter === '9' && <ChapterNineActivities key={solutionTopic} topic={solutionTopic} />}
+      {!hasTopics && <p className="chapter-four-empty">Activities for this chapter are not available yet.</p>}
+      {hasTopics && chapter !== '9' && <ChapterFieldNotes key={chapter} chapter={chapter}>
       {chapter === '2' && <ChapterTwoActivities topic={livingTopic} />}
       {chapter === '5' && <ChapterFiveActivities key={forceTopic} topic={forceTopic} />}
       {chapter === '6' && <ChapterSixActivities key={pressureTopic} topic={pressureTopic} />}
       {chapter === '11' && <ChapterElevenActivities key={skyTopic} topic={skyTopic} />}
       {chapter === '7' && <ChapterSevenActivities key={matterTopic} topic={matterTopic} />}
-      {chapter === '9' && <Saturation />}
       {chapter === '10' && <ChapterTenActivities key={opticsTopic} topic={opticsTopic} />}
       {chapter === '1' && <CuriosityComponent />}
-      {!hasTopics && <p className="chapter-four-empty">Activities for this chapter are not available yet.</p>}
       {chapter === '4' && <>
       {section === '4.1.1' && <nav className="chapter-four-examples" aria-label="Electromagnet activities">
         <button type="button" aria-pressed={activity === '4.2'} onClick={() => setActivity('4.2')}>Activity 4.2 - Make an electromagnet</button>
@@ -128,6 +133,7 @@ export default function ClassEightScienceActivities() {
       {activity === 'drycell' && <DryCellPreview />}
       {activity === 'battery' && <BatteryComparisonPreview />}
       </>}
+      </ChapterFieldNotes>}
     </div>
   );
 }

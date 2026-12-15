@@ -36,10 +36,14 @@
 .eclipse-picture { margin:0; padding:12px 14px; }
 .eclipse-picture + .eclipse-picture { border-top:1px solid #d9dfd1; }
 .eclipse-picture h3 { margin:0; color:#294a40; font-size:1.05rem; }
-.eclipse-picture svg { display:block; width:100%; height:auto; margin:4px 0; }
+.eclipse-picture svg { display:block; width:100%; height:auto; margin:4px 0; touch-action:none; }
 .eclipse-picture svg text { font:600 16px system-ui,sans-serif; fill:#344742; }
 .eclipse-picture svg .eclipse-shadow-label { fill:#56495c; }
 .eclipse-picture figcaption { color:#40584f; font-size:.92rem; line-height:1.45; }
 @container (max-width: 360px) {
   .eclipse-picture svg text { font-size:24px; }
 }
+.sky-turns { margin:.65rem 0; font-size:.85rem; color:#36584e; }
+.sky-turns summary { cursor:pointer; }
+.sky-turns table { margin:.5rem 0; width:100%; max-width:31rem; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.sky-turns td,.sky-turns th { padding:.3rem; border-bottom:1px solid #d9dfd1; text-align:left; }

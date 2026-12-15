@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { Playback, Scene, useTimeline } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const waterParticles = Array.from({ length:24 }, (_,i)=>({
   x: -51+(i%6)*20+(i*13)%9,
@@ -63,13 +64,24 @@ function ColourGlass({ x, warm, spread, progress }) {
 export function ColourSpreads() {
   const timeline = useTimeline(6500);
   const {progress} = timeline;
+  const [prediction, setPrediction] = React.useState('');
+  useObservation('colour', Boolean(prediction) && progress >= .85,
+    'Tap the glass where you think the colour will spread faster.',
+    'With the same starting grain, the colour spreads faster in warm water.');
+  function compare(guess) {
+    setPrediction(guess);
+    timeline.restart();
+  }
   return <Scene source="Activity 7.8 · pp. 109–110" title="Where will the colour spread faster?"
-    prompt="Play both glasses together. Compare how fast the water particles move and how far the colour spreads."
-    note={progress>.12 ? 'Particles in warm water move faster. Over the same time, the colour spreads farther in the warm glass.' :
+    note={progress>.7 && prediction ? (prediction === 'warm' ? 'Your prediction matches the glasses. The warmer water particles move faster.' : 'Look at the warm glass. In the same time the colour travelled farther there.') :
       'The glasses start with the same amount of water and colour. Temperature is the difference.'}>
-    <svg className="living-art" viewBox="0 0 580 285" role="img" aria-label={`Particle model of warm and cool water at the same elapsed time. ${progress > .12?'Water particles move faster in the warm glass and the colour spreads farther.':'The colour starts at the bottom of each glass.'}`}>
-      <ColourGlass x={151} warm progress={progress} spread={Math.min(1,1.18*progress)}/>
-      <ColourGlass x={429} progress={progress} spread={.62*progress}/>
+    <svg className="living-art" viewBox="0 0 580 285" role="group" aria-label="Choose a glass, then compare both at the same elapsed time.">
+      {['warm', 'cool'].map((kind, i) => <g key={kind} role="button" tabIndex="0" style={{cursor:'pointer'}}
+        aria-label={'Predict ' + kind + ' water'} aria-pressed={prediction === kind} onClick={() => compare(kind)}
+        onKeyDown={event => { if (['Enter',' '].includes(event.key)) { event.preventDefault(); compare(kind); } }}>
+        <ColourGlass x={i ? 429 : 151} warm={!i} progress={progress} spread={i ? .62 * progress : Math.min(1,1.18 * progress)}/>
+        {prediction === kind && <rect x={i ? 329 : 51} y="12" width="200" height="210" rx="13" fill="none" stroke="#427762" strokeWidth="3"/>}
+      </g>)}
       <circle cx="135" cy="268" r="4" fill="#427d88"/>
       <text x="146" y="273" className="matter-secondary">Water particles</text>
       <circle cx="322" cy="268" r="4" fill="#8b417c"/>
@@ -99,6 +111,9 @@ export function ScentSpreads() {
   const timeline = useTimeline(7700);
   const {progress} = timeline;
   const near = progress >= .24, far = progress >= .73;
+  useObservation('scent', far,
+    'Watch for the first and last people to notice the scent.',
+    'Scent particles spread through the air and reach distant observers.');
   return <Scene source="Activity 7.9 · pp. 110–111" title="How does a scent reach across a room?"
     prompt="Play the model and watch when each person first notices the scent."
     note={far ? 'By now some scent molecules have reached the far side of the room. Their random movement and collisions with air particles spread them through the available space.' :

@@ -45,3 +45,6 @@
   .living-pond-tag, .living-egg-inside { animation: living-appear .25s ease-out; }
   @keyframes living-appear { from { opacity: .35; } to { opacity: 1; } }
 }
+.living-playback details { flex:1; min-width:7rem; color:#456054; font-size:.85rem; }
+.living-playback summary { cursor:pointer; width:fit-content; padding:.35rem 0; }
+.living-art:has(.optics-drag) { touch-action:none; }

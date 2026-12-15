@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Choices, Playback, Scene, useTimeline } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const markings = [
   { longitude:0, latitude:12, size:9, gold:true },
@@ -36,6 +37,9 @@ export default function MoonFace() {
   const x = 152 + 86*Math.cos(radians(orbit));
   const y = 137 - 86*Math.sin(radians(orbit));
   const facing = orbit-spin;
+  useObservation('crater', mode === 'Real Moon' && orbit >= 176,
+    'Follow the gold crater halfway around the orbit.',
+    'One lunar spin per orbit keeps the marked face turned toward Earth.');
   const craterVisible = Math.cos(radians(facing)) > .025;
   return <Scene source="Section 11.1.3 · pp. 174–176" title="Why do we keep seeing the same side of the Moon?"
     note={mode==='Real Moon'

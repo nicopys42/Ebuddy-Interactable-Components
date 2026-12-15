@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 export default function BlowingBalloons() {
   const [blowing,setBlowing] = useState(false);
-  const [strength,setStrength] = useState(65);
+  const strength = 80;
   const [shift,setShift] = useState(0);
   const position = useRef(0);
   useEffect(()=>{
@@ -44,6 +45,9 @@ export default function BlowingBalloons() {
     },
     onBlur:()=>setBlowing(false),
   };
+  useObservation('blow', shift > 8,
+    'Can moving air draw the balloons together?',
+    'Fast air between the balloons lowers the pressure there.');
   const far={x:408-shift*.2,y:110+shift};
   const near={x:320+shift*.2,y:266-shift};
   return <Scene source="Activity 6.6 · p. 89" title="Fast air lowers the pressure between the balloons">
@@ -96,9 +100,5 @@ export default function BlowingBalloons() {
       </>}
     </svg>
     <button type="button" className="pressure-blow" {...blowEvents}>{blowing?'Blowing…':'Hold to blow'}</button>
-    <label className="pressure-range">Blowing strength
-      <input type="range" min="20" max="100" value={strength} onChange={event=>setStrength(Number(event.target.value))}/>
-      <output>{strength<45?'Gentle':strength<80?'Medium':'Strong'}</output>
-    </label>
   </Scene>;
 }

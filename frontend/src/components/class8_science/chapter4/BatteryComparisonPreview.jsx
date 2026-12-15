@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import './BatteryComparisonPreview.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 export default function BatteryComparisonPreview() {
   const [level, setLevel] = useState(20);
   const [charging, setCharging] = useState(false);
-  const [message, setMessage] = useState('Choose a cell to see what happens.');
+  const [selected, setSelected] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  useObservation('charge', level === 100,
+    'Which cell can store energy again?',
+    'The rechargeable cell can be charged for another use.');
 
   useEffect(() => {
     if (!charging) return undefined;
@@ -12,7 +17,6 @@ export default function BatteryComparisonPreview() {
       if (level >= 95) {
         setLevel(100);
         setCharging(false);
-        setMessage('The rechargeable cell is charged and can be used again.');
       } else {
         setLevel(level + 5);
       }
@@ -21,17 +25,13 @@ export default function BatteryComparisonPreview() {
   }, [charging, level]);
 
   const showSingleUse = () => {
-    setCharging(false);
-    setMessage('A single-use cell is not designed to be recharged. Never put one in a charger.');
+    setSelected('single-use');
+    setAttempt(value => value + 1);
   };
 
   const charge = () => {
-    if (level === 100) {
-      setMessage('This cell is already charged. Use some charge to try again.');
-      return;
-    }
-    setMessage('A suitable charger restores charge to this rechargeable cell.');
-    setCharging(true);
+    setSelected('rechargeable');
+    if (level < 100) setCharging(true);
   };
 
   return (
@@ -42,26 +42,33 @@ export default function BatteryComparisonPreview() {
       <div className="battery-comparison-stage">
         <div className="battery-comparison-cell-column">
           <h3>Single-use cell</h3>
-          <div className="battery-comparison-cell single-use" aria-label="Single-use cell, low charge">
-            <span className="battery-comparison-positive">+</span><span className="battery-comparison-name">SINGLE USE</span>
-            <span className="battery-comparison-meter"><span style={{ height: '20%' }} /></span>
-            <span className="battery-comparison-negative">−</span>
-          </div>
-          <button type="button" onClick={showSingleUse}>Can I charge it?</button>
+          <button type="button" className="battery-comparison-choice" onClick={showSingleUse} aria-label="Can I charge it? Single-use cell">
+            <span key={attempt} aria-hidden="true" className={`battery-comparison-cell single-use${attempt ? ' rejected' : ''}`}>
+              <span className="battery-comparison-positive">+</span><span className="battery-comparison-name">SINGLE USE</span>
+              <span className="battery-comparison-meter"><span style={{ height: '20%' }} /></span>
+              <span className="battery-comparison-negative">−</span>
+            </span>
+            <span className="battery-comparison-action">Can I charge it?</span>
+          </button>
         </div>
         <div className="battery-comparison-cell-column">
           <h3>Rechargeable cell</h3>
-          <div className={`battery-comparison-cell rechargeable${charging ? ' charging' : ''}`} role="img" aria-label={`Rechargeable cell, ${level}% charge`}>
-            <span className="battery-comparison-positive">+</span><span className="battery-comparison-name">RECHARGEABLE</span>
-            <span className="battery-comparison-meter"><span style={{ height: `${level}%` }} /></span>
-            <span className="battery-comparison-negative">−</span>
-          </div>
-          <span className="battery-comparison-level">{level}%</span>
-          <button type="button" onClick={charge} disabled={charging}>{charging ? 'Charging…' : 'Charge cell'}</button>
-          {level > 20 && !charging && <button type="button" className="battery-comparison-reset" onClick={() => { setLevel(20); setMessage('The rechargeable cell has been used. You can charge it again.'); }}>Use some charge</button>}
+          <button type="button" className="battery-comparison-choice" onClick={charge} aria-label={`Charge rechargeable cell, ${level}%`}>
+            <span className="battery-comparison-cell rechargeable" aria-hidden="true">
+              <span className="battery-comparison-positive">+</span><span className="battery-comparison-name">RECHARGEABLE</span>
+              <span className="battery-comparison-meter"><span style={{ height: `${level}%` }} /></span>
+              <span className="battery-comparison-negative">−</span>
+            </span>
+            <span className="battery-comparison-level">{level}%</span>
+            <span className="battery-comparison-action">{charging ? 'Charging…' : level === 100 ? 'Fully charged' : 'Charge cell'}</span>
+          </button>
+          {level === 100 && <button type="button" className="battery-comparison-reset" onClick={() => { setLevel(20); setSelected(null); }}>Use some charge</button>}
         </div>
       </div>
-      <p className="battery-comparison-result" aria-live="polite">{message}</p>
+      <p className="battery-comparison-result" aria-live="polite">
+        {selected === 'single-use' && 'A single-use cell cannot be recharged.'}
+        {selected === 'rechargeable' && (charging ? 'The rechargeable cell is charging.' : 'The rechargeable cell is ready to use again.')}
+      </p>
     </section>
   );
 }

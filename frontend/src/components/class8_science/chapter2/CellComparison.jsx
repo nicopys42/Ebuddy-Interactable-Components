@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Choices, Scene } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const parts = [
   { name:'Cell wall', y:52, plant:[377,52] },
@@ -32,6 +33,9 @@ function Chloroplast({x,y,angle}) {
 export default function CellComparison() {
   const [view,setView]=useState('All parts');
   const visible=parts.filter(part=>view==='All parts' || (view==='Shared parts' ? part.animal : !part.animal));
+  useObservation('plants', view === 'Plant features',
+    'Pick out a structure that surrounds a plant cell’s membrane.',
+    'A plant cell has a wall outside its membrane.');
   const notes = {
     'All parts': 'The leaf cell has a cell wall, chloroplasts and a large central vacuole.',
     'Shared parts': 'Vacuoles can occur in both. The plant cell’s central vacuole is much larger.',

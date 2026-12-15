@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Playback, Scene, useTimeline } from '../chapter2/LabControls.jsx';
 import GasParticles from './GasParticles.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const stateNotes = {
   Solid: 'The particles stay in place and vibrate. The solid keeps its own shape and volume.',
@@ -21,6 +22,9 @@ export function States() {
   const state = energy < 34 ? 'Solid' : energy < 67 ? 'Liquid' : 'Gas';
   const phase = state.toLowerCase();
   const clip = useId();
+  useObservation('gas', state === 'Gas',
+    'Give the sample enough energy to fill its container.',
+    'A gas spreads throughout the available space.');
   const slow = 1 + (100-energy)/100;
   return <Scene source="Section 7.2 · pp. 101–106" title="What changes when you heat matter?"
     prompt="Add or remove energy. Watch the same sample on the left and its particles on the right."
@@ -98,6 +102,9 @@ export function Pour() {
   const amounts = [200-toBowl, toBowl-toJug, toJug];
   const target = toJug>0 ? 'jug' : 'bowl';
   const inMotion = amounts.filter(amount=>amount>0).length>1;
+  useObservation('jug', toJug === 200,
+    'Follow all 200 mL into the jug.',
+    'Changing vessels changes the water’s shape while its volume stays the same.');
   const snapshot = vessels.map(({caption},i)=>`${caption}: ${amounts[i]} mL`).join('. ');
   const status = inMotion ? `To the ${target}` : `In the ${vessels[amounts.indexOf(200)].caption.toLowerCase()}`;
   return <Scene source="Activity 7.4 · p. 104" title="Why does the same water reach a different height?"

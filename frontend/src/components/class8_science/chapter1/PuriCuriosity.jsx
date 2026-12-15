@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './PuriCuriosity.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 export default function PuriCuriosity() {
   const [heated, setHeated] = useState(false);
@@ -10,6 +11,9 @@ export default function PuriCuriosity() {
     return () => window.clearTimeout(timer);
   }, [heated]);
 
+  useObservation('puri', questions,
+    'Heat the oil. Which layer stretches farther?',
+    'The upper layer stretched thin. What pushed it up?');
   return <section className="puri-curiosity" aria-labelledby="puri-title">
     <p className="puri-kicker">CHAPTER 1 · LOOK CLOSER</p>
     <h2 id="puri-title">Why is one side of a puri thinner?</h2>

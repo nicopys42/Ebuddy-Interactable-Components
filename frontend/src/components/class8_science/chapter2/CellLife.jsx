@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { Playback, Scene, useTimeline } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 function Mitochondrion({ x, y, angle, active = false }) {
   return <g transform={`translate(${x} ${y}) rotate(${angle})`}>
@@ -33,6 +34,9 @@ export default function CellLife() {
   const energy = progress >= .28;
   const building = progress >= .48;
   const protein = progress >= .71;
+  useObservation('cell-work', protein,
+    'Follow the materials until a protein forms.',
+    'Ribosomes join amino acids to make a protein.');
   const stage = protein ? 'Protein forms' : building ? 'Instructions travel' : energy ? 'Energy and waste' : 'Materials enter';
   const note = protein ? 'Ribosomes join amino acids to make proteins.' :
     building ? 'Copied DNA instructions travel from the nucleus to a ribosome.' :

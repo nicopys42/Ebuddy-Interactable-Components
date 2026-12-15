@@ -2,6 +2,7 @@
 import { Scene } from '../chapter2/LabControls.jsx';
 import { DragControl, Grip } from '../chapter10/OpticsControls.jsx';
 import { ForceArrow, Hand } from './ForceTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const contact=220;
 function Ring({ y, flipped=false, showTop=true, upper=false }) {
@@ -46,6 +47,9 @@ export default function RingMagnets() {
     setTarget(null);setLike(old=>!old);setHeld(true);
   }
   const joined=position>=contact-.05;
+  useObservation('rings', joined && !like && !held,
+    'Flip the upper magnet, then bring the rings together.',
+    'Unlike poles attract and the rings meet.');
   const status=held?(like?'Move the ring, then let go':'Lower the ring, then let go'):like?'Like poles repel · a gap remains':joined?'Unlike poles attract · the rings meet':'Unlike poles attract';
   return <Scene source="Magnetic force · Activity 5.5 · p. 69" title="Can a magnet float without touching?">
     <svg className="force-art force-interactive ring-magnets" viewBox="0 0 560 350" role="group"

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Scene } from '../chapter2/LabControls.jsx';
+import { GuidedScene as Scene, useDiscovery } from './Discovery.jsx';
 import './chapter9.css';
 
 const bowl={x:104,y:280}, centre={x:370,y:236}, home={x:104,y:158};
@@ -20,6 +20,7 @@ function Experiment() {
   const [state,setState]=useState(initial),current=useRef(initial),drag=useRef(null);
   const reduced=useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches).current;
   const s=state, saturated=s.added>capacity&&s.phase==='ready';
+  useDiscovery('saturation',saturated);
   function update(change) {
     current.current={...current.current,...change};setState(current.current);
   }

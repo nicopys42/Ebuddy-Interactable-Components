@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import './VoltaicCellPreview.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 // A simplified single-liquid cell based on the textbook illustration, not a lab recipe.
 const PARTS = [
@@ -31,6 +32,9 @@ export default function VoltaicCellPreview() {
   const svgRef = useRef(null);
   const pointer = useRef(null);
   const allPlaced = placed.length === PARTS.length;
+  useObservation('voltaic', allPlaced && closed,
+    'Assemble the cell and give the current a complete path.',
+    'The cell’s chemical reaction supplies electrical energy to the circuit.');
   const has = (id) => placed.includes(id);
 
   function place(id) {

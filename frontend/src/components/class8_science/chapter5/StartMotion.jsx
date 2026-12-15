@@ -2,6 +2,7 @@ import React from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { ForceArrow, Hand, InteractionPair } from './ForceTools.jsx';
 import { useForceMotion } from './MotionTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const initial={x:280,v:0,turn:0,contact:0,direction:1};
 export default function StartMotion() {
@@ -12,6 +13,9 @@ export default function StartMotion() {
     return {...s,x,v:x===52||x===508?0:v,turn:s.turn+(x-s.x)/27*180/Math.PI,contact:Math.max(0,s.contact-dt)};
   });
   const s=motion.state;
+  useObservation('push', s.x > 300 || s.x < 260,
+    'Send the ball away from your hand.',
+    'A push can set a resting ball in motion.');
   function push(direction) {motion.update(old=>({...old,v:direction*110,direction,contact:.3}));motion.setRunning(true);}
   const button=(direction)=>({role:'button',tabIndex:0,'aria-label':direction===1?'Push ball from left':'Push ball from right',
     onPointerDown:event=>{if(event.button===0){event.preventDefault();push(direction);}},

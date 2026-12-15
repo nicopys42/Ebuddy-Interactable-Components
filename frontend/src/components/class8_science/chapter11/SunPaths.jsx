@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Choices, Playback, Scene, useTimeline } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const radians = degrees => degrees * Math.PI / 180;
 const latitude = radians(30);
@@ -32,6 +33,9 @@ const directions = [['East',1,0],['West',-1,0],['North',0,1],['South',0,-1]];
 export default function SunPaths() {
   const [season,setSeason] = useState('Equinoxes');
   const timeline = useTimeline(7000);
+  useObservation('solstice', season === 'December solstice' && timeline.progress >= .95,
+    'Follow the shortest of these three paths to sunset.',
+    'At 30° north the December solstice has the shortest daylight of these paths.');
   const path = paths[season];
   const [x,y] = path.at(timeline.progress);
   const {date,rise,set} = seasons[season];

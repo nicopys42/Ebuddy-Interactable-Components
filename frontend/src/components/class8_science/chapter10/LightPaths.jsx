@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Choices, DragControl, Experiment, Grip } from './OpticsControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const radians = degrees => degrees * Math.PI / 180;
 
@@ -23,6 +24,9 @@ export function TorchTarget() {
   const targets = [56, 23, 74];
   const target = polar(targets[targetIndex], 181);
   const hit = Math.abs(angle - targets[targetIndex]) <= 3;
+  useObservation('aim', hit,
+    'Bounce the beam into the ring.',
+    'The angle of reflection equals the angle of incidence.');
   const torch = polar(-angle, 161);
   const end = polar(angle, angle === 0 ? 161 : 200);
   const left = polar(-angle, 40), right = polar(angle, 40);
@@ -61,7 +65,6 @@ export function TorchTarget() {
 }
 
 const beamOffsets = [-36, 0, 36];
-const mirrorBeamOffsets = [-42, -28, -14, 0, 14, 28, 42];
 const initialMirrorX = 427;
 const initialTilt = 0;
 const sourceX = 53, benchY = 130;
@@ -105,6 +108,9 @@ export function MirrorBeams() {
     setTilt(initialTilt);
   }
   const curvature = { 'Plane mirror': 0, 'Concave mirror': 1, 'Convex mirror': -1 }[type];
+  useObservation('reflect', curvature === 1 && Math.abs(tilt) >= 5,
+    'Tilt the concave mirror. Follow the three reflected rays.',
+    'A concave mirror can bring parallel rays together after reflection.');
   const rim = -curvature * rimInset;
   const shape = curvature === 0 ? 'M0 -78 V78' :
     `M${rim} -78 A${mirrorRadius} ${mirrorRadius} 0 0 ${curvature > 0 ? 1 : 0} ${rim} 78`;
@@ -115,11 +121,11 @@ export function MirrorBeams() {
     observation={`${type} · The reflected beams ${behaviour} as you move the mirror.`}>
     <Choices label="Mirror on the bench" options={options} selected={type} onChange={setType} />
     <div className="optics-mirror-bench">
-    <svg className="optics-scene optics-night" viewBox="0 0 620 237" aria-label="Seven parallel light rays shine on a movable mirror">
+    <svg className="optics-scene optics-night" viewBox="0 0 620 237" aria-label="Three parallel light rays shine on a movable mirror">
       <path d="M40 130 H590" stroke="#68848a" strokeDasharray="4 8" />
       <rect x="32" y="51" width="21" height="95" rx="6" fill="#3b5259" stroke="#758b8f" />
       <path d={`M${mirrorX} 130 v93`} stroke="#638282" strokeWidth="3" />
-      {mirrorBeamOffsets.map(offset => {
+      {beamOffsets.map(offset => {
         const startY = 98 + offset;
         const hit = reflectedBeam(startY, mirrorX, tilt, curvature);
         return <g key={offset}>
@@ -159,6 +165,10 @@ export function LensBeams() {
   const [type, setType] = useState(options[0]);
   const flat = type === options[0], converging = type === options[1];
   const [centerX, setCenterX] = useState(278);
+  const focalLength = 140;
+  useObservation('refract', converging && Math.abs(centerX - 278) > 15,
+    'Slide the convex lens. Where do the three rays meet?',
+    'The crossing stays one focal length from the convex lens.');
   const lensShape = flat ? 'M-6 52 H6 V208 H-6Z' : converging ? 'M0 52 Q-34 130 0 208 Q34 130 0 52Z' : 'M-21 52 H21 Q-4 130 21 208 H-21 Q4 130 -21 52Z';
   const behaviour = flat ? 'stay parallel' : converging ? 'come together and cross' : 'spread apart';
   return <Experiment title="Where do the beams go after the glass?" source="Activity 10.10 · p. 164"
@@ -166,6 +176,14 @@ export function LensBeams() {
     <Choices label="Glass on the bench" options={options} selected={type} onChange={setType} />
     <svg className="optics-scene optics-night" viewBox="0 0 620 265" aria-label={`Movable ${type.toLowerCase()}: the outgoing rays ${behaviour}`}>
       <path d="M40 130 H590" stroke="#68848a" strokeWidth="1" strokeDasharray="4 8"/>
+      {!flat && [-2, -1, 1, 2].map(multiple => {
+        const x = centerX + multiple * focalLength;
+        if (x < 22 || x > 598) return null;
+        return <g key={multiple} pointerEvents="none">
+          <path d={`M${x} 127 v16`} stroke="#d4e6d9"/>
+          <text x={x} y="163" fill="#d4e6d9" textAnchor="middle">{Math.abs(multiple) === 1 ? 'F' : '2F'}</text>
+        </g>;
+      })}
       <path d="M122 222 H394" stroke="#607b80" strokeWidth="2" strokeLinecap="round" />
       <DragControl label={`${type} position`} min={122} max={394} value={centerX} fromPoint={p => p.x} onChange={setCenterX}>
         <g transform={`translate(${centerX} 0)`}>
@@ -177,13 +195,14 @@ export function LensBeams() {
       </DragControl>
       {beamOffsets.map(offset => {
         const y = benchY + offset;
-        const slope = flat ? 0 : (converging ? -offset : offset) / 140;
+        const slope = flat ? 0 : (converging ? -offset : offset) / focalLength;
         const endY = Math.max(20, Math.min(216, y + (564 - centerX) * slope));
         const endX = slope === 0 ? 564 : centerX + (endY - y) / slope;
         return <g key={offset} pointerEvents="none">
           <circle cx={sourceX} cy={y} r="5" fill="#ffbc64" />
           <Ray x={sourceX} y={y} endX={centerX} endY={y} colour="#f5b158"/>
           <Ray x={centerX} y={y} endX={endX} endY={endY} colour="#7fe1d2" arrowAt={.32}/>
+          {!flat && !converging && offset !== 0 && <path d={`M${centerX} ${y} l${-focalLength} ${-offset}`} stroke="#7fe1d2" fill="none" strokeDasharray="3 5" opacity=".65"/>}
         </g>;
       })}
       <text x="38" y="245" fill="#f5b158">Incoming light</text>

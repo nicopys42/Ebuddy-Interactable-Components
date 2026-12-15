@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import './LiftingMagnetPreview.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const INITIAL_ITEMS = [
   { id: 'a', x: 180, carried: false },
@@ -27,6 +28,9 @@ export default function LiftingMagnetPreview() {
   const pointer = useRef(null);
   const carrying = crane.items.some((item) => item.carried);
 
+  useObservation('crane', !crane.on && crane.items.some((item, i) => Math.abs(item.x - INITIAL_ITEMS[i].x) > 60),
+    carrying ? 'Carry the iron to a new spot, then open the switch.' : 'Move over a piece of iron and switch the magnet on.',
+    'Current lets the crane pick up iron. Opening the circuit releases it.');
   function toggleMagnet() {
     setCrane((previous) => {
       if (previous.on) {
@@ -76,7 +80,6 @@ export default function LiftingMagnetPreview() {
       <div className="lifting-preview-heading">
         <p className="lifting-preview-kicker">REAL-WORLD EXAMPLE · 4.2.2</p>
         <h2 id="lifting-preview-title">A magnet that can let go</h2>
-        <p>Move the crane over an iron piece, then switch the magnet on.</p>
       </div>
 
       <svg className="lifting-preview-scene" viewBox="0 0 640 360" role="img"

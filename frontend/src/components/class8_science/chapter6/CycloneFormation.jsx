@@ -1,6 +1,7 @@
 ﻿import React, { useId, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { AirFlow, Cloud, WeatherStages, ramp, useWeatherLoop } from './WeatherShapes.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const stages=['Warm ocean supplies heat','Warm, moist air rises · pressure falls','Condensation releases heat · more air rises','Earth’s rotation curves the incoming wind','Calm eye, lowest pressure · strong winds around it','Over land · warm, moist air supply decreases'];
 
@@ -115,6 +116,9 @@ export default function CycloneFormation() {
   const [stage,setStage]=useState(0);
   const loop=useWeatherLoop(stage,7000);
   const marker=useId();
+  useObservation('cyclone', stage === 4,
+    'Find the centre as the winds spiral inward.',
+    'Winds spiral around the cyclone’s low-pressure centre.');
   return <Scene source="Section 6.6 · pp. 92–93" title="How does a cyclone build?">
     <svg className="pressure-art weather-art" viewBox="0 0 560 344" role="img" aria-label={stages[stage]}
       data-weather-stage={stage} data-loop-progress={loop.progress.toFixed(3)}>

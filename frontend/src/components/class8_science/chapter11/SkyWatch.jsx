@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Choices, Playback, Scene, useTimeline } from '../chapter2/LabControls.jsx';
 import { MoonDisc } from './Moon.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const festivals = {
   Diwali: ['New Moon','In Kartika, the sunlit half faces away from Earth.','The new Moon of Kartika marks Diwali.'],
@@ -13,6 +14,9 @@ export function Festivals() {
   const [festival,setFestival]=useState('Diwali');
   const [answer,setAnswer]=useState('');
   const [phase,clue,explanation]=festivals[festival];
+  useObservation('festival', answer === phase,
+    'Use the festival clue to pick a Moon.',
+    'A Moon phase can help identify a date in a lunar calendar.');
   return <Scene source="Section 11.3 · pp. 183–184" title="Which Moon goes with this festival?"
     note={festival==='Eid-ul-Fitr'?'A shorter lunar year moves Eid through the seasons.':'An extra lunar month from time to time keeps the festival near the same season.'}>
     <Choices label="Festival" items={Object.keys(festivals)} value={festival} onChange={v=>{setFestival(v);setAnswer('')}}/>
@@ -28,6 +32,9 @@ export function Satellites() {
   const timeline=useTimeline(12000);
   const [pick,setPick]=useState('');
   const t=timeline.progress;
+  useObservation('satellite', pick === 'B' && t > .08,
+    'Follow the sky, then tap the light that travels.',
+    'A satellite changes position against the background stars.');
   const targets=[['A',128,69],['B',68+416*t,132-78*Math.sin(Math.PI*t)-25*t],['C',420,95]];
   return <Scene source="Activity 11.4 · pp. 185–186" title="Which light is an artificial satellite?"
     note="Satellites reflect sunlight. They support navigation, communication, weather monitoring and research.">

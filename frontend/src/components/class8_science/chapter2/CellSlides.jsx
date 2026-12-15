@@ -1,5 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Choices, Scene } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
+import { DragControl } from '../chapter10/OpticsControls.jsx';
 
 function OnionField() {
   return [-3, -2, -1, 0, 1, 2, 3].map(row => [-2, -1, 0, 1, 2].map(col =>
@@ -46,6 +48,9 @@ export default function CellSlides() {
   const onion = slide === 'Onion peel';
   const blur = Math.abs(focus - 58) / 10;
   const sharp = blur <= .8;
+  useObservation('focus', sharp,
+    'Bring the slide into focus until you can pick out the nucleus.',
+    'In focus, you can distinguish the nucleus, cytoplasm and cell membrane.');
   const parts = [
     {name:'Nucleus', x:onion ? -29 : -6, y:onion ? 2 : 1, labelY:-68},
     {name:'Cell membrane', x:onion ? 46 : 47, y:6, labelY:0},
@@ -54,9 +59,14 @@ export default function CellSlides() {
   return <Scene source="Activities 2.2 and 2.3 · pp. 11–13" title="What changes when you swap the slide?"
     note={sharp ? (onion ? 'The cell wall lies outside the membrane.' : 'The nucleus lies within the cytoplasm.') : undefined}>
     <Choices label="Microscope slide" items={['Onion peel','Cheek cells']} value={slide} onChange={setSlide}/>
-    <svg className="living-art" viewBox="0 0 600 274" role="img" aria-label={`${slide}, ${sharp ? 'nucleus, cytoplasm and cell membrane in focus' : 'out of focus'}`}>
+    <svg className="living-art" viewBox="0 0 600 274" role="group" aria-label={`${slide}, ${sharp ? 'nucleus, cytoplasm and cell membrane in focus' : 'out of focus'}`}>
       <defs><clipPath id={id}><circle r="103"/></clipPath></defs>
       <g transform="translate(-8 25) scale(.86)"><Microscope focus={focus}/></g>
+      <DragControl label="Microscope focus wheel" min={0} max={100} value={focus} valueText={sharp ? 'Clear' : 'Blurred'}
+        fromPoint={point => -point.y} onChange={setFocus}>
+        <circle cx="136" cy="134" r="23" fill="transparent"/>
+        <path d="M112 140 q-4 -10 2 -18 m-5 2 6 -4 1 6" fill="none" stroke="#3b7867" strokeWidth="2"/>
+      </DragControl>
       <path d="M169 111 L218 65 M169 174 L214 204" fill="none" stroke="#a6bbb2" strokeDasharray="4 6"/>
       <g transform="translate(310 135)">
         <circle r="114" fill="#385559"/><circle r="107" fill="#c8d5c9"/>

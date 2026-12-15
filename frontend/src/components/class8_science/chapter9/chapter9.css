@@ -8,7 +8,58 @@
 .solution-spoon:focus { outline: none; }
 .solution-spoon:focus-visible { outline: 2px solid #9c753f; outline-offset: 3px; }
 .solution-reset { margin-top: 2px; }
+.discovery-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 0 0 14px; font-size: .8rem; color: #44675a; }
+.discovery-toolbar progress { flex: 1; min-width: 55px; height: 6px; accent-color: #467b68; }
+.discovery-toolbar button { padding: 5px 10px; border: 1px solid #b8cbbc; background: #fff; border-radius: 16px; color: #365c4d; cursor: pointer; }
+.solution-art .solution-on-dark { fill: white; font-size: 13px; }
+.solution-art .solution-tiny { font-size: 11px; }
+.solution-art .solution-display { fill: #f4f5db; font: 18px ui-monospace, monospace; }
+.solution-tap { cursor: pointer; touch-action: none; }
+.solution-moveable { cursor: grab; touch-action: none; }
+.solution-moveable:active { cursor: grabbing; }
+.solution-tap:focus, .solution-moveable:focus { outline: none; }
+.solution-tap:focus-visible, .solution-moveable:focus-visible { outline: 2px solid #9c753f; outline-offset: 3px; }
+.solution-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 24px; }
+.solution-sliders { display: grid; gap: 9px; }
+.solution-sliders label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .85rem; color: #426258; }
+.solution-sliders input { min-width: 80px; flex: 1; accent-color: #477d68; }
+.solution-sliders output { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.solution-record { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 20px; color: #476357; }
+.solution-record p { margin: 0; font-size: .85rem; }
+.solution-record p > strong { display: block; margin-top: 3px; color: #294f42; font-size: 1rem; }
+.solution-record .solution-equation { grid-column: 1 / -1; padding: 10px 0; border-top: 1px solid #dce5d7; }
+.solution-record .solution-equation strong { display: inline; }
+.solution-record .solution-equation span { display: block; margin-top: 6px; }
+@media (max-width: 520px) { .solution-columns { grid-template-columns: minmax(0,1fr); } }
 @media (prefers-reduced-motion: no-preference) {
   .solution-falling-salt { animation: solution-salt-drop .75s ease-in both; }
   @keyframes solution-salt-drop { from { transform: translate(var(--drop-x),var(--drop-y)); } to { transform: translate(0,0); } }
+  .solution-stirred-rod { transform-origin: 134px 10px; animation: solution-stir-rod 2.5s ease-in-out infinite alternate; }
+  .solution-oxygen-drift { animation: solution-drift 3s ease-in-out infinite alternate; }
+  .solution-gas-particle { animation: solution-drift 2.6s ease-in-out infinite alternate; }
+  .solution-liquid-particle { animation: solution-drift 2.8s ease-in-out infinite alternate; }
+  .solution-ice-particle { animation: solution-vibrate .35s ease-in-out infinite alternate; }
+  .solution-salt-stream { animation: solution-pour .3s linear infinite; }
+  @keyframes solution-stir-rod { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+  @keyframes solution-drift { from { transform: translate(-2px,-2px); } to { transform: translate(2px,2px); } }
+  @keyframes solution-vibrate { from { transform: translate(-.35px,.35px); } to { transform: translate(.35px,-.35px); } }
+  @keyframes solution-pour { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -10; } }
+}
+.solution-burner-cue { stroke-dasharray:5 3; }
+@media (prefers-reduced-motion:no-preference) {
+  .solution-burner-cue { animation:solution-burner-cue 1.6s ease-in-out infinite; }
+  @keyframes solution-burner-cue { 50% { fill:#f3dfbd; stroke-width:2.5; } }
+  .solution-trial-grain { transition:y .6s ease-out; }
+}
+.density-steps { display:flex; align-items:center; gap:8px; margin:10px 0; color:#7b877b; font-size:.82rem; }
+.density-steps span { display:flex; align-items:center; gap:5px; }
+.density-steps i { display:grid; place-items:center; width:24px; height:24px; border:1px solid #c7d2c1; border-radius:50%; font-style:normal; }
+.density-steps .is-current { color:#295c49; font-weight:650; }
+.density-steps .is-current i { background:#e3efdc; border-color:#5c8a71; }
+.density-steps .is-complete i { color:#30634d; background:#e6efdf; }
+.solutions-chapter .density-calculate { background:#366f58; color:white; margin:12px 12px 4px 0; }
+@media (max-width:520px) { .density-steps { flex-wrap:wrap; } }
+@media (prefers-reduced-motion:no-preference) {
+  .density-next { animation:density-next 1.7s ease-in-out infinite; }
+  @keyframes density-next { 50% { stroke:#bd8b3e; stroke-width:3; } }
 }

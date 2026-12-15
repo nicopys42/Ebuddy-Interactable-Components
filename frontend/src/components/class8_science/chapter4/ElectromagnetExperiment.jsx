@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import './ElectromagnetExperiment.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 /** Qualitative model of the electromagnet in Curiosity, Activity 4.2. */
 export default function ElectromagnetExperiment() {
@@ -7,6 +8,9 @@ export default function ElectromagnetExperiment() {
   const [twoCells, setTwoCells] = useState(false);
   const [cellOffset, setCellOffset] = useState({ x: 390, y: -170 });
   const [draggingCell, setDraggingCell] = useState(false);
+  useObservation('clips', twoCells && currentOn,
+    currentOn ? 'Can you lift more clips? Drag the spare cell into the circuit.' : 'Close the switch. How many clips does the nail lift?',
+    'In this circuit a second cell makes the electromagnet stronger.');
   const cellDrag = useRef(null);
   const home = { x: 390, y: -170 };
   const inserted = { x: 0, y: 0 };
@@ -67,7 +71,6 @@ export default function ElectromagnetExperiment() {
       <div className="electromagnet-heading">
         <span className="electromagnet-eyebrow">ACTIVITY 4.2</span>
         <h2 id="electromagnet-title">Make an electromagnet</h2>
-        <p>Close the switch, then drag the spare cell into the dotted space.</p>
       </div>
 
       <svg className="electromagnet-scene" viewBox="0 0 640 450" role="img"

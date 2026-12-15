@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Scene, useTimeline } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const parked = {x:280,y:271};
 const target = {x:280,y:139};
@@ -25,6 +26,9 @@ export default function BalloonTransfer() {
   const clock = useTimeline(9000);
   const t = clock.progress;
   const end = t===1;
+  useObservation('pipe', connected && end,
+    'Join the balloons. Watch for the moment the flow stops.',
+    'Air flows from higher to lower pressure until the pressures match.');
   function connect() {
     if (connected) return;
     setPipe(target);

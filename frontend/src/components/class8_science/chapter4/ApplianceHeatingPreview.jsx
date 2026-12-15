@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import './ApplianceHeatingPreview.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 // A simplified cutaway: the coloured marks represent heat, not measured temperatures.
 export default function ApplianceHeatingPreview() {
   const [currentOn, setCurrentOn] = useState(false);
 
+  useObservation('kettle', currentOn,
+    'Trace the heat from the element into the water.',
+    'The electric element heats the water around it.');
   return (
     <section className="appliance-heat" aria-labelledby="appliance-heat-title">
       <div className="appliance-heat-heading">

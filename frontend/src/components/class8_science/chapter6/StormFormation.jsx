@@ -1,6 +1,7 @@
 ﻿import React, { useId, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { AirFlow, Cloud, WeatherStages, ramp, useWeatherLoop } from './WeatherShapes.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const stages=['A patch of ground warms','Warm, moist air rises','Cooler air moves in below','Cooling water vapour condenses into tiny cloud droplets','Droplets join; heavier drops fall as rain · storm'];
 
@@ -28,6 +29,9 @@ export default function StormFormation() {
   const loop=useWeatherLoop(stage);
   const p=loop.progress;
   const groundHeat=useId();
+  useObservation('storm', stage === 4,
+    'Follow the rising air until a raindrop falls.',
+    'Cloud droplets can merge into heavier drops and fall as rain.');
   return <Scene source="Section 6.5 · p. 90" title="How does a storm begin?">
     <svg className="pressure-art weather-art" viewBox="0 0 560 344" role="img" aria-label={stages[stage]}
       data-weather-stage={stage} data-loop-progress={p.toFixed(3)}>

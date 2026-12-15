@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import './CoilCompassExperiment.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 // A qualitative outside-field model: the two ends act as opposite poles.
 // Earth provides a constant northward background; the nail strengthens the coil.
@@ -60,6 +61,9 @@ export default function CoilCompassExperiment() {
   const [position, setPosition] = useState(INITIAL_POSITION);
   const [nailOffset, setNailOffset] = useState(NAIL_HOME);
   const [draggingNail, setDraggingNail] = useState(false);
+  useObservation('core', currentOn && hasNail,
+    'Put the nail inside the working coil.',
+    'An iron core strengthens the field of a current-carrying coil.');
   const nailDrag = useRef(null);
   const field = getFieldAt(position, currentOn, hasNail);
   const needleAngle = Math.hypot(field.x, field.y) < 0.0001 ? 0 : Math.atan2(field.y, field.x) * 180 / Math.PI + 90;

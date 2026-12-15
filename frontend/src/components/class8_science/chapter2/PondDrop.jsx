@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { Scene } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const specimens = [
   { name:'Amoeba', x:180, y:102, clue:'Its outline changes as it extends a temporary “foot” and flows into it. One cell does all this.' },
@@ -41,6 +42,9 @@ export default function PondDrop() {
   const [picked, setPicked] = useState(null);
   const id = useId();
   function inspect(i) {setPicked(i); setPaused(true);}
+  useObservation('pond', picked === 1,
+    'Find the swimmer with a fringe of tiny hairs.',
+    'Paramecium swims using tiny hairs called cilia.');
   return <Scene source="Activities 2.4 and 2.6 · Table 2.1 · pp. 15–16" title="Who is moving in the pond drop?"
     note={picked===null ? undefined : specimens[picked].clue}>
     <svg className="living-art living-pond" viewBox="0 0 580 300" aria-label="Illustrated pond water with three selectable organisms">

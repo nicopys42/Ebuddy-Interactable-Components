@@ -79,6 +79,10 @@
 .optics-scene text { font-size: 16px; }
 .optics-scene g[font-family] text { font: inherit; }
 .optics-label { fill: #416159; }
+.optics-distance text { fill: #275e50; font-weight: 700; }
+@media (max-width: 600px) {
+  .optics-scene .optics-distance text { font-size: 25px; }
+}
 .optics-divider { stroke: #cbd8ce; stroke-dasharray: 4 6; }
 .optics-drag { cursor: grab; touch-action: none; }
 .optics-scene:has(.optics-drag) { touch-action: none; }

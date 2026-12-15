@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './HeatingEffectExperiment.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 // A qualitative illustration, not a calculation of temperature.
 export default function HeatingEffectExperiment() {
@@ -20,6 +21,9 @@ export default function HeatingEffectExperiment() {
     return () => window.clearInterval(timer);
   }, [currentOn]);
 
+  useObservation('wire', warmth > .95,
+    'Let the wire warm. What changes when you open the switch?',
+    'A current can heat a nichrome wire.');
   const status = currentOn ? (warmth >= 0.95 ? 'Warm' : 'Warming') : (warmth === 0 ? 'Cool' : 'Cooling');
   const wireColor = `rgb(${Math.round(101 + warmth * 69)}, ${Math.round(115 + warmth * 10)}, ${Math.round(111 - warmth * 29)})`;
   const wirePath = 'M180 130 C190 118 200 142 210 130 S230 118 240 130 S260 142 270 130 S290 118 300 130 S320 142 330 130 S350 118 360 130 S380 142 390 130 S410 118 420 130 S440 142 450 130 H460';

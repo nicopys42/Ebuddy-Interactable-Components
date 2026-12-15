@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { DragControl, Grip } from '../chapter10/OpticsControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const restingPlunger = 447;
 const pressedPlunger = 288;
@@ -47,6 +48,7 @@ function Syringe({ y, water, position, setPosition, onDragStart, onDragEnd }) {
 
 function useSyringePush() {
   const [position,setPosition] = useState(restingPlunger);
+  const [tested, setTested] = useState(false);
   const positionRef = useRef(restingPlunger);
   const frame = useRef(null);
   const compressing = position < restingPlunger - .5;
@@ -83,17 +85,19 @@ function useSyringePush() {
   }
 
   function push(next) {
+    if (next < restingPlunger - 25) setTested(true);
     cancelAnimationFrame(frame.current);
     move(next);
   }
-  return { position, compressing, pushPercent, startDrag, push, release };
+  return { position, compressing, pushPercent, startDrag, push, release, tested };
 }
 
 export default function Syringes() {
   const air = useSyringePush();
   const water = useSyringePush();
+  useObservation('syringes', air.tested && water.tested, 'Try a push on each sealed syringe.',
+    'Air compresses much more than water under a similar push.');
   return <Scene source="Activity 7.6 · p. 107" title="Which syringe can you squeeze farther?"
-    prompt="Push each handle separately towards its sealed end. Try a similar push on both, then let go to release."
     note={air.compressing || water.compressing ? 'Air particles can move closer together under a push. Water particles start close together, so the water barely compresses.' :
       'Both tips are sealed. Compare how far the handles move when you apply the same push.'}>
     <svg className="living-art matter-syringes" viewBox="0 0 580 282" aria-label="Two capped syringes filled with air and water">

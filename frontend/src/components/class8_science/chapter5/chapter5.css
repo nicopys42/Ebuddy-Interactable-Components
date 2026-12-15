@@ -1,3 +1,27 @@
+@property --friction-offset { syntax:'<length>'; inherits:true; initial-value:0px; }
+.friction-run { animation:friction-slide 3.5s forwards; animation-play-state:var(--friction-play); }
+.friction-contact { animation:friction-contact 1s linear forwards; animation-play-state:var(--friction-play); }
+.friction-box { transform:translate(calc(var(--friction-origin) + var(--friction-offset)),215px); }
+.friction-camera {
+  --position:calc(var(--friction-origin) + var(--friction-offset));
+  transform:translateX(calc(clamp(140px,var(--position),420px) - var(--position)));
+}
+@keyframes friction-slide {
+  0% { --friction-offset:0px; animation-timing-function:cubic-bezier(.333333,0,.666667,.333333); }
+  28.57143% { --friction-offset:var(--friction-push); animation-timing-function:cubic-bezier(.333333,.666667,.666667,1); }
+  100% { --friction-offset:var(--friction-stop); }
+}
+@keyframes friction-contact { to { opacity:.99; } }
+@media (prefers-reduced-motion:reduce) {
+  .friction-run { animation-duration:35ms; }
+  .friction-contact { animation-duration:10ms; }
+}
+.muscular-animals .muscle-study { display:block; width:100%; border:0; padding:0; background:none; font:inherit; text-align:left; cursor:pointer; }
+.muscle-poses { display:grid; }
+.muscle-pose { grid-area:1/1; visibility:hidden; animation:muscle-pose var(--stride) steps(1,end) infinite; animation-play-state:var(--pose-play); }
+@keyframes muscle-pose { 0% { visibility:visible; } 6.25%, 100% { visibility:hidden; } }
+.muscle-study[aria-pressed=true] .force-art { border-color:#56846f; }
+.muscle-finding { display:block; color:#345b4c; padding:0 .55rem .6rem; }
 .force-art { display:block; width:100%; height:auto; margin:12px 0; border:1px solid #d5ded1; border-radius:12px; background:#f6f3e8; }
 .force-art text { font:500 16px system-ui,sans-serif; fill:#2d5047; }
 .force-art .force-small { font-size:13px; }

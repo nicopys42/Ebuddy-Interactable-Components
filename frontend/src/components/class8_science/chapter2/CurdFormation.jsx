@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { Playback, Scene, useTimeline } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const bowl = 'M-94 -31 Q-84 22 -53 48 Q-26 59 0 59 Q25 59 53 48 Q84 22 94 -31Z';
 
@@ -36,6 +37,9 @@ export default function CurdFormation() {
   const { progress } = timeline;
   const setAmount = Math.max(0, Math.min(1, (progress-.24)/.6));
   const elapsed = Math.round(progress*8);
+  useObservation('curd', setAmount >= .9,
+    'Compare the two bowls after the same wait.',
+    'The warm bowl sets into curd sooner.');
   const time = elapsed === 1 ? '1 hour' : `${elapsed} hours`;
   const note = setAmount >= .9 ? 'Curd forms faster in warmth than in cool conditions.' :
     progress > .24 ? 'Lactobacillus turns milk sugar into lactic acid, helping the milk set.' :

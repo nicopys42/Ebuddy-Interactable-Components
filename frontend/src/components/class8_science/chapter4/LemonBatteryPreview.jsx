@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import './LemonBatteryPreview.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const LEMONS = [245, 425, 605];
 const ITEMS = {
@@ -15,6 +16,9 @@ export default function LemonBatteryPreview() {
   const dragRef = useRef(null);
   const electrodesReady = placed.copper.length === LEMONS.length && placed.iron.length === LEMONS.length;
   const complete = electrodesReady && placed.led;
+  useObservation('lemon', complete,
+    'Can three lemons light the LED?',
+    'The metals and lemon juice form cells that supply the LED.');
 
   function point(event) {
     const svg = event.currentTarget.ownerSVGElement;

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { DragControl } from '../chapter10/OpticsControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
-function Bucket({ broad }) {
+function Bucket({ broad, onLift }) {
   const [lift,setLift] = useState(0);
   const name = broad?'Broad':'Narrow';
   const holding = lift>8;
@@ -32,7 +33,7 @@ function Bucket({ broad }) {
         <path d="M140 271 v23 m-5 -6 5 6 5 -6" fill="none" stroke="#375950" strokeWidth="2"/>
         <DragControl label={name+' bucket handle'} min={0} max={70} value={lift}
           valueText={holding?'Lifted. '+(broad?'Less pressure on the hand.':'More pressure on the hand.'):'On the ground'}
-          fromPoint={p=>(105-p.y)*2} onChange={setLift}>
+          fromPoint={p=>(105-p.y)*2} onChange={value => { setLift(value); if (value > 8) onLift(true); }}>
           <rect x="100" y="72" width="83" height="60" rx="10" fill="transparent"/>
           <path d="M188 95 v-14 m-4 4 4 -4 4 4" stroke="#466e61" strokeWidth="2" fill="none"/>
         </DragControl>
@@ -42,10 +43,14 @@ function Bucket({ broad }) {
 }
 
 export default function BucketHandles() {
+  const [thin, setThin] = useState(false);
+  const [wide, setWide] = useState(false);
+  useObservation('handles', thin && wide, 'Lift each bucket. Which handle presses harder?',
+    'At the same weight, the narrow handle puts more pressure on the hand.');
   return <Scene source="Section 6.1 · pp. 81–82" title="Which bucket handle would you rather hold?">
     <div className="pressure-columns">
-      <Bucket/>
-      <Bucket broad/>
+      <Bucket onLift={setThin}/>
+      <Bucket broad onLift={setWide}/>
     </div>
     <div className="bucket-contact">
       <div className="bucket-contact-pair">

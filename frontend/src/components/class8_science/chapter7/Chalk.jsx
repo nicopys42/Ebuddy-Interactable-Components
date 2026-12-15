@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const steps = [
   ['Stick', 'One stick of chalk', 'A stick looks like one continuous piece. What would you see if you could keep breaking it into smaller pieces?'],
@@ -42,6 +43,9 @@ export default function Chalk() {
   const [zoom, setZoom] = useState(0);
   const gradient = useId();
   const step = Math.round(zoom);
+  useObservation('chalk', step === steps.length - 1,
+    'Look inside a single chalk grain.',
+    'Even a speck of chalk contains many particles.');
   const [stage, caption, note] = steps[step];
   return <Scene source="Activity 7.1 · pp. 99–100" title="How small can a piece of chalk get?"
     prompt="Slide to zoom from a whole stick of chalk to fragments, powder and the particles inside one grain."

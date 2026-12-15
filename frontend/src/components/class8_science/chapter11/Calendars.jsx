@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Choices, Scene } from '../chapter2/LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const observations = {
   '22 March': { noon:740, ink:'#964426', radius:5 },
@@ -32,6 +33,9 @@ export function Shadow() {
   const { noon } = observations[day];
   const saved=marks[day] || [];
   const recordedDates=dates.filter(date=>marks[date]?.length);
+  useObservation('shadow', recordedDates.length >= 2,
+    'Leave a shadow mark on two different days.',
+    'Repeated shadow marks let you compare the Sun’s daily motion.');
   const liveTip=tip(minute,noon);
   const length=Math.round(100*Math.hypot(east(minute,noon),north));
   function changeDay(nextDay) {
@@ -97,6 +101,9 @@ export function CalendarCycles() {
   const lunarMonth=29.5;
   const months=years*12+(extra?1:0);
   const solar=365.25*years, lunar=months*lunarMonth, gap=solar-lunar;
+  useObservation('month', extra,
+    'Try adding a month after three years.',
+    'An extra lunar month can bring a lunar calendar closer to the seasons.');
   const scaleDays=36;
   return <Scene source="Sections 11.2.1–11.2.3 · pp. 179–182" title="Can twelve Moons keep up with the seasons?"
     note="Solar calendars add a leap day roughly every four years. Luni-solar calendars add a lunar month (Adhika Maasa) when needed to stay in step with the seasons.">
@@ -109,7 +116,7 @@ export function CalendarCycles() {
         <span>One lunar month ≈ 29½ days</span>
       </div>
     </div>
-    <label className="sky-slider">Years elapsed<input type="range" min="1" max="3" value={years} onChange={e=>{setYears(Number(e.target.value));setExtra(false)}}/><output>{years}</output></label>
+    <button type="button" onClick={() => { setYears(years === 3 ? 1 : years + 1); setExtra(false); }}>{years === 3 ? 'Start at year one' : 'Advance one year'}</button>
     {years===3 && <button type="button" aria-pressed={extra} onClick={()=>setExtra(!extra)}>{extra?'Remove extra month':'Add an extra lunar month'}</button>}
   </Scene>;
 }

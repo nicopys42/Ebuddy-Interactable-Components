@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import './DryCellPreview.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 // A simplified cross-section of one kind of dry cell, the zinc-carbon cell.
 const PARTS = [
@@ -35,6 +36,9 @@ export default function DryCellPreview() {
   const [closed, setClosed] = useState(false);
   const dragRef = useRef(null);
   const complete = placed.length === PARTS.length;
+  useObservation('dry', complete && circuit && closed,
+    !complete ? 'Drag the named parts into the dry cell.' : circuit ? 'Close the switch to light the bulb.' : 'Connect the cell to the bulb.',
+    'Connecting both terminals in a closed loop lets the dry cell light the bulb.');
   const has = (id) => placed.includes(id);
 
   function place(id) {
@@ -73,7 +77,6 @@ export default function DryCellPreview() {
       <header className="dry-cell-heading">
         <p className="dry-cell-kicker">INSIDE A DRY CELL</p>
         <h2 id="dry-cell-title">Build a dry cell</h2>
-        <p>Drag each named part from the left into the cell on the right. Then connect the circuit!</p>
       </header>
 
       <svg className="dry-cell-scene" viewBox="0 0 760 500" role="group" aria-label="A dry cell assembly activity with draggable parts on the left and an assembly area on the right">

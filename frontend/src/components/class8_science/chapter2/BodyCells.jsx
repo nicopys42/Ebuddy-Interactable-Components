@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Choices, Playback, Scene, useTimeline } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 export function Muscle({ contraction = 0 }) {
   return <g transform={`scale(${1 - .32 * contraction} ${1 + .35 * contraction})`}>
@@ -41,6 +42,9 @@ export function CellJobs() {
   const time = useTimeline(3200);
   const nerve = type === 'Nerve cell';
   const contraction = Math.sin(Math.PI * time.progress) ** 2;
+  useObservation('nerve', nerve && time.progress === 1,
+    'Follow a signal to the next cell.',
+    'A nerve cell carries a signal along its length to its branches.');
   function change(next) { time.seek(0); setType(next); }
   return <Scene source="Section 2.1.1 · pp. 13–14" title="How does a cell’s shape help it do its job?"
     note={nerve ? 'Chemical messengers carry the signal across the gaps between nerve cells.' : 'Waves of muscle contraction move food along the food pipe.'}>

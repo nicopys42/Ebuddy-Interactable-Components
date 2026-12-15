@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { useForceMotion } from './MotionTools.jsx';
 import { InteractionPair } from './ForceTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const initial={speed:30,distance:0};
 function Wheel({ x,turn }) {
@@ -26,6 +27,9 @@ export default function Driving() {
     return {speed,distance:s.distance+(speed+s.speed)/2/3.6*16*dt};
   },true);
   const s=motion.state, distance=reduced?0:s.distance;
+  useObservation('brake', pedals.brake && s.speed < 15,
+    'Bring the speed below 15 km/h using the brake.',
+    'Braking slows the car and its turning wheels.');
   function setPedal(name,pressed) {
     held.current={...held.current,[name]:pressed};setPedals(held.current);
     if(pressed) motion.setRunning(true);

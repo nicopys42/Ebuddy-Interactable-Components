@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Choices, Playback, Scene, useTimeline } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 function Leaf({ x, y, angle, scale }) {
   return <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
@@ -12,6 +13,9 @@ export function Compost() {
   const time = useTimeline(8000);
   const p = time.progress;
   const day = Math.round(p*21);
+  useObservation('compost', day >= 20,
+    'Follow the buried peels. Where do their nutrients go?',
+    'Decomposers return nutrients to the soil for roots to take up.');
   const remains = 1 - .86*p;
   const note = day<5 ? 'Fungi and bacteria break down plant waste.' :
     day<15 ? 'Decomposers return nutrients to the soil.' :
@@ -60,7 +64,7 @@ function Bowl({ x, label, yeast, progress }) {
     <ellipse cy="209" rx="81" ry="6" fill="#c9cec0"/>
     <path d="M-97 119 Q-91 174 -65 199 Q-50 215 0 214 Q50 215 65 199 Q91 174 97 119Z" fill="#dce9e2" stroke="#8eada9" strokeWidth="3"/>
     <path d={dough} fill="#eac28a" stroke="#b48a53" strokeWidth="2.2"/>
-    {pockets.map(([cx,depth,size])=><ellipse key={cx} cx={cx} cy={top+depth*(199-top)}
+    {pockets.map(([cx,depth,size])=><ellipse key={cx+','+depth} cx={cx} cy={top+depth*(199-top)}
       rx={1.4+size*rise*9} ry={.9+size*rise*7} fill="#bd915d" opacity={.35+rise*.65}/>)}
     <path d="M-97 120 Q-83 199 -53 207 Q-20 219 41 211 Q86 207 97 120" fill="none" stroke="#779c9a" strokeWidth="4"/>
     <path d="M-98 120 h15 M83 120 h15" stroke="#779c9a" strokeWidth="5" strokeLinecap="round"/>
@@ -72,6 +76,9 @@ export function Dough() {
   const [bowl, setBowl] = useState('Bowl A');
   const time = useTimeline(7000);
   const minutes = Math.round(time.progress*300);
+  useObservation('dough', time.progress === 1,
+    'Give both doughs the same wait. Which one rises?',
+    'Gas produced by yeast makes the dough rise.');
   const clock=`${Math.floor(minutes/60)} h ${minutes%60} min`;
   return <Scene source="Activity 2.8 · pp. 20–21" title="What lifts the dough?"
     note={time.progress===0 ? 'Same dough and warmth. Only one bowl has yeast.' :

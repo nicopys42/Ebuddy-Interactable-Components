@@ -15,8 +15,20 @@
 .rechargeable .battery-comparison-meter span { background: #438d63; }
 .battery-comparison-negative { margin-top: auto; margin-bottom: 4px; font-weight: 700; }
 .battery-comparison-level { color: #36534a; font-weight: 700; font-size: .9rem; }
-.battery-comparison-cell-column button { padding: 8px 11px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: white; font: inherit; font-size: .85rem; cursor: pointer; }
-.battery-comparison-cell-column button:disabled { opacity: .75; cursor: default; }
+.battery-comparison-choice { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.battery-comparison-action, .battery-comparison-reset { padding: 8px 11px; border: 1px solid #256d57; border-radius: 7px; background: #256d57; color: white; font: inherit; font-size: .85rem; cursor: pointer; }
+.battery-comparison-cell.rejected { animation: battery-reject-border 850ms ease-out, battery-reject-shake 340ms ease-in-out; }
+@keyframes battery-reject-border {
+  0%, 70% { border-color: #bd382b; box-shadow: 0 0 0 2px #bd382b; }
+}
+@keyframes battery-reject-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-3px); }
+  40%, 80% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battery-comparison-cell.rejected { animation-name: battery-reject-border; }
+}
 .battery-comparison-cell-column button.battery-comparison-reset { background: transparent; color: #256d57; }
 .battery-comparison-cell-column button:focus-visible { outline: 3px solid #d7a751; outline-offset: 3px; }
 .battery-comparison-result { min-height: 2.5em; margin: 0; color: #36534a; font-size: .91rem; line-height: 1.5; }

@@ -1,6 +1,7 @@
 ﻿import React, { useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { Cloud, WeatherStages, ramp, useWeatherLoop } from './WeatherShapes.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const stages=['Droplets and ice collide','Positive and negative charges separate','The ground below becomes positively charged','Large charge buildup makes air conduct · lightning','Heated air expands · thunder'];
 const bolt='M278 153 l-19 37 22 -7 -14 39 28 -7 -17 35 26 -8 -8 38 M270 210 l-27 10 -15 24 M286 233 l28 7 16 22';
@@ -12,6 +13,9 @@ export default function LightningFormation() {
   const separation=stage===0?0:stage===1?ramp(p,.08,.72):1;
   const discharge=ramp(p,.28,.48);
   const flash=stage===3?ramp(p,.25,.3)*(1-ramp(p,.7,.9)):stage===4?1-ramp(p,.08,.2):0;
+  useObservation('thunder', stage === 4,
+    'Follow the flash to find the source of the sound.',
+    'Rapid heating makes the air expand and produces thunder.');
   return <Scene source="Section 6.5 · Fig. 6.16 · pp. 90–91" title="How do lightning and thunder form?">
     <svg className="pressure-art weather-art" viewBox="0 0 560 340" role="img" aria-label={stages[stage]}
       data-weather-stage={stage} data-loop-progress={p.toFixed(3)}>

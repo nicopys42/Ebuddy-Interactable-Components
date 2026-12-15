@@ -3,6 +3,7 @@ import { Scene } from '../chapter2/LabControls.jsx';
 import { DragControl } from '../chapter10/OpticsControls.jsx';
 import { useForceMotion } from './MotionTools.jsx';
 import { InteractionPair } from './ForceTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const initial={x:68,y:178,vx:0,vy:0,hit:false,ended:false,target:null,trail:[]};
 const targets=[{x:93,y:74},{x:64,y:178},{x:93,y:282}];
@@ -22,6 +23,9 @@ export default function Deflection() {
       target:target<0?null:target,trail:[...s.trail,{x,y}].slice(-90)};
   });
   const s=motion.state;
+  useObservation('deflect', s.target !== null,
+    'Can a single bounce send the ball into a ring?',
+    'The force from the bat changes the ball’s direction.');
   function shoot() {motion.update({...initial,vx:150,trail:[]});motion.setRunning(true);}
   return <Scene source="Section 5.2 · pp. 64–65" title="Can you turn the ball towards a target?">
     <svg className="force-art force-interactive" viewBox="0 0 560 355" role="group" aria-label="View from above. The bat and ball interact when they touch. Each exerts a force on the other. Turn the bat with its green handle, then press the launcher inside the field to shoot the ball.">

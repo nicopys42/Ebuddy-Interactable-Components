@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { DragControl } from '../chapter10/OpticsControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 function Column({ name, width, level, onChange }) {
   const clip = useId();
@@ -37,6 +38,9 @@ function Column({ name, width, level, onChange }) {
 export default function WaterColumns() {
   const [narrow,setNarrow] = useState(10);
   const [broad,setBroad] = useState(10);
+  useObservation('columns', narrow === 15 && broad === 15,
+    'Make both water columns 15 cm tall. Compare the balloons.',
+    'Equal water depths give equal bottom pressure in the two pipes.');
   const observation = narrow===broad
     ? (narrow ? 'Equal height → equal pressure' : 'Empty pipes')
     : 'Taller water column → greater pressure';

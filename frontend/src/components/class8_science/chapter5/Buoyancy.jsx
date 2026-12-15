@@ -2,12 +2,16 @@ import React, { useState } from 'react';
 import { Scene } from '../chapter2/LabControls.jsx';
 import { DragControl, Grip } from '../chapter10/OpticsControls.jsx';
 import { ForceArrow, useReturn } from './ForceTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 export default function Buoyancy() {
   const [push,setPush]=useState(0),[dragging,setDragging]=useState(false);
   const depth=useReturn(push,dragging), top=95+depth;
   const release=()=>{setDragging(false);setPush(0);};
   const up=Math.min(1,Math.max(0,(top+64-130)/64))*53;
+  useObservation('bottle', depth > 30,
+    'Push the floating bottle farther under. Watch the upward arrow.',
+    'Displacing more water increases the upthrust on the bottle.');
   return <Scene source="Activity 5.13 · p. 76" title="Push the sealed bottle down, then let go">
     <svg className="force-art force-interactive" viewBox="0 0 560 345" role="group" onPointerUp={release} onPointerCancel={release}
       onKeyDown={event=>{if(event.target.getAttribute('role')==='slider'&&['Enter',' ','Escape'].includes(event.key)){event.preventDefault();release();}}}

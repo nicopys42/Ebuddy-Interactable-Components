@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Scene, useTimeline } from '../chapter2/LabControls.jsx';
 import { ForceArrow } from './ForceTools.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 export default function Gravity() {
   const [strength,setStrength]=useState(70);
@@ -8,6 +9,9 @@ export default function Gravity() {
   const clock=useTimeline(2000*speed/g), p=clock.progress;
   const height=speed*speed/(2*g), y=266-4*height*p*(1-p);
   const flying=p>0&&p<1;
+  useObservation('gravity', p > .52,
+    'Follow a throw past its highest point.',
+    'Gravity still pulls down as the ball changes direction.');
   const state=!flying?'Throw the ball':Math.abs(p-.5)<.035?'At the top · still pulled down':p<.5?'Moving up · slowing down':'Moving down · speeding up';
   return <Scene source="Gravitational force · Activity 5.8 · pp. 71–72" title="Does gravity stop at the top?">
     <svg className="force-art force-interactive" viewBox="0 0 560 340" role="group" aria-label={state+'. Gravity points down throughout the flight. Press Throw inside the illustration to launch the ball.'}>

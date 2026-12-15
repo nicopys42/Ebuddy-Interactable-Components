@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { Scene } from './LabControls.jsx';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 const specimens = [
   {name:'Bread mould',group:'Fungi',x:147,y:77,clue:'Round spore cases sit at the tips of upright threads. Look below them for branching fungal filaments.'},
@@ -56,6 +57,9 @@ const drawings=[BreadMould,BrushMould,Algae,Bacteria];
 export default function SoilSuspension() {
   const [picked,setPicked]=useState(null);
   const arrow=useId();
+  useObservation('soil', picked === 1,
+    'Find the soil specimen shaped like a brush.',
+    'The brush-shaped branching structure belongs to a mould.');
   return <Scene source="Activities 2.5 and 2.6 · Table 2.2 · pp. 15–17" title="What can you spot in soil suspension?"
     note={picked===null?undefined:specimens[picked].clue}>
     <svg className="living-art" viewBox="0 0 580 350" aria-label="Four selectable soil-suspension examples, enlarged at different scales">

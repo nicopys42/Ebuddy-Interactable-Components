@@ -57,8 +57,8 @@ export function useTimeline(duration = 5000) {
 export function Playback({ timeline, label, valueText, playLabel }) {
   return <div className="living-playback">
     <button type="button" onClick={timeline.toggle}>{timeline.playing ? 'Pause' : timeline.progress >= 1 ? 'Replay' : timeline.progress > 0 ? 'Resume' : playLabel}</button>
-    <label>{label}<input type="range" min="0" max="100" value={Math.round(timeline.progress * 100)}
-      aria-valuetext={valueText} onChange={event => timeline.seek(Number(event.target.value) / 100)} /></label>
+    <details><summary>Scrub time</summary><label>{label}<input type="range" min="0" max="100" value={Math.round(timeline.progress * 100)}
+      aria-valuetext={valueText} onChange={event => timeline.seek(Number(event.target.value) / 100)} /></label></details>
     <output>{valueText}</output>
   </div>;
 }

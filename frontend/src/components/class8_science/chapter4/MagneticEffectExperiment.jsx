@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import './MagneticEffectExperiment.css';
+import { useObservation } from '../ScienceDiscoveries.jsx';
 
 /** Qualitative model of Curiosity, chapter 4, activity 4.1. */
 export default function MagneticEffectExperiment() {
   const [currentOn, setCurrentOn] = useState(false);
   const [reversed, setReversed] = useState(false);
+  useObservation('field', currentOn && reversed,
+    'Reverse the cell with the switch closed. Watch the compass.',
+    'Reversing the current reverses its magnetic effect.');
 
   return (
     <section className="magnetic-effect" aria-labelledby="magnetic-effect-title">
