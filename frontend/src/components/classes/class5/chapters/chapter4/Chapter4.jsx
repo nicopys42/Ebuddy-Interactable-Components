@@ -4,6 +4,11 @@ import "./Chapter4.css";
 import GreenSchool from "./activities/GreenSchool.jsx";
 import WasteManagement from "./activities/WasteManagement.jsx";
 import LetUsBeCool from "./activities/LetUsBeCool.jsx";
+import DrippingWater from "./activities/DrippingWater.jsx";
+import GreeneryAroundUs from "./activities/GreeneryAroundUs.jsx";
+import TrafficSigns from "./activities/TrafficSigns.jsx";
+import FireSafety from "./activities/FireSafety.jsx";
+import WhatWeDoMatters from "./activities/WhatWeDoMatters.jsx";
 const chapter4Topics = [
   {
     title: "Green School",
@@ -70,6 +75,16 @@ function Chapter4({ activeTopic = 0 }) {
         <WasteManagement />
       ) : activeTopic === 2 ? (
         <LetUsBeCool />
+      ) : activeTopic === 3 ? (
+        <DrippingWater />
+      ) : activeTopic === 4 ? (
+        <GreeneryAroundUs />
+      ) : activeTopic === 5 ? (
+        <TrafficSigns />
+      ) : activeTopic === 6 ? (
+        <FireSafety />
+      ) : activeTopic === 7 ? (
+        <WhatWeDoMatters />
       ) : (
         <div className="chapter4-placeholder">
           <div className="chapter4-placeholder-art">
