@@ -31,6 +31,11 @@ import SexualReproduction from './class9_science/Chapter 11/11.2 Reproduction';
 import AnimalsReproduction from './class9_science/Chapter 11/11.3 Reproduction';
 import variation from './class9_science/Chapter 11/11.4 Reproduction';
 import HumanBeings from './class9_science/Chapter 11/11.5 Reproduction';
+import Mixture from './class9_science/Chapter 5/5.1 Mixture';
+import Solutions from './class9_science/Chapter 5/5.2 Mixture';
+import Separation from './class9_science/Chapter 5/5.3 Mixture';
+import SeparationHetero from'./class9_science/Chapter 5/5.4 Mixture';
+import TyndallEffect from './class9_science/Chapter 5/5.5 Mixture';
 
 
 const TRY_ASKING_PROMPTS = [
@@ -87,6 +92,17 @@ const CURRICULUM = {
         {id: '4.4', label: '4.4 . Motion in a Plane', component:MotionPlane},
         
       ],
+    },
+    {
+      id:'5',
+      label: '05. Mixtures',
+      topics: [
+        {id: '5.1', label: 'Classification of Mixtures', component:Mixture},
+        {id: '5.2', label: 'Solutions', component:Solutions},
+        {id: '5.3', label: 'Separation Techniques (homo)', component:Separation},
+        {id: '5.4', label: 'Separation Techniques (hetero)',component:SeparationHetero},
+        {id: '5.5', label: 'Tyndall Effect',component:TyndallEffect},
+      ]
     },
     {
       id: '11',
