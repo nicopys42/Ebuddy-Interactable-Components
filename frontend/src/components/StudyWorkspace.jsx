@@ -42,6 +42,7 @@ import Friction from './class9_science/Chapter 6/6.3 Force';
 import NewtonsFirstLaw from './class9_science/Chapter 6/6.4 Force';
 import NewtonsSecondLaw from './class9_science/Chapter 6/6.5 Force';
 import NewtonsThirdLaw from './class9_science/Chapter 6/6.6 Force';
+import ForceOnSystem from './class9_science/Chapter 6/6.7 Force';
 
 
 const TRY_ASKING_PROMPTS = [
@@ -120,6 +121,7 @@ const CURRICULUM = {
         {id: '6.4', label: 'Newtons First Law of Motion',component:NewtonsFirstLaw},
         {id: '6.5', label: 'Newtons Second Law of Motion', component:NewtonsSecondLaw},
         {id: '6.6', label: 'Newtons Third Law of Motion', component:NewtonsThirdLaw},
+        {id: '6.7', label: 'Force acting on System of Objects', component:ForceOnSystem},
 
       ],
     },
