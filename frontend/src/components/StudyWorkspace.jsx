@@ -36,6 +36,12 @@ import Solutions from './class9_science/Chapter 5/5.2 Mixture';
 import Separation from './class9_science/Chapter 5/5.3 Mixture';
 import SeparationHetero from'./class9_science/Chapter 5/5.4 Mixture';
 import TyndallEffect from './class9_science/Chapter 5/5.5 Mixture';
+import Force from './class9_science/Chapter 6/6.1 Force';
+import TypesOfFroces from './class9_science/Chapter 6/6.2 Force';
+import Friction from './class9_science/Chapter 6/6.3 Force';
+import NewtonsFirstLaw from './class9_science/Chapter 6/6.4 Force';
+import NewtonsSecondLaw from './class9_science/Chapter 6/6.5 Force';
+import NewtonsThirdLaw from './class9_science/Chapter 6/6.6 Force';
 
 
 const TRY_ASKING_PROMPTS = [
@@ -102,7 +108,20 @@ const CURRICULUM = {
         {id: '5.3', label: 'Separation Techniques (homo)', component:Separation},
         {id: '5.4', label: 'Separation Techniques (hetero)',component:SeparationHetero},
         {id: '5.5', label: 'Tyndall Effect',component:TyndallEffect},
-      ]
+      ],
+    },
+    {
+      id: '6',
+      label: '06. Force',
+      topics: [
+        {id: '6.1', label:'Concept of Force',component:Force},
+        {id: '6.2', label:'Balanced and Unbalanced Forces',component:TypesOfFroces},
+        {id: '6.3', label: 'Force of Friction',component:Friction},
+        {id: '6.4', label: 'Newtons First Law of Motion',component:NewtonsFirstLaw},
+        {id: '6.5', label: 'Newtons Second Law of Motion', component:NewtonsSecondLaw},
+        {id: '6.6', label: 'Newtons Third Law of Motion', component:NewtonsThirdLaw},
+
+      ],
     },
     {
       id: '11',
