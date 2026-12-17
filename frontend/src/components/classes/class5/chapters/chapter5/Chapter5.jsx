@@ -2,6 +2,11 @@ import React from "react";
 import RepublicDay from "./activities/RepublicDay.jsx";
 import IndependenceConstitution from "./activities/IndependenceConstitution.jsx";
 import CurrencyDetective from "./activities/CurrencyDetective.jsx";
+import NationalSymbolQuest from "./activities/NationalSymbolQuest.jsx";
+import LanguagesOfIndia from "./activities/LanguagesOfIndia.jsx";
+import TraditionalClothing from "./activities/TraditionalClothing.jsx";
+import IndianMusicDance from "./activities/IndianMusicDance.jsx";
+import IndianHeritage from "./activities/IndianHeritage.jsx";
 const topics = [
   "A Special Day in School – Republic Day",
   "Independence Day and the Constitution",
@@ -43,7 +48,13 @@ function Chapter5({ activeTopic = 0 }) {
 
       {activeTopic === 1 && <IndependenceConstitution />}
       {activeTopic === 2 && <CurrencyDetective />}
-      {activeTopic > 2 && (
+
+      {activeTopic === 3 && <NationalSymbolQuest />}
+      {activeTopic === 4 && <LanguagesOfIndia />}
+      {activeTopic === 5 && <TraditionalClothing />}
+      {activeTopic === 6 && <IndianMusicDance />}
+      {activeTopic === 7 && <IndianHeritage />}
+      {activeTopic > 7 && (
         <div className="chapter5-coming-soon">
           <span>UP NEXT</span>
           <h2>{topic}</h2>
