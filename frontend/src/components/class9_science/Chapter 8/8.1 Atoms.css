@@ -1,0 +1,170 @@
+.p81-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
+.p81-page h1 { font-size: 20px; margin: 8px 0; }
+.p81-page h2 { font-size: 17px; margin: 0; }
+.p81-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.p81-tag { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 8px; }
+
+.p81-bars { display: flex; gap: 6px; margin-top: 10px; }
+.p81-bars button { flex: 1; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #cbd5e1; cursor: pointer; }
+.p81-bars button.on { background: #0f172a; }
+
+.p81-lab { display: flex; flex-direction: column; gap: 10px; background: #f3f5f9; border: 1px solid #e6eaf0; border-radius: 14px; padding: 12px; margin-top: 16px; }
+
+.p81-scene { display: block; width: 100%; max-width: 600px; margin: 0 auto; background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; }
+.p81-scene text { fill: #fff; font-size: 14px; font-weight: 700; text-anchor: middle; }
+.p81-pop { animation: p81-pop .45s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes p81-pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.p81-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.p81-chip { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.p81-chip.on { background: #0f172a; color: #fff; }
+.p81-btn { background: #0f172a; color: #fff; border: 0; border-radius: 12px; padding: 11px 24px; font: inherit; font-weight: 700; cursor: pointer; }
+.p81-btn:disabled { opacity: .4; cursor: not-allowed; }
+.p81-box { background: #fff; border: 1px solid #10b981; border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+.p81-box > b { display: block; }
+
+.p81-q { background: #eaeff5; border-radius: 12px; padding: 12px; font-size: 14px; }
+.p81-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.p81-opt { background: #fafbfd; color: #0f172a; border: 1px solid #dbe3ee; border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.p81-opt.ok { background: #10b981; color: #fff; }
+.p81-opt.bad { background: #ef4444; color: #fff; }
+
+.p81-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-weight: 700; }
+
+@media (max-width: 600px) { .p81-opts { grid-template-columns: 1fr; } .p81-page { padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { .p81-pop { animation: none; } }
+.p81-scene { -webkit-tap-highlight-color: transparent; user-select: none; }
+.p81-scene:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }
+/* make SVG groups animate from their own center */
+.p81-img { transform-box: fill-box; transform-origin: center; }
+
+/* Human body: gentle floating (you may already have p81-float, so this is optional) */
+.p81-breathe { animation: p81-breathe 3.5s ease-in-out infinite; }
+@keyframes p81-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.03); }
+}
+
+/* Heart: real "lub-dub" heartbeat */
+.p81-heartbeat { animation: p81-heartbeat 1.2s ease-in-out infinite; }
+@keyframes p81-heartbeat {
+  0%, 100% { transform: scale(1); }
+  14%      { transform: scale(1.08); }
+  28%      { transform: scale(1); }
+  42%      { transform: scale(1.05); }
+  70%      { transform: scale(1); }
+}
+
+/* Cardiac tissue: slow squeeze, like fibers contracting */
+.p81-squeeze { animation: p81-squeeze 1.6s ease-in-out infinite; }
+@keyframes p81-squeeze {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(1.04, 0.96); }
+}
+
+/* Cell: slow wobble, like a living cell */
+.p81-wobble { animation: p81-wobble 5s ease-in-out infinite; }
+@keyframes p81-wobble {
+  0%, 100% { transform: rotate(-3deg) scale(1); }
+  50%      { transform: rotate(3deg) scale(1.04); }
+}
+
+/* Protein: sway side to side */
+.p81-sway { animation: p81-sway 3s ease-in-out infinite; }
+@keyframes p81-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+
+/* Zoom-in entrance for each new image (stronger than a plain pop) */
+.p81-zoomin { animation: p81-zoomin 0.7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes p81-zoomin {
+  from { transform: scale(0.2); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* Respect users who turn off motion */
+@media (prefers-reduced-motion: reduce) {
+  .p81-breathe, .p81-heartbeat, .p81-squeeze, .p81-wobble, .p81-sway, .p81-zoomin {
+    animation: none;
+  }
+}
+/* knife line draws top to bottom, then vanishes */
+.p81-knife {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 4px #fff);
+  animation: p81-knife 0.45s ease-out forwards;
+}
+@keyframes p81-knife {
+  0%   { stroke-dashoffset: 1; opacity: 1; }
+  80%  { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* left half falls away and fades */
+.p81-drop { animation: p81-drop 0.65s 0.45s ease-in forwards; }
+@keyframes p81-drop {
+  to { transform: translate(-60px, 45px) rotate(-25deg); opacity: 0; }
+}
+
+/* kept half nudges right, then fades as the new smaller lump pops in */
+.p81-keep { animation: p81-keep 0.65s 0.45s ease-in-out forwards; }
+@keyframes p81-keep {
+  0%   { transform: translateX(0); }
+  40%  { transform: translateX(10px); }
+  100% { transform: translateX(0); opacity: 0.6; }
+}
+
+/* final parmanu: glow + expanding rings */
+.p81-glow { animation: p81-glow 1.6s ease-in-out infinite; }
+@keyframes p81-glow {
+  0%, 100% { transform: scale(1);   filter: drop-shadow(0 0 4px #fbbf24); }
+  50%      { transform: scale(1.2); filter: drop-shadow(0 0 14px #fde047); }
+}
+.p81-ring { animation: p81-ring 1.8s ease-out infinite; opacity: 0; }
+@keyframes p81-ring {
+  0%   { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p81-knife, .p81-drop, .p81-keep, .p81-glow, .p81-ring { animation: none; }
+}
+/* each parmanu flies in from its own direction and snaps into place */
+.p81-join { animation: p81-join 0.7s cubic-bezier(.2,.9,.3,1.3) backwards; }
+@keyframes p81-join {
+  from { transform: translate(var(--dx), var(--dy)) scale(0.4); opacity: 0; }
+  to   { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+
+/* bond line draws between parmanus */
+.p81-bond {
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: p81-bond 0.5s ease-out forwards;
+  filter: drop-shadow(0 0 4px #7dd3fc);
+}
+@keyframes p81-bond { to { stroke-dashoffset: 0; } }
+
+/* gentle bobbing for each parmanu */
+.p81-bob { animation: p81-bob 2.4s ease-in-out infinite; }
+@keyframes p81-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+/* the whole group slowly turns, after it has joined */
+.p81-spin { animation: p81-spin 12s linear 1.2s infinite; }
+@keyframes p81-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .p81-join, .p81-bond, .p81-bob, .p81-spin { animation: none; }
+  .p81-bond { stroke-dashoffset: 0; }
+}
+.p81-qhead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.p81-num {
+  flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: #10b981; color: #fff; font-weight: 700; font-size: 13px;
+  display: grid; place-items: center;
+}
+.p81-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 560px) { .p81-opts { grid-template-columns: 1fr; } }

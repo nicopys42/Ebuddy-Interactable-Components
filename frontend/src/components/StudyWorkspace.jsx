@@ -53,6 +53,15 @@ import FormsOfEnergy from './class9_science/Chapter 7/7.3 Work';
 import Energy from './class9_science/Chapter 7/7.4 Work';
 import Power from './class9_science/Chapter 7/7.5 Work';
 import Machine from './class9_science/Chapter 7/7.6 Work';
+import Rediscovery from './class9_science/Chapter 8/8.1 Atoms';
+import Models from './class9_science/Chapter 8/8.2 Atoms';
+import Neuron from './class9_science/Chapter 8/8.3 Atoms';
+import Elements from './class9_science/Chapter 8/8.4 Atoms';
+import AtomicNumber from './class9_science/Chapter 8/8.5 Atoms';
+import MassNumber from './class9_science/Chapter 8/8.6 Atoms';
+import EnergyLevel from './class9_science/Chapter 8/8.7 Atoms';
+import Valency from './class9_science/Chapter 8/8.8 Atoms';
+import AtomicStructure from './class9_science/Chapter 8/8.9 Atoms';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -145,6 +154,21 @@ const CURRICULUM = {
         {id: '7.5', label: 'Power', component:Power},
         {id: '7.6', label: 'Simple Machines', component:Machine},
 
+      ],
+    },
+    {
+      id:'8',
+      label: '08. Journey Inside the Atom',
+      topics:[
+        {id: '8.1', label: 'Rediscovering the roots of Atomic Theory',component:Rediscovery},
+        {id: '8.2', label: 'Atomic Models',component:Models},
+        {id: '8.3', label: 'Mass of an Atom', component:Neuron},
+        {id: '8.4', label: 'Symbol of Elements',component:Elements},
+        {id: '8.5', label: 'Atomic Number',component:AtomicNumber},
+        {id: '8.6', label: 'Mass Number',component:MassNumber},
+        {id: '8.7', label: 'Energy Levels',component:EnergyLevel},
+        {id: '8.8', label: 'Valency',component:Valency},
+        {id: '8.9', label: 'Atomic Structure', component:AtomicStructure},
       ],
     },
     {
