@@ -1,0 +1,219 @@
+/* 7.2 The Work-Energy Theorem: every class starts with p72- so it can live next to 7.1's p7- styles */
+
+.p72-page {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 22px 24px 26px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 18px;
+  color: #0f172a;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+}
+.p72-page * { box-sizing: border-box; }
+
+.p72-tag {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.p72-page h1 {
+  margin: 10px 0 2px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.p72-sub {
+  margin: 4px 0 14px;
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* progress bars */
+.p72-bars {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 18px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+}
+.p72-bars button {
+  flex: 1;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #cbd5e1;
+  cursor: pointer;
+}
+.p72-bars button.done { background: #cbd5e1; }
+.p72-bars button.now { background: #05070d; }
+
+/* lab */
+.p72-lab h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.p72-hint {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #475569;
+  text-align: center;
+}
+.p72-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+.p72-chip,
+.p72-btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.p72-chip {
+  padding: 8px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #0f172a;
+}
+.p72-chip.on {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #fff;
+}
+.p72-btn {
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #fff;
+}
+.p72-btn:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+.p72-chip:focus-visible,
+.p72-btn:focus-visible,
+.p72-bars button:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* the picture */
+.p72-tank {
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1e3a5f 0%, #0f172a 100%);
+}
+.p72-tank svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p72-tank svg text {
+  fill: #e2e8f0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* energy meters */
+.p72-meters {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.p72-meter {
+  display: grid;
+  grid-template-columns: 170px 1fr 70px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #334155;
+}
+.p72-meter > div {
+  height: 12px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.p72-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #4ade80;
+}
+.p72-meter span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* result and notes */
+.p72-result {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border: 1.5px solid #34d399;
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.p72-note {
+  margin: 10px 0 0;
+  padding: 11px 14px;
+  border-left: 4px solid #10b981;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #334155;
+}
+.p72-note b { display: block; margin-bottom: 2px; color: #0f172a; }
+
+/* carrom: who does which work */
+.p72-signs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.p72-sign {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13.5px;
+  line-height: 1.5;
+  opacity: .35;
+  transition: opacity .3s;
+}
+.p72-sign.on { opacity: 1; }
+.p72-sign b { display: block; margin-bottom: 4px; }
+.p72-sign span { display: block; }
+.p72-sign em { font-style: normal; font-weight: 700; }
+.p72-sign .pos { color: #047857; }
+.p72-sign .neg { color: #b91c1c; }
+
+/* back / next */
+.p72-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+@media (max-width: 640px) {
+  .p72-page { padding: 16px 14px 20px; }
+  .p72-meter { grid-template-columns: 110px 1fr 56px; }
+  .p72-signs { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p72-sign, .p72-chip, .p72-btn { transition: none; }
+}

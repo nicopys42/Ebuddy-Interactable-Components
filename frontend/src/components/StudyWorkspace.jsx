@@ -47,7 +47,12 @@ import Uneven from './class9_science/Chapter 13/13.1 Earth';
 import Currents from './class9_science/Chapter 13/13.2 Earth';
 import cycle from './class9_science/Chapter 13/13.3 Earth';
 import human from './class9_science/Chapter 13/13.4 Earth';
-
+import Work from './class9_science/Chapter 7/7.1 Work';
+import Theorem from './class9_science/Chapter 7/7.2 Work';
+import FormsOfEnergy from './class9_science/Chapter 7/7.3 Work';
+import Energy from './class9_science/Chapter 7/7.4 Work';
+import Power from './class9_science/Chapter 7/7.5 Work';
+import Machine from './class9_science/Chapter 7/7.6 Work';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -130,6 +135,19 @@ const CURRICULUM = {
       ],
     },
     {
+      id: '7',
+      label: '07. Work,Energy and Simple Machines',
+      topics:[
+        {id: '7.1', label: 'Work done by Constant Force', component:Work},
+        {id: '7.2', label: 'Work-Energy Theorem',component:Theorem},
+        {id: '7.3', label: 'Forms of Energy', component:FormsOfEnergy},
+        {id: '7.4', label: 'Energy', component:Energy},
+        {id: '7.5', label: 'Power', component:Power},
+        {id: '7.6', label: 'Simple Machines', component:Machine},
+
+      ],
+    },
+    {
       id: '11',
       label: '11. Reproduction',
       topics:[
@@ -150,6 +168,7 @@ const CURRICULUM = {
         {id: '13.2', label: '13.2 . Wind and Ocean Currents', component:Currents},
         {id: '13.3', label: '13.3 . Biogeochemical Cycles',component:cycle},
         {id: '13.4', label: '13.4 . Human Impact on Earths Processes',component:human},
+
       ]
     }
 

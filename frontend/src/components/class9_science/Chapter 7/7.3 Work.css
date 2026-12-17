@@ -1,0 +1,45 @@
+.p73-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
+.p73-page h1 { font-size: 20px; margin: 8px 0; color: #0f172a; }
+.p73-page h2 { font-size: 17px; margin: 0 0 8px; color: #0f172a; }
+.p73-tag { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 8px; }
+.p73-sub { margin: 4px 0 14px; font-size: 14px; color: #64748b; }
+.p73-bars { display: flex; gap: 6px; margin: 14px 0; }
+.p73-bars button { flex: 1; height: 8px; border: 0; padding: 0; border-radius: 99px; background: #cbd5e1; cursor: pointer; }
+.p73-bars .done { background: #94a3b8; }
+.p73-bars .now { background: #000; }
+.p73-lab { display: flex; flex-direction: column; gap: 10px; background: #f3f5f9; border: 1px solid #e6eaf0; border-radius: 14px; padding: 12px; animation: p73-in .4s ease; }
+.p73-lab h2 { margin: 0; }
+.p73-hint { text-align: center; margin: 0; font-size: 14px; }
+.p73-tank { background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; padding: 6px; }
+.p73-tank svg { display: block; width: 100%; max-width: 600px; margin: 0 auto; }
+.p73-tank text { fill: #fff; font-size: 13px; font-weight: 700; }
+.p73-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.p73-btn { background: #0f172a; color: #fff; border: 0; border-radius: 10px; padding: 9px 16px; font: inherit; cursor: pointer; }
+.p73-btn:active:not(:disabled) { transform: translateY(1px); }
+.p73-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+.p73-chip { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 99px; padding: 7px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+.p73-chip.on { background: #0f172a; color: #fff; }
+.p73-chip.ok { background: #10b981; border-color: #10b981; color: #fff; }
+.p73-chip.bad { background: #ef4444; border-color: #ef4444; color: #fff; }
+.p73-result { background: #fff; border: 1px solid #10b981; border-radius: 10px; padding: 10px; text-align: center; font-size: 14px; line-height: 1.5; }
+.p73-note { background: #f8fafc; border-left: 4px solid #10b981; border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+.p73-note > b { display: block; }
+.p73-quiz { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; text-align: center; font-size: 15px; line-height: 1.6; }
+.p73-meters { display: grid; gap: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+.p73-meter { display: grid; grid-template-columns: 200px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.p73-meter div { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+.p73-meter i { display: block; height: 100%; border-radius: 99px; background: #10b981; }
+.p73-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 13px; }
+@keyframes p73-in { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 520px) { .p73-meter { grid-template-columns: 110px 1fr 36px; } }
+@media (prefers-reduced-motion: reduce) { .p73-lab { animation: none; } }
+.p73-q { background: #eef1f7; border-radius: 12px; padding: 12px; }
+.p73-qhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 14px; }
+.p73-qhead span { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: #10b981; color: #fff; font-weight: 700; }
+.p73-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.p73-opts button { text-align: left; background: #fafbfd; color: #0f172a; border: 2px solid #e2e8f0; border-radius: 10px; padding: 12px; font: inherit; font-size: 14px; cursor: pointer; }
+.p73-opts button:hover:not(:disabled) { border-color: #10b981; }
+.p73-opts button:disabled { cursor: default; }
+.p73-opts button.ok { border-color: #059669; background: #d1fae5; }
+.p73-opts button.bad { border-color: #dc2626; background: #fee2e2; }
+@media (max-width: 520px) { .p73-opts { grid-template-columns: 1fr; } }
