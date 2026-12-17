@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Wand2,
 } from 'lucide-react';
+import MagnetMysteryGame from './MagnetMysteryGame.jsx';
 
 // Section 4.1: Everyday objects for Magnetic vs Non-magnetic test
 const TEST_OBJECTS = [
@@ -322,6 +323,7 @@ export default function MagnetLab({
           { id: '4.3', label: '4.3 Directions & Compass' },
           { id: '4.4', label: '4.4 Attract / Repel & Barriers' },
           { id: '4.5', label: '4.5 Magnet Toys & Storage' },
+          { id: 'bonus', label: 'Bonus: Mystery Bars' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -1017,6 +1019,9 @@ export default function MagnetLab({
           </p>
         </>
       )}
+
+      {/* ==================== BONUS MINI-GAME: MYSTERY BARS ==================== */}
+      {section === 'bonus' && <MagnetMysteryGame />}
     </div>
   );
 }
