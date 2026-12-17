@@ -43,6 +43,10 @@ import NewtonsFirstLaw from './class9_science/Chapter 6/6.4 Force';
 import NewtonsSecondLaw from './class9_science/Chapter 6/6.5 Force';
 import NewtonsThirdLaw from './class9_science/Chapter 6/6.6 Force';
 import ForceOnSystem from './class9_science/Chapter 6/6.7 Force';
+import Uneven from './class9_science/Chapter 13/13.1 Earth';
+import Currents from './class9_science/Chapter 13/13.2 Earth';
+import cycle from './class9_science/Chapter 13/13.3 Earth';
+import human from './class9_science/Chapter 13/13.4 Earth';
 
 
 const TRY_ASKING_PROMPTS = [
@@ -135,8 +139,18 @@ const CURRICULUM = {
         {id: '11.4', label: '11.4 . Variation in Reproduction in Animals ', component:variation},
         {id: '11.5', label: '11.5 . Reproduction in HumanBeings', component:HumanBeings},
 
-      ]
+      ],
 
+    },
+    {
+      id: '13',
+      label: '13. Earth as a System',
+      topics:[
+        {id: '13.1', label: '13.1 . Uneven Heating of Earth',component:Uneven},
+        {id: '13.2', label: '13.2 . Wind and Ocean Currents', component:Currents},
+        {id: '13.3', label: '13.3 . Biogeochemical Cycles',component:cycle},
+        {id: '13.4', label: '13.4 . Human Impact on Earths Processes',component:human},
+      ]
     }
 
     
