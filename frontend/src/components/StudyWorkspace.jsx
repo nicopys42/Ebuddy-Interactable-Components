@@ -72,6 +72,14 @@ import Adaptations from './class9_science/Chapter 12/12.7 Patterns';
 import Naming from './class9_science/Chapter 12/12.8 Patterns';
 import Fossil from './class9_science/Chapter 12/12.9 Patterns';
 import Threat from './class9_science/Chapter 12/12.10 Patterns';
+import Production from './class9_science/Chapter 10/10.1 Sound';
+import Propagation from './class9_science/Chapter 10/10.2 Sound';
+import SoundWaves from './class9_science/Chapter 10/10.3 Sound';
+import EnergySound from './class9_science/Chapter 10/10.4 Sound';
+import Graph from './class9_science/Chapter 10/10.5 Sound';
+import Characteristics from './class9_science/Chapter 10/10.6 Sound';
+import Reflection from './class9_science/Chapter 10/10.7 Sound';
+import  Echolocation from './class9_science/Chapter 10/10.8 Sound';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -179,6 +187,20 @@ const CURRICULUM = {
         {id: '8.7', label: '8.7 . Energy Levels',component:EnergyLevel},
         {id: '8.8', label: '8.8 . Valency',component:Valency},
         {id: '8.9', label: '8.9 . Atomic Structure', component:AtomicStructure},
+      ],
+    },
+    {
+      id: '10',
+      label: '10. Sound Waves',
+      topics:[
+        {id: '10.1', label: '10.1 . Production of Sound',component:Production},
+        {id: '10.2', label: '10.2 . Propagation of Sound', component:Propagation},
+        {id: '10.3', label: '10.3 . Sound Waves', component:SoundWaves},
+        {id: '10.4', label: '10.4 . Energy of Sound Waves', component:EnergySound},
+        {id: '10.5', label: '10.5 . Graphical Representation of a Sound Wave',component:Graph},
+        {id: '10.6', label: '10.6 . Characteristics of a Sound Wave', component:Characteristics},
+        {id: '10.7', label: '10.7 . Reflection of Sound', component:Reflection},
+        {id: '10.8', label: '10.8 .  Echolocation',component: Echolocation},
       ],
     },
     {

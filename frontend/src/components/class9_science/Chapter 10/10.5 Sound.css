@@ -1,0 +1,118 @@
+/* ===== 10.5 Graphical Representation (styled to match 10.2) ===== */
+
+/* ---------- page shell ---------- */
+.s105-page { padding: 16px; color: #0f172a; background: linear-gradient(180deg, #f0f9ff, #fdf4ff); border: 1px solid #e2e8f0; border-radius: 18px; }
+.s105-page *, .s105-page *::before, .s105-page *::after { box-sizing: border-box; }
+.s105-page h1 { font-size: 20px; margin: 8px 0 12px; }
+.s105-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.s105-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.s105-tag { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 8px; }
+.s105-bars { display: flex; gap: 6px; margin: 10px 0 0; }
+.s105-bars button { flex: 1; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #cbd5e1; cursor: pointer; }
+.s105-bars button.on { background: #0f172a; }
+.s105-bars button:disabled { opacity: 1; cursor: not-allowed; }
+.s105-lab { display: flex; flex-direction: column; gap: 10px; background: #f3f5f9; border: 1px solid #e6eaf0; border-radius: 14px; padding: 12px; margin-top: 16px; }
+.s105-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; font-weight: 700; }
+.s105-foot span { color: inherit; font-size: 14px; }
+
+/* ---------- buttons: actions green, footer navy ---------- */
+.s105-btn { background: #16a34a; border: 0; color: #fff; border-radius: 12px; padding: 10px 20px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation; user-select: none; }
+.s105-btn:hover:not(:disabled) { background: #15803d; }
+.s105-btn:active { transform: scale(.96); }
+.s105-btn.stop { background: #0f172a; }
+.s105-btn.stop:hover:not(:disabled) { background: #1e293b; }
+.s105-btn:disabled { opacity: .4; cursor: not-allowed; }
+.s105-foot .s105-btn { background: #0f172a; border-color: #0f172a; color: #fff; }
+.s105-foot .s105-btn:hover:not(:disabled) { background: #1e293b; }
+.s105-foot .s105-btn:disabled { background: #94a3b8; border-color: #94a3b8; color: #fff; opacity: .8; }
+
+/* ---------- chips ---------- */
+.s105-row-c { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 14px; }
+.s105-chip { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.s105-chip.on { background: #0f172a; color: #fff; }
+.s105-chip.wrongpick { border-color: #ef4444; background: #fef2f2; }
+.s105-chip:disabled { opacity: .4; cursor: not-allowed; }
+.s105-chip:focus-visible, .s105-btn:focus-visible, .s105-opt:focus-visible, .s105-bars button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+
+/* ---------- answer options ---------- */
+.s105-opts { display: flex; flex-direction: column; gap: 8px; }
+.s105-opt { font: inherit; font-size: 14px; line-height: 1.5; text-align: left; padding: 10px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; cursor: pointer; }
+.s105-opt:hover:not(:disabled) { border-color: #10b981; }
+.s105-opt.right { background: #16a34a; border-color: #16a34a; color: #fff; font-weight: 700; }
+.s105-opt.wrongpick { border-color: #ef4444; background: #fef2f2; }
+.s105-opt:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- info boxes ---------- */
+.s105-box { background: #fff; border: 1px solid #10b981; border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; animation: s105-pop .35s ease; }
+.s105-box.heard { border-color: #38bdf8; background: #f0f9ff; }
+.s105-box.bad { border-color: #ef4444; background: #fef2f2; }
+.s105-def, .s105-key, .s105-ponder { background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 6px; padding: 8px 12px; font-size: 14px; line-height: 1.5; }
+.s105-def b, .s105-key b, .s105-ponder b { color: #047857; }
+.s105-note { background: #eff6ff; border-left: 4px solid #38bdf8; border-radius: 6px; padding: 8px 12px; font-size: 14px; line-height: 1.5; }
+.s105-hint { text-align: center; color: #475569; font-size: 14px; margin: 4px 0; }
+.s105-caption { text-align: center; color: #475569; font-size: 14px; font-weight: 700; margin: 4px 0; }
+@keyframes s105-pop { from { transform: scale(.94); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- scene area ---------- */
+.s105-bench { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; background: #fff; border: 2px solid #10b981; border-radius: 14px; padding: 10px; }
+.s105-scene { flex: 1 1 260px; max-width: 400px; min-width: 0; }
+.s105-scene.wide { max-width: 520px; }
+.s105-svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.s105-lbl { font-size: 10px; font-weight: 700; fill: #475569; }
+.s105-side { flex: 1 1 150px; display: flex; flex-direction: column; gap: 10px; min-width: 150px; }
+
+/* status lights: heard = light blue */
+.s105-lights { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.s105-lights span { background: #e2e8f0; color: #64748b; border-radius: 99px; padding: 4px 12px; font-size: 12px; font-weight: 700; transition: background .2s, color .2s; }
+.s105-lights span.on { background: #16a34a; color: #fff; }
+.s105-lights .snd.on { background: #bae6fd; color: #075985; box-shadow: 0 0 10px rgba(56, 189, 248, .7); }
+.s105-lights .no.on { background: #64748b; color: #fff; }
+
+/* meter (always green) */
+.s105-meter label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+.s105-meter > div { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+.s105-meter span { display: block; height: 100%; border-radius: 99px; transition: width .35s; }
+
+/* ---------- steps, legend, dots ---------- */
+.s105-steps { margin: 6px 0 8px; padding-left: 20px; font-size: 14px; color: inherit; }
+.s105-steps li { margin: 6px 0; }
+.s105-steps li.ok { color: #047857; font-weight: 700; }
+.s105-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 12px; color: #475569; }
+.s105-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.s105-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+
+/* terms slide */
+.s105-dots { display: flex; gap: 6px; justify-content: center; }
+.s105-dots span { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+.s105-dots span.done { display: none; }
+.s105-dots span.now { background: #0f172a; }
+.s105-termcard { font-size: 14px; line-height: 1.5; }
+
+/* ---------- responsive + motion ---------- */
+@media (max-width: 480px) {
+  .s105-page { padding: 10px; }
+  .s105-chip { padding: 6px 10px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s105-page *, .s105-page *::before { animation: none !important; transition: none !important; }
+}
+
+/* ---------- 10.4 additions ---------- */
+.s105-chiplabel { font-size: 12px; font-weight: 700; color: #475569; }
+.s105-field label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+.s105-range { width: 100%; accent-color: #16a34a; cursor: pointer; }
+.s105-range:disabled { opacity: .5; cursor: not-allowed; }
+.s105-tablewrap { overflow-x: auto; }
+.s105-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 10px; overflow: hidden; }
+.s105-table th, .s105-table td { padding: 6px 8px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+.s105-table th { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; }
+.s105-table tr:last-child td { border-bottom: 0; }
+.s105-lights span { transition: background .25s, color .25s, box-shadow .25s; }
+.s105-lights span.on { background: #16a34a; color: #fff; }
+.s105-svg { max-height: 330px; }
+
+/* ---------- 10.5 additions ---------- */
+.s105-glide { transition: transform .38s ease; }
+.s105-meter span { transition: none; }
+.s105-svg { max-height: 380px; }
+.s105-side .s105-chip { align-self: center; }
