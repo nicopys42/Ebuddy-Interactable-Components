@@ -7,6 +7,7 @@ import LanguagesOfIndia from "./activities/LanguagesOfIndia.jsx";
 import TraditionalClothing from "./activities/TraditionalClothing.jsx";
 import IndianMusicDance from "./activities/IndianMusicDance.jsx";
 import IndianHeritage from "./activities/IndianHeritage.jsx";
+import CulturalFair from "./activities/CulturalFair.jsx";
 const topics = [
   "A Special Day in School – Republic Day",
   "Independence Day and the Constitution",
@@ -54,7 +55,8 @@ function Chapter5({ activeTopic = 0 }) {
       {activeTopic === 5 && <TraditionalClothing />}
       {activeTopic === 6 && <IndianMusicDance />}
       {activeTopic === 7 && <IndianHeritage />}
-      {activeTopic > 7 && (
+      {activeTopic === 8 && <CulturalFair />}
+      {activeTopic > 8 && (
         <div className="chapter5-coming-soon">
           <span>UP NEXT</span>
           <h2>{topic}</h2>

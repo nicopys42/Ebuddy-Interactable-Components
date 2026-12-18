@@ -4,6 +4,7 @@ import Chapter2 from "./chapters/chapter2/Chapter2.jsx";
 import Chapter3 from "./chapters/chapter3/Chapter3.jsx";
 import Chapter4 from "./chapters/chapter4/Chapter4.jsx";
 import Chapter5 from "./chapters/chapter5/Chapter5.jsx";
+import Chapter6 from "./chapters/chapter6/Chapter6.jsx";
 import "./Class5.css";
 const chapters = {
   chapter1: {
@@ -66,6 +67,17 @@ const chapters = {
       "Indian Music and Dance Forms",
       "India's Heritage and Shared Identity",
       "Cultural Fair – Celebrating Unity in Diversity",
+    ],
+  },
+  chapter6: {
+    title: "Chapter 6: Some Unique Places",
+    topics: [
+      "Islands of India",
+      "Life Beneath the Sea",
+      "Sundarbans – Home of the Mangroves",
+      "Northeast India",
+      "Western Ghats",
+      "Our Natural Heritage",
     ],
   },
 };
@@ -138,6 +150,7 @@ function Class5() {
       {selectedChapter === "chapter3" && <Chapter3 activeTopic={activeTopic} />}
       {selectedChapter === "chapter4" && <Chapter4 activeTopic={activeTopic} />}
       {selectedChapter === "chapter5" && <Chapter5 activeTopic={activeTopic} />}
+      {selectedChapter === "chapter6" && <Chapter6 activeTopic={activeTopic} />}
       {!selectedChapter && (
         <div className="class5-empty-state">
           <h2>Welcome to Class 5! 🌍</h2>

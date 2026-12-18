@@ -1,0 +1,137 @@
+
+.chapter6-container {
+  width: 100%;
+  color: #203b38;
+  font-family: inherit;
+  padding-bottom: 32px;
+}
+
+.chapter6-heading {
+  position: relative;
+  overflow: hidden;
+  padding: 30px;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #174d49, #28766a 65%, #62a58b);
+  color: #fff;
+  box-shadow: 0 12px 30px rgba(25, 83, 72, 0.15);
+}
+
+.chapter6-heading::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 50%;
+  right: -55px;
+  top: -110px;
+  box-shadow:
+    0 0 0 22px rgba(255,255,255,.04),
+    0 0 0 45px rgba(255,255,255,.035);
+}
+
+.chapter6-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 800;
+  color: #c8e9d8;
+  margin-bottom: 9px;
+}
+
+.chapter6-heading h1 {
+  font-size: clamp(25px, 4vw, 36px);
+  margin: 0 0 9px;
+  font-weight: 850;
+}
+
+.chapter6-heading > p {
+  max-width: 650px;
+  color: #e0f0e8;
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.chapter6-progress {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 25px;
+  max-width: 480px;
+}
+
+.chapter6-progress-track {
+  height: 7px;
+  flex: 1;
+  background: rgba(255,255,255,.2);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.chapter6-progress-fill {
+  height: 100%;
+  background: #f5d58c;
+  border-radius: inherit;
+  transition: width .5s ease;
+}
+
+.chapter6-progress span {
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.chapter6-topic-label {
+  margin: 25px 2px 17px;
+}
+
+.chapter6-topic-label > span,
+.chapter6-coming-soon > span {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+  color: #8b9b8c;
+}
+
+.chapter6-topic-label h2 {
+  margin: 5px 0 0;
+  font-size: 22px;
+  color: #214c43;
+}
+
+.chapter6-activity {
+  min-width: 0;
+}
+
+.chapter6-coming-soon {
+  padding: 45px 25px;
+  text-align: center;
+  border: 1px dashed #b8cbbd;
+  border-radius: 18px;
+  background: #f5f8f1;
+}
+
+.chapter6-coming-soon h2 {
+  color: #285b4d;
+}
+
+.chapter6-coming-soon p {
+  color: #708078;
+}
+
+@media (max-width: 600px) {
+  .chapter6-heading {
+    padding: 23px 19px;
+  }
+
+  .chapter6-progress {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .chapter6-progress-track {
+    width: 100%;
+    flex: auto;
+  }
+}
