@@ -1,0 +1,245 @@
+/* ============================================================
+   12.5  Biological Classification Systems Over Time
+   Same design language as the d124 reference, prefixed d125-
+   ============================================================ */
+
+.d125-page { max-width: none; margin: 0; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
+.d125-page h1 { font-size: 20px; margin: 0; }
+.d125-page h2 { font-size: 17px; margin: 14px 0 6px; }
+.d125-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.d125-head { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.d125-tag { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 8px; white-space: nowrap; }
+.d125-tag.soft { background: #e2e8f0; color: #0f172a; }
+.d125-bars { display: flex; gap: 6px; margin: 10px 0 0; }
+.d125-bars button { flex: 1; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #cbd5e1; cursor: pointer; }
+.d125-bars button.seen { background: #94a3b8; }
+.d125-bars button.on { background: #0f172a; }
+.d125-bars button:disabled { cursor: not-allowed; opacity: .6; }
+.d125-lab { display: flex; flex-direction: column; gap: 12px; background: #f3f5f9; border: 1px solid #e6eaf0; border-radius: 14px; padding: 12px; margin-top: 12px; }
+.d125-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 14px; }
+
+.d125-chip { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 99px; padding: 7px 14px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s; }
+.d125-chip:hover:not(:disabled) { transform: translateY(-2px); }
+.d125-chip.on { background: #0f172a; color: #fff; }
+.d125-chip.ok { background: #10b981; border-color: #10b981; color: #fff; }
+.d125-chip.bad { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; animation: d125-shake .4s; }
+.d125-btn { background: #0f172a; color: #fff; border: 0; border-radius: 12px; padding: 12px 24px; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; user-select: none; }
+.d125-btn:active { transform: scale(.96); }
+.d125-chip:disabled, .d125-btn:disabled { opacity: .4; cursor: not-allowed; }
+.d125-chip:focus-visible, .d125-btn:focus-visible, .d125-tile:focus-visible, .d125-lane:focus-visible, .d125-germ:focus-visible, .d125-bars button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+
+.d125-box { background: #f0fdf4; border: 1px solid #86efac; border-left: 6px solid #16a34a; border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; animation: d125-pop .35s backwards; }
+.d125-box > b { display: block; }
+.d125-box.warn { background: #f0fdf4; border-color: #16a34a; border-left-color: #16a34a; }
+.d125-def { background: #dcfce7; border: 1px solid #86efac; border-left: 6px solid #16a34a; border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+.d125-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-size: 14px; font-weight: 700; }
+.d125-foot .d125-btn { padding: 10px 20px; }
+.d125-foot .d125-btn.ghost { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
+.d125-meter { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+.d125-fill { height: 100%; background: #16a34a; border-radius: 99px; transition: width .8s ease-out, background .4s; }
+.d125-meterlab { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+
+/* ---------- motion ---------- */
+.d125-pop { animation: d125-pop .45s cubic-bezier(.2,.9,.3,1.3) backwards; }
+@keyframes d125-pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes d125-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes d125-bob { 50% { margin-top: -5px; } }
+@keyframes d125-glow { 50% { box-shadow: 0 0 0 6px rgba(250,204,21,.55); } }
+@keyframes d125-wob { 50% { transform: scale(1.07, .93); } }
+@keyframes d125-drift { 25% { transform: translate(14px, -8px); } 50% { transform: translate(-6px, 10px); } 75% { transform: translate(-14px, -4px); } }
+@keyframes d125-swim { 25% { transform: translate(18px, -12px) rotate(20deg); } 50% { transform: translate(-10px, 16px) rotate(-15deg); } 75% { transform: translate(-18px, -6px) rotate(10deg); } }
+
+/* ---------- shared: portraits, who-strip, cells ---------- */
+.d125-crop { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: #e2e8f0; }
+.d125-crop img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.d125-round, .d125-round.d125-crop { border-radius: 50%; }
+.d125-who { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 8px 12px; }
+.d125-who .d125-crop { border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); flex: none; }
+.d125-who b { display: block; font-size: 15px; }
+.d125-who small { display: block; font-size: 12px; color: #475569; line-height: 1.3; }
+.d125-who .d125-tag { margin-left: auto; }
+.d125-cell { display: block; width: 100%; height: 100%; overflow: visible; }
+.d125-wob { animation: d125-wob 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.d125-count { text-align: center; font-size: 40px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.d125-count small { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-top: 4px; }
+.d125-msg { min-height: 44px; }
+.d125-msg:empty { display: none; }
+
+/* ---------- slide 1: library ---------- */
+.d125-lib { position: relative; width: 100%; max-width: 860px; aspect-ratio: 16 / 8; margin: 0 auto; background: #fef3c7; border: 6px solid #92400e; border-radius: 14px; overflow: hidden; }
+.d125-book { position: absolute; width: 9%; height: 17%; border-radius: 4px 4px 2px 2px; background: var(--c); color: #fff; font-size: clamp(11px, 2.6vw, 20px); display: grid; place-items: center; border: 2px solid rgba(0,0,0,.25); box-shadow: 0 3px 0 rgba(0,0,0,.2); transition: left .9s cubic-bezier(.4,1.3,.6,1), top .9s cubic-bezier(.4,1.3,.6,1), transform .9s, filter .9s; }
+.d125-lib:not(.sorted) .d125-book { filter: grayscale(1) brightness(1.05); }
+.d125-book.checking { outline: 4px solid #facc15; outline-offset: 2px; z-index: 3; animation: d125-glow .6s infinite; }
+.d125-book.hit { outline: 4px solid #22c55e; outline-offset: 2px; z-index: 3; animation: d125-glow .8s infinite; }
+.d125-board { position: absolute; left: 3%; right: 3%; height: 1.6%; background: #92400e; border-radius: 3px; opacity: 0; transition: opacity .6s .5s; }
+.d125-slabel { position: absolute; left: 62%; font-size: clamp(11px, 2.4vw, 14px); font-weight: 800; color: #78350f; opacity: 0; transition: opacity .6s .5s; }
+.d125-lib.sorted .d125-board, .d125-lib.sorted .d125-slabel { opacity: 1; }
+
+/* ---------- slide 2: Aristotle lanes ---------- */
+.d125-stage { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 124px; text-align: center; }
+.d125-big { font-size: 64px; line-height: 1;}
+.d125-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.d125-lane { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 124px; background: #fff; border: 2px solid var(--c); border-top-width: 8px; border-radius: 14px; padding: 8px; font: inherit; font-weight: 800; cursor: pointer; transition: transform .15s, box-shadow .2s; }
+.d125-lane:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 0 var(--c); }
+.d125-lane:disabled { cursor: default; }
+.d125-lane.bad { animation: d125-shake .4s; background: #fee2e2; }
+.d125-lane-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; font-size: 26px; }
+.d125-lane-items span { animation: d125-pop .4s backwards; }
+.d125-india { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.d125-india span { background: #fff; border: 1px solid #16a34a; border-radius: 99px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
+
+/* ---------- slide 3: Linnaeus ---------- */
+.d125-qrow { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.d125-q { font-weight: 700; font-size: 14px; }
+.d125-stamp { display: inline-flex; align-items: center; gap: 6px; background: var(--c); color: #fff; font-weight: 800; border-radius: 10px; padding: 6px 14px; transform: rotate(-4deg); animation: d125-pop .45s cubic-bezier(.2,.9,.3,1.3) backwards; }
+.d125-tally { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.d125-tally > div { background: #fff; border-top: 6px solid var(--c); border: 2px solid var(--c); border-top-width: 6px; border-radius: 12px; padding: 8px 12px; min-height: 84px; font-size: 13px; }
+.d125-tally .d125-lane-items { justify-content: flex-start; margin-top: 4px; }
+
+/* ---------- slide 4: the misfit dish ---------- */
+.d125-dish { position: relative; width: 100%; max-width: 860px; aspect-ratio: 16 / 7; margin: 0 auto; border-radius: 28px; border: 6px solid #bae6fd; background: radial-gradient(ellipse at 40% 35%, #f0f9ff, #bae6fd 85%); overflow: hidden; }
+.d125-germ { position: absolute; left: var(--l); top: var(--t); width: 22%; max-width: 120px; aspect-ratio: 1; padding: 0; background: none; border: 3px solid transparent; border-radius: 50%; cursor: pointer; animation: d125-drift 6s ease-in-out infinite; animation-delay: var(--d); }
+.d125-germ.on { border-color: #facc15; background: rgba(250,204,21,.28); }
+.d125-germ.tried { filter: saturate(.5); }
+.d125-gname { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 800; white-space: nowrap; color: #0c4a6e; }
+.d125-germ .d125-miss { position: absolute; right: -6px; top: -6px; font-size: 18px; animation: d125-pop .3s backwards; }
+
+/* ---------- slide 5: drop of pond water ---------- */
+.d125-drop { position: relative; width: min(100%, 300px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #f0f9ff, #bae6fd 70%, #7dd3fc); border: 8px solid #334155; box-shadow: inset 0 0 30px rgba(15,23,42,.45), 0 4px 0 #1e293b; overflow: hidden; display: grid; place-items: center; }
+.d125-swim { position: absolute; left: var(--l); top: var(--t); width: var(--s); aspect-ratio: 1; animation: d125-swim 7s ease-in-out infinite; animation-delay: var(--d); transition: opacity .7s; }
+.d125-drop.eye .d125-swim { opacity: 0; }
+.d125-clear { font-weight: 800; font-size: 14px; color: #0c4a6e; text-align: center; transition: opacity .4s; }
+.d125-drop:not(.eye) .d125-clear { opacity: 0; }
+.d125-kgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.d125-kc { display: flex; flex-direction: column; gap: 2px; background: #fff; border: 2px solid var(--c); border-top-width: 6px; border-radius: 12px; padding: 8px 10px; font-size: 13px; }
+.d125-kc b { font-size: 15px; color: var(--c); }
+.d125-kc small { font-size: 12px; color: #475569; line-height: 1.3; }
+.d125-kc-i { font-size: 26px; line-height: 1; }
+.d125-kc.fresh { animation: d125-pop .45s cubic-bezier(.2,.9,.3,1.3) backwards, d125-glow 1s ease-in-out 3; }
+
+/* ---------- slide 6: microscope ---------- */
+.d125-lenses { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.d125-lensbox { text-align: center; font-size: 13px; font-weight: 700; }
+.d125-lens { width: min(100%, 200px); aspect-ratio: 1; margin: 0 auto 6px; border-radius: 50%; border: 6px solid #475569; background: radial-gradient(circle, #fff, #e0f2fe); overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 20px rgba(0,0,0,.25); }
+
+.d125-lensnote { min-height: 36px; opacity: 0; transition: opacity .5s; }
+.d125-lensnote.show { opacity: 1; }
+.d125-range { width: 100%; accent-color: #0f172a; height: 28px; }
+
+/* ---------- slides 7 and 8: tiles ---------- */
+.d125-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.d125-tile { display: flex; align-items: center; gap: 8px; min-height: 54px; background: #fff; border: 2px solid var(--c, #94a3b8); border-left-width: 8px; border-radius: 12px; padding: 8px 10px; font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; transition: transform .15s, background .2s; }
+.d125-tile:hover:not(:disabled) { transform: translateY(-2px); }
+.d125-tile.open, .d125-tile.ok { background: var(--c); color: #fff; }
+.d125-tile.bad { animation: d125-shake .4s; background: #fee2e2; }
+.d125-tile .d125-crop { width: 46px; flex: none; }
+.d125-tile small { display: block; font-weight: 600; font-size: 12px; opacity: .9; }
+.d125-num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #0f172a; color: #fff; display: grid; place-items: center; font-size: 12px; }
+.d125-tile.open .d125-num { background: #fff; color: #0f172a; }
+.d125-shroom { width: 96px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; background: #fef3c7; border: 4px solid #b45309; display: grid; place-items: center; font-size: 52px; }
+.d125-tl { display: flex; flex-direction: column; gap: 6px; }
+.d125-tli { display: flex; align-items: center; gap: 10px; background: #f0fdf4; border: 1px solid #86efac; border-left: 6px solid #16a34a; border-radius: 12px; padding: 6px 10px; font-size: 13px; animation: d125-pop .4s backwards; }
+.d125-tli .d125-crop { width: 44px; flex: none; }
+.d125-tli b { display: block; font-size: 14px; }
+.d125-tli .d125-tag { margin-left: auto; }
+
+@media (max-width: 480px) {
+  .d125-page { padding: 10px; }
+  .d125-chip { padding: 6px 10px; font-size: 13px; }
+  .d125-count { font-size: 32px; }
+  .d125-big { font-size: 52px; }
+  .d125-who .d125-tag { display: none; }
+  .d125-lane-items { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .d125-page * { animation: none !important; transition: none !important; } }
+
+/* ---------- slide 4: trait checker ---------- */
+.d125-cmp { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 6px; font-size: 12px; }
+.d125-cc { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; background: #fff; border: 2px solid #cbd5e1; border-radius: 10px; padding: 6px 8px; line-height: 1.25; font-weight: 600; }
+.d125-cc.lab { background: none; border: 0; font-weight: 800; padding-left: 0; }
+.d125-cc.head { align-items: center; text-align: center; font-weight: 800; font-size: 13px; }
+.d125-cc.head.plantae { border-color: #16a34a; background: #dcfce7; }
+.d125-cc.head.animalia { border-color: #2563eb; background: #dbeafe; }
+.d125-cc.head.mic { border-color: #9333ea; background: #f3e8ff; }
+.d125-cc.mic:not(.head) { border-color: #9333ea; background: #faf5ff; }
+.d125-cc.ok { background: #dcfce7; border-color: #16a34a; animation: d125-pop .35s backwards; }
+.d125-cc.no { background: #fee2e2; border-color: #ef4444; animation: d125-shake .4s; }
+.d125-cc b { font-size: 11px; }
+
+
+/* ---------- slide 6: microscope eyepiece ---------- */
+.d125-scope { position: relative; width: min(100%, 210px); aspect-ratio: 1; margin: 0 auto 6px; border-radius: 50%; border: 8px solid #334155; background: radial-gradient(circle at 50% 45%, #f0f9ff 0%, #e0f2fe 55%, #bae6fd 100%); overflow: hidden; box-shadow: inset 0 0 28px rgba(15,23,42,.5), 0 4px 0 #1e293b; display: grid; place-items: center; }
+.d125-scope::before, .d125-scope::after { content: ""; position: absolute; background: rgba(15,23,42,.22); z-index: 2; pointer-events: none; }
+.d125-scope::before { left: 0; right: 0; top: 50%; height: 1px; }
+.d125-scope::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+.d125-view { width: 62%; height: 62%; transition: transform .5s ease, filter .5s ease; }
+.d125-scope.blur .d125-view { filter: blur(2.5px) saturate(.7); }
+.d125-badge { position: absolute; top: 9%; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: #fff; border: 2px solid #64748b; border-radius: 99px; padding: 1px 8px; font-size: 11px; font-weight: 800; }
+.d125-badge.ok { border-color: #16a34a; background: #dcfce7; }
+.d125-badge.no { border-color: #ef4444; background: #fee2e2; }
+.d125-scale { position: absolute; bottom: 9%; left: 50%; transform: translateX(-50%); z-index: 3; font-size: 11px; font-weight: 800; border-top: 3px solid #0f172a; padding-top: 1px; }
+/* simple cards for slides 3 and 4 */
+.d125-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.d125-rule { display: flex; flex-direction: column; gap: 2px; background: #fff; border: 2px solid #cbd5e1; border-top-width: 6px; border-radius: 12px; padding: 8px 12px; font-size: 13px; }
+.d125-rule b { font-size: 15px; }
+.d125-rule.plantae { border-color: #16a34a; } .d125-rule.plantae b { color: #166534; }
+.d125-rule.animalia { border-color: #2563eb; } .d125-rule.animalia b { color: #1e3a8a; }
+.d125-card { display: flex; flex-direction: column; align-items: center; gap: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; animation: d125-pop .35s backwards; }
+.d125-card-e { font-size: 56px; line-height: 1; }
+.d125-card small { font-size: 13px; color: #475569; min-height: 18px; text-align: center; }
+.d125-chip.plantae:not(.bad) { border-color: #16a34a; color: #166534; }
+.d125-chip.plantae:not(.bad):hover:not(:disabled) { background: #dcfce7; }
+.d125-chip.animalia:not(.bad) { border-color: #2563eb; color: #1e3a8a; }
+.d125-chip.animalia:not(.bad):hover:not(:disabled) { background: #dbeafe; }
+
+.d125-traits { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
+.d125-trow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 36px; background: #f8fafc; border-radius: 8px; padding: 4px 10px; font-size: 14px; }
+.d125-marks { display: flex; gap: 6px; }
+.d125-mk { font-style: normal; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 10px; border: 2px solid; animation: d125-pop .3s backwards; }
+.d125-mk.ok.plantae { background: #16a34a; border-color: #16a34a; color: #fff; }
+.d125-mk.ok.animalia { background: #2563eb; border-color: #2563eb; color: #fff; }
+.d125-mk.no { background: #fff; border-color: #cbd5e1; color: #64748b; }
+/* lane colors: border + top bar, white inside */
+.d125-lanes .d125-lane { background: #fff; }
+.d125-lanes .d125-lane.bad { background: #fee2e2; }
+
+.d125-lanes .d125-lane:nth-child(1) { --c: #6ee7b7 !important; order: 2; } /* Land: mint green, middle */
+.d125-lanes .d125-lane:nth-child(2) { --c: #5eead4 !important; order: 1; } /* Water: soft aqua, left */
+.d125-lanes .d125-lane:nth-child(3) { --c: #7dd3fc !important; order: 3; } /* Air: sky, right */
+/* microbe photos */
+.d125-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .25); }
+
+.d125-view { width: 80%; height: 80%; }
+.d125-view .d125-photo { border-width: 2px; box-shadow: none; }
+
+/* slide 4: whole check card in navy, with readable text */
+.d125-card:has(.d125-traits) {
+  background: linear-gradient(135deg, #1e3a5a, #0f1c2e);
+  border-color: #0f1c2e;
+  color: #fff;
+}
+.d125-card:has(.d125-traits) .d125-mini { width: 130px; height: 130px; }
+.d125-card:has(.d125-traits) .d125-photo { border: 3px solid #fff; border-radius: 50%; box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
+.d125-card:has(.d125-traits) small { color: #cbd5e1; }
+
+/* trait rows */
+.d125-card:has(.d125-traits) .d125-trow { background: rgba(255, 255, 255, .08); color: #fff; }
+.d125-card:has(.d125-traits) .d125-mk.no { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .35); color: #cbd5e1; }
+.d125-card:has(.d125-traits) .d125-mk.ok.plantae { background: #4ade80; border-color: #4ade80; color: #052e16; }
+.d125-card:has(.d125-traits) .d125-mk.ok.animalia { background: #60a5fa; border-color: #60a5fa; color: #0f1c2e; }
+
+/* "Next microbe" button */
+.d125-card:has(.d125-traits) .d125-btn { background: #fff; color: #0f1c2e; }
+/* slide 7: mushroom clue boxes in green */
+.d125-tile { --c: #16a34a !important; }
+/* match the reference green boxes */
+.d125-box,
+.d125-box.warn,
+.d125-def {
+  background: #ecfdf5;
+  border: 0;
+  border-left: 4px solid #10b981;
+  border-radius: 6px;
+}
+.d125-tli { background: #ecfdf5; border: 0; border-left: 4px solid #10b981; }
+.d125-india span { border-color: #10b981; }

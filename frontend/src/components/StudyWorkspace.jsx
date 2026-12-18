@@ -62,6 +62,16 @@ import MassNumber from './class9_science/Chapter 8/8.6 Atoms';
 import EnergyLevel from './class9_science/Chapter 8/8.7 Atoms';
 import Valency from './class9_science/Chapter 8/8.8 Atoms';
 import AtomicStructure from './class9_science/Chapter 8/8.9 Atoms';
+import Hotspot from './class9_science/Chapter 12/12.1 Patterns';
+import Evolution from './class9_science/Chapter 12/12.2 Patterns';
+import Classification from './class9_science/Chapter 12/12.3 Patterns';
+import NeedClassification from './class9_science/Chapter 12/12.4 Patterns';
+import Time from './class9_science/Chapter 12/12.5 Patterns';
+import FiveKingdom from './class9_science/Chapter 12/12.6 Patterns';
+import Adaptations from './class9_science/Chapter 12/12.7 Patterns';
+import Naming from './class9_science/Chapter 12/12.8 Patterns';
+import Fossil from './class9_science/Chapter 12/12.9 Patterns';
+import Threat from './class9_science/Chapter 12/12.10 Patterns';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -122,24 +132,24 @@ const CURRICULUM = {
       id:'5',
       label: '05. Mixtures',
       topics: [
-        {id: '5.1', label: 'Classification of Mixtures', component:Mixture},
-        {id: '5.2', label: 'Solutions', component:Solutions},
-        {id: '5.3', label: 'Separation Techniques (homo)', component:Separation},
-        {id: '5.4', label: 'Separation Techniques (hetero)',component:SeparationHetero},
-        {id: '5.5', label: 'Tyndall Effect',component:TyndallEffect},
+        {id: '5.1', label: '5.1 . Classification of Mixtures', component:Mixture},
+        {id: '5.2', label: '5.2 . Solutions', component:Solutions},
+        {id: '5.3', label: '5.3 . Separation Techniques (homo)', component:Separation},
+        {id: '5.4', label: '5.4 . Separation Techniques (hetero)',component:SeparationHetero},
+        {id: '5.5', label: '5.5 . Tyndall Effect',component:TyndallEffect},
       ],
     },
     {
       id: '6',
       label: '06. Force',
       topics: [
-        {id: '6.1', label:'Concept of Force',component:Force},
-        {id: '6.2', label:'Balanced and Unbalanced Forces',component:TypesOfFroces},
-        {id: '6.3', label: 'Force of Friction',component:Friction},
-        {id: '6.4', label: 'Newtons First Law of Motion',component:NewtonsFirstLaw},
-        {id: '6.5', label: 'Newtons Second Law of Motion', component:NewtonsSecondLaw},
-        {id: '6.6', label: 'Newtons Third Law of Motion', component:NewtonsThirdLaw},
-        {id: '6.7', label: 'Force acting on System of Objects', component:ForceOnSystem},
+        {id: '6.1', label: '6.1 . Concept of Force',component:Force},
+        {id: '6.2', label: '6.2 . Balanced and Unbalanced Forces',component:TypesOfFroces},
+        {id: '6.3', label: '6.3 . Force of Friction',component:Friction},
+        {id: '6.4', label: '6.4 . Newtons First Law of Motion',component:NewtonsFirstLaw},
+        {id: '6.5', label: '6.5 . Newtons Second Law of Motion', component:NewtonsSecondLaw},
+        {id: '6.6', label: '6.6 . Newtons Third Law of Motion', component:NewtonsThirdLaw},
+        {id: '6.7', label: '6.7 . Force acting on System of Objects', component:ForceOnSystem},
 
       ],
     },
@@ -147,12 +157,12 @@ const CURRICULUM = {
       id: '7',
       label: '07. Work,Energy and Simple Machines',
       topics:[
-        {id: '7.1', label: 'Work done by Constant Force', component:Work},
-        {id: '7.2', label: 'Work-Energy Theorem',component:Theorem},
-        {id: '7.3', label: 'Forms of Energy', component:FormsOfEnergy},
-        {id: '7.4', label: 'Energy', component:Energy},
-        {id: '7.5', label: 'Power', component:Power},
-        {id: '7.6', label: 'Simple Machines', component:Machine},
+        {id: '7.1', label: '7.1 . Work done by Constant Force', component:Work},
+        {id: '7.2', label: '7.2 . Work-Energy Theorem',component:Theorem},
+        {id: '7.3', label: '7.3 . Forms of Energy', component:FormsOfEnergy},
+        {id: '7.4', label: '7.4 . Energy', component:Energy},
+        {id: '7.5', label: '7.5 . Power', component:Power},
+        {id: '7.6', label: '7.6 . Simple Machines', component:Machine},
 
       ],
     },
@@ -160,15 +170,15 @@ const CURRICULUM = {
       id:'8',
       label: '08. Journey Inside the Atom',
       topics:[
-        {id: '8.1', label: 'Rediscovering the roots of Atomic Theory',component:Rediscovery},
-        {id: '8.2', label: 'Atomic Models',component:Models},
-        {id: '8.3', label: 'Mass of an Atom', component:Neuron},
-        {id: '8.4', label: 'Symbol of Elements',component:Elements},
-        {id: '8.5', label: 'Atomic Number',component:AtomicNumber},
-        {id: '8.6', label: 'Mass Number',component:MassNumber},
-        {id: '8.7', label: 'Energy Levels',component:EnergyLevel},
-        {id: '8.8', label: 'Valency',component:Valency},
-        {id: '8.9', label: 'Atomic Structure', component:AtomicStructure},
+        {id: '8.1', label: '8.1 . Rediscovering the roots of Atomic Theory',component:Rediscovery},
+        {id: '8.2', label: '8.2 . Atomic Models',component:Models},
+        {id: '8.3', label: '8.3 . Mass of an Atom', component:Neuron},
+        {id: '8.4', label: '8.4 . Symbol of Elements',component:Elements},
+        {id: '8.5', label: '8.5 . Atomic Number',component:AtomicNumber},
+        {id: '8.6', label: '8.6 . Mass Number',component:MassNumber},
+        {id: '8.7', label: '8.7 . Energy Levels',component:EnergyLevel},
+        {id: '8.8', label: '8.8 . Valency',component:Valency},
+        {id: '8.9', label: '8.9 . Atomic Structure', component:AtomicStructure},
       ],
     },
     {
@@ -183,6 +193,22 @@ const CURRICULUM = {
 
       ],
 
+    },
+    {
+      id: '12',
+      label: '12. Patterns in Life',
+      topics:[
+        {id: '12.1', label: '12.1 . India as a Biodiversity Hotspot', component:Hotspot},
+        {id: '12.2', label: '12.2 . How Biodiversity Evolved?',component:Evolution},
+        {id: '12.3', label: '12.3 . How to classify Organisms',component:Classification},
+        {id: '12.4', label: '12.4 . The Need for Classification', component:NeedClassification},
+        {id: '12.5', label: '12.5 . Biological Classification Over Time',component:Time},
+        {id: '12.6', label: '12.6 . Five Kingdom Classification', component:FiveKingdom},
+        {id: '12.7', label: '12.7 . Adaptations as Outcomes of Structural Change',component:Adaptations},
+        {id: '12.8', label: '12.8 . Scientific Naming',component:Naming},
+        {id: '12.9', label: '12.9 . Fossils as Evidence', component:Fossil},
+        {id: '12.10',label: '12.10. Biodiversity Under Threat', component:Threat},
+      ],
     },
     {
       id: '13',
