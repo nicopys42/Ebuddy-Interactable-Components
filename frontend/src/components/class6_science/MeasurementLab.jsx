@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RotateCcw, Eye, Activity, CheckCircle2, Sparkles } from 'lucide-react';
+import ParallaxScaleGame from './ParallaxScaleGame.jsx';
 
 const BODY_UNITS = [
   {
@@ -252,6 +253,7 @@ export default function MeasurementLab({
           { id: '5.3', label: '5.3 Curved Line Length' },
           { id: '5.4', label: '5.4 Reference Point' },
           { id: '5.5', label: '5.5 Types of Motion' },
+          { id: 'bonus', label: 'Bonus: Parallax & Broken Scale' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -773,6 +775,9 @@ export default function MeasurementLab({
           </div>
         </>
       )}
+
+      {/* ==================== BONUS MINI-GAME: PARALLAX & BROKEN SCALE ==================== */}
+      {section === 'bonus' && <ParallaxScaleGame />}
     </div>
   );
 }
