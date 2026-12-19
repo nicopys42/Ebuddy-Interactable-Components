@@ -1,0 +1,28 @@
+/* Heredity lab (Class 10 Science, Chapter 8). All classes use the hd- prefix. */
+.hd-lab .hd-parts{margin:12px 0 0}
+.hd-lab .circuit-parts button:disabled{opacity:.45;cursor:not-allowed}
+.hd-lab .hd-small{font-size:13px;font-weight:600}
+.hd-lab .hd-cell{font-size:13px}
+.hd-lab .hd-gamete{fill:#385f4b;font-size:14px}
+.hd-lab .hd-allele{font-size:20px;fill:#29343b}
+.hd-lab .hd-chromosome{font:800 24px Georgia,serif;fill:#29343b}
+.hd-lab .hd-verdict{font:800 20px system-ui,sans-serif}
+.hd-lab .hd-drag{cursor:grab;touch-action:none}
+.hd-lab .hd-drag:active{cursor:grabbing}
+.hd-lab .hd-ear{cursor:pointer;outline:none}
+.hd-lab .hd-ear:hover .hd-ear-cell{stroke:#789b83}
+.hd-lab .hd-ear:focus-visible .hd-ear-cell{stroke:#287f88;stroke-width:3}
+.hd-lab .hd-tally{display:flex;height:26px;margin-top:10px;border:1px solid #dedbd1;border-radius:6px;background:#fffefa;overflow:hidden;font-size:12px;font-weight:650}
+.hd-lab .hd-tally span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:width .3s ease}
+.hd-lab .hd-tally-free{background:#dfeadf;color:#315a42}
+.hd-lab .hd-tally-attached{background:#f3e2cf;color:#7a4a1c}
+.hd-lab .hd-pop{animation:hd-pop .55s ease-out both}
+.hd-lab .hd-fade{animation:hd-fade .55s ease-out both}
+.hd-lab .hd-pulse{animation:hd-pulse 1.4s ease-in-out infinite}
+@keyframes hd-pop{from{opacity:0}to{opacity:1}}
+@keyframes hd-fade{from{opacity:0}to{opacity:1}}
+@keyframes hd-pulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.25}}
+@media (prefers-reduced-motion: reduce){
+  .hd-lab .hd-pop,.hd-lab .hd-fade,.hd-lab .hd-pulse{animation:none}
+  .hd-lab .hd-tally span{transition:none}
+}

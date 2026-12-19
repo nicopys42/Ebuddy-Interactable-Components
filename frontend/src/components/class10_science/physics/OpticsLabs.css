@@ -48,3 +48,5 @@
 .simulation-check-feedback button{min-height:28px;padding:4px 8px}
 .domestic-controls{margin-top:12px}
 @media(max-width:650px){.simulation-check{grid-template-columns:1fr}.simulation-check-submit,.simulation-check-feedback{grid-column:1}}
+.optics-formula{white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+@media(max-width:650px){.optics-formula{align-self:stretch;font-size:14px}}

@@ -25,6 +25,30 @@ const SIMS = {
     goal: 'Investigate how light colour and the eye’s receptors affect what we see.',
     prompts: ['Compare a single-colour light with white light.', 'Mix red, green and blue light.', 'Change the object colour and explain what reaches the eye.'],
   },
+  'balancing-chemical-equations': {
+    title: 'Balancing Chemical Equations',
+    url: 'https://phet.colorado.edu/sims/html/balancing-chemical-equations/latest/balancing-chemical-equations_en.html',
+    goal: 'Change coefficients until every kind of atom is the same on both sides.',
+    prompts: ['Open Introduce and pick “Make ammonia”.', 'Change one coefficient at a time and watch the balance scales.', 'Try the Game and balance three equations.'],
+  },
+  'ph-scale': {
+    title: 'pH Scale',
+    url: 'https://phet.colorado.edu/sims/html/ph-scale/latest/ph-scale_en.html',
+    goal: 'Test everyday liquids and see how water changes their pH.',
+    prompts: ['Choose a liquid and read its pH.', 'Add water and watch the pH move towards 7.', 'Open Micro and compare H₃O⁺ and OH⁻ ions.'],
+  },
+  'build-a-molecule': {
+    title: 'Build a Molecule',
+    url: 'https://phet.colorado.edu/sims/html/build-a-molecule/latest/build-a-molecule_en.html',
+    goal: 'Join atoms into molecules and check their formulas.',
+    prompts: ['Build H₂O and CH₄ from the kit.', 'Use the 3D view to see the shape.', 'Make a molecule with a double bond, such as O₂ or CO₂.'],
+  },
+  'natural-selection': {
+    title: 'Natural Selection',
+    url: 'https://phet.colorado.edu/sims/html/natural-selection/latest/natural-selection_en.html',
+    goal: 'See how a new variation spreads when the environment selects it.',
+    prompts: ['Add a mate and start the bunnies.', 'Add a brown-fur mutation, then add wolves.', 'Watch the population graph over several generations.'],
+  },
 };
 
 export default function PhetSimulationFrame({ simulationId }) {

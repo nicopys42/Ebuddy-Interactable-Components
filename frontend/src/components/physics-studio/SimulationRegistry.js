@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { SCIENCE_LABS, SCIENCE_PHET } from './scienceLabs.js';
 
 export const SIMULATIONS = {
   reflection: {
@@ -182,6 +183,9 @@ const TOPIC_SIMULATION = new Map([
   ['domestic-electric-circuits', 'magnetism-lab'],
 ]);
 
+for (const [key, lab] of Object.entries({ ...SCIENCE_LABS, ...SCIENCE_PHET })) SIMULATIONS[key] = lab;
+for (const [key, lab] of Object.entries(SCIENCE_LABS)) for (const topicId of lab.topics) TOPIC_SIMULATION.set(topicId, key);
+
 export function getSimulationForTopic(topicId) {
   const simulationId = TOPIC_SIMULATION.get(topicId);
   return simulationId ? SIMULATIONS[simulationId] : null;
@@ -197,7 +201,7 @@ const chapterForSimulation = {
 };
 
 for (const [key, simulation] of Object.entries(SIMULATIONS)) {
-  simulation.chapterId = chapterForSimulation[key];
+  simulation.chapterId = simulation.chapterId || chapterForSimulation[key];
   simulation.topicIds = [...TOPIC_SIMULATION.entries()].filter(([, id]) => id === key).map(([topicId]) => topicId);
   simulation.learningObjectives = simulation.learningObjectives || [simulation.description];
   simulation.teacherExplanation = simulation.teacherExplanation || simulation.description;

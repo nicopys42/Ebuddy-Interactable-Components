@@ -1,0 +1,45 @@
+/* Chemical Reactions and Equations lab (prefix: rl-) */
+.rl-lab .optics-diagram-wrap{margin-bottom:12px}
+.rl-side{fill:#f7f5ee;stroke:#dcd8cc;stroke-width:1.5}
+.rl-atom-text{font:700 13px system-ui,sans-serif;pointer-events:none}
+.rl-bond{stroke:#6f7578;stroke-width:6;stroke-linecap:round}
+.rl-string{stroke:#8b8e86;stroke-width:1.5}
+.rl-status{font:700 17px system-ui,sans-serif;fill:#9a5a1e}
+.rl-status.balanced{fill:#385f4b}
+.rl-status.not-simplest{fill:#287f88}
+.rl-equation-text{font:600 19px Georgia,serif;fill:#29343b}
+.rl-type{font:700 18px system-ui,sans-serif;fill:#667078}
+.rl-type.shown{fill:#385f4b}
+.rl-tag{font:700 13px system-ui,sans-serif}
+.rl-tag.oxidised{fill:#385f4b}
+.rl-tag.reduced{fill:#a5582c}
+.rl-tag.neutral{fill:#667078}
+.rl-trail{stroke:#bd752b;stroke-width:2;stroke-dasharray:5 6;opacity:.55}
+.rl-heat,.rl-smell{fill:none;stroke:#c9683c;stroke-width:2.5;stroke-linecap:round}
+.rl-smell{stroke:#8a7a3a}
+.rl-small-light{font:700 12px system-ui,sans-serif;fill:#fffefa}
+.rl-draggable{cursor:grab}
+.rl-touch{touch-action:none}
+.rl-flicker{animation:rl-flicker .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.rl-drift{animation:rl-drift 4s ease-in-out infinite alternate}
+@keyframes rl-flicker{from{opacity:.85}to{opacity:1}}
+@keyframes rl-drift{from{transform:translate(0,0)}to{transform:translate(5px,-6px)}}
+
+.rl-eq-picker button{font-family:Georgia,serif;font-size:13px}
+.rl-equation.optics-controls{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:8px 10px;padding:12px;background:#fffefa;border:1px solid #dedbd1;border-radius:8px}
+.rl-term{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:72px}
+.rl-term small{font-size:11px;color:#667078}
+.rl-formula{font:600 21px Georgia,serif;color:#29343b;white-space:nowrap}
+.rl-state{font:500 13px system-ui,sans-serif;color:#287f88;margin-left:1px}
+.rl-op{font:600 22px Georgia,serif;color:#667078;padding-bottom:16px}
+.rl-stepper{display:flex;align-items:center;border:1px solid #d5d1c7;border-radius:6px;overflow:hidden}
+.rl-stepper button{width:34px;height:34px;border:0;background:#f2f0e8;color:#385f4b;font:700 18px system-ui,sans-serif;cursor:pointer}
+.rl-stepper button:disabled{color:#b6b8b0;cursor:not-allowed}
+.rl-stepper button:focus-visible{outline:3px solid #8bb6a0;outline-offset:-3px}
+.rl-stepper output{min-width:30px;text-align:center;font:700 17px system-ui,sans-serif;color:#29343b;font-variant-numeric:tabular-nums}
+.rl-toggles{margin-top:10px}
+.rl-run-row{margin:0}
+.circuit-parts .rl-primary{background:#385f4b;border-color:#385f4b;color:#fff;font-weight:650}
+.circuit-parts .rl-primary:disabled{opacity:.55;cursor:default}
+@media(max-width:650px){.rl-formula{font-size:18px}.rl-term{min-width:60px}}
+@media(prefers-reduced-motion:reduce){.rl-flicker,.rl-drift{animation:none}}

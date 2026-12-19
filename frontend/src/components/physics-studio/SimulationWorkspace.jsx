@@ -82,7 +82,7 @@ export default function SimulationWorkspace({
     if (!questIsExploring) return;
     if (!event.target.closest('.simulation-scale')) return;
     if (event.target.closest('.simulation-check')) return;
-    if (!event.target.closest('[role="button"], [role="slider"], input, select, .circuit-parts button, .mirror-action-buttons button, .optics-controls button')) return;
+    if (!event.target.closest('button, [role="button"], [role="slider"], input, select')) return;
     const now = Date.now();
     if (now - lastQuestInteractionAt.current < 250) return;
     lastQuestInteractionAt.current = now;
@@ -94,11 +94,11 @@ export default function SimulationWorkspace({
   }
 
   return (
-    <section ref={hostRef} className={`simulation-workspace ${playing ? 'simulation-playing' : ''} ${fullscreen ? 'simulation-is-fullscreen' : ''}`} aria-label={`${displaySimulation?.title || 'Physics'} simulation workspace`}>
+    <section ref={hostRef} className={`simulation-workspace ${playing ? 'simulation-playing' : ''} ${fullscreen ? 'simulation-is-fullscreen' : ''}`} aria-label={`${displaySimulation?.title || 'Science'} simulation workspace`}>
       <div className="simulation-toolbar">
         <div className="simulation-toolbar-title">
           <span className="simulation-live-dot" />
-          <div><strong>{displaySimulation?.title || 'Physics simulation'}</strong><small>{simulation ? selectedExperience === 'phet' ? 'PhET open exploration' : 'Guided eBuddy activity' : 'No simulation for this topic yet'}</small></div>
+          <div><strong>{displaySimulation?.title || 'Science simulation'}</strong><small>{simulation ? selectedExperience === 'phet' ? 'PhET open exploration' : 'Guided eBuddy activity' : 'No simulation for this topic yet'}</small></div>
         </div>
         <div className="simulation-toolbar-controls" aria-label="Simulation controls">
           <button type="button" onClick={() => setPlaying((value) => !value)} disabled={!displaySimulation?.supportsPlayback} aria-label={playing ? 'Pause simulation' : 'Play simulation'} title={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>
@@ -150,7 +150,7 @@ export default function SimulationWorkspace({
           </div>
         )}
       </div>
-      {simulation && <ExperimentQuest topicId={activeTopic?.topicId} onActivity={onSimulationActivity} exploredCount={questExploredCount} onExplored={selectedExperience === 'phet' ? selfReportQuestExploration : undefined} onExploreStart={setQuestIsExploring} streak={questStreak} onStreakChange={setQuestStreak} />}
+      {simulation && <ExperimentQuest topicId={activeTopic?.topicId} quest={simulation.questFor?.(activeTopic?.topicId)} onActivity={onSimulationActivity} exploredCount={questExploredCount} onExplored={selectedExperience === 'phet' ? selfReportQuestExploration : undefined} onExploreStart={setQuestIsExploring} streak={questStreak} onStreakChange={setQuestStreak} />}
       {displaySimulation && <SimulationMetadata simulation={displaySimulation} />}
     </section>
   );

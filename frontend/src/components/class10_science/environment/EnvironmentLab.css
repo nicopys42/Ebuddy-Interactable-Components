@@ -1,0 +1,35 @@
+/* Lab-specific styles for the Class 10 "Our Environment" lab. Shared look comes from OpticsLabs.css. */
+.env-lab .optics-diagram-wrap svg { width: 100%; }
+.env-waste { touch-action: none; }
+.env-lab .env-view-row { margin-bottom: 12px; }
+.env-lab .env-controls-row { margin: 12px 0 0; }
+.env-lab .env-palette button { display: inline-flex; align-items: center; gap: 5px; }
+.env-lab .env-palette button span { font-size: 16px; }
+.env-lab .circuit-parts button:disabled { opacity: .45; cursor: not-allowed; }
+.env-small { font: 600 13px system-ui, sans-serif; fill: #4e5b60; }
+.env-tiny { font: 700 12px system-ui, sans-serif; fill: #29343b; }
+.env-warn { font: 700 14px system-ui, sans-serif; fill: #a2473e; }
+.env-ok { font: 800 18px system-ui, sans-serif; fill: #3f7a55; }
+.env-bad { font: 800 18px system-ui, sans-serif; fill: #b65d53; }
+.env-note { color: #7a8388; font-size: 12px; }
+.env-tag rect { stroke-width: 1.5; }
+.env-tag text { font: 650 13px system-ui, sans-serif; }
+.env-tag-biotic rect { fill: #e8efe8; stroke: #789b83; }
+.env-tag-biotic text { fill: #2f5a40; }
+.env-tag-abiotic rect { fill: #e3eff0; stroke: #6aa0a6; }
+.env-tag-abiotic text { fill: #1f5f66; }
+.env-drop-hover { outline: 3px dashed #789b83; outline-offset: -3px; }
+.env-web-node { cursor: pointer; }
+.env-web-node circle { fill: #fffefa; stroke: #8aa894; stroke-width: 2.5; }
+.env-web-node:focus { outline: none; }
+.env-web-node:focus-visible circle { stroke: #287f88; stroke-width: 4; }
+.env-web-removed circle { fill: #ece9e1; stroke: #b65d53; }
+.env-web-starving circle { fill: #f4e1dc; stroke: #b65d53; stroke-dasharray: 5 4; }
+.env-web-fewer circle { fill: #f6ecdc; stroke: #bd752b; }
+.env-web-increase circle { fill: #e1eff0; stroke: #287f88; }
+.env-waste.is-selected text:first-of-type { filter: drop-shadow(0 0 2px #bd752b); }
+.env-bin { cursor: pointer; }
+.env-sort-svg { user-select: none; -webkit-user-select: none; }
+@media (prefers-reduced-motion: reduce) {
+  .env-lab * { animation: none !important; transition: none !important; }
+}

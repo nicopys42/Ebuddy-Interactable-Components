@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createRng, runLineage, countDistinctDesigns, meanPairwiseDifference, variationSpread, VARIATION_GENERATIONS,
+  generateClass, tallyEarlobes, gametes, punnettSquare, phenotype, normaliseGenotype, expectedPhenotypeFractions,
+  sampleOffspring, countPhenotypes, CROSSES, NCERT_DIHYBRID_COUNTS, expressHeight, simulateBirths, childFromGametes,
+  turtleFemaleChance,
+} from '../src/components/class10_science/biology/heredityModel.js';
+
+test('seeded generator is reproducible', () => {
+  const a = createRng(42); const b = createRng(42);
+  for (let i = 0; i < 20; i += 1) assert.equal(a(), b());
+  const values = Array.from({ length: 1000 }, createRng(7));
+  assert.ok(values.every((v) => v >= 0 && v < 1));
+});
+
+test('asexual lineage follows Fig. 8.1: 1, 2, 4, 8, 16 and no change without copying errors', () => {
+  const rows = runLineage({ reproduction: 'asexual', errorRate: 0, seed: 3 });
+  assert.deepEqual(rows.map((row) => row.length), [1, 2, 4, 8, 16]);
+  assert.equal(countDistinctDesigns(rows.at(-1)), 1);
+  assert.deepEqual(runLineage({ reproduction: 'asexual', errorRate: 0.05, seed: 9 }), runLineage({ reproduction: 'asexual', errorRate: 0.05, seed: 9 }));
+});
+
+test('variations accumulate: a variation from generation g reaches at most 1/2^g of the last asexual row', () => {
+  for (let seed = 1; seed <= 40; seed += 1) {
+    const rows = runLineage({ reproduction: 'asexual', errorRate: 0.08, seed });
+    for (const spread of variationSpread(rows.at(-1))) assert.ok(spread.fraction <= 1 / 2 ** spread.gen + 1e-9);
+  }
+});
+
+test('sexual reproduction generates more diversity than asexual at the same copying error', () => {
+  let asexual = 0; let sexual = 0;
+  for (let seed = 1; seed <= 60; seed += 1) {
+    asexual += meanPairwiseDifference(runLineage({ reproduction: 'asexual', errorRate: 0.02, seed }).at(-1));
+    sexual += meanPairwiseDifference(runLineage({ reproduction: 'sexual', errorRate: 0.02, seed }).at(-1));
+  }
+  assert.ok(sexual > asexual * 2, `sexual ${sexual} vs asexual ${asexual}`);
+  const rows = runLineage({ reproduction: 'sexual', errorRate: 0, seed: 5 });
+  assert.equal(rows.length, VARIATION_GENERATIONS.sexual);
+  assert.equal(rows.at(-1).length, 16);
+  rows.slice(1).forEach((row) => row.forEach((child) => assert.notEqual(child.parents[0], child.parents[1])));
+});
+
+test('earlobe tally gives percentages of counted students', () => {
+  const tally = tallyEarlobes({ 0: 'free', 1: 'free', 2: 'attached', 3: 'free' });
+  assert.equal(tally.counted, 4);
+  assert.equal(tally.freePercent, 75);
+  assert.equal(tally.attachedPercent, 25);
+  assert.equal(generateClass(24, 2).length, 24);
+  assert.deepEqual(generateClass(24, 2), generateClass(24, 2));
+});
+
+test('monohybrid cross TT x tt gives all tall Tt, and F1 self gives 1:2:1 genotypes and 3:1 phenotypes', () => {
+  const f1 = punnettSquare('TT', 'tt');
+  assert.ok(f1.cells.flat().every((g) => g === 'Tt'));
+  assert.equal(phenotype('Tt'), 'tall');
+  assert.equal(phenotype('tt'), 'short');
+  assert.equal(normaliseGenotype('tT'), 'Tt');
+  const f2 = punnettSquare('Tt', 'Tt');
+  const genotypes = f2.cells.flat();
+  assert.deepEqual(genotypes.sort(), ['TT', 'Tt', 'Tt', 'tt']);
+  assert.deepEqual(expectedPhenotypeFractions('Tt', 'Tt'), { tall: 0.75, short: 0.25 });
+});
+
+test('dihybrid cross RRyy x rrYY follows Fig. 8.5', () => {
+  assert.deepEqual(gametes('RRyy'), ['Ry']);
+  assert.deepEqual(gametes('rrYY'), ['rY']);
+  assert.deepEqual(gametes('RrYy'), ['RY', 'Ry', 'rY', 'ry']);
+  const f1 = punnettSquare(CROSSES.di.parentA, CROSSES.di.parentB).cells.flat();
+  assert.deepEqual(f1, ['RrYy']);
+  assert.equal(phenotype('RrYy'), 'round, yellow');
+  const f2 = punnettSquare('RrYy', 'RrYy');
+  assert.equal(f2.cells.flat().length, 16);
+  assert.deepEqual(countPhenotypes(f2.cells.flat()), { 'round, yellow': 9, 'round, green': 3, 'wrinkled, yellow': 3, 'wrinkled, green': 1 });
+  const total = Object.values(NCERT_DIHYBRID_COUNTS).reduce((a, b) => a + b, 0);
+  assert.equal(total, 556);
+});
+
+test('sampled F2 converges to 3:1 and is reproducible', () => {
+  const field = sampleOffspring('Tt', 'Tt', 20000, 11);
+  const short = field.filter((g) => phenotype(g) === 'short').length / field.length;
+  assert.ok(Math.abs(short - 0.25) < 0.015, `short fraction ${short}`);
+  assert.deepEqual(sampleOffspring('Tt', 'Tt', 50, 4), sampleOffspring('Tt', 'Tt', 50, 4));
+  const diField = countPhenotypes(sampleOffspring('RrYy', 'RrYy', 16000, 2));
+  assert.ok(Math.abs(diField['round, yellow'] / 16000 - 9 / 16) < 0.02);
+  assert.ok(Math.abs(diField['wrinkled, green'] / 16000 - 1 / 16) < 0.01);
+});
+
+test('one efficient enzyme copy makes enough hormone for a tall plant', () => {
+  assert.equal(expressHeight('TT').trait, 'tall');
+  assert.equal(expressHeight('Tt').trait, 'tall');
+  assert.equal(expressHeight('tt').trait, 'short');
+  assert.ok(expressHeight('TT').hormone > expressHeight('Tt').hormone);
+  assert.ok(expressHeight('Tt').hormone > expressHeight('tt').hormone);
+});
+
+test('sex determination: mother gives X, father decides, ratio near 1:1', () => {
+  assert.equal(childFromGametes('X', 'X').sex, 'girl');
+  assert.equal(childFromGametes('X', 'Y').sex, 'boy');
+  const tally = simulateBirths(20000, createRng(8));
+  assert.equal(tally.eggs.Y, 0);
+  assert.equal(tally.girls, tally.sperm.X);
+  assert.ok(Math.abs(tally.girls / 20000 - 0.5) < 0.015);
+  assert.ok(turtleFemaleChance(33) > 0.9 && turtleFemaleChance(25) < 0.1);
+});

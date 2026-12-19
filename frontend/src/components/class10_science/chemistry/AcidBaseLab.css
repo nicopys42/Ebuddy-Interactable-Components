@@ -1,0 +1,29 @@
+/* Acids, Bases and Salts lab. Shared look comes from ../physics/OpticsLabs.css; every class here starts with acb-. */
+.acb-lab .optics-formula{white-space:normal;max-width:340px;text-align:center}
+.acb-lab .circuit-parts{margin-top:10px}
+.acb-lab .circuit-parts button:disabled{opacity:.45;cursor:not-allowed}
+.acb-lab .optics-results strong{overflow-wrap:anywhere}
+.acb-t{font:600 13px system-ui,sans-serif;fill:#4e5b60}
+.acb-strong{fill:#29343b;font-weight:700}
+.acb-formula{font:700 14px system-ui,sans-serif;fill:#29343b}
+.acb-eq{font:600 15px Georgia,serif;fill:#355646}
+.acb-eq-big{font-size:18px}
+.acb-sign{font:800 13px system-ui,sans-serif;fill:#fff;pointer-events:none}
+.acb-meter{font:700 26px ui-monospace,monospace;fill:#bfe6c9}
+.acb-meter-small{font:600 13px system-ui,sans-serif;fill:#dfe6e8}
+.acb-hit{cursor:pointer;outline:none}
+.acb-hit:focus-visible>rect:first-child{stroke:#56856b;stroke-width:3;stroke-dasharray:6 4}
+.acb-hit:hover>rect:first-child{fill:#e6e3d8}
+.acb-liquid{transition:fill .6s ease}
+.acb-drop{animation:acb-fall .55s ease-in forwards}
+.acb-pour{animation:acb-pour .9s ease-out forwards}
+.acb-pop{animation:acb-pop .5s ease-out}
+.acb-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@keyframes acb-fall{from{transform:translateY(0);opacity:1}to{transform:translateY(70px);opacity:0}}
+@keyframes acb-pour{0%{opacity:0}15%{opacity:.95}75%{opacity:.95}100%{opacity:0}}
+@keyframes acb-pop{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .acb-lab *{animation:none!important;transition:none!important}
+  .acb-drop,.acb-pour{opacity:0}
+}
+@media (max-width:650px){.acb-lab .optics-formula{max-width:none}}
