@@ -1,0 +1,36 @@
+/* Carbon and its Compounds lab. Shared look comes from ../physics/OpticsLabs.css. */
+.carbon-lab .cb-formula{white-space:normal;max-width:46%;text-align:center;line-height:1.35}
+.carbon-lab .cb-diagram svg{min-height:240px}
+.carbon-lab .cb-atom{font:700 19px system-ui,sans-serif;pointer-events:none}
+.carbon-lab .cb-atom.is-h{font-weight:600;font-size:17px}
+.carbon-lab .cb-atom-big{font-size:27px}
+.carbon-lab .cb-button-text{font:700 20px system-ui,sans-serif;fill:#385f4b;pointer-events:none}
+.carbon-lab .cb-pair-zone{fill:#56856b;fill-opacity:0;stroke:#56856b;stroke-opacity:.35;stroke-dasharray:4 4;transition:fill-opacity .15s}
+.carbon-lab .cb-pair-button{cursor:pointer;outline:none}
+.carbon-lab .cb-pair-button:hover .cb-pair-zone,.carbon-lab .cb-pair-button:focus-visible .cb-pair-zone{fill-opacity:.14;stroke-opacity:.9}
+.carbon-lab .cb-pair-button:focus-visible>rect,.carbon-lab .cb-pair-button:focus-visible>circle{stroke:#287f88;stroke-width:3}
+.carbon-lab .cb-bond-target{cursor:pointer;outline:none}
+.carbon-lab .cb-bond-target:hover,.carbon-lab .cb-bond-target:focus-visible{stroke:#bd752b;stroke-opacity:.18}
+.carbon-lab .cb-bar{cursor:pointer;outline:none}
+.carbon-lab .cb-bar:focus-visible rect{stroke:#287f88;stroke-width:3}
+.carbon-lab .lab-label.cb-ok{fill:#385f4b}
+.carbon-lab .lab-label.cb-warm{fill:#96581f}
+.carbon-lab .lab-label.cb-cl{fill:#3c7d45}
+.carbon-lab .cb-name-rule{font:600 17px Georgia,serif;fill:#667078}
+.carbon-lab .cb-name{font:700 24px Georgia,serif;fill:#287f88}
+.carbon-lab .cb-pop{font:800 28px system-ui,sans-serif;fill:#bd752b}
+.carbon-lab .cb-divider{width:1px;align-self:stretch;background:#d6d2c8;margin:0 3px}
+.carbon-lab .circuit-parts button:disabled{opacity:.45;cursor:not-allowed}
+.carbon-lab .cb-drop{animation:cb-drop .5s ease-in forwards}
+.carbon-lab .cb-flash{animation:cb-flash 1.1s ease-out forwards}
+.carbon-lab .cb-fly{animation:cb-fly .7s ease-in-out forwards}
+.carbon-lab .cb-waft{animation:cb-waft 2.4s ease-in-out infinite}
+@keyframes cb-drop{from{transform:translateY(0);opacity:1}90%{opacity:1}to{transform:translateY(126px);opacity:0}}
+@keyframes cb-flash{from{opacity:.85}to{opacity:0}}
+@keyframes cb-fly{from{transform:translate(var(--fx),var(--fy));opacity:.3}to{transform:translate(0,0);opacity:1}}
+@keyframes cb-waft{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-8px);opacity:.45}}
+@media (prefers-reduced-motion: reduce){
+  .carbon-lab .cb-drop,.carbon-lab .cb-flash,.carbon-lab .cb-fly,.carbon-lab .cb-waft{animation:none}
+  .carbon-lab .cb-drop,.carbon-lab .cb-flash{opacity:0}
+}
+@media (max-width:650px){.carbon-lab .cb-formula{max-width:none;white-space:normal}.carbon-lab .cb-divider{display:none}}

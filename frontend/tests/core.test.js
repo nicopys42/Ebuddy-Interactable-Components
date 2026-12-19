@@ -266,8 +266,9 @@ test('recording an experiment logs an attempt and time without marking an answer
   assert.equal(progress.simulationActivity['ohms-law'].learningTimeMs, 1200);
 });
 
-test('all reviewed physics topics in Chapters 9 through 12 resolve to a simulation', () => {
-  for (const chapterId of ['chapter-09', 'chapter-10', 'chapter-11', 'chapter-12']) {
+test('every topic in all 13 Class 10 Science chapters resolves to a simulation', () => {
+  const index = JSON.parse(readFileSync(resolve(curriculumRoot, 'curriculum-index.json'), 'utf8'));
+  for (const chapterId of index.chapters.map((chapter) => chapter.chapterId)) {
     const chapter = JSON.parse(readFileSync(resolve(curriculumRoot, 'chapters', `${chapterId}.json`), 'utf8'));
     for (const topic of chapter.topics) assert.ok(getSimulationForTopic(topic.topicId), `${topic.topicId} has a registered simulation`);
   }

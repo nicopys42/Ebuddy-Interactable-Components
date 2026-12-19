@@ -1,0 +1,24 @@
+/* Life Processes lab: builds on the shared optics-lab classroom styles. */
+.lp-lab .optics-formula{white-space:normal;max-width:360px;font-size:14px;line-height:1.35}
+.lp-svg .lp-label{font:650 15px system-ui,sans-serif;fill:#29343b}
+.lp-svg .lp-small{font:500 13px system-ui,sans-serif;fill:#3d4950}
+.lp-svg .lp-tiny{font:600 13px system-ui,sans-serif;fill:#4e5b60}
+.lp-svg .lp-atom{font:700 10px system-ui,sans-serif;fill:#fffefa;pointer-events:none}
+.lp-svg .lp-strong{font-weight:700;fill:#29343b}
+.lp-svg .lp-warm{fill:#96581f}
+.lp-svg .lp-teal{fill:#1f6b73}
+.lp-svg .lp-blue{fill:#1f5d8f}
+.lp-svg .lp-bad{fill:#7b5a4a}
+.lp-svg .lp-co2{fill:#29343b}
+.lp-svg .lp-onfill{fill:#fffefa;font-weight:650}
+.lp-svg .lp-light{fill:#f6f4ed}
+.lp-svg .lp-halo{paint-order:stroke;stroke:#fffefa;stroke-width:4px;stroke-linejoin:round}
+.lp-svg .lp-focus{filter:drop-shadow(0 0 5px #bd752b) drop-shadow(0 0 2px #bd752b)}
+.lp-svg .lp-drag{cursor:grab;touch-action:none}
+.lp-svg .lp-drag:active{cursor:grabbing}
+.lp-lab .lp-actions{margin:12px 0 0}
+.lp-lab .lp-tabs{margin:0 0 10px}
+.lp-lab .lp-inline{margin:0}
+.lp-lab .circuit-parts button.lp-go{background:#385f4b;border-color:#385f4b;color:#fff}
+.lp-lab .circuit-parts button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:650px){.lp-lab .optics-formula{max-width:none;font-size:13px}}
