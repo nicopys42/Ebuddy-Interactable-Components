@@ -64,3 +64,15 @@ Run a production build check before committing:
 ```bash
 npm run build
 ```
+---
+
+## 6. Subhanta's Branch (`subhanta-class6-science`) — Setup & Summary
+
+This branch implements interactive learning labs for all **12 chapters** of **NCERT Class 6 Science (*Curiosity*)**, plus **2 bonus conceptual mini-games**.
+
+### Quick Start for Evaluation
+```bash
+git checkout subhanta-class6-science
+cd frontend
+npm install
+npm run dev
