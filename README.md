@@ -64,3 +64,46 @@ Run a production build check before committing:
 ```bash
 npm run build
 ```
+
+---
+
+## 6. Class 8 Science — Setup and Installation
+
+**Branch** `brajalen-class8-science` · [Activity source](frontend/src/components/class8_science/)
+
+### Prerequisites
+
+Install [Node.js](https://nodejs.org/en/download) with npm. The activities were tested with Node.js 24 and npm 11. They run in the browser without a backend, API key, or `.env` file.
+
+### Install and run
+
+With `brajalen-class8-science` checked out, start in the repository root. For a clean install, use the following commands in place of the development commands in Section 5.
+
+```bash
+cd frontend
+npm ci --include=dev
+npm run dev
+```
+
+Open the **Local** URL printed by Vite, usually [http://localhost:5173](http://localhost:5173). Press **Ctrl+C** in the terminal to stop the server.
+
+### Dependencies
+
+The install command reads [`package.json`](frontend/package.json) and [`package-lock.json`](frontend/package-lock.json) and installs all dependencies, including the development tools. No separate package installs are needed.
+
+| Package | Locked version |
+| --- | --- |
+| `react` | 18.3.1 |
+| `react-dom` | 18.3.1 |
+| `lucide-react` | 0.468.0 |
+| `vite` | 6.4.6 |
+| `@vitejs/plugin-react` | 4.7.0 |
+
+### Production build
+
+From `frontend/`, run the following commands to build the app and preview it locally.
+
+```bash
+npm run build
+npm run preview
+```
