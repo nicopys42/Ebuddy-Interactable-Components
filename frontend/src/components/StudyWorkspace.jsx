@@ -9,13 +9,13 @@ import {
   ChevronDown,
   Check,
 } from 'lucide-react';
-import ScientificInquiryLab from './class9_science/Chapter1/ScientificInquiryLab';
-import CellsJourney from './class9_science/Chapter2/2.0 Cell';
-import CellStudy21 from './class9_science/Chapter2/2.1 Cell';
-import CellStructure22 from './class9_science/Chapter2/2.2 Cell';
-import CellInterior23 from './class9_science/Chapter2/2.3 Cell';
-import CellDivision24 from './class9_science/Chapter2/2.4 Cell';
-import CellTheory25 from './class9_science/Chapter2/2.5 Cell';
+import ScientificInquiryLab from './class9_science/Chapter 1/ScientificInquiryLab';
+import CellsJourney from './class9_science/Chapter 2/2.0 Cell';
+import CellStudy21 from './class9_science/Chapter 2/2.1 Cell';
+import CellStructure22 from './class9_science/Chapter 2/2.2 Cell';
+import CellInterior23 from './class9_science/Chapter 2/2.3 Cell';
+import CellDivision24 from './class9_science/Chapter 2/2.4 Cell';
+import CellTheory25 from './class9_science/Chapter 2/2.5 Cell';
 import Tissue from './class9_science/Chapter 3/3.1 Tissue';
 import TissueGrowth from './class9_science/Chapter 3/3.2 Tissue';
 import AnimalTissue from './class9_science/Chapter 3/3.3 Tissue';
@@ -104,7 +104,7 @@ const CURRICULUM = {
   '9-science': [
     {
       id: '1',
-      label: '01 · Scientific Inquiry',
+      label: '01 · Exploration: Entering the World of Secondary Science ',
       topics: [
         { id: '1.0', label: '1.0 · Scientific Inquiry Lab', component: ScientificInquiryLab },
       ],
