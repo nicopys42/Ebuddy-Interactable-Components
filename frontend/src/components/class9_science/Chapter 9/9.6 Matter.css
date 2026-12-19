@@ -1,0 +1,121 @@
+/* Section 9.6 – Properties of Ionic and Covalent Compounds
+   Same 9.1 light tokens. All classes are prefixed s96-. */
+
+.s96-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; font-family: inherit; }
+.s96-page h1 { font-size: 20px; margin: 8px 0; }
+.s96-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.s96-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.s96-tag { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 8px; white-space: nowrap; }
+
+.s96-bars { display: flex; gap: 6px; margin-top: 10px; }
+.s96-bars button { flex: 1; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #cbd5e1; cursor: pointer; }
+.s96-bars button.on { background: #0f172a; }
+.s96-stepname { font-weight: 700; color: #475569; font-size: 15px; margin: 0 0 4px; }
+.s96-stepname.s96-top { margin-top: 10px; }
+.s96-inline { margin: 0; }
+
+.s96-lab { display: flex; flex-direction: column; gap: 10px; background: #f3f5f9; border: 1px solid #e6eaf0; border-radius: 14px; padding: 12px; margin-top: 12px; }
+
+.s96-box, .s96-law { background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; color: #0f172a; }
+.s96-box > b:first-child::after { content: ":"; margin-right: .3em; }
+.s96-q .s96-box > b:first-child::after { content: ""; margin-right: .3em; }
+
+.s96-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.s96-chip { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.s96-chip.on { background: #0f172a; color: #fff; }
+.s96-chip:disabled { opacity: .5; cursor: not-allowed; }
+.s96-btn { background: #0f172a; color: #fff; border: 0; border-radius: 12px; padding: 11px 24px; font: inherit; font-weight: 700; cursor: pointer; }
+.s96-btn.alt { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 10px 18px; }
+.s96-btn:disabled { opacity: .4; cursor: not-allowed; }
+.s96-lab > .s96-btn { align-self: flex-start; }
+.s96-btn:focus-visible, .s96-chip:focus-visible, .s96-opt:focus-visible, .s96-bars button:focus-visible, .s96-in:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+.s96-formula sub { font-size: .65em; }
+
+/* dark scenes */
+.s96-scene { display: block; width: 100%; max-width: 600px; margin: 0 auto; background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; user-select: none; }
+.s96-scene text, .s96-atom text { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.s96-atom { flex: none; width: 160px; height: 160px; background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; }
+
+.s96-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; padding: 12px; }
+.s96-cardtext { display: flex; flex-direction: column; gap: 4px; }
+.s96-big { font-size: 20px; }
+.s96-mass { font-size: 32px; font-weight: 700; color: #0f172a; }
+.s96-small { font-size: 13px; color: #475569; margin: 0; }
+
+.s96-tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+.s96-trayitem { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; padding: 8px; font-size: 14px; }
+.s96-trayitem > div { display: flex; align-items: center; gap: 10px; }
+.s96-trayitem .s96-chip { padding: 2px 12px; }
+.s96-trayitem small { color: #475569; }
+.s96-dot { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #0f172a; font-weight: 700; }
+
+.s96-badge { border-radius: 10px; padding: 8px 12px; font-weight: 700; background: #e2e8f0; color: #0f172a; font-size: 14px; }
+.s96-badge.ok { background: #d1fae5; color: #065f46; }
+.s96-badge.bad { background: #fee2e2; color: #991b1b; }
+
+.s96-formulabig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; font-size: 30px; font-weight: 700; }
+.s96-fname { font-size: 16px; font-weight: 700; color: #065f46; }
+
+.s96-tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; font-size: 14px; }
+.s96-tbl th, .s96-tbl td { padding: 8px 10px; border-bottom: 1px solid #e6eaf0; text-align: left; }
+.s96-tbl th { color: #475569; }
+.s96-tbl tr.diff td { font-weight: 700; background: #f3f5f9; }
+
+.s96-in { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; width: 100px; font: inherit; }
+.s96-in.wide { width: 100%; font-size: 18px; padding: 10px 12px; box-sizing: border-box; }
+.s96-in.ok { border-color: #10b981; background: #d1fae5; }
+.s96-in.bad { border-color: #ef4444; background: #fee2e2; }
+
+.s96-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.s96-pill { border: 2px solid #cbd5e1; border-radius: 99px; padding: 4px 12px; background: #fff; font-size: 14px; }
+.s96-bar { display: flex; height: 30px; border-radius: 10px; overflow: hidden; background: #e2e8f0; margin-bottom: 10px; }
+.s96-bar i { display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: #0f172a; overflow: hidden; transition: width .5s ease; }
+
+.s96-q { background: #eaeff5; border-radius: 12px; padding: 12px; font-size: 14px; }
+.s96-qhead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.s96-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.s96-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.s96-opt { background: #fafbfd; color: #0f172a; border: 1px solid #dbe3ee; border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.s96-opt:disabled { cursor: default; }
+.s96-opt.ok { background: #10b981; color: #fff; }
+.s96-opt.bad { background: #ef4444; color: #fff; }
+.s96-num-in { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.s96-q .s96-box, .s96-q .s96-badge { margin-top: 10px; }
+.s96-retry { margin-left: 10px; padding: 6px 12px; }
+.s96-recipe { margin: 6px 0 0; padding-left: 20px; }
+
+.s96-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-weight: 700; }
+
+.s96-pop { animation: s96-pop .4s ease-out; }
+@keyframes s96-pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 600px) {
+  .s96-opts { grid-template-columns: 1fr; }
+  .s96-page { padding: 10px; }
+  .s96-tbl th, .s96-tbl td { padding: 6px 4px; font-size: 13px; }
+  .s96-in { width: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s96-pop { animation: none; }
+  .s96-bar i { transition: none; }
+}
+
+/* ---- 9.6 activities ---- */
+.s96-yes { color: #065f46; font-weight: 700; }
+.s96-no { color: #991b1b; font-weight: 700; }
+.s96-mute { color: #94a3b8; }
+.s96-grain { stroke: rgba(15,23,42,.35); }
+.s96-grain.sol { animation: s96-grainfall .9s ease-in var(--d) both, s96-vanish 2.2s ease-out calc(var(--d) + 1.5s) forwards; }
+.s96-grain.insol { animation: s96-grainfall .9s ease-in var(--d) both; }
+@keyframes s96-grainfall { from { transform: translateY(-170px); opacity: 0; } 12% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
+@keyframes s96-vanish { to { opacity: 0; } }
+.s96-glow { animation: s96-glow 1.1s ease-in-out infinite alternate; }
+@keyframes s96-glow { from { opacity: .75; } to { opacity: 1; } }
+.s96-vap { fill: rgba(255,255,255,.7); animation: s96-rise 2s linear infinite; }
+@keyframes s96-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-70px); opacity: 0; } }
+.s96-slider { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.s96-slider input { width: 100%; accent-color: #0f172a; }
+.s96-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 600px) { .s96-two { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .s96-grain, .s96-glow, .s96-vap { animation: none; } .s96-grain.sol { opacity: 0; } }

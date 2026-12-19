@@ -80,6 +80,14 @@ import Graph from './class9_science/Chapter 10/10.5 Sound';
 import Characteristics from './class9_science/Chapter 10/10.6 Sound';
 import Reflection from './class9_science/Chapter 10/10.7 Sound';
 import  Echolocation from './class9_science/Chapter 10/10.8 Sound';
+import Conservation from './class9_science/Chapter 9/9.1 Matter';
+import Proportions from './class9_science/Chapter 9/9.2 Matter';
+import Daltons from './class9_science/Chapter 9/9.3 Matter';
+import Combination from './class9_science/Chapter 9/9.4 Matter';
+import Formuale from './class9_science/Chapter 9/9.5 Matter';
+import properties from './class9_science/Chapter 9/9.6 Matter';
+import MolecularMass from './class9_science/Chapter 9/9.7 Matter';
+import FormulaUnit from './class9_science/Chapter 9/9.8 Matter';
 
 const TRY_ASKING_PROMPTS = [
   'Explain chemical displacement reactions',
@@ -187,6 +195,20 @@ const CURRICULUM = {
         {id: '8.7', label: '8.7 . Energy Levels',component:EnergyLevel},
         {id: '8.8', label: '8.8 . Valency',component:Valency},
         {id: '8.9', label: '8.9 . Atomic Structure', component:AtomicStructure},
+      ],
+    },
+    {
+      id: '9',
+      label: '09. Atomic Foundations of Matter',
+      topics:[
+        {id: '9.1', label: '9.1 . Law of Conservation of Mass',component:Conservation},
+        {id: '9.2', label: '9.2 . Law of Constant Proportions',component:Proportions},
+        {id: '9.3', label: '9.3 . Daltons Atomic Theory',component:Daltons},
+        {id: '9.4', label: '9.4 . How atoms Combine',component:Combination},
+        {id: '9.5', label: '9.5 . Writing Chemical Formulae',component:Formuale},
+        {id: '9.6', label: '9.6 . Properties of Ionic and Covalent Compounds',component:properties},
+        {id: '9.7', label: '9.7 . Molecular Mass',component:MolecularMass},
+        {id: '9.8', label: '9.8 . Formula Unit Mass of Ionic Compounds',component:FormulaUnit},
       ],
     },
     {

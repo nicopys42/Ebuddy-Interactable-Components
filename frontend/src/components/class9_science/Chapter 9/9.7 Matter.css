@@ -1,0 +1,108 @@
+/* Section 9.7 – Molecular Mass of Covalent Compounds
+   Same 9.1 light tokens. All classes are prefixed s97-. */
+
+.s97-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; font-family: inherit; }
+.s97-page h1 { font-size: 20px; margin: 8px 0; }
+.s97-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.s97-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.s97-tag { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 8px; white-space: nowrap; }
+
+.s97-bars { display: flex; gap: 6px; margin-top: 10px; }
+.s97-bars button { flex: 1; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #cbd5e1; cursor: pointer; }
+.s97-bars button.on { background: #0f172a; }
+.s97-stepname { font-weight: 700; color: #475569; font-size: 15px; margin: 0 0 4px; }
+.s97-stepname.s97-top { margin-top: 10px; }
+.s97-inline { margin: 0; }
+
+.s97-lab { display: flex; flex-direction: column; gap: 10px; background: #f3f5f9; border: 1px solid #e6eaf0; border-radius: 14px; padding: 12px; margin-top: 12px; }
+
+.s97-box, .s97-law { background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; color: #0f172a; }
+.s97-box > b:first-child::after { content: ":"; margin-right: .3em; }
+.s97-q .s97-box > b:first-child::after { content: ""; margin-right: .3em; }
+
+.s97-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.s97-chip { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.s97-chip.on { background: #0f172a; color: #fff; }
+.s97-chip:disabled { opacity: .5; cursor: not-allowed; }
+.s97-btn { background: #0f172a; color: #fff; border: 0; border-radius: 12px; padding: 11px 24px; font: inherit; font-weight: 700; cursor: pointer; }
+.s97-btn.alt { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 10px 18px; }
+.s97-btn:disabled { opacity: .4; cursor: not-allowed; }
+.s97-lab > .s97-btn { align-self: flex-start; }
+.s97-btn:focus-visible, .s97-chip:focus-visible, .s97-opt:focus-visible, .s97-bars button:focus-visible, .s97-in:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+.s97-formula sub { font-size: .65em; }
+
+/* dark scenes */
+.s97-scene { display: block; width: 100%; max-width: 600px; margin: 0 auto; background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; user-select: none; }
+.s97-scene text, .s97-atom text { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.s97-atom { flex: none; width: 160px; height: 160px; background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; }
+
+.s97-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; padding: 12px; }
+.s97-cardtext { display: flex; flex-direction: column; gap: 4px; }
+.s97-big { font-size: 20px; }
+.s97-mass { font-size: 32px; font-weight: 700; color: #0f172a; }
+.s97-small { font-size: 13px; color: #475569; margin: 0; }
+
+.s97-tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+.s97-trayitem { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; padding: 8px; font-size: 14px; }
+.s97-trayitem > div { display: flex; align-items: center; gap: 10px; }
+.s97-trayitem .s97-chip { padding: 2px 12px; }
+.s97-trayitem small { color: #475569; }
+.s97-dot { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #0f172a; font-weight: 700; }
+
+.s97-badge { border-radius: 10px; padding: 8px 12px; font-weight: 700; background: #e2e8f0; color: #0f172a; font-size: 14px; }
+.s97-badge.ok { background: #d1fae5; color: #065f46; }
+.s97-badge.bad { background: #fee2e2; color: #991b1b; }
+
+.s97-formulabig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; font-size: 30px; font-weight: 700; }
+.s97-fname { font-size: 16px; font-weight: 700; color: #065f46; }
+
+.s97-tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; font-size: 14px; }
+.s97-tbl th, .s97-tbl td { padding: 8px 10px; border-bottom: 1px solid #e6eaf0; text-align: left; }
+.s97-tbl th { color: #475569; }
+.s97-tbl tr.diff td { font-weight: 700; background: #f3f5f9; }
+
+.s97-in { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; width: 100px; font: inherit; }
+.s97-in.wide { width: 100%; font-size: 18px; padding: 10px 12px; box-sizing: border-box; }
+.s97-in.ok { border-color: #10b981; background: #d1fae5; }
+.s97-in.bad { border-color: #ef4444; background: #fee2e2; }
+
+.s97-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.s97-pill { border: 2px solid #cbd5e1; border-radius: 99px; padding: 4px 12px; background: #fff; font-size: 14px; }
+.s97-bar { display: flex; height: 30px; border-radius: 10px; overflow: hidden; background: #e2e8f0; margin-bottom: 10px; }
+.s97-bar i { display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: #0f172a; overflow: hidden; transition: width .5s ease; }
+
+.s97-q { background: #eaeff5; border-radius: 12px; padding: 12px; font-size: 14px; }
+.s97-qhead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.s97-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.s97-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.s97-opt { background: #fafbfd; color: #0f172a; border: 1px solid #dbe3ee; border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.s97-opt:disabled { cursor: default; }
+.s97-opt.ok { background: #10b981; color: #fff; }
+.s97-opt.bad { background: #ef4444; color: #fff; }
+.s97-num-in { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.s97-q .s97-box, .s97-q .s97-badge { margin-top: 10px; }
+.s97-retry { margin-left: 10px; padding: 6px 12px; }
+.s97-recipe { margin: 6px 0 0; padding-left: 20px; }
+
+.s97-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-weight: 700; }
+
+.s97-pop { animation: s97-pop .4s ease-out; }
+@keyframes s97-pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 600px) {
+  .s97-opts { grid-template-columns: 1fr; }
+  .s97-page { padding: 10px; }
+  .s97-tbl th, .s97-tbl td { padding: 6px 4px; font-size: 13px; }
+  .s97-in { width: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s97-pop { animation: none; }
+  .s97-bar i { transition: none; }
+}
+
+/* worked examples */
+.s97-lines { display: flex; flex-direction: column; gap: 6px; }
+.s97-line { display: flex; flex-wrap: wrap; gap: 6px 14px; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+.s97-line > span { color: #475569; min-width: 130px; }
+.s97-line.fin { background: #d1fae5; border-color: #10b981; }

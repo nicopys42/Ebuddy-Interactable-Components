@@ -1,0 +1,108 @@
+/* Section 9.3 – Dalton's Atomic Theory
+   Same design tokens as 9.2: navy #0f172a, page #fafbfd, lab panel #f3f5f9, dark blue scene.
+   Hydrogen = orange, oxygen = indigo. All classes are prefixed s93-. */
+
+.s93-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
+.s93-page h1 { font-size: 20px; margin: 8px 0 2px; }
+.s93-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.s93-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.s93-tag { display: inline-block; background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.s93-stepname { margin: 6px 0 12px; font-size: 15px; font-weight: 700; color: #475569; }
+
+/* segmented progress bars (same look as 9.1 / 9.2) */
+.s93-bars { display: flex; gap: 8px; list-style: none; margin: 0 0 16px; padding: 0; }
+.s93-bars li { flex: 1; }
+.s93-bars button { display: block; width: 100%; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: background .2s; }
+.s93-bars li.on button, .s93-bars li.past button { background: var(--c); }
+.s93-bars li.past button { opacity: .55; }
+.s93-bars button:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+
+.s93-lab { display: flex; flex-direction: column; gap: 10px; background: #f3f5f9; border: 1px solid #e6eaf0; border-radius: 14px; padding: 12px; margin-top: 8px; }
+
+.s93-info { background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; padding: 8px 14px; font-size: 14px; }
+.s93-info summary { font-weight: 700; cursor: pointer; }
+.s93-info ol { margin: 4px 0 4px 18px; padding: 0; line-height: 1.5; }
+.s93-obs { background: #eaeff5; border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.5; }
+
+/* scene */
+.s93-scene { display: block; width: 100%; max-width: 600px; margin: 0 auto; background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; user-select: none; }
+.s93-scene text { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.s93-scene text.s93-dim { fill: #cbd5e1; font-size: 12px; }
+
+/* animated pieces */
+.s93-atom { transition: transform 1.3s ease; }
+.s93-fade { transition: opacity .9s ease; }
+.s93-pop { animation: s93-pop .4s ease-out; }
+@keyframes s93-pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.s93-shake { animation: s93-shake .5s ease-in-out; }
+@keyframes s93-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+
+/* controls */
+.s93-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.s93-rowlabel { font-size: 14px; font-weight: 700; color: #475569; }
+.s93-chip { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.s93-chip.on { background: #0f172a; color: #fff; }
+.s93-btn { background: #0f172a; color: #fff; border: 0; border-radius: 12px; padding: 11px 24px; font: inherit; font-weight: 700; cursor: pointer; }
+.s93-btn.alt { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 10px 18px; }
+.s93-btn:disabled { opacity: .4; cursor: not-allowed; }
+.s93-btn:focus-visible, .s93-chip:focus-visible, .s93-opt:focus-visible, .s93-ball:focus-visible { outline: 3px solid #10b981; outline-offset: 2px; }
+
+/* callouts */
+.s93-box, .s93-law { background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; color: #0f172a; }
+.s93-warn { background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; color: #78350f; }
+.s93-bad-box { background: #fee2e2; border-left: 4px solid #ef4444; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; color: #7f1d1d; }
+.s93-eq { text-align: center; font-weight: 700; font-size: 14px; color: #334155; }
+
+/* scientist card */
+.s93-sci { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+.s93-face { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #0f172a; color: #fff; display: grid; place-items: center; font-weight: 700; }
+
+/* atom balls: size follows the atom's size */
+.s93-blkrow { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 3px 0; justify-content: center; }
+.s93-ball { display: inline-grid; place-items: center; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; color: #fff; font: inherit; font-size: 12px; font-weight: 700; padding: 0; }
+button.s93-ball { cursor: pointer; }
+button.s93-ball.on { box-shadow: 0 0 0 3px #0f172a; }
+.s93-mol { display: inline-flex; align-items: center; gap: 3px; background: #fff; border: 2px solid #7dd3fc; border-radius: 12px; padding: 6px 8px; }
+.s93-sample { display: flex; flex-direction: column; align-items: center; gap: 6px; background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; padding: 10px; font-size: 13px; font-weight: 700; color: #475569; text-align: center; }
+.s93-samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.s93-readout { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #052e22; color: #4ade80; border-radius: 10px; padding: 8px 14px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+.s93-readout b { font-size: 18px; }
+
+/* postulate text */
+.s93-post { background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; padding: 10px 14px; font-size: 15px; line-height: 1.5; font-weight: 700; }
+
+/* table */
+.s93-scroll { overflow-x: auto; }
+.s93-table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border-radius: 10px; overflow: hidden; }
+.s93-table th, .s93-table td { border: 1px solid #dbe3ee; padding: 6px 10px; text-align: center; }
+.s93-table th { background: #0f172a; color: #fff; }
+
+/* questions */
+.s93-q { background: #eaeff5; border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.5; }
+.s93-qhead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.s93-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.s93-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+.s93-opt { background: #fafbfd; color: #0f172a; border: 1px solid #dbe3ee; border-radius: 10px; padding: 12px; font: inherit; font-size: 14px; line-height: 1.4; cursor: pointer; text-align: left; }
+.s93-opt:disabled { cursor: default; }
+.s93-opt.ok { background: #10b981; color: #fff; }
+.s93-opt.bad { background: #ef4444; color: #fff; }
+.s93-q .s93-box { margin-top: 10px; }
+.s93-recap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.s93-recap > div { background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; text-align: center; }
+
+.s93-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-weight: 700; }
+
+@media (max-width: 600px) {
+  .s93-recap, .s93-samples { grid-template-columns: 1fr; }
+  .s93-page { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s93-pop, .s93-shake { animation: none; }
+  .s93-atom, .s93-fade { transition: none; }
+}
+.s93-bars { display: flex; gap: 8px; list-style: none; margin: 0 0 16px; padding: 0; }
+.s93-bars li { flex: 1; }
+.s93-bars button { display: block; width: 100%; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #cbd5e1; cursor: pointer; transition: background .2s; }
+.s93-bars li.on button { background: #0f172a; }
+.s93-bars button:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }

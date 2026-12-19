@@ -1,0 +1,115 @@
+/* Section 9.8 – Formula Unit Mass of Ionic Compounds
+   Same 9.1 light tokens. All classes are prefixed s98-. */
+
+.s98-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; font-family: inherit; }
+.s98-page h1 { font-size: 20px; margin: 8px 0; }
+.s98-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.s98-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.s98-tag { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 8px; white-space: nowrap; }
+
+.s98-bars { display: flex; gap: 6px; margin-top: 10px; }
+.s98-bars button { flex: 1; height: 8px; padding: 0; border: 0; border-radius: 99px; background: #cbd5e1; cursor: pointer; }
+.s98-bars button.on { background: #0f172a; }
+.s98-stepname { font-weight: 700; color: #475569; font-size: 15px; margin: 0 0 4px; }
+.s98-stepname.s98-top { margin-top: 10px; }
+.s98-inline { margin: 0; }
+
+.s98-lab { display: flex; flex-direction: column; gap: 10px; background: #f3f5f9; border: 1px solid #e6eaf0; border-radius: 14px; padding: 12px; margin-top: 12px; }
+
+.s98-box, .s98-law { background: #ecfdf5; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; color: #0f172a; }
+.s98-box > b:first-child::after { content: ":"; margin-right: .3em; }
+.s98-q .s98-box > b:first-child::after { content: ""; margin-right: .3em; }
+
+.s98-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.s98-chip { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.s98-chip.on { background: #0f172a; color: #fff; }
+.s98-chip:disabled { opacity: .5; cursor: not-allowed; }
+.s98-btn { background: #0f172a; color: #fff; border: 0; border-radius: 12px; padding: 11px 24px; font: inherit; font-weight: 700; cursor: pointer; }
+.s98-btn.alt { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; padding: 10px 18px; }
+.s98-btn:disabled { opacity: .4; cursor: not-allowed; }
+.s98-lab > .s98-btn { align-self: flex-start; }
+.s98-btn:focus-visible, .s98-chip:focus-visible, .s98-opt:focus-visible, .s98-bars button:focus-visible, .s98-in:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px; }
+
+.s98-formula sub { font-size: .65em; }
+
+/* dark scenes */
+.s98-scene { display: block; width: 100%; max-width: 600px; margin: 0 auto; background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; user-select: none; }
+.s98-scene text, .s98-atom text { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; }
+.s98-atom { flex: none; width: 160px; height: 160px; background: linear-gradient(160deg, #1e3a54, #0f1f30); border-radius: 14px; }
+
+.s98-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; padding: 12px; }
+.s98-cardtext { display: flex; flex-direction: column; gap: 4px; }
+.s98-big { font-size: 20px; }
+.s98-mass { font-size: 32px; font-weight: 700; color: #0f172a; }
+.s98-small { font-size: 13px; color: #475569; margin: 0; }
+
+.s98-tray { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+.s98-trayitem { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; padding: 8px; font-size: 14px; }
+.s98-trayitem > div { display: flex; align-items: center; gap: 10px; }
+.s98-trayitem .s98-chip { padding: 2px 12px; }
+.s98-trayitem small { color: #475569; }
+.s98-dot { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #0f172a; font-weight: 700; }
+
+.s98-badge { border-radius: 10px; padding: 8px 12px; font-weight: 700; background: #e2e8f0; color: #0f172a; font-size: 14px; }
+.s98-badge.ok { background: #d1fae5; color: #065f46; }
+.s98-badge.bad { background: #fee2e2; color: #991b1b; }
+
+.s98-formulabig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; font-size: 30px; font-weight: 700; }
+.s98-fname { font-size: 16px; font-weight: 700; color: #065f46; }
+
+.s98-tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; font-size: 14px; }
+.s98-tbl th, .s98-tbl td { padding: 8px 10px; border-bottom: 1px solid #e6eaf0; text-align: left; }
+.s98-tbl th { color: #475569; }
+.s98-tbl tr.diff td { font-weight: 700; background: #f3f5f9; }
+
+.s98-in { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; width: 100px; font: inherit; }
+.s98-in.wide { width: 100%; font-size: 18px; padding: 10px 12px; box-sizing: border-box; }
+.s98-in.ok { border-color: #10b981; background: #d1fae5; }
+.s98-in.bad { border-color: #ef4444; background: #fee2e2; }
+
+.s98-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.s98-pill { border: 2px solid #cbd5e1; border-radius: 99px; padding: 4px 12px; background: #fff; font-size: 14px; }
+.s98-bar { display: flex; height: 30px; border-radius: 10px; overflow: hidden; background: #e2e8f0; margin-bottom: 10px; }
+.s98-bar i { display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: #0f172a; overflow: hidden; transition: width .5s ease; }
+
+.s98-q { background: #eaeff5; border-radius: 12px; padding: 12px; font-size: 14px; }
+.s98-qhead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.s98-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #10b981; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.s98-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.s98-opt { background: #fafbfd; color: #0f172a; border: 1px solid #dbe3ee; border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.s98-opt:disabled { cursor: default; }
+.s98-opt.ok { background: #10b981; color: #fff; }
+.s98-opt.bad { background: #ef4444; color: #fff; }
+.s98-num-in { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.s98-q .s98-box, .s98-q .s98-badge { margin-top: 10px; }
+.s98-retry { margin-left: 10px; padding: 6px 12px; }
+.s98-recipe { margin: 6px 0 0; padding-left: 20px; }
+
+.s98-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-weight: 700; }
+
+.s98-pop { animation: s98-pop .4s ease-out; }
+@keyframes s98-pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 600px) {
+  .s98-opts { grid-template-columns: 1fr; }
+  .s98-page { padding: 10px; }
+  .s98-tbl th, .s98-tbl td { padding: 6px 4px; font-size: 13px; }
+  .s98-in { width: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s98-pop { animation: none; }
+  .s98-bar i { transition: none; }
+}
+
+/* worked examples */
+.s98-lines { display: flex; flex-direction: column; gap: 6px; }
+.s98-line { display: flex; flex-wrap: wrap; gap: 6px 14px; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+.s98-line > span { color: #475569; min-width: 130px; }
+.s98-line.fin { background: #d1fae5; border-color: #10b981; }
+
+/* ion assembly animation */
+.s98-assemble { animation: s98-assemble 1.1s cubic-bezier(.2,.8,.2,1) var(--d) both; }
+@keyframes s98-assemble { from { transform: translate(var(--sx), var(--sy)) scale(.6); opacity: 0; } 60% { opacity: 1; } to { transform: translate(0, 0) scale(1); opacity: 1; } }
+.s98-bondfade { animation: s98-bondfade .6s ease-out 1.3s both; }
+@keyframes s98-bondfade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .s98-assemble, .s98-bondfade { animation: none; } }
