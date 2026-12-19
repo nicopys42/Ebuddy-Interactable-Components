@@ -166,19 +166,23 @@ function CellView({ k }) {
     );
   return null;
 }
-function SlideBars({ current, total = 2, canGo, onGo }) {
+function SlideBars({ current, total = 2, onGo }) {
   return (
-    <div className="sb" role="tablist" aria-label="Slides">
+    <nav className="sb" aria-label="Slides">
       {Array.from({ length: total }).map((_, i) => {
         const n = i + 1;
         return (
-          <button key={n} role="tab" aria-selected={current === n} aria-label={`Slide ${n}`}
-            disabled={!canGo(n)}
-            className={`sb-step ${n < current ? "done" : ""} ${n === current ? "now" : ""}`}
-            onClick={() => onGo(n)} />
+          <button
+            key={n}
+            type="button"
+            aria-label={`Slide ${n}`}
+            aria-current={current === n ? "step" : undefined}
+            className={"sb-step" + (current === n ? " now" : "")}
+            onClick={() => onGo(n)}
+          />
         );
       })}
-    </div>
+    </nav>
   );
 }
 /* ================= SLIDE 2: plant vs animal ================= */
@@ -417,9 +421,10 @@ function PlantAnimal32({ onNext, onBack }) {
   return (
     <div className="ts2" style={{ "--dir": dir }}>
       <div className="ts2-hero">
-        <h1>3.1 Why are plant and animal tissues different?</h1>
-      </div>
-      <SlideBars current={2} canGo={() => true} onGo={(n) => n === 1 && onBack && onBack()} />
+  <h1>3.1 Why are plant and animal tissues different?</h1>
+  <div className="ts2-subline">Plant and animal tissues compared</div>
+</div>
+<SlideBars current={2} onGo={(n) => n === 1 && onBack && onBack()} />
 
       <div className="ts2-tabs" role="tablist" aria-label="Comparisons">
         {TABS.map((t, i) => (
@@ -471,15 +476,19 @@ function PlantAnimal32({ onNext, onBack }) {
         <div className="ts2-callout"><strong>Think it over.</strong> {T.think}</div>
       </section>
 
-      <div className="ts2-nav">
-        <button className="ts2-btn ts2-ghost" disabled={tab === 0 && !onBack} onClick={() => (tab === 0 ? onBack() : go(tab - 1))}>Back</button>
-        <span className="ts2-nav-mid">Comparison {tab + 1} of {TABS.length}</span>
-       {tab < TABS.length - 1 ? (
-  <button className="ts2-btn" onClick={() => go(tab + 1)}>Next</button>
-) : (
-  <button className="ts2-btn" disabled>Next slide</button>
-)}
-      </div>
+   <div className="ts2-nav">
+  <button
+    className="ts2-btn ts2-ghost"
+    onClick={() => (tab === 0 ? onBack && onBack() : go(tab - 1))}
+  >
+    Back
+  </button>
+  {tab < TABS.length - 1 ? (
+    <button className="ts2-btn" onClick={() => go(tab + 1)}>Next</button>
+  ) : (
+    <button className="ts2-btn" disabled={!onNext} onClick={() => onNext && onNext()}>Next</button>
+  )}
+</div>
     </div>
   );
 }
@@ -535,10 +544,11 @@ export default function Tissue31({ onNext }) {
 
   return (
     <div className="ts31" style={{ "--dir": dir }}>
-      <div className="ts-hero">
-        <h1>3.1 Why are plant and animal tissues different?</h1>
-      </div>
-      <SlideBars current={1} canGo={(n) => n === 1 || allSeen} onGo={setSlide} />
+     <div className="ts-hero">
+  <h1>3.1 Why are plant and animal tissues different?</h1>
+  <div className="ts-subline">Tissues in action</div>
+</div>
+<SlideBars current={1} onGo={setSlide} />
 
       {step === 0 && (
         <section className="ts-card" key="explore">
@@ -649,13 +659,9 @@ export default function Tissue31({ onNext }) {
       )}
 
       <div className="ts-nav">
-        <span className="ts-nav-mid">
-          {allSeen ? "All six tissues explored" : "Explore all six tissues to continue"}
-        </span>
-        <button className="ts-btn" disabled={!allSeen} onClick={() => setSlide(2)}>
-          Next slide
-        </button>
-      </div>
+  <button className="ts-btn ts-ghost" disabled>Back</button>
+  <button className="ts-btn" onClick={() => setSlide(2)}>Next</button>
+</div>
     </div>
   );
 }

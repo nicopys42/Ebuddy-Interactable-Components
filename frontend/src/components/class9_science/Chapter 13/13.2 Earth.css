@@ -142,3 +142,22 @@
 .w13-page .w13-rail button::after { content: none; }
 .w13-page .w13-rail button.done { background: #cbd5e1; }
 .w13-page .w13-rail button.on { background: #000; }
+/* Back / Next buttons: same black everywhere */
+[class$="-foot"] button,
+[class$="-footer"] button {
+  background: #000 !important;
+  border-color: #000 !important;
+  color: #fff !important;
+}
+[class$="-foot"] button:hover:not(:disabled),
+[class$="-footer"] button:hover:not(:disabled) {
+  background: #1f2937 !important;
+  border-color: #1f2937 !important;
+}
+[class$="-foot"] button:disabled,
+[class$="-footer"] button:disabled {
+  background: #94a3b8 !important;
+  border-color: #94a3b8 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}

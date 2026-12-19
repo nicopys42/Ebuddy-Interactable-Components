@@ -370,24 +370,26 @@ const STEPS = [
 export default function Section97() {
   const [step, setStep] = useState(0);
   const Step = STEPS[step].C;
-  return (
-    <div className="s97-page">
-      <div className="s97-head">
-        <span className="s97-tag">Section 9.7</span>
-        <h1>Molecular Mass of Covalent Compounds</h1>
-      </div>
-      <p className="s97-stepname s97-top">{STEPS[step].name}</p>
-      <div className="s97-bars" role="tablist" aria-label="Section steps">
-        {STEPS.map((s, i) => (
-          <button key={s.name} type="button" role="tab" aria-selected={i === step} aria-label={s.name} className={i === step ? "on" : ""} onClick={() => setStep(i)} />
-        ))}
-      </div>
-      <Step key={step} />
-      <div className="s97-foot">
-        <button type="button" className="s97-btn alt" disabled={step === 0} onClick={() => setStep(step - 1)}>← Back</button>
-        <span>{step + 1} / {STEPS.length}</span>
-        <button type="button" className="s97-btn" disabled={step === STEPS.length - 1} onClick={() => setStep(step + 1)}>Next →</button>
-      </div>
+return (
+  <div className="s97-page">
+    <header className="s97-hero">
+      <h1>9.7 Molecular Mass of Covalent Compounds</h1>
+      <p>{STEPS[step].name} </p>
+    </header>
+
+    <div className="s97-bars" role="tablist" aria-label="Section steps">
+      {STEPS.map((s, i) => (
+        <button key={s.name} type="button" role="tab" aria-selected={i === step} aria-label={s.name} className={i === step ? "on" : ""} onClick={() => setStep(i)} />
+      ))}
     </div>
-  );
+
+    <Step key={step} />
+
+    <div className="s97-foot">
+      <button type="button" className="s97-btn alt" disabled={step === 0} onClick={() => setStep(step - 1)}> Back</button>
+      <span>{step + 1} / {STEPS.length}</span>
+      <button type="button" className="s97-btn" disabled={step === STEPS.length - 1} onClick={() => setStep(step + 1)}>Next </button>
+    </div>
+  </div>
+);
 }

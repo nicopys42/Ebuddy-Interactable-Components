@@ -9,13 +9,8 @@ const GREEN = "#34d399";
 // [symbol, name, usual number of neutrons]
 const EL = [null, ["H", "Hydrogen", 0], ["He", "Helium", 2], ["Li", "Lithium", 4], ["Be", "Beryllium", 5], ["B", "Boron", 6], ["C", "Carbon", 6], ["N", "Nitrogen", 7], ["O", "Oxygen", 8], ["F", "Fluorine", 10], ["Ne", "Neon", 10]];
 
-function Head({ tag, title }) {
-  return (
-    <>
-      <span className="p86-tag">{tag}</span>
-      <h1>{title}</h1>
-    </>
-  );
+function Head({ title }) {
+  return <h2>{title}</h2>;
 }
 
 // hexagonal packing: particles touch but never overlap
@@ -158,11 +153,16 @@ function Quiz({ QS, done }) {
   );
 }
 
+
 function Deck({ slides }) {
   const [i, setI] = useState(0);
   const Cur = slides[i];
   return (
     <div className="p86-page">
+      <div className="p86-hero">
+        <h1>8.6 Mass Number</h1>
+        <p>Count the nucleons</p>
+      </div>
       <div className="p86-bars">
         {slides.map((_, j) => (
           <button key={j} className={j === i ? "on" : ""} onClick={() => setI(j)} aria-label={`Go to slide ${j + 1}`} />
@@ -170,7 +170,7 @@ function Deck({ slides }) {
       </div>
       <Cur key={i} />
       <div className="p86-foot">
-        <button className="p86-btn" onClick={() => setI(i - 1)} disabled={i === 0}>Previous</button>
+        <button className="p86-btn" onClick={() => setI(i - 1)} disabled={i === 0}>Back</button>
         <span>{i + 1} / {slides.length}</span>
         <button className="p86-btn" onClick={() => setI(i + 1)} disabled={i === slides.length - 1}>Next</button>
       </div>

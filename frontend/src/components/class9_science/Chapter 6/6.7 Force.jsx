@@ -201,13 +201,14 @@ export default function System67() {
   const { t, C } = SLIDES[i];
   return (
     <div className="t67-page">
-      <span className="t67-tag">6.7</span>
-      <h1>Forces Acting on a System of Objects</h1>
+      <header className="t67-hero">
+        <h1>6.7 Forces Acting on a System of Objects</h1>
+        <p>{t}</p>
+      </header>
       <div className="t67-bars">
-        {SLIDES.map((s, n) => <button key={n} aria-label={s.t} className={n === i ? "now" : n < i ? "done" : ""} onClick={() => setI(n)} />)}
+        {SLIDES.map((s, n) => <button key={n} aria-label={s.t} className={n === i ? "now" : ""} onClick={() => setI(n)} />)}
       </div>
       <div key={i} className="t67-slide">
-        <h2>{t}</h2>
         <div className="t67-lab"><C /></div>
       </div>
       <div className="t67-footer">

@@ -484,8 +484,11 @@ export default function Topic63() {
   const [title, C] = SLIDES[i];
   return (
     <div className="t63-page">
-      <header><span className="t63-tag">6.3</span><h2>{title}</h2></header>
-      <nav className="t63-bars">{SLIDES.map(([t], k) => <button key={t} aria-label={t} className={k <= i ? "on" : ""} onClick={() => setI(k)} />)}</nav>
+      <header className="t63-hero">
+        <h1>6.3 Friction</h1>
+        <p>{title} </p>
+      </header>
+      <nav className="t63-bars">{SLIDES.map(([t], k) => <button key={t} aria-label={t} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}</nav>
       <main key={i} className="t63-slide"><C /></main>
       <footer>
         <button className="t63-btn" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>

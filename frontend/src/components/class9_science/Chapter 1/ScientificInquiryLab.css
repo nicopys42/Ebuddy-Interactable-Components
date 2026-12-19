@@ -1007,3 +1007,35 @@
 
 .stage-bars .stage-bar:hover .stage-bar-fill { opacity:.75; }
 .stage-bars .stage-bar:focus-visible { outline:3px solid #2563eb; outline-offset:2px; border-radius:6px; }
+/* Back on the left, Next on the right */
+.lab-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #d6e0e7;
+}
+
+.lab-btn {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid #111827;
+  border-radius: 8px;
+  background: #111827;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lab-btn-ghost {
+  background: #f8fafc;
+  color: #111827;
+  border-color: #cbd5e1;
+}
+
+.lab-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.lab-btn:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }

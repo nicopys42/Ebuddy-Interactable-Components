@@ -993,15 +993,13 @@ export default function Force66() {
   return (
     <div className="t66-page">
       <div className="t66-hero">
-        <span className="t66-tag">6.6</span>
-        <h1>Newton’s Third Law of Motion</h1>
-        <p>Green arrows show the action force, red arrows the reaction force.</p>
+        <h1>6.6 Newton’s Third Law of Motion</h1>
+        <p>{S.t}</p>
       </div>
       <div className="t66-bars">
-        {SLIDES.map((s, n) => <button key={n} className={"t66-bar" + (n === i ? " now" : n < i ? " done" : "")} onClick={() => go(n)} aria-label={s.t} title={s.t} />)}
+        {SLIDES.map((s, n) => <button key={n} className={"t66-bar" + (n === i ? " now" : "")} onClick={() => go(n)} aria-label={s.t} title={s.t} />)}
       </div>
       <div key={i} className="t66-slide t66-section" style={{ "--dir": dir }}>
-        <h2>{S.t}</h2>
         <p>{S.p}</p>
         <div className="t66-lab"><S.C /></div>
       </div>

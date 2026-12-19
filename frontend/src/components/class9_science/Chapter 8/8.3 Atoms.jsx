@@ -10,14 +10,9 @@ const NAMES = ["", "Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbo
 /* ---------- shared drawing pieces ---------- */
 
 function Head({ tag, title }) {
-  return (
-    <>
-      <span className="p83-tag">{tag}</span>
-      <h1>{title}</h1>
-    </>
-  );
+  if (tag === "8.3") return null;   
+  return <h2>{title}</h2>;
 }
-
 // hexagonal packing so protons and neutrons touch but never overlap
 function spots(count, d) {
   const pts = [];
@@ -597,17 +592,27 @@ function Quiz() {
 
 /* ---------- main ---------- */
 
-const SLIDES = [Puzzle, Chadwick, Builder, Weigh, Quiz];
+const SLIDES = [
+  ["The mass puzzle", Puzzle],
+  ["Chadwick and the neutron", Chadwick],
+  ["Table 8.1", Builder],
+  ["Mass check", Weigh],
+  ["Quiz", Quiz],
+];
 
 export default function Atoms83() {
   const [i, setI] = useState(0);
-  const Cur = SLIDES[i];
+  const [title, Cur] = SLIDES[i];
 
   return (
     <div className="p83-page">
+      <header className="p83-hero">
+        <h1>8.3 What Components Contribute to the Mass of an Atom?</h1>
+        <p>{title}</p>
+      </header>
       <div className="p83-bars">
-        {SLIDES.map((_, j) => (
-          <button key={j} className={j === i ? "on" : ""} onClick={() => setI(j)} aria-label={`Go to slide ${j + 1}`} />
+        {SLIDES.map(([t], j) => (
+          <button key={t} className={j === i ? "on" : ""} onClick={() => setI(j)} aria-label={t} />
         ))}
       </div>
 

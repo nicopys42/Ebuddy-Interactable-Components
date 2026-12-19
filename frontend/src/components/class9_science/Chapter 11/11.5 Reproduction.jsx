@@ -543,24 +543,26 @@ export default function Reproduction115() {
   const [dir, setDir] = useState(1);
   const go = (n) => { if (n < 0 || n >= SLIDES.length) return; setDir(n > i ? 1 : -1); setI(n); };
   const [tag, title, sub, Body] = SLIDES[i];
-  return (
-    <div className="t115-page">
-      <div className="t115-bars" role="tablist">
-        {SLIDES.map((s, k) => <button key={k} role="tab" aria-selected={k === i} aria-label={s[1]} className={cx("t115-bar", k === i && "now")} onClick={() => go(k)} />)}
-      </div>
-      <div className="t115-slide" key={i} style={{ "--dir": dir }}>
-        <div className="t115-hero">
-          <span className="t115-tag">{tag}</span>
-          <h1>{title}</h1>
-          <p>{sub}</p>
-        </div>
-        <div className="t115-section"><Body /></div>
-      </div>
-      <div className="t115-footer">
-        <button className="t115-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
-        <small>{i + 1} / {SLIDES.length}</small>
-        <button className="t115-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
-      </div>
+ return (
+  <div className="t115-page">
+    <header className="t115-hero">
+      <h1>11.5 Human Reproduction</h1>
+      <p>{title}</p>
+    </header>
+
+    <div className="t115-bars" role="tablist">
+      {SLIDES.map((s, k) => <button key={k} role="tab" aria-selected={k === i} aria-label={s[1]} className={cx("t115-bar", k === i && "now")} onClick={() => go(k)} />)}
     </div>
-  );
+
+    <div className="t115-slide" key={i} style={{ "--dir": dir }}>
+      <div className="t115-section"><Body /></div>
+    </div>
+
+    <div className="t115-footer">
+      <button className="t115-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
+      <small>{i + 1} / {SLIDES.length}</small>
+      <button className="t115-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
+    </div>
+  </div>
+);
 }

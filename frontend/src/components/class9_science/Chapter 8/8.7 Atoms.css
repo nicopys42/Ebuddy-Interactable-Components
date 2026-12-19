@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .p87-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .p87-page h1 { font-size: 20px; margin: 8px 0; }
 .p87-page h2 { font-size: 17px; margin: 0; }
@@ -88,3 +89,25 @@
   .p87-scene *, .p87-page * { animation: none !important; transition: none !important; }
 }
 .p87-page h2 { font-size: 17px; margin: 0 0 10px; }
+/* same type as 5.1 to 8.6: hero + subline */
+.p87-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.p87-hero { display: block; padding: 0 0 6px; }
+.p87-page .p87-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.p87-page .p87-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* section headings inside slides */
+.p87-page h2 { font-size: 15px; font-weight: 600; margin: 4px 0; }
+
+/* progress bars: only the current slide is black */
+.p87-bars { margin: 2px 0 8px; }
+.p87-bars button.on { background: #000; }
+
+/* box titles: same as the other chapters */
+.p87-box > b { font-size: 18px; }
+
+/* black buttons (white "alt" buttons and green "full" chips keep their own style) */
+.p87-btn { background: #000; }
+.p87-chip { border-color: #000; color: #000; }
+.p87-chip.on { background: #000; color: #fff; }
+.p87-chip.full { border-color: #10b981; color: #047857; }
+.p87-chip.on.full { color: #fff; }

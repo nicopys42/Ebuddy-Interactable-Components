@@ -19,7 +19,7 @@
   }
 }
 .t32-page *, .t32-page *::before, .t32-page *::after { box-sizing: border-box; }
-.t32-wrap { width: 100%; max-width: 760px; margin: 0 auto; }
+.t32-wrap { width: 100%; max-width: 1000px; margin: 0 auto; }
 
 /* ---------- hero ---------- */
 .t32-hero { padding: 8px 0 10px; border-bottom: 1px solid var(--t32-line); }
@@ -332,3 +332,19 @@
   .t32-pin-wrap { grid-template-columns: 1fr; }
   .t32-pic { max-width: 280px !important; }
 }
+/* Header: main heading, slide title, then bars */
+.t32-hero { padding: 0 0 6px; border-bottom: 0; display: flex; flex-direction: column; gap: 4px; }
+.t32-hero h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: #111827; }
+.t32-subline { font-size: 15px; font-weight: 400; color: #374151; }
+
+/* Bars: all grey, only the current one is black */
+.t32-nav { margin: 4px 0 8px; }
+.t32-bars { display: flex; gap: 6px; }
+.t32-bar { background: transparent !important; border: 0; box-shadow: none; }
+.t32-bar::before { background: #d1d5db; }
+.t32-bar:hover:not(.now)::before { background: #9ca3af; }
+.t32-bar.now::before { background: #111827; }
+.t32-bar:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+/* Footer: Back on the left, Next on the right */
+.t32-footer { justify-content: space-between; }

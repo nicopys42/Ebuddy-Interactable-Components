@@ -195,3 +195,17 @@ select:focus-visible {
   color: var(--t41-bad);
   background: var(--t41-bg);
 }
+/* Header: main heading (20px), slide title (15px), then bars. Same as every other file. */
+.t41-hero { display: flex; flex-direction: column; gap: 4px; padding: 0 0 6px; border-bottom: 0; }
+.t41-hero h1 { margin: 0 !important; font-size: 20px !important; font-weight: 700 !important; line-height: 1.25 !important; color: #111827 !important; }
+.t41-subline { font-size: 15px !important; font-weight: 400 !important; color: #374151 !important; }
+
+/* Bars: all grey, only the current one is black (also in dark mode) */
+.t41-bars { margin: 4px 0 8px; }
+.t41-bar::before { background: #d1d5db !important; }
+.t41-bar:hover:not(.now)::before { background: #9ca3af !important; }
+.t41-bar.now::before { background: #111827 !important; }
+.t41-bar:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+/* Footer: Back on the left, Next on the right */
+.t41-footer { justify-content: space-between; }

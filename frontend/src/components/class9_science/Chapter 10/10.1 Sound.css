@@ -1,4 +1,5 @@
 /* ---------- page shell ---------- */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .s101-page { padding: 16px; color: #0f172a; background: linear-gradient(180deg, #f0f9ff, #fdf4ff); border: 1px solid #e2e8f0; border-radius: 18px; }
 .s101-page h1 { font-size: 20px; margin: 8px 0 12px; }
 .s101-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
@@ -170,3 +171,30 @@
 }
 .s101-hitring { fill: none; stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; animation: s101-hitring .5s ease-out .45s forwards; }
 @keyframes s101-hitring { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(3); opacity: 0; } }
+/* same type as 5.1 to 9.8: hero + subline */
+.s101-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s101-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 0 0 6px; }
+.s101-page .s101-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s101-page .s101-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+.s101-bars { margin: 2px 0 0; }
+.s101-bars button.on { background: #000; }
+.s101-box > b:first-child { font-size: 18px; }
+.s101-btn { background: #000; }
+.s101-chip { border-color: #000; color: #000; }
+.s101-chip.on { background: #000; color: #fff; }
+/* slide bars: current = black, others = grey */
+.s101-page .s101-bars { display: flex !important; gap: 6px; margin: 6px 0 12px; width: 100%; }
+.s101-page .s101-bars .s101-bar {
+  display: block !important; flex: 1 1 0; height: 8px !important; min-height: 8px;
+  padding: 0 !important; border: 0 !important; border-radius: 999px;
+  background: #cbd5e1 !important; cursor: pointer;
+}
+.s101-page .s101-bars .s101-bar:hover { background: #94a3b8 !important; }
+.s101-page .s101-bars .s101-bar.on { background: #000 !important; }
+/* grey theme: remove light blue / pink */
+.s101-page { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+.s101-lab { background: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+
+/* blue "sound" lights and chain steps: green to match */
+.s101-lights span.snd.on { background: #16a34a; color: #fff; }
+.s101-link.snd.on { background: #16a34a; border-color: #16a34a; }

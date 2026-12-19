@@ -135,7 +135,11 @@
 }
 .t36-split .t36-svg { margin: 0 auto; }
 .t36-svg text { font-family: "Atkinson Hyperlegible", inherit; }
-
+/* Keep the framework diagram small enough to fit in the canvas */
+.t36-section > .t36-svg {
+  max-width: 240px;
+  
+}
 /* tappable parts inside an SVG */
 .t36-hit { cursor: pointer; transition: filter 0.2s; }
 .t36-hit:hover { filter: brightness(1.1); }
@@ -229,3 +233,21 @@
   .t36-slide, .t36-callout, .t36-ring, .t36-beat, .t36-fade, .t36-m-item.bad { animation: none !important; }
   .t36-zoom { transition: none; }
 }
+/* Header: main heading, slide title, then bars (same sizes in every file) */
+.t36-hero { display: flex; flex-direction: column; gap: 4px; padding: 0 0 6px; }
+.t36-hero h1 { margin: 0 !important; font-size: 20px !important; font-weight: 700 !important; line-height: 1.25 !important; color: #111827 !important; }
+.t36-subline { font-size: 15px !important; font-weight: 400 !important; color: #374151 !important; }
+
+/* Bars: all grey, only the current one is black */
+.t36-bars { margin: 4px 0 8px; }
+.t36-bar::before { background: #d1d5db; }
+.t36-bar:hover:not(.now)::before { background: #9ca3af; }
+.t36-bar.now::before { background: #111827; }
+.t36-bar:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+/* No yellow on selected items */
+.t36-step.is-on { background: #111827; border-color: #111827; color: #fff; }
+.t36-ring { stroke: #111827; fill: rgba(17, 24, 39, 0.08); }
+
+/* Footer: Back on the left, Next on the right */
+.t36-footer { justify-content: space-between; }

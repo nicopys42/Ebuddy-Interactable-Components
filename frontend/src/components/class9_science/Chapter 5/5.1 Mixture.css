@@ -263,3 +263,20 @@
 .t51-opt.ok { border-color: var(--t51-good); background: color-mix(in srgb, var(--t51-good) 18%, var(--t51-bg)); }
 .t51-opt.bad { border-color: var(--t51-bad); background: color-mix(in srgb, var(--t51-bad) 18%, var(--t51-bg)); animation: t51-shake .4s; }
 .t51-why { margin: 8px 0 0; color: var(--t51-good); font-weight: 700; font-size: 13px; }
+/* match chapter 2 type: c21-main / c21-subline */
+.t51-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; }
+.t51-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; }
+
+/* 5.1 bar: tag and title on one row, sits close to the content */
+.t51-hero { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center;
+  padding: 0 0 6px; border-bottom: 0; }
+.t51-hero p { grid-column: 1 / -1; }
+.t51-bars { margin: 0 0 2px; }
+.t51-section { padding-top: 2px; }
+.t51-section h2 { margin-top: 0; }
+/* title block is now just h1 + subline */
+.t51-hero { display: block; padding: 0 0 6px; }
+
+/* tag sits at the left of the progress bars */
+.t51-bars { align-items: center; margin: 2px 0; }
+.t51-bars .t51-tag { flex: none; margin-right: 4px; font-size: 13px; padding: 2px 10px; }

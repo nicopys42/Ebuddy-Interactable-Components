@@ -1,5 +1,5 @@
 /* 7.2 The Work-Energy Theorem: every class starts with p72- so it can live next to 7.1's p7- styles */
-
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .p72-page {
   max-width: 940px;
   margin: 0 auto;
@@ -217,3 +217,11 @@
 @media (prefers-reduced-motion: reduce) {
   .p72-sign, .p72-chip, .p72-btn { transition: none; }
 }
+.p72-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.p72-hero { display: block; padding: 0 0 6px; }
+.p72-page .p72-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.p72-page .p72-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+/* move the main heading up */
+.p72-page { padding-top: 12px; }
+.p72-hero { padding-top: 0; margin-top: 0; }
+.p72-page .p72-hero h1 { margin-top: 0 !important; }

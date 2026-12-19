@@ -76,3 +76,22 @@
 .p13-drip { animation: p13-drip 1.2s ease-in infinite; }
 @keyframes p13-drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(24px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .p13-treegrow, .p13-drip { animation: none; } }
+/* Back / Next buttons: same black everywhere */
+[class$="-foot"] button,
+[class$="-footer"] button {
+  background: #000 !important;
+  border-color: #000 !important;
+  color: #fff !important;
+}
+[class$="-foot"] button:hover:not(:disabled),
+[class$="-footer"] button:hover:not(:disabled) {
+  background: #1f2937 !important;
+  border-color: #1f2937 !important;
+}
+[class$="-foot"] button:disabled,
+[class$="-footer"] button:disabled {
+  background: #94a3b8 !important;
+  border-color: #94a3b8 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}

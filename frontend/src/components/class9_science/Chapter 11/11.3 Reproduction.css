@@ -5,7 +5,7 @@
   --t113-bg: #f8fafc; --t113-ink: #111827; --t113-muted: #374151; --t113-line: #e2e8f0;
   --t113-accent: #059669; --t113-good: #059669; --t113-bad: #c0392b;
   --t113-tint-a: #f1f5f9; --t113-tint-b: #ecfdf5; --t113-gold: #f5b82e;
-  font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45;
+  font-family: inherit; font-size: 14px; line-height: 1.45;
   color: var(--t113-ink); background: var(--t113-bg); border: 1px solid var(--t113-line); border-radius: 14px;
   width: 100%; max-width: 100%; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
 }
@@ -132,3 +132,29 @@
 .t113-egg.lost { opacity: 0.15; filter: grayscale(1); transform: translateY(8px) scale(0.6); }
 .t113-egg.safe { background: none !important; border-color: transparent !important; transform: scale(1.5); }
 .t113-eggs.int .t113-egg.safe { transform: scale(1.2); }
+@media (prefers-color-scheme: light) {
+  .t113-page { background: #f8fafc !important; border: 1px solid #e2e8f0 !important; }
+  .t113-lab, .t113-challenge, .t113-callout { background: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+  .t113-callout { border-left-color: #059669 !important; }
+  .t113-callout.good { background: #ecfdf5 !important; }
+  .t113-footer { background: #f1f5f9 !important; }
+}
+/* font + sizes to match chapter 10 / 9.2 */
+.t113-page, .t113-page * { font-family: inherit !important; }
+.t113-page { font-size: 14px !important; line-height: 1.45 !important; }
+
+/* main heading + title */
+.t113-hero { padding: 0 0 6px !important; border-bottom: 0 !important; }
+.t113-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25 !important; color: #0f172a !important; }
+.t113-hero p { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; line-height: 1.45 !important; color: #374151 !important; }
+
+/* slide bars: 8px tall, current = black */
+.t113-bars { gap: 6px !important; margin: 2px 0 12px !important; }
+.t113-bar::before { inset: 7px 0 !important; border-radius: 99px !important; }
+
+/* section headings, buttons, chips */
+.t113-section h2, .t113-section h3 { font-size: 15px !important; font-weight: 700 !important; }
+.t113-btn, .t113-chip { font-size: 14px !important; }
+.t113-chip { border-color: #000 !important; color: #000 !important; border-radius: 99px !important; }
+.t113-chip.is-on { background: #000 !important; color: #fff !important; }
+.t113-btn { border-radius: 12px !important; }

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .p83-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .p83-page h1 { font-size: 20px; margin: 8px 0; }
 .p83-page h2 { font-size: 17px; margin: 0; }
@@ -88,3 +89,23 @@
   .p83-scene * { animation: none !important; transition: none !important; }
   .p83-shoot { display: none; }
 }
+/* same type as 5.1 to 8.2 / chapter 2: c21-main + c21-subline */
+.p83-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.p83-hero { display: block; padding: 0 0 6px; }
+.p83-page .p83-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.p83-page .p83-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* progress bars: only the current slide is black */
+.p83-bars { margin: 2px 0 0; }
+.p83-bars button.on { background: #000; }
+
+/* box titles: same as the other chapters */
+.p83-box > b { font-size: 18px; }
+
+/* black buttons */
+.p83-btn { background: #000; }
+.p83-chip { border-color: #000; color: #000; }
+.p83-chip.on { background: #000; color: #fff; }
+.p83-step:hover:not(:disabled) { background: #000; }
+/* section headings inside slides: same as the other chapters */
+.p83-page h2 { font-size: 15px; font-weight: 600; margin: 4px 0; }

@@ -5,14 +5,9 @@ const AMBER = "#f59e0b";
 const GREEN = "#34d399";
 
 function Head({ tag, title }) {
-  return (
-    <>
-      <span className="p84-tag">{tag}</span>
-      <h1>{title}</h1>
-    </>
-  );
+  if (tag === "8.4" && title === "Symbols of elements") return null;
+  return <h2>{title}</h2>;
 }
-
 /* ---------- Dalton's pictorial symbols (simplified from Fig. 8.9) ---------- */
 
 const DAL = [
@@ -417,24 +412,34 @@ function Quiz() {
 
 /* ---------- main ---------- */
 
-const SLIDES = [Gallery, Evolve, CaseRule, Explorer, Quiz];
+const SLIDES = [
+  ["Dalton's symbols", Gallery],
+  ["Pictures to letters", Evolve],
+  ["Capital and small letters", CaseRule],
+  ["Table 8.2", Explorer],
+  ["Quiz", Quiz],
+];
 
 export default function Atoms84() {
   const [i, setI] = useState(0);
-  const Cur = SLIDES[i];
+  const [title, Cur] = SLIDES[i];
 
   return (
     <div className="p84-page">
+      <header className="p84-hero">
+        <h1>8.4 Symbols of Elements</h1>
+        <p>{title} </p>
+      </header>
       <div className="p84-bars">
-        {SLIDES.map((_, j) => (
-          <button key={j} className={j === i ? "on" : ""} onClick={() => setI(j)} aria-label={`Go to slide ${j + 1}`} />
+        {SLIDES.map(([t], j) => (
+          <button key={t} className={j === i ? "on" : ""} onClick={() => setI(j)} aria-label={t} />
         ))}
       </div>
 
       <Cur key={i} />
 
       <div className="p84-foot">
-        <button className="p84-btn" onClick={() => setI(i - 1)} disabled={i === 0}>Previous</button>
+        <button className="p84-btn" onClick={() => setI(i - 1)} disabled={i === 0}>Back</button>
         <span>{i + 1} / {SLIDES.length}</span>
         <button className="p84-btn" onClick={() => setI(i + 1)} disabled={i === SLIDES.length - 1}>Next</button>
       </div>

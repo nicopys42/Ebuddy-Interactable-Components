@@ -347,7 +347,7 @@ function SlideIdea({ s }) {
   const pMax = Math.max(5, Math.ceil(Math.max(u, vEnd) / 5) * 5);
   return (
     <section className="t43-section">
-      <h2>Constant acceleration: the same change every second</h2>
+      
       <p>
         If the velocity changes by equal amounts in equal intervals of time, the acceleration is constant.
         On a velocity–time graph that always draws a straight line.
@@ -449,7 +449,7 @@ function SlideVelocity({ s }) {
   const v = u + a * t;
   return (
     <section className="t43-section t43-nogold">
-      <h2>Deriving v = u + at and s = ut + ½at² from the graph</h2>
+     
       <p>
         Use the graph OA to derive the first two equations. Step through the derivation and watch the graph change.
       </p>
@@ -502,7 +502,7 @@ function SlideArea({ s }) {
   const sd = u * t + 0.5 * a * t * t;
   return (
     <section className="t43-section t43-nogold">
-      <h2>Deriving v² − u² = 2as</h2>
+   
       <p>
         The third equation does not contain time. Remove <V>t</V> from Eq. (4.4a) and Eq. (4.4b) step by step.
       </p>
@@ -611,7 +611,7 @@ function SlideSign() {
   const pick = (i) => { setSel(i); setSeen((s) => (s.includes(i) ? s : [...s, i])); };
   return (
     <section className="t43-section">
-      <h2>Direction decides the sign</h2>
+      
       <p>Take <b>right as positive</b>. Tap each situation to watch it and see the signs of <V>u</V> and <V>a</V>.</p>
       <div className="t43-signgrid">
         {SIGN_CASES.map((c, i) => (
@@ -683,7 +683,7 @@ function SlideExample() {
 
   return (
     <section className="t43-section t43-nogold">
-      <h2>Example 4.8</h2>
+      
       <div className="t43-callout">
         A car moving on a highway brakes with an acceleration of {MINUS}4 m/s². How far does it travel before
         stopping if its velocity when the brakes are applied is (i) 54 km/h, (ii) 108 km/h?
@@ -874,7 +874,7 @@ function SlideBrake() {
 
   return (
     <section className="t43-section t43-greensides">
-      <h2>Stopping distance (Example 4.8)</h2>
+      
       <p>
         A car brakes with <V>a</V> = −4 m/s² and must stop. No time is given, so use <V>v</V>² = <V>u</V>² + 2<V>as</V> with <V>v</V> = 0.
         Press <b>Brake</b> to see it happen.
@@ -981,7 +981,7 @@ function Flip({ q, a }) {
 function SlideWrap() {
   return (
     <section className="t43-section">
-      <h2>The three equations</h2>
+     
       <div className="t43-eqcards">
         <div className="t43-eqcard"><small>Eq. (4.4a) · no s</small><b>{EQ.a}</b><small>Know u, a, t and want v.</small></div>
         <div className="t43-eqcard"><small>Eq. (4.4b) · no v</small><b>{EQ.b}</b><small>Know u, a, t and want s.</small></div>
@@ -1031,11 +1031,11 @@ export default function Motion43() {
   const Cur = SLIDES[i].C;
   return (
     <div className="t43-page">
-      <header className="t43-hero">
-        <span className="t43-tag">4.3</span>
-        <h1>Kinematic equations for motion in a straight line with constant acceleration</h1>
-        <p>{SLIDES[i].lead}</p>
-      </header>
+     <header className="t43-hero">
+  <h1>4.3 Kinematic equations for motion in a straight line with constant acceleration</h1>
+  <div className="t43-subline">{SLIDES[i].title}</div>
+</header>
+
       <nav className="t43-bars" aria-label="Lesson sections">
         {SLIDES.map((sl, n) => (
           <button key={sl.title} type="button" aria-label={`${n + 1}. ${sl.title}`} aria-current={n === i ? "step" : undefined}
@@ -1046,10 +1046,9 @@ export default function Motion43() {
         <Cur s={shared} />
       </div>
       <footer className="t43-footer">
-        <button type="button" className="t43-btn ghost" onClick={() => go(i - 1)} disabled={i === 0}>Back</button>
-        <span>{i + 1} of {SLIDES.length} · {SLIDES[i].title}</span>
-        <button type="button" className="t43-btn" onClick={() => go(i + 1)} disabled={i === SLIDES.length - 1}>Next</button>
-      </footer>
+  <button type="button" className="t43-btn ghost" onClick={() => go(i - 1)} disabled={i === 0}>Back</button>
+  <button type="button" className="t43-btn" onClick={() => go(i + 1)} disabled={i === SLIDES.length - 1}>Next</button>
+</footer>
     </div>
   );
 }

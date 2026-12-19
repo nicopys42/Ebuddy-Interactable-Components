@@ -96,3 +96,32 @@
 @media (prefers-reduced-motion: reduce) {
   .s103-page *, .s103-page *::before { animation: none !important; transition: none !important; }
 }
+/* grey theme: remove light blue / pink */
+.s103-page { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+.s103-lab { background: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+
+/* blue "sound" lights and chain steps: green to match */
+.s103-lights span.snd.on { background: #16a34a; color: #fff; }
+.s103-link.snd.on { background: #16a34a; border-color: #16a34a; }
+/* same type as 10.2: hero + subline */
+.s103-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s103-hero { display: block; padding: 0 0 6px; }
+.s103-page .s103-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s103-page .s103-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* slide bars: current = black, others = grey */
+.s103-page .s103-bars { display: flex; gap: 6px; margin: 2px 0 12px; }
+.s103-bars button,
+.s103-bars button:disabled { background: #cbd5e1 !important; opacity: 1 !important; }
+.s103-bars button.on { background: #000 !important; }
+
+/* black buttons/chips like 10.2 */
+.s103-foot .s103-btn { background: #000 !important; border-color: #000 !important; }
+.s103-foot .s103-btn:hover:not(:disabled) { background: #1f2937 !important; }
+.s103-foot .s103-btn:disabled { background: #94a3b8 !important; border-color: #94a3b8 !important; }
+.s103-chip { border-color: #000; color: #000; }
+.s103-chip.on { background: #000; color: #fff; }
+
+/* grey theme: replace remaining light blue */
+.s103-box.heard { background: #ecfdf5; border-color: #10b981; }
+.s103-note { background: #ecfdf5; border-left-color: #10b981; }

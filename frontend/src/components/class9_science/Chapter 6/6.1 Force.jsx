@@ -959,7 +959,7 @@ function Spring() {
 
 /* ---------- shell ---------- */
 const SL = [
-  { tag: "6.1", title: "6.1 The Concept of Force", sub: "What makes things start, stop or change their motion?", C: Canoe },
+  { tag: "6.1", title: "The Concept of Force", sub: "What makes things start, stop or change their motion?", C: Canoe },
   { tag: "6.1", title: "A force can start motion", sub: "Kick the ball", C: Kick },
   { tag: "6.1", title: "A force can change motion", sub: "Strike the ball", C: Bat },
   { tag: "6.1", title: "A force can change shape", sub: "Squeeze the lemon", C: Lemon },
@@ -975,11 +975,10 @@ export default function Topic61() {
   const S = SL[i], C = S.C;
   return (
     <div className="t61-page">
-      <header className="t61-hero">
-        <span className="t61-tag">{S.tag}</span>
-        <h1>{S.title}</h1>
-        <p>{S.sub}</p>
-      </header>
+     <header className="t61-hero">
+  <h1>6.1 The Concept of Force</h1>
+  <p>{S.title} </p>
+</header>
       <nav className="t61-bars" aria-label="Slides">
         {SL.map((s, k) => <button key={k} className={`t61-bar ${k === i ? "now" : ""}`} aria-label={`Slide ${k + 1}: ${s.title}`} aria-current={k === i ? "step" : undefined} onClick={() => go(k)} />)}
       </nav>

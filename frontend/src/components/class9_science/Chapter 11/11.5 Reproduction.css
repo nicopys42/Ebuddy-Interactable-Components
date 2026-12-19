@@ -5,7 +5,7 @@
   --t115-bg: #f8fafc; --t115-ink: #111827; --t115-muted: #374151; --t115-line: #e2e8f0;
   --t115-accent: #4f46e5; --t115-good: #4338ca; --t115-bad: #c0392b; --t115-rose: #e11d74; --t115-blue: #2563eb;
   --t115-hi: #4f46e5; --t115-tint-a: #f1f5f9; --t115-tint-b: #eef2ff; --t115-gold: #f5b82e;
-  font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45;
+ font-family: inherit; font-size: 14px; line-height: 1.45;
   color: var(--t115-ink); background: var(--t115-bg); border: 1px solid var(--t115-line); border-radius: 14px;
   width: 100%; max-width: 100%; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
 }
@@ -314,3 +314,24 @@
   88%  { opacity: 1; }
   100% { transform: translate(var(--tx), var(--ty2)); opacity: 0; }
 }
+/* font + sizes to match chapter 10 / 9.2 */
+.t115-page, .t115-page * { font-family: inherit !important; }
+.t115-page { font-size: 14px !important; line-height: 1.45 !important; border-radius: 18px; padding: 16px; }
+
+/* main heading + title */
+.t115-hero { padding: 0 0 6px !important; border-bottom: 0 !important; }
+.t115-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25 !important; color: #0f172a !important; }
+.t115-hero p { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; line-height: 1.45 !important; color: #374151 !important; }
+.t115-tag { display: none !important; }
+
+/* slide bars: 8px tall, current = black */
+.t115-bars { gap: 6px !important; margin: 2px 0 12px !important; }
+.t115-bar::before { inset: 7px 0 !important; border-radius: 99px !important; }
+
+/* section headings, buttons, chips */
+.t115-section h2, .t115-section h3 { font-size: 15px !important; font-weight: 700 !important; }
+.t115-btn, .t115-chip { font-size: 14px !important; }
+.t115-chip { border-color: #000 !important; color: #000 !important; border-radius: 99px !important; }
+.t115-chip.is-on { background: #000 !important; color: #fff !important; }
+.t115-btn { border-radius: 12px !important; }
+.t115-footer { margin: 8px -16px -16px !important; padding: 10px 16px !important; border-radius: 0 0 18px 18px !important; }

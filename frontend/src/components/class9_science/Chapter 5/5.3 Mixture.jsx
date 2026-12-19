@@ -360,30 +360,27 @@ const SLIDES = [
 export default function Mixture53() {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
-  const [ok, setOk] = useState({});
-  const reach = SLIDES.findIndex((_, k) => !ok[k]);
-  const max = reach === -1 ? SLIDES.length - 1 : reach;
-  const go = (k) => { if (k < 0 || k > max) return; setDir(k > i ? 1 : -1); setI(k); };
+  const go = (k) => { if (k < 0 || k >= SLIDES.length) return; setDir(k > i ? 1 : -1); setI(k); };
   const s = SLIDES[i];
   return (
     <div className="t53-page">
       <div className="t53-hero">
-        <span className="t53-tag">{s.tag}</span>
         <h1>5.3 Methods of Separation of Homogeneous Mixtures</h1>
-        <p>{s.title}: {s.sub}</p>
+        <p>{s.title}</p>
       </div>
       <div className="t53-bars">
+        
         {SLIDES.map((x, k) => (
           <button key={k} className={"t53-bar" + (k === i ? " now" : "")} onClick={() => go(k)} aria-label={x.title} />
         ))}
       </div>
       <div key={i} className="t53-slide" style={{ "--dir": dir }}>
-        {s.node(() => setOk((o) => ({ ...o, [i]: true })))}
+        {s.node(() => {})}
       </div>
       <div className="t53-footer">
         <button className="t53-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
         <span className="t53-hint"><span className="t53-hint-n">{i + 1}</span> / {SLIDES.length}</span>
-        <button className="t53-btn" disabled={i === SLIDES.length - 1 || !ok[i]} onClick={() => go(i + 1)}>Next</button>
+        <button className="t53-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
       </div>
     </div>
   );

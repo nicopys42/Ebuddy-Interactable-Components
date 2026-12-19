@@ -980,6 +980,24 @@ useLayoutEffect(() => {
       <div className="stage-takeaway" aria-live="polite" aria-atomic="true">
         <strong>What this stage shows</strong><p>{STAGE_GUIDANCE[activeStage].takeaway}</p>
       </div>
+      <div className="lab-nav">
+  <button
+    type="button"
+    className="lab-btn lab-btn-ghost"
+    disabled={activeStage === 1}
+    onClick={() => setActiveStage((s) => Math.max(1, s - 1))}
+  >
+    Back
+  </button>
+  <button
+    type="button"
+    className="lab-btn"
+    disabled={activeStage === STAGES.length}
+    onClick={() => setActiveStage((s) => Math.min(STAGES.length, s + 1))}
+  >
+    Next
+  </button>
+</div>
     </section>
   );
 }

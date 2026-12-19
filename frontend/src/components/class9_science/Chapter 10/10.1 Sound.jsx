@@ -1248,24 +1248,30 @@ export default function Sounds101() {
   useEffect(() => () => SFX.stop(), []);
   const toggle = () => { SFX.mute(snd); setSnd(!snd); };
   const C = SLIDES[n].C;
-  return (
-    <div className="s101-page">
-      <div className="s101-head">
-        <span className="s101-tag">10.1</span>
-        <button type="button" className="s101-snd" aria-pressed={snd} onClick={toggle}>{snd ? "🔊 Sound on" : "🔇 Sound off"}</button>
+return (
+  <div className="s101-page">
+    <header className="s101-hero">
+      <div className="s101-herotxt">
+        <h1>10.1 Sound</h1>
+        <p>{SLIDES[n].title} </p>
       </div>
-      <h1>{SLIDES[n].title}</h1>
-      <div className="s101-bars">
-        {SLIDES.map((s, i) => (
-          <button key={s.title} type="button" aria-label={s.title} className={i === n ? "on" : ""} onClick={() => setN(i)} />
-        ))}
-      </div>
-      <div className="s101-lab" key={n}><C mark={mark} done={done} /></div>
-      <div className="s101-foot">
-        <button type="button" className="s101-btn" disabled={n === 0} onClick={() => setN(n - 1)}>Prev</button>
-        <span>{n + 1} / {SLIDES.length}</span>
-        <button type="button" className="s101-btn" disabled={n === SLIDES.length - 1} onClick={() => setN(n + 1)}>Next</button>
-      </div>
+      <button type="button" className="s101-snd" aria-pressed={snd} onClick={toggle}>{snd ? "🔊 Sound on" : "🔇 Sound off"}</button>
+    </header>
+
+    <div className="s101-bars" role="tablist">
+      {SLIDES.map((s, i) => (
+        <button key={s.title} type="button" role="tab" aria-selected={i === n} aria-label={s.title}
+          className={"s101-bar" + (i === n ? " on" : "")} onClick={() => setN(i)} />
+      ))}
     </div>
-  );
+
+    <div className="s101-lab" key={n}><C mark={mark} done={done} /></div>
+
+    <div className="s101-foot">
+      <button type="button" className="s101-btn" disabled={n === 0} onClick={() => setN(n - 1)}>Prev</button>
+      <span>{n + 1} / {SLIDES.length}</span>
+      <button type="button" className="s101-btn" disabled={n === SLIDES.length - 1} onClick={() => setN(n + 1)}>Next</button>
+    </div>
+  </div>
+);
 }

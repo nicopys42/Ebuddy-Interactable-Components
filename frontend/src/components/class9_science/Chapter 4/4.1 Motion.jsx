@@ -716,7 +716,7 @@ export default function Motion() {
   return (
     <main className="t41-page">
       <header className="t41-hero">
-        <h1>Motion in a Straight Line</h1>
+        <h1>4.1 Motion in a Straight Line</h1>
         <p>{TABS[tab]}</p>
       </header>
       <nav className="t41-bars" aria-label="Lesson sections">

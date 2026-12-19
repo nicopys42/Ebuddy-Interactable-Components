@@ -360,16 +360,17 @@ export default function Mixture52() {
   const go = (n) => { if (n < 0 || n >= SL.length) return; setDir(n > i ? 1 : -1); setI(n); };
   return (
     <div className="t52-page">
-      <div className="t52-hero">
-        <span className="t52-tag">5.2 Solutions</span>
-        <h1>{SL[i].t}</h1>
-        <div className="t52-bars" role="tablist" aria-label="Slides">
-          {SL.map((s, n) => (
-            <button key={s.t} role="tab" aria-selected={n === i} aria-label={`Slide ${n + 1}: ${s.t}`}
-              className={"t52-bar" + (n === i ? " now" : "")} onClick={() => go(n)} />
-          ))}
-        </div>
-      </div>
+    <div className="t52-hero">
+  <h1>5.2 What are solutions?</h1>
+  <p>{SL[i].t} </p>
+</div>
+<div className="t52-bars" role="tablist" aria-label="Slides">
+  
+  {SL.map((s, n) => (
+    <button key={s.t} role="tab" aria-selected={n === i} aria-label={`Slide ${n + 1}: ${s.t}`}
+      className={"t52-bar" + (n === i ? " now" : "")} onClick={() => go(n)} />
+  ))}
+</div>
       <div className="t52-slide" key={i} style={{ "--dir": dir }}>{SL[i].c}</div>
       <div className="t52-footer">
         <button className="t52-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>

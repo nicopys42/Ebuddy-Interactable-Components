@@ -459,20 +459,31 @@ function Quiz() {
 
 /* ---------- page ---------- */
 
-const SLIDES = [Intro, Pulley, Ramp, Example712, Lever, Balance, Seesaw, Quiz];
+const SLIDES = [
+  ["Simple machines", Intro],
+  ["Pulley", Pulley],
+  ["Inclined plane", Ramp],
+  ["Example 7.12", Example712],
+  ["Lever", Lever],
+  ["Balance", Balance],
+  ["Seesaw", Seesaw],
+  ["Check yourself", Quiz],
+];
 
 export default function SimpleMachines() {
   const [s, setS] = useState(0);
   return (
     <div className="p76-page">
-      <span className="p76-tag">7.6</span>
-      <h1>7.6 Simple Machines</h1>
-      <div className="p76-bars">{SLIDES.map((_, i) => <button key={i} aria-label={`Slide ${i + 1}`} className={i === s ? "on" : ""} onClick={() => setS(i)} />)}</div>
-      {SLIDES.map((Slide, i) => <div key={i} className="p76-lab" hidden={i !== s}><Slide /></div>)}
+      <header className="p76-hero">
+        <h1>7.6 Simple Machines</h1>
+        <p>{SLIDES[s][0]} </p>
+      </header>
+      <div className="p76-bars">{SLIDES.map(([name], i) => <button key={name} aria-label={name} className={i === s ? "on" : ""} onClick={() => setS(i)} />)}</div>
+      {SLIDES.map(([name, Slide], i) => <div key={name} className="p76-lab" hidden={i !== s}><Slide /></div>)}
       <div className="p76-foot">
-        <button className="p76-btn" disabled={s === 0} onClick={() => setS(s - 1)}>← Back</button>
+        <button className="p76-btn" disabled={s === 0} onClick={() => setS(s - 1)}>Back</button>
         <span>{s + 1} / {SLIDES.length}</span>
-        <button className="p76-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next →</button>
+        <button className="p76-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next </button>
       </div>
     </div>
   );

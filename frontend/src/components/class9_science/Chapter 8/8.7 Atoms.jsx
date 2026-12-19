@@ -376,8 +376,10 @@ export default function Atoms87() {
   const [i, setI] = useState(0);
   return (
     <div className="p87-page">
-      <span className="p87-tag">8.7</span>
-      <h1>How Are Electrons Distributed in Different Energy Levels?</h1>
+      <header className="p87-hero">
+        <h1>8.7 Electron Distribution</h1>
+        <p>{SLIDES[i].title} </p>
+      </header>
 
       <div className="p87-bars" role="tablist" aria-label="Slides">
         {SLIDES.map((s, k) => (
@@ -385,7 +387,6 @@ export default function Atoms87() {
         ))}
       </div>
 
-      <h2 style={{ marginTop: 12 }}>{SLIDES[i].title}</h2>
       <div key={i}>{SLIDES[i].el}</div>
 
       <div className="p87-foot">

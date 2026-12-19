@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .t65-page { width: 100%; box-sizing: border-box; padding: 16px; color: #1c1917; background: #fbfaf7; border: 1px solid #e7e2d8; border-radius: 18px; }
 .t65-page h1 { font-size: 20px; margin: 8px 0 0; }
 .t65-page h2 { font-size: 16px; margin: 4px 0; color: #0f172a; }
@@ -47,3 +48,18 @@
 .t65-page footer { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid #e7e2d8; }
 .t65-page footer .t65-btn { min-width: 96px; }
 .t65-page button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+/* same type as 5.1 to 6.4 / chapter 2: c21-main + c21-subline */
+.t65-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.t65-hero { display: block; padding: 0 0 6px; border-bottom: 0; }
+.t65-page .t65-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.t65-page .t65-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* progress bars: only the current slide is black */
+.t65-bars { margin: 2px 0; }
+.t65-bars button { background: #cbd5e1; }
+.t65-bars button.on { background: #000; }
+
+/* black buttons */
+.t65-btn { background: #000; border-color: #000; color: #fff; }
+.t65-btn.t65-ghost { background: #fff; color: #000; border-color: #000; }
+.t65-btn:disabled { opacity: 1; background: #cbd5e1; border-color: #cbd5e1; color: #64748b; }

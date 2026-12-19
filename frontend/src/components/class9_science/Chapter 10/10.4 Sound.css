@@ -110,3 +110,28 @@
 .s104-lights span { transition: background .25s, color .25s, box-shadow .25s; }
 .s104-lights span.on { background: #16a34a; color: #fff; }
 .s104-svg { max-height: 330px; }
+/* same type as 10.2: hero + subline */
+.s104-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s104-hero { display: block; padding: 0 0 6px; }
+.s104-page .s104-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s104-page .s104-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* slide bars: current = black, others = grey */
+.s104-page .s104-bars { display: flex; gap: 6px; margin: 2px 0 12px; }
+.s104-bars button,
+.s104-bars button:disabled { background: #cbd5e1 !important; opacity: 1 !important; }
+.s104-bars button.on { background: #000 !important; }
+
+/* black footer buttons and chips like 10.2 */
+.s104-foot .s104-btn { background: #000 !important; border-color: #000 !important; }
+.s104-foot .s104-btn:hover:not(:disabled) { background: #1f2937 !important; }
+.s104-foot .s104-btn:disabled { background: #94a3b8 !important; border-color: #94a3b8 !important; }
+.s104-chip { border-color: #000; color: #000; }
+.s104-chip.on { background: #000; color: #fff; }
+
+/* grey theme: remove light blue / pink */
+.s104-page { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+.s104-lab { background: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+.s104-box.heard { background: #ecfdf5; border-color: #10b981; }
+.s104-note { background: #ecfdf5; border-left-color: #10b981; }
+.s104-lights .snd.on { background: #16a34a; color: #fff; box-shadow: none; }

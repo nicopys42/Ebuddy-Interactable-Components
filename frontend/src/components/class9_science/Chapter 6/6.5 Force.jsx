@@ -537,13 +537,15 @@ const SLIDES = [
   ["Catch like a fielder", Catch],
   ["Pause and ponder", Ponder],
 ];
-
 export default function Topic65() {
   const [i, setI] = useState(0);
   const [title, C] = SLIDES[i];
   return (
     <div className="t65-page">
-      <header><span className="t65-tag">6.5</span><h1>Newton’s second law of motion</h1><h2>{title}</h2></header>
+      <header className="t65-hero">
+        <h1>6.5 Newton’s Second Law of Motion</h1>
+        <p>{title} </p>
+      </header>
       <nav className="t65-bars">{SLIDES.map(([t], k) => <button key={t} aria-label={t} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}</nav>
       <main key={i}><C /></main>
       <footer>

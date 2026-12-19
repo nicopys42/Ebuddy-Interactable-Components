@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .p84-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .p84-page h1 { font-size: 20px; margin: 8px 0; }
 .p84-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
@@ -83,3 +84,24 @@
 @media (prefers-reduced-motion: reduce) {
   .p84-scene *, .p84-res, .p84-el, .p84-key { animation: none !important; transition: none !important; }
 }
+/* same type as 5.1 to 8.3 / chapter 2: c21-main + c21-subline */
+.p84-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.p84-hero { display: block; padding: 0 0 6px; }
+.p84-page .p84-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.p84-page .p84-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* section headings inside slides */
+.p84-page h2 { font-size: 15px; font-weight: 600; margin: 4px 0; }
+
+/* progress bars: only the current slide is black */
+.p84-bars { margin: 2px 0 0; }
+.p84-bars button.on { background: #000; }
+
+/* box titles: same as the other chapters */
+.p84-box > b { font-size: 18px; }
+
+/* black buttons */
+.p84-btn { background: #000; }
+.p84-chip { border-color: #000; color: #000; }
+.p84-chip.on { background: #000; color: #fff; }
+.p84-key { border-color: #000; color: #000; }

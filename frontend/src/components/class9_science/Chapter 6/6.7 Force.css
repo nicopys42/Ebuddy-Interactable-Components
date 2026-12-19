@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .t67-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .t67-tag { background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 8px; }
 .t67-page h1 { font-size: 20px; margin: 8px 0; }
@@ -50,3 +51,23 @@
 .t67-picker .t67-chip { padding: 5px 10px; font-size: 13px; }
 .t67-controls { grid-template-columns: 1fr; }
 .t67-chip:disabled { opacity: .5; cursor: not-allowed; }
+/* same type as 5.1 to 6.6 / chapter 2: c21-main + c21-subline */
+.t67-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.t67-hero { display: block; padding: 0 0 6px; }
+.t67-page .t67-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.t67-page .t67-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* progress bars: only the current slide is black */
+.t67-bars { margin: 2px 0 10px; }
+.t67-bars button { background: #cbd5e1; }
+.t67-bars button.now { background: #000; }
+
+/* callout titles: same as the other chapters */
+.t67-callout b { font-size: 18px; }
+
+/* black buttons */
+.t67-btn { background: #000; border-color: #000; color: #fff; }
+.t67-btn.ghost { background: #fff; color: #000; border-color: #000; }
+.t67-btn:disabled, .t67-btn.ghost:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; }
+.t67-chip { border-color: #000; color: #000; }
+.t67-chip.is-on { background: #000; color: #fff; border-color: #000; }

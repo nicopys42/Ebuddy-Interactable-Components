@@ -158,7 +158,7 @@ function FertLab() {
 function SlideTypes() {
   return (
     <div className="t113-section">
-      <h2>11.3 Sexual reproduction in animals</h2>
+      <h2>Sexual reproduction in animals</h2>
       <p>Animals reproduce by asexual and/or sexual methods. In sexual reproduction in animals, a male gamete (sperm) fuses with a female gamete (egg). Where this happens depends on the animal.</p>
       <FertLab />
       <div className="t113-callout good">
@@ -375,9 +375,9 @@ export default function AnimalReproduction() {
         <Slide />
       </main>
       <footer className="t113-footer">
-        <button type="button" className="t113-btn ghost" disabled={page === 0} onClick={() => go(page - 1)}>← Back</button>
+        <button type="button" className="t113-btn ghost" disabled={page === 0} onClick={() => go(page - 1)}>Back</button>
         <span>{page + 1} / {SLIDES.length}</span>
-        <button type="button" className="t113-btn" disabled={page === SLIDES.length - 1} onClick={() => go(page + 1)}>Next →</button>
+        <button type="button" className="t113-btn" disabled={page === SLIDES.length - 1} onClick={() => go(page + 1)}>Next</button>
       </footer>
     </div>
   );

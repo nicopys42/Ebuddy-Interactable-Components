@@ -111,7 +111,7 @@ const CURRICULUM = {
     },
     {
       id: '2',
-      label: '02 · Cells',
+      label: '02 · Cell: The Building Block of Life',
       topics: [
         { id: '2.0', label: '2.0 · Cells Intro', component: CellsJourney },
         { id: '2.1', label: '2.1 · How to Study Cells?', component: CellStudy21 },
@@ -146,7 +146,7 @@ const CURRICULUM = {
     },
     {
       id:'5',
-      label: '05. Mixtures',
+      label: '05. Exploring Mixtures and their Separation',
       topics: [
         {id: '5.1', label: '5.1 . Classification of Mixtures', component:Mixture},
         {id: '5.2', label: '5.2 . Solutions', component:Solutions},
@@ -157,7 +157,7 @@ const CURRICULUM = {
     },
     {
       id: '6',
-      label: '06. Force',
+      label: '06. How Forces Affect Motion',
       topics: [
         {id: '6.1', label: '6.1 . Concept of Force',component:Force},
         {id: '6.2', label: '6.2 . Balanced and Unbalanced Forces',component:TypesOfFroces},
@@ -213,7 +213,7 @@ const CURRICULUM = {
     },
     {
       id: '10',
-      label: '10. Sound Waves',
+      label: '10.Sound Waves:Characteristics and Applications',
       topics:[
         {id: '10.1', label: '10.1 . Production of Sound',component:Production},
         {id: '10.2', label: '10.2 . Propagation of Sound', component:Propagation},
@@ -227,7 +227,7 @@ const CURRICULUM = {
     },
     {
       id: '11',
-      label: '11. Reproduction',
+      label: '11. Reproduction: How Life Continues',
       topics:[
         {id: '11.1', label: '11.1 . Asexual Reproduction',component:AsexualReproduction},
         {id: '11.2', label: '11.2 . Sexual Reproduction in Plants', component:SexualReproduction},
@@ -240,7 +240,7 @@ const CURRICULUM = {
     },
     {
       id: '12',
-      label: '12. Patterns in Life',
+      label: '12. Patterns in Life:Diversity and Classification',
       topics:[
         {id: '12.1', label: '12.1 . India as a Biodiversity Hotspot', component:Hotspot},
         {id: '12.2', label: '12.2 . How Biodiversity Evolved?',component:Evolution},
@@ -256,7 +256,7 @@ const CURRICULUM = {
     },
     {
       id: '13',
-      label: '13. Earth as a System',
+      label: '13. Earth as a System: Energy,Matter and life',
       topics:[
         {id: '13.1', label: '13.1 . Uneven Heating of Earth',component:Uneven},
         {id: '13.2', label: '13.2 . Wind and Ocean Currents', component:Currents},

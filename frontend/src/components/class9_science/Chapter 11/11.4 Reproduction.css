@@ -5,7 +5,7 @@
   --t114-bg: #f8fafc; --t114-ink: #111827; --t114-muted: #374151; --t114-line: #e2e8f0;
   --t114-accent: #059669; --t114-good: #059669; --t114-bad: #c0392b;
   --t114-tint-a: #f1f5f9; --t114-tint-b: #ecfdf5; --t114-gold: #f5b82e;
-  font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45;
+  font-family: inherit; font-size: 14px; line-height: 1.45;
   color: var(--t114-ink); background: var(--t114-bg); border: 1px solid var(--t114-line); border-radius: 14px;
   width: 100%; max-width: 100%; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
 }
@@ -129,3 +129,26 @@
 @media (prefers-color-scheme: dark) {
   .t114-tbl th { background: #0b1520; }
 }
+/* font + sizes to match
+.t114-page, .t114-page * { font-family: inherit !important; }
+.t114-page { font-size: 14px !important; line-height: 1.45 !important; border-radius: 18px; padding: 16px; }
+
+/* main heading + title */
+.t114-hero { padding: 0 0 6px !important; border-bottom: 0 !important; }
+.t114-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25 !important; color: #0f172a !important; }
+.t114-hero p { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; line-height: 1.45 !important; color: #374151 !important; }
+
+/* chapter 10 has no "Chapter 11 · Class 9" pill above the heading */
+.t114-tag { display: none !important; }
+
+/* slide bars: 8px tall, current = black */
+.t114-bars { gap: 6px !important; margin: 2px 0 12px !important; }
+.t114-bar::before { inset: 7px 0 !important; border-radius: 99px !important; }
+
+/* section headings, buttons, chips */
+.t114-section h2, .t114-section h3 { font-size: 15px !important; font-weight: 700 !important; }
+.t114-btn, .t114-chip { font-size: 14px !important; }
+.t114-chip { border-color: #000 !important; color: #000 !important; border-radius: 99px !important; }
+.t114-chip.is-on { background: #000 !important; color: #fff !important; }
+.t114-btn { border-radius: 12px !important; }
+.t114-footer { margin: 8px -16px -16px !important; padding: 10px 16px !important; border-radius: 0 0 18px 18px !important; }

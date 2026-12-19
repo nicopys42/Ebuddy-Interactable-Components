@@ -1,3 +1,4 @@
+
 .p86-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .p86-page h1 { font-size: 20px; margin: 8px 0; }
 .p86-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
@@ -87,3 +88,33 @@
 .p86-nt:active { transform: scale(.94); }
 .p86-nt.big { font-size: 64px; padding: 4px 18px; line-height: 1.1; }
 .p86-nt.on { background: #0f172a; color: #fff; }
+.p86-page { font-family: "Atkinson Hyperlegible", sans-serif; font-size: 14px; line-height: 1.45; }
+
+/* chapter heading + subtitle, shown once at the top */
+.p86-hero { display: block; padding: 0 0 6px; }
+.p86-page .p86-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.p86-page .p86-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* slide titles inside each slide */
+.p86-page h2 { font-size: 15px; font-weight: 600; margin: 4px 0; }
+
+/* progress bars: only the current slide is black */
+.p86-bars { margin: 2px 0 0; }
+.p86-bars button.on { background: #000; }
+
+/* box titles */
+.p86-box > b { font-size: 18px; }
+
+/* black buttons */
+.p86-btn { background: #000; }
+.p86-chip { border-color: #000; color: #000; }
+.p86-chip.on { background: #000; color: #fff; }
+.p86-step:hover:not(:disabled) { background: #000; }
+
+/* optional: notation buttons and table header in black too */
+.p86-nt { border-color: #000; color: #000; }
+.p86-nt.on { background: #000; color: #fff; }
+.p86-page th { background: #000; }
+.p86-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+.p85-page { font-family: "Atkinson Hyperlegible", sans-serif; }

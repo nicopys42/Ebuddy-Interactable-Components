@@ -166,6 +166,14 @@ const CHECK_IN_QUESTIONS = [
       'The cell remains the fundamental unit of structure and function in all living organisms.',
   },
 ];
+const SLIDE_TITLES = [
+  'Puga Valley, Ladakh',
+  'Calcium Carbonate (CaCO₃) Formation as Water Cools',
+  'Protecting Early Organic Molecules & First Membrane',
+  'What Is a Cell?',
+  'From Cells to Tissues, Organs & Organ Systems',
+  'The Cell Is the Building Block of Life',
+];
 
 export default function CellsJourney({ onCompleteChapter2 }) {
   const [slide, setSlide] = useState(1);
@@ -351,6 +359,9 @@ export default function CellsJourney({ onCompleteChapter2 }) {
     setTrainDirection('forward');
     setOpenAnswers({});
   };
+  const handleBack = () => {
+  if (slide > 1) setSlide((prev) => prev - 1);
+};
 
   const handleContinue = () => {
     if (slide < TOTAL_SLIDES) {
@@ -376,6 +387,30 @@ export default function CellsJourney({ onCompleteChapter2 }) {
   return (
     <div className="cell-journey-root">
       <div className="cj-stage-card">
+ <header className="cj-header">
+  <h2 className="cj-main-heading">The Cell: Building Block of Life</h2>
+
+  <div className="cj-sub-heading-line">{SLIDE_TITLES[slide - 1]}</div>
+
+  <nav className="cj-stage-bars" aria-label="Lesson slides">
+    {SLIDE_TITLES.map((title, i) => (
+      <button
+        key={title}
+        type="button"
+        title={title}
+        aria-label={`Go to slide ${i + 1}: ${title}`}
+        aria-current={slide === i + 1 ? 'step' : undefined}
+        className="cj-stage-bar"
+        onClick={() => setSlide(i + 1)}
+      >
+        <span
+          className="cj-stage-bar-fill"
+          style={{ background: slide === i + 1 ? '#111111' : '#d1d5db' }}
+        />
+      </button>
+    ))}
+  </nav>
+</header>
         {slide === 1 && (
           <div className="cj-slide cj-slide-dark">
             <h2 className="cj-dark-question">How could life begin here?</h2>
@@ -428,8 +463,7 @@ export default function CellsJourney({ onCompleteChapter2 }) {
 
         {slide === 2 && (
           <div className="cj-slide cj-slide-compact">
-            <div className="cj-kicker">Origin in Water · Puga Valley</div>
-            <h3 className="cj-title">Calcium Carbonate (CaCO₃) Formation as Water Cools</h3>
+            
             <p className="cj-copy">
               Life originated in water. In Puga Valley (Ladakh), warm spring water cools down and
               forms calcium carbonate deposits, while heat-loving unicellular bacteria called
@@ -495,8 +529,7 @@ export default function CellsJourney({ onCompleteChapter2 }) {
 
         {slide === 3 && (
           <div className="cj-slide">
-            <div className="cj-kicker">Early Conditions · One Scientific Hypothesis</div>
-            <h3 className="cj-title">Protecting Early Organic Molecules &amp; First Membrane</h3>
+            
             <p className="cj-copy">
               Select <strong>UV Radiations</strong> or <strong>Harmful Radiations</strong> to see what
               happens to the early organic molecules.
@@ -598,8 +631,7 @@ export default function CellsJourney({ onCompleteChapter2 }) {
 
         {slide === 4 && (
           <div className="cj-slide">
-            <div className="cj-kicker">Cells in Living Organisms</div>
-            <h3 className="cj-title">What Is a Cell?</h3>
+            
             <p className="cj-copy">
               A cell is the basic structural and functional unit of life. Some organisms consist of
               one cell (unicellular), while others are made of many cells working together
@@ -690,8 +722,8 @@ export default function CellsJourney({ onCompleteChapter2 }) {
         )}
                 {slide === 5 && (
           <div className="cj-slide">
-            <div className="cj-kicker">Organising Cells</div>
-            <h3 className="cj-title">From Cells to Tissues, Organs &amp; Organ Systems</h3>
+            
+            
             <p className="cj-copy">
               Similar cells form tissues; different tissues form organs; and organs work together
               in organ systems, such as the respiratory system. Select a station to follow the
@@ -822,8 +854,8 @@ export default function CellsJourney({ onCompleteChapter2 }) {
        
         {slide === 6 && (
           <div className="cj-slide">
-            <div className="cj-kicker">Summary &amp; Check-In</div>
-            <h3 className="cj-title">The Cell Is the Building Block of Life</h3>
+            
+           
             <p className="cj-copy">
               <strong>Journey Recap:</strong> From water and hot-spring settings like Puga Valley with
               calcium carbonate formation, to protection of early organic molecules and membrane
@@ -855,20 +887,20 @@ export default function CellsJourney({ onCompleteChapter2 }) {
           </div>
         )}
 
-        <footer className="cj-footer">
-          <div className="cj-counter">
-            {String(slide).padStart(2, '0')} / {String(TOTAL_SLIDES).padStart(2, '0')}
-          </div>
+    <footer className="cj-footer">
+  <button
+    type="button"
+    className="cj-btn cj-btn-secondary"
+    onClick={handleBack}
+    disabled={slide === 1}
+  >
+    Back
+  </button>
 
-          <div className="cj-footer-actions">
-            <button type="button" className="cj-btn cj-btn-secondary" onClick={handleRestart}>
-              {slide === TOTAL_SLIDES ? 'Restart / Replay' : 'Restart'}
-            </button>
-            <button type="button" className="cj-btn cj-btn-primary" onClick={handleContinue}>
-              Continue
-            </button>
-          </div>
-        </footer>
+  <button type="button" className="cj-btn cj-btn-primary" onClick={handleContinue}>
+    {slide === TOTAL_SLIDES ? 'Finish' : 'Next'}
+  </button>
+</footer>
       </div>
     </div>
   );

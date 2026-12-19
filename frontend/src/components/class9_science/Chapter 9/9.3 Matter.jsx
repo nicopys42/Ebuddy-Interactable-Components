@@ -582,30 +582,32 @@ const STEPS = [
 export default function Section93() {
   const [i, setI] = useState(0);
   const Cur = STEPS[i].C;
-  return (
-    <div className="s93-page">
-      <div className="s93-head">
-        <span className="s93-tag">Section 9.3</span>
-        <h1>Dalton’s Atomic Theory</h1>
-      </div>
-   <ol className="s93-bars" aria-label="Steps">
-  {STEPS.map((s, k) => (
-    <li key={s.name} className={k === i ? "on" : ""}>
-      <button
-        aria-label={`Step ${k + 1}: ${s.name}`}
-        aria-current={k === i ? "step" : undefined}
-        title={s.name}
-        onClick={() => setI(k)}
-      />
-    </li>
-  ))}
-</ol>
-      <Cur key={i} />
-      <div className="s93-foot">
-        <button className="s93-btn alt" onClick={() => setI(i - 1)} disabled={i === 0}>Previous</button>
-        <span>Step {i + 1} of {STEPS.length}</span>
-        <button className="s93-btn" onClick={() => setI(i + 1)} disabled={i === STEPS.length - 1}>Next</button>
-      </div>
+return (
+  <div className="s93-page">
+    <header className="s93-hero">
+      <h1>9.3 Dalton’s Atomic Theory</h1>
+      <p>{STEPS[i].name}</p>
+    </header>
+
+    <ol className="s93-bars" aria-label="Steps">
+      {STEPS.map((s, k) => (
+        <li key={s.name} className={k === i ? "on" : ""}>
+          <button
+            aria-label={`Step ${k + 1}: ${s.name}`}
+            aria-current={k === i ? "step" : undefined}
+            title={s.name}
+            onClick={() => setI(k)}
+          />
+        </li>
+      ))}
+    </ol>
+
+    <Cur key={i} />
+    <div className="s93-foot">
+      <button className="s93-btn alt" onClick={() => setI(i - 1)} disabled={i === 0}>Back</button>
+      <span>Step {i + 1} of {STEPS.length}</span>
+      <button className="s93-btn" onClick={() => setI(i + 1)} disabled={i === STEPS.length - 1}>Next</button>
     </div>
-  );
+  </div>
+);
 }

@@ -10,12 +10,9 @@ const GREEN = "#34d399";
 const EL = [null, ["H", "Hydrogen", 0], ["He", "Helium", 2], ["Li", "Lithium", 4], ["Be", "Beryllium", 5], ["B", "Boron", 6], ["C", "Carbon", 6], ["N", "Nitrogen", 7], ["O", "Oxygen", 8], ["F", "Fluorine", 10], ["Ne", "Neon", 10]];
 
 function Head({ tag, title }) {
-  return (
-    <>
-      <span className="p85-tag">{tag}</span>
-      <h1>{title}</h1>
-    </>
-  );
+  if (title === "Atomic number") return null;
+  if (tag === "Quiz") return <h2>{title}</h2>;
+  return <h2>{title}</h2>;
 }
 
 // hexagonal packing: particles touch but never overlap
@@ -160,17 +157,21 @@ function Quiz({ QS, done }) {
 
 function Deck({ slides }) {
   const [i, setI] = useState(0);
-  const Cur = slides[i];
+  const [title, Cur] = slides[i];
   return (
     <div className="p85-page">
+      <header className="p85-hero">
+        <h1>8.5 Atomic Number</h1>
+        <p>{title}</p>
+      </header>
       <div className="p85-bars">
-        {slides.map((_, j) => (
-          <button key={j} className={j === i ? "on" : ""} onClick={() => setI(j)} aria-label={`Go to slide ${j + 1}`} />
+        {slides.map(([t], j) => (
+          <button key={t} className={j === i ? "on" : ""} onClick={() => setI(j)} aria-label={t} />
         ))}
       </div>
       <Cur key={i} />
       <div className="p85-foot">
-        <button className="p85-btn" onClick={() => setI(i - 1)} disabled={i === 0}>Previous</button>
+        <button className="p85-btn" onClick={() => setI(i - 1)} disabled={i === 0}>Back</button>
         <span>{i + 1} / {slides.length}</span>
         <button className="p85-btn" onClick={() => setI(i + 1)} disabled={i === slides.length - 1}>Next</button>
       </div>
@@ -455,5 +456,15 @@ const QS = [
 const QuizSlide = () => <Quiz QS={QS} done="Perfect! You know what the atomic number tells us." />;
 
 export default function Atoms85() {
-  return <Deck slides={[Identity, Change, Detective, Balance, QuizSlide]} />;
+  return (
+    <Deck
+      slides={[
+        ["Count the particles", Identity],
+        ["What decides the element?", Change],
+        ["Atomic number detective", Detective],
+        ["Balance the charges", Balance],
+        ["Quiz", QuizSlide],
+      ]}
+    />
+  );
 }

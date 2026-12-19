@@ -1,7 +1,7 @@
 /* Section 9.1 – Law of Conservation of Mass
    Design tokens follow the p81 reference: navy #0f172a, green #10b981, red #ef4444,
    page #fafbfd, lab panel #f3f5f9, dark blue scene. All classes are prefixed s91-. */
-
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .s91-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .s91-page h1 { font-size: 20px; margin: 8px 0; }
 .s91-page h2 { font-size: 17px; margin: 0; }
@@ -116,3 +116,24 @@
   .s91-bub, .s91-puff, .s91-fall, .s91-grain, .s91-swirl, .s91-pop { animation: none; }
   .s91-liq, .s91-water, .s91-mv, .s91-bln, .s91-tilt, .s91-stack i { transition: none; }
 }
+/* same type as 5.1 to 8.9: hero + subline */
+.s91-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s91-hero { display: block; padding: 0 0 6px; }
+.s91-page .s91-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s91-page .s91-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* section headings inside slides (experiment titles etc.) */
+.s91-page h2 { font-size: 15px; font-weight: 600; margin: 4px 0; }
+
+/* progress bars: only the current step is black */
+.s91-bars { margin: 2px 0 8px; }
+.s91-bars button.on { background: #000; }
+
+/* box titles: same as the other chapters */
+.s91-box > b { font-size: 18px; }
+
+/* black buttons (white "alt" buttons keep their own style) */
+.s91-btn { background: #000; }
+.s91-chip { border-color: #000; color: #000; }
+.s91-chip.on { background: #000; color: #fff; }
+.s91-btn.alt { background: #fff; color: #0f172a; }

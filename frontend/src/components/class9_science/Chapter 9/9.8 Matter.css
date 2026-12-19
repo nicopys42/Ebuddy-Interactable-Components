@@ -1,6 +1,6 @@
 /* Section 9.8 – Formula Unit Mass of Ionic Compounds
    Same 9.1 light tokens. All classes are prefixed s98-. */
-
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .s98-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; font-family: inherit; }
 .s98-page h1 { font-size: 20px; margin: 8px 0; }
 .s98-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
@@ -113,3 +113,21 @@
 .s98-bondfade { animation: s98-bondfade .6s ease-out 1.3s both; }
 @keyframes s98-bondfade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .s98-assemble, .s98-bondfade { animation: none; } }
+/* same type as 5.1 to 9.7: hero + subline */
+.s98-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s98-hero { display: block; padding: 0 0 6px; }
+.s98-page .s98-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s98-page .s98-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* progress bars: only the current step is black */
+.s98-bars { margin: 2px 0 0; }
+.s98-bars button.on { background: #000; }
+
+/* box titles: same as the other chapters */
+.s98-box > b:first-child { font-size: 18px; }
+
+/* black buttons (white "alt" buttons keep their own style) */
+.s98-btn { background: #000; }
+.s98-btn.alt { background: #fff; color: #0f172a; }
+.s98-chip { border-color: #000; color: #000; }
+.s98-chip.on { background: #000; color: #fff; }

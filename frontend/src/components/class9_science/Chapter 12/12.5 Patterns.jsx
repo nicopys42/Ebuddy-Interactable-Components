@@ -668,8 +668,8 @@ export default function ClassificationSystems() {
         <Slide onDone={() => finish(idx)} />
        </div>
       <div className="d125-foot">
-        <button className="d125-btn ghost" onClick={() => setIdx(idx - 1)} disabled={idx === 0}>← Back</button>
-        <button className="d125-btn" onClick={() => setIdx(idx + 1)} disabled={idx === TOTAL - 1}>Next →</button>
+        <button className="d125-btn ghost" onClick={() => setIdx(idx - 1)} disabled={idx === 0}> Back</button>
+        <button className="d125-btn" onClick={() => setIdx(idx + 1)} disabled={idx === TOTAL - 1}>Next </button>
       </div>
     </div>
   );

@@ -693,7 +693,7 @@ export default function FormsOfEnergy() {
   const Cur = SLIDES[s][1];
   return (
     <div className="p73-page">
-      <span className="p73-tag">7.3</span>
+      
       <h1>7.3 Forms of Energy</h1>
       <p className="p73-sub">{SLIDES[s][0]}: {SLIDES[s][2]}</p>
       <div className="p73-bars">
@@ -701,8 +701,8 @@ export default function FormsOfEnergy() {
       </div>
       <Cur key={s} />
       <div className="p73-footer">
-        <button className="p73-btn" disabled={s === 0} onClick={() => setS(s - 1)}>← Back</button>
-        <button className="p73-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next →</button>
+        <button className="p73-btn" disabled={s === 0} onClick={() => setS(s - 1)}> Back</button>
+        <button className="p73-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next </button>
       </div>
     </div>
   );

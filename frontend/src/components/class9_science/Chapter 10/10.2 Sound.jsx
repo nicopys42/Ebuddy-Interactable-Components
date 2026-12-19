@@ -69,12 +69,12 @@ const SFX = {
     noise({ t: 0.04, g: 0.1, lp: 6000 });
     if (wet) noise({ t: 0.35, g: 0.05, lp: 700, delay: 0.05 });
   },
-  bell: (level) => {
-    const g = 0.28 * level * level;
-    if (g < 0.003) return;
-    tone({ f: 1900, t: 0.1, g, type: "triangle" });
-    tone({ f: 2850, t: 0.08, g: g * 0.6, type: "triangle" });
-  },
+ bell: (level) => {
+  const g = 0.28 * level * level * level;
+  if (g < 0.004) return;
+  tone({ f: 1900, t: 0.1, g, type: "triangle" });
+  tone({ f: 2850, t: 0.08, g: g * 0.6, type: "triangle" });
+},
   pump: () => noise({ t: 0.35, g: 0.18, lp: 800 }),
   whoosh: () => noise({ t: 0.6, g: 0.25, lp: 2500 }),
   radio: () => { tone({ f: 1200, t: 0.08, g: 0.1 }); tone({ f: 1600, t: 0.08, g: 0.1, delay: 0.12 }); tone({ f: 1200, t: 0.08, g: 0.1, delay: 0.24 }); },
@@ -107,10 +107,24 @@ const TITLES = [
 function Hook({ play, finish, guess, setGuess }) {
   const [rang, setRang] = useState(0);
   const opts = [["Air", "💨"], ["Wood", "🪵"], ["Water", "💧"], ["Metal", "🔩"], ["Empty space", "🌌"]];
+  const vacuum = guess.includes("Empty space");
+
   const toggle = (n) => {
-    setGuess((g) => (g.includes(n) ? g.filter((x) => x !== n) : [...g, n]));
+    setRang(0);
+    setGuess((g) => {
+      if (n === "Empty space") return g.includes(n) ? [] : [n];   // empty space excludes the others
+      const rest = g.filter((x) => x !== "Empty space");
+      return rest.includes(n) ? rest.filter((x) => x !== n) : [...rest, n];
+    });
   };
+
+  const ring = () => {
+    setRang((r) => r + 1);
+    if (!vacuum) play("bell", 1);   // plays once; silent in empty space
+  };
+
   useEffect(() => { if (rang && guess.length) finish(0); }, [rang, guess, finish]);
+
   return (
     <>
       <p>You have seen that sound is produced by vibrating objects. How does sound reach your ear from the source? Sound travels through air, but does it also travel through solids and liquids?</p>
@@ -120,15 +134,26 @@ function Hook({ play, finish, guess, setGuess }) {
             <svg className="s102-svg" viewBox="0 0 320 150" role="img" aria-label="A bell on the left and an ear on the right with an unknown space between them">
               <text x="26" y="96" fontSize="52">🔔</text>
               <text x="248" y="96" fontSize="52">👂</text>
-              <rect x="120" y="50" width="86" height="50" rx="10" fill="#f1f5f9" stroke="#94a3b8" strokeDasharray="5 4" />
-              <text x="163" y="85" fontSize="32" textAnchor="middle" fontWeight="700" fill="#475569">?</text>
-              {rang > 0 && <Rip k={rang} x={62} y={72} />}
-              <text className="s102-lbl" x="160" y="132" textAnchor="middle">What carries the sound from bell to ear?</text>
+              <rect x="120" y="50" width="86" height="50" rx="10"
+                fill={vacuum ? "#0f172a" : "#f1f5f9"} stroke="#94a3b8" strokeDasharray="5 4" />
+              <text x="163" y="85" fontSize="32" textAnchor="middle" fontWeight="700" fill="#475569">
+                {vacuum ? "🌌" : "?"}
+              </text>
+              {rang > 0 && !vacuum && <Rip k={rang} x={62} y={72} />}
+              <text className="s102-lbl" x="160" y="132" textAnchor="middle">
+                {vacuum ? "Nothing between bell and ear" : "What carries the sound from bell to ear?"}
+              </text>
             </svg>
           </div>
           <div className="s102-side">
-            <button className="s102-btn s102-go" onClick={() => { play("bell", 1); setTimeout(() => play("bell", 1), 140); setTimeout(() => play("bell", 1), 280); setRang((r) => r + 1); }}>🔔 Ring the bell</button>
-            <p className="s102-hint">Hear it? Something carried it to you.</p>
+            <button className="s102-btn s102-go" onClick={ring}>🔔 Ring the bell</button>
+            <p className="s102-hint">
+              {rang === 0
+                ? "Ring it and listen."
+                : vacuum
+                ? "Silence! With empty space there is nothing to carry the sound."
+                : "Hear it? Something carried it to you."}
+            </p>
           </div>
         </div>
         <p><b>Predict:</b> tap everything you think can carry sound.</p>
@@ -142,24 +167,25 @@ function Hook({ play, finish, guess, setGuess }) {
     </>
   );
 }
-
 /* ================= slide 2: Activity 10.3 (desk knock) ================= */
 function Desk({ play, finish }) {
-  const [ear, setEar] = useState("air");
+  const [ear, setEar] = useState("air");   // "air" | "desk" | "none"
   const [k, setK] = useState(0);
   const [jolt, setJolt] = useState(false);
   const [heard, setHeard] = useState({ air: false, desk: false });
+  const [triedNone, setTriedNone] = useState(false);
 
   const knock = () => {
-    play("knock", ear === "desk");
     setK((n) => n + 1);
-    setHeard((h) => ({ ...h, [ear]: true }));
     setJolt(true);
     setTimeout(() => setJolt(false), 350);
+    if (ear === "none") { setTriedNone(true); return; }   // no medium = no sound at all
+    play("knock", ear === "desk");
+    setHeard((h) => ({ ...h, [ear]: true }));
   };
 
   useEffect(() => { if (heard.air && heard.desk) finish(1); }, [heard, finish]);
-  const loud = k === 0 ? 0 : ear === "desk" ? 88 : 22;
+  const loud = k === 0 || ear === "none" ? 0 : ear === "desk" ? 88 : 22;
   return (
     <>
       <p>Your friend stands on the other side of the desk and gently knocks on it. First listen with your ear in the air, then with your ear against the desk.</p>
@@ -339,14 +365,14 @@ function BellJar({ play, finish }) {
   }, [on, level]);
   useEffect(() => { if (flags.back) finish(4); }, [flags, finish]);
   useEffect(() => {
-    if (!on || level === 0) return undefined;
+    if (!on || level <= 1) return undefined;
     const id = setInterval(() => play("bell", level / 5), 150);
     return () => clearInterval(id);
   }, [on, level, play]);
 
   const pump = () => { play("pump"); setPumps((p) => p + 1); setLevel((l) => Math.max(0, l - 1)); };
   const vent = () => { play("whoosh"); setLevel(5); };
-  const loud = on ? level * 20 : 0;
+  const loud = on ? Math.round(Math.pow(level / 5, 3) * 100) : 0;
   const parts = Array.from({ length: level * 6 }, (_, n) => n);
   return (
     <>
@@ -487,22 +513,25 @@ export default function Sound102() {
   ][i];
 
   return (
-    <div className="s102-page">
-      <div className="s102-head">
-        <span className="s102-tag">10.2 Propagation of Sound</span>
-      </div>
-      <div className="s102-bars">
-        {TITLES.map((t, n) => (
-          <button key={t} className={n === i ? "on" : ""} disabled={!unlocked(n)} onClick={() => setI(n)} aria-label={`Go to slide ${n + 1}: ${t}`} />
-        ))}
-      </div>
-      <h1>{TITLES[i]}</h1>
-      {body}
-      <div className="s102-foot">
-        <button className="s102-btn" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
-        <span>{i + 1} / {TITLES.length}</span>
-        <button className="s102-btn" disabled={i === last || !done[i]} onClick={() => setI(i + 1)}>Next</button>
-      </div>
+  <div className="s102-page">
+    <header className="s102-hero">
+      <h1>10.2 Propagation of Sound</h1>
+      <p>{TITLES[i]}</p>
+    </header>
+
+    <div className="s102-bars">
+      {TITLES.map((t, n) => (
+        <button key={t} className={n === i ? "on" : ""} onClick={() => setI(n)} aria-label={`Go to slide ${n + 1}: ${t}`} />
+      ))}
     </div>
-  );
+
+    {body}
+
+    <div className="s102-foot">
+      <button className="s102-btn" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
+      <span>{i + 1} / {TITLES.length}</span>
+      <button className="s102-btn" disabled={i === last} onClick={() => setI(i + 1)}>Next</button>
+    </div>
+  </div>
+);
 }

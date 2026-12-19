@@ -1,6 +1,6 @@
 /* Section 9.7 – Molecular Mass of Covalent Compounds
    Same 9.1 light tokens. All classes are prefixed s97-. */
-
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .s97-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; font-family: inherit; }
 .s97-page h1 { font-size: 20px; margin: 8px 0; }
 .s97-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
@@ -106,3 +106,21 @@
 .s97-line { display: flex; flex-wrap: wrap; gap: 6px 14px; background: #fff; border: 1px solid #dbe3ee; border-radius: 10px; padding: 8px 12px; font-size: 15px; }
 .s97-line > span { color: #475569; min-width: 130px; }
 .s97-line.fin { background: #d1fae5; border-color: #10b981; }
+/* same type as 5.1 to 9.6: hero + subline */
+.s97-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s97-hero { display: block; padding: 0 0 6px; }
+.s97-page .s97-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s97-page .s97-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* progress bars: only the current step is black */
+.s97-bars { margin: 2px 0 0; }
+.s97-bars button.on { background: #000; }
+
+/* box titles: same as the other chapters */
+.s97-box > b:first-child { font-size: 18px; }
+
+/* black buttons (white "alt" buttons keep their own style) */
+.s97-btn { background: #000; }
+.s97-btn.alt { background: #fff; color: #0f172a; }
+.s97-chip { border-color: #000; color: #000; }
+.s97-chip.on { background: #000; color: #fff; }

@@ -309,7 +309,7 @@ export default function Patterns127() {
       </div>
       <div className="p127-lab" key={n}>{SLIDES[n].node}</div>
       <div className="p127-foot">
-        <button type="button" className="p127-btn" disabled={n === 0} onClick={() => setN(n - 1)}>Prev</button>
+        <button type="button" className="p127-btn" disabled={n === 0} onClick={() => setN(n - 1)}>Back</button>
         <span>{n + 1} / {SLIDES.length}</span>
         <button type="button" className="p127-btn" disabled={n === SLIDES.length - 1} onClick={() => setN(n + 1)}>Next</button>
       </div>

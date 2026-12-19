@@ -982,8 +982,8 @@ const SL = [
   { tag: "5.4.2", title: "Sublimation", sub: "Activity 5.7: camphor and sand", C: Sublime },
   { tag: "5.4.2", title: "Alloys", sub: "Metals melted into one uniform material", C: Alloy },
   { tag: "5.4.3", title: "Suspensions", sub: "Settling and filtration", C: Suspension },
-  { tag: "5.4.3", title: "A. Centrifugation", sub: "Spin to separate", C: Centri },
-  { tag: "5.4.3", title: "B. Coagulation", sub: "Alum clumps fine particles", C: Coag },
+  { tag: "5.4.3", title: "Centrifugation", sub: "Spin to separate", C: Centri },
+  { tag: "5.4.3", title: "Coagulation", sub: "Alum clumps fine particles", C: Coag },
   { tag: "5.4.4", title: "Colloids", sub: "Size decides the type of mixture", C: Colloid },
   { tag: "5.4", title: "Quick check", sub: "Pick the technique", C: Pick },
 ];
@@ -996,11 +996,11 @@ export default function Topic54() {
   return (
     <div className="t54-page">
       <header className="t54-hero">
-        <span className="t54-tag">{S.tag}</span>
-        <h1>{S.title}</h1>
-        <p>{S.sub}</p>
+        <h1>5.4 How can we separate heterogeneous mixtures?</h1>
+        <p>{S.title}</p>
       </header>
       <nav className="t54-bars" aria-label="Slides">
+        
         {SL.map((s, k) => <button key={k} className={`t54-bar ${k === i ? "now" : ""}`} aria-label={`Slide ${k + 1}: ${s.title}`} aria-current={k === i ? "step" : undefined} onClick={() => go(k)} />)}
       </nav>
       <main className="t54-slide" key={i} style={{ "--dir": dir }}><C /></main>

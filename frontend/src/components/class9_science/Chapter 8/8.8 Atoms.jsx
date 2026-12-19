@@ -500,8 +500,10 @@ export default function Valency88() {
   const [i, setI] = useState(0);
   return (
     <div className="p88-page">
-      <span className="p88-tag">8.8</span>
-      <h1>Combining Capacity of an Atom: Valency</h1>
+      <header className="p88-hero">
+        <h1>8.8 Valency</h1>
+        <p>{SLIDES[i].title} </p>
+      </header>
 
       <div className="p88-bars" role="tablist" aria-label="Slides">
         {SLIDES.map((s, k) => (
@@ -509,7 +511,6 @@ export default function Valency88() {
         ))}
       </div>
 
-      <h2 style={{ marginTop: 12 }}>{SLIDES[i].title}</h2>
       <div key={i}>{SLIDES[i].el}</div>
 
       <div className="p88-foot">

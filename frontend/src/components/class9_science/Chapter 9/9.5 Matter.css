@@ -1,7 +1,7 @@
 /* Section 9.5 – Writing Chemical Formulae
    Design tokens follow the 9.1 reference: navy #0f172a, green #10b981, red #ef4444,
    page #fafbfd, lab panel #f3f5f9, dark blue scene. All classes are prefixed s95-. */
-
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .s95-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .s95-page h1 { font-size: 20px; margin: 8px 0; }
 .s95-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
@@ -181,3 +181,22 @@
 @media (prefers-reduced-motion: reduce) {
   .s95-float { animation: none; }
 }
+/* same type as 5.1 to 9.4: hero + subline */
+.s95-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s95-hero { display: block; padding: 0 0 6px; }
+.s95-page .s95-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s95-page .s95-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* progress bars: only the current step is black (9.5 draws the bar with ::before) */
+.s95-bars { margin-top: 2px; }
+.s95-bars button.on::before { background: #000; }
+
+/* box titles: same as the other chapters */
+.s95-box > b:first-child { font-size: 18px; }
+
+/* black buttons (white "alt" buttons and the green/red ion chips keep their own style) */
+.s95-btn { background: #000; }
+.s95-btn.alt { background: #fff; color: #0f172a; }
+.s95-chip { border-color: #000; color: #000; }
+.s95-chip.on { background: #000; color: #fff; }
+.s95-tbl th { background: #000; }

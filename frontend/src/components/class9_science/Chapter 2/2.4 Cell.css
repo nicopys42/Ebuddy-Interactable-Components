@@ -104,3 +104,67 @@
 /* wide step animations (mitosis, meiosis, onion root tip) */
 .cd-anim { width: 100%; border-radius: 10px; overflow: hidden; background: var(--cd-tint-a); margin: 8px 0; }
 .cd-anim svg { display: block; width: 100% !important; height: auto !important; }
+/* Header: main heading, slide title, then bars */
+.cd-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0 0 10px;
+  border-bottom: 0;
+}
+
+.cd-hero h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #111827;
+}
+
+.cd-subline {
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  color: #374151;
+}
+
+/* Bars: only the current one is black, all others plain grey */
+.cd-step::before { background: #d1d5db; }
+.cd-step.done::before { background: #d1d5db; }
+.cd-step.now::before { background: #111827; }
+.cd24 .cd-steps { display: flex; gap: 6px; }
+
+.cd24 .cd-steps .cd-step {
+  flex: 1;
+  height: 14px;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none;
+  position: relative;
+  cursor: pointer;
+}
+
+/* every bar: plain grey */
+.cd24 .cd-steps .cd-step::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 3px;
+  height: 8px;
+  border-radius: 4px;
+  background: #d1d5db !important;
+  transition: background-color 0.2s;
+}
+
+/* only the current bar is black */
+.cd24 .cd-steps .cd-step.now::before { background: #111827 !important; }
+
+.cd24 .cd-steps .cd-step:hover::before { background: #9ca3af !important; }
+.cd24 .cd-steps .cd-step.now:hover::before { background: #111827 !important; }
+
+/* keyboard focus only, so clicking with a mouse leaves no black outline */
+.cd24 .cd-steps .cd-step:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+.cd24 .cd-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; }
+.cd24 .cd-subline { font-size: 15px !important; font-weight: 400 !important; }

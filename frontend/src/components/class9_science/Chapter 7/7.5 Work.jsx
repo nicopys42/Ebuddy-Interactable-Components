@@ -359,31 +359,33 @@ export default function Power() {
   const go = (n) => { setI(n); window.scrollTo(0, 0); };
   return (
     <div className="p75-page">
-      <span className="p75-tag">7.5</span>
-      <h1>7.5 Power</h1>
-      <div style={{ display: "flex", gap: 6, margin: "12px 0" }}>
-  {SLIDES.map(([name], n) => (
-    <button key={name} aria-label={name} title={name} onClick={() => go(n)}
-      style={{ flex: 1, height: 8, padding: 0, border: 0, borderRadius: 8, cursor: "pointer",
-        background: n === i ? "currentColor" : "#cbd5e1" }} />
-  ))}
-</div>
+      <header className="p75-hero">
+        <h1>7.5 Power</h1>
+        <p>{SLIDES[i][0]} </p>
+      </header>
+      <div style={{ display: "flex", gap: 6, margin: "2px 0 10px" }}>
+        {SLIDES.map(([name], n) => (
+          <button key={name} aria-label={name} title={name} onClick={() => go(n)}
+            style={{ flex: 1, height: 8, padding: 0, border: 0, borderRadius: 8, cursor: "pointer",
+              background: n === i ? "#000" : "#cbd5e1" }} />
+        ))}
+      </div>
       {/* all slides stay mounted, so results and quiz answers are kept */}
       {SLIDES.map(([name, content], n) => (
         <div key={name} hidden={n !== i}>{content}</div>
       ))}
-     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 16 }}>
-  {[[-1, "← Back"], [1, "Next →"]].map(([d, label]) => {
-    const off = i + d < 0 || i + d >= SLIDES.length;
-    return (
-      <button key={label} disabled={off} onClick={() => go(i + d)}
-        style={{ order: d < 0 ? 1 : 3, padding: "10px 16px", borderRadius: 10, border: 0, font: "inherit",
-          background: off ? "#cbd5e1" : "#0f172a", color: off ? "#64748b" : "#fff",
-          cursor: off ? "default" : "pointer" }}>{label}</button>
-    );
-  })}
-  <span style={{ order: 2 }}>{i + 1} / {SLIDES.length}</span>
-</div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 16 }}>
+        {[[-1, "Back"], [1, "Next "]].map(([d, label]) => {
+          const off = i + d < 0 || i + d >= SLIDES.length;
+          return (
+            <button key={label} disabled={off} onClick={() => go(i + d)}
+              style={{ order: d < 0 ? 1 : 3, padding: "10px 16px", borderRadius: 10, border: 0, font: "inherit",
+                background: off ? "#cbd5e1" : "#000", color: off ? "#64748b" : "#fff",
+                cursor: off ? "default" : "pointer" }}>{label}</button>
+          );
+        })}
+        <span style={{ order: 2 }}>{i + 1} / {SLIDES.length}</span>
+      </div>
     </div>
   );
 }

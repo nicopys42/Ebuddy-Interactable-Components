@@ -293,3 +293,31 @@
 }
 .t35-magic-skel { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .t35-magic .t35-magic-line { stroke: #a8927a; stroke-opacity: 0.8; stroke-width: 0.3; animation: none; }
+/* Header: main heading, slide title, then bars */
+.t35-hero { display: flex; flex-direction: column; gap: 4px; padding: 0 0 6px; }
+.t35-hero h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: #111827; }
+.t35-subline { font-size: 15px; font-weight: 400; color: #374151; }
+
+/* Bars: all grey, only the current one is black */
+.t35-bars { margin: 4px 0 8px; }
+.t35-bar::before { background: #d1d5db; }
+.t35-bar:hover:not(.now)::before { background: #9ca3af; }
+.t35-bar.now::before { background: #111827; }
+.t35-bar:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+/* Warm-up dots: finished = black, not finished = no colour */
+.t35-dotbtn.is-on { background: transparent; border-color: #111827; }
+.t35-dotbtn.done,
+.t35-dotbtn.is-on.done { background: #111827; border-color: #111827; box-shadow: none; }
+
+/* No yellow glow on selected items */
+.t35-magic-card.is-on {
+  border-color: #111827;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.25);
+}
+.t35-magic-info { border-left-color: #111827; }
+
+/* Footer: Back on the left, Next on the right */
+.t35-footer { justify-content: space-between; }
+.t35-hero h1 { font-size: 20px !important; font-weight: 700 !important; line-height: 1.25 !important; margin: 0 !important; color: #111827 !important; }
+.t35-subline { font-size: 15px !important; font-weight: 400 !important; color: #374151 !important; }

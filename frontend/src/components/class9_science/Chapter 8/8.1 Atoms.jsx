@@ -381,15 +381,16 @@ export default function Section81() {
   const [title, Slide] = SLIDES[s];
   return (
     <div className="p81-page">
-      <span className="p81-tag">8.1</span>
-      <h1>Rediscovering the roots of atomic theory</h1>
+      <header className="p81-hero">
+        <h1>8.1 Rediscovering the Roots of Atomic Theory</h1>
+        <p>{title}</p>
+      </header>
       <div className="p81-bars">
         {SLIDES.map(([t], k) => (
           <button key={t} aria-label={t} className={k === s ? "on" : ""} onClick={() => setS(k)} />
         ))}
       </div>
       <section className="p81-lab">
-        <h2>{title}</h2>
         <Slide />
       </section>
       <div className="p81-foot">

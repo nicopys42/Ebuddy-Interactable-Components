@@ -172,3 +172,5 @@
 .t34-pic.clear { background: transparent; border: 0; border-radius: 0; overflow: visible; }
 .t34-armfig { max-width: 460px; margin: 4px auto 8px; background: #fff; border-radius: 10px; isolation: isolate; }
 .t34-armfig svg { display: block; width: 100%; height: auto; }
+.t34-hero h1 { font-size: 20px !important; font-weight: 700 !important; line-height: 1.25 !important; margin: 0 !important; color: #111827 !important; }
+.t34-subline { font-size: 15px !important; font-weight: 400 !important; color: #374151 !important; }

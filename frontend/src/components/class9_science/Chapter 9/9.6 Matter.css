@@ -1,6 +1,6 @@
 /* Section 9.6 – Properties of Ionic and Covalent Compounds
    Same 9.1 light tokens. All classes are prefixed s96-. */
-
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .s96-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; font-family: inherit; }
 .s96-page h1 { font-size: 20px; margin: 8px 0; }
 .s96-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
@@ -119,3 +119,21 @@
 .s96-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 600px) { .s96-two { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .s96-grain, .s96-glow, .s96-vap { animation: none; } .s96-grain.sol { opacity: 0; } }
+/* same type as 5.1 to 9.5: hero + subline */
+.s96-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s96-hero { display: block; padding: 0 0 6px; }
+.s96-page .s96-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s96-page .s96-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* progress bars: only the current step is black */
+.s96-bars { margin: 2px 0 0; }
+.s96-bars button.on { background: #000; }
+
+/* box titles: same as the other chapters */
+.s96-box > b:first-child { font-size: 18px; }
+
+/* black buttons (white "alt" buttons keep their own style) */
+.s96-btn { background: #000; }
+.s96-btn.alt { background: #fff; color: #0f172a; }
+.s96-chip { border-color: #000; color: #000; }
+.s96-chip.on { background: #000; color: #fff; }

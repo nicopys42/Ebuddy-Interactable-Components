@@ -561,7 +561,7 @@ export default function Graphs() {
       <style>{EXTRA}</style>
       <header className="t41-hero">
         <h1>4.2 Graphical Representation of Motion</h1>
-        <p>Level {tab + 1}: {LEVELS[tab][0]} </p>
+        <p> {LEVELS[tab][0]} </p>
       </header>
       <nav className="t41-bars" aria-label="Lesson sections">
         {LEVELS.map(([name], i) => (

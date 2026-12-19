@@ -130,3 +130,16 @@
 @media (prefers-reduced-motion: reduce) {
   .t55-drift, .t55-pulse, .t55-mist, .t55-car { animation: none; }
 }
+/* same type as 5.1 to 5.4 / chapter 2: c21-main + c21-subline */
+.t55-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.t55-hero { display: block; padding: 0 0 6px; }
+.t55-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; }
+.t55-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; opacity: 1; color: #374151; }
+
+/* slide headings: same as the other chapters */
+.t55-section h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.t55-callout b { font-size: 18px; }
+
+/* header sits close to the content */
+.t55-bars { margin: 2px 0; }
+.t55-section { padding-top: 2px; }

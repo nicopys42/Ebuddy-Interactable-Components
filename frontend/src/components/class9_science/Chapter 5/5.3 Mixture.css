@@ -182,3 +182,15 @@
 .t53-lvl.is-on { border-color: var(--t53-ink); transform: scale(1.03); }
 .t53-furnace { width: 100%; max-width: 360px; text-align: center; font-weight: 700; padding: 6px; border-radius: 8px; background: #7c2d12; color: #fff; }
 @media (max-width: 480px) { .t53-tool { flex: 1 1 140px; } }
+/* same type as 5.1 / 5.2 / chapter 2: c21-main + c21-subline */
+.t53-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; }
+.t53-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: var(--t53-muted); }
+.t53-hero { display: block; padding: 0 0 6px; }
+
+/* tag at the left of the progress bars */
+.t53-bars { align-items: center; margin: 2px 0; }
+.t53-bars .t53-tag { flex: none; margin-right: 4px; font-size: 13px; padding: 2px 10px; }
+
+/* header sits close to the content */
+.t53-section { padding-top: 2px; }
+.t53-section h2 { margin-top: 0; }

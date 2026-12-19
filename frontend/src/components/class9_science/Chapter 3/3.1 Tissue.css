@@ -265,3 +265,20 @@
   .sb-step.done::before { background: #5cc88d; }
   .sb-step.now::before { background: #e6f0f7; }
 }
+/* Header: main heading, slide title, then bars */
+.ts-hero, .ts2-hero { display: flex; flex-direction: column; gap: 4px; padding: 0 0 6px; border-bottom: 0; }
+.ts-hero h1, .ts2-hero h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: #111827; }
+.ts-subline, .ts2-subline { font-size: 15px; font-weight: 400; color: #374151; }
+
+/* Bars: all grey, only the current one is black */
+.sb { display: flex; gap: 6px; margin: 4px 0 10px; }
+.sb-step { background: transparent !important; border: 0; box-shadow: none; }
+.sb-step::before { background: #d1d5db; }
+.sb-step.done::before { background: #d1d5db; }
+.sb-step.now::before { background: #111827; }
+.sb-step:hover::before { background: #9ca3af; }
+.sb-step.now:hover::before { background: #111827; }
+.sb-step:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+/* Footer: Back on the left, Next on the right */
+.ts-nav, .ts2-nav { justify-content: space-between; }

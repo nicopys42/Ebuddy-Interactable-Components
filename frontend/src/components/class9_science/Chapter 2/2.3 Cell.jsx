@@ -523,21 +523,27 @@ export default function Cell23() {
   return (
     <div className="ci23">
       <header className="ci-hero">
-       
-        <h1>2.3 The cell interior: a coordinated working system</h1>
-      </header>
+  <h1>2.3 The cell interior: a coordinated working system</h1>
+  <div className="ci-subline">{title}</div>
+</header>
       <nav className="ci-steps" aria-label="Slides">
-        {SLIDES.map(([t], i) => <button key={t} className={"ci-step" + (i === n ? " now" : i < n ? " done" : "")} onClick={() => go(i)} aria-label={`${i + 1}. ${t}`} />)}
-      </nav>
+  {SLIDES.map(([t], i) => (
+    <button
+      key={t}
+      className={"ci-step" + (i === n ? " now" : "")}
+      onClick={() => go(i)}
+      aria-label={`${i + 1}. ${t}`}
+      aria-current={i === n ? "step" : undefined}
+    />
+  ))}
+</nav>
       <section className="ci-card" key={n} style={{ "--dir": dir }}>
-        <h2>{title}</h2>
-        <Body />
-      </section>
+  <Body />
+</section>
       <footer className="ci-nav">
-        <button className="ci-btn ci-ghost" disabled={!n} onClick={() => go(n - 1)}>Back</button>
-        <span className="ci-nav-mid">{n + 1} of {SLIDES.length}</span>
-        <button className="ci-btn" disabled={n === SLIDES.length - 1} onClick={() => go(n + 1)}>Next</button>
-      </footer>
+  <button className="ci-btn ci-ghost" disabled={!n} onClick={() => go(n - 1)}>Back</button>
+  <button className="ci-btn" disabled={n === SLIDES.length - 1} onClick={() => go(n + 1)}>Next</button>
+</footer>
     </div>
   );
 }

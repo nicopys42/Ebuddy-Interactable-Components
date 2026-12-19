@@ -33,12 +33,10 @@ const press = (fn) => ({
     }
   },
 });
-
-function Head({ tag, title }) {
+function Head({ tag }) {
   return (
     <div className="t35-sec-head">
       <span className="t35-tag">{tag}</span>
-      <h2>{title}</h2>
     </div>
   );
 }
@@ -543,6 +541,16 @@ function QuickCheck() {
 
 /* ---------- page shell ---------- */
 const SLIDES = [WarmUp, SkeletonExplorer, BallSocket, Hinge, Pivot, Fixed, Ponder, QuickCheck];
+const SLIDE_TITLES = [
+  "Types of joints",
+  "Explore the skeleton",
+  "Ball and socket joint",
+  "Hinge joint",
+  "Pivot joint",
+  "Fixed joints",
+  "Joints in dance",
+  "Match the joint",
+];
 
 export default function TypesOfJoints() {
   const [[i, dir], setPos] = useState([0, 1]);
@@ -551,19 +559,30 @@ export default function TypesOfJoints() {
 
   return (
     <div className="t35-page">
-      <nav className="t35-bars" aria-label="Slides">
-        {SLIDES.map((_, n) => (
-          <button key={n} type="button" aria-label={`Slide ${n + 1}`} aria-current={n === i} className={`t35-bar ${n === i ? "now" : ""}`} onClick={() => go(n)} />
-        ))}
-      </nav>
+      <header className="t35-hero">
+  <h1>3.5 Types of Joints</h1>
+  <div className="t35-subline">{SLIDE_TITLES[i]}</div>
+</header>
+
+<nav className="t35-bars" aria-label="Slides">
+  {SLIDES.map((_, n) => (
+    <button
+      key={n}
+      type="button"
+      aria-label={`Slide ${n + 1}: ${SLIDE_TITLES[n]}`}
+      aria-current={n === i ? "step" : undefined}
+      className={`t35-bar ${n === i ? "now" : ""}`}
+      onClick={() => go(n)}
+    />
+  ))}
+</nav>
       <div className="t35-slide" key={i} style={{ "--dir": dir }}>
         <Slide />
       </div>
       <footer className="t35-footer">
-        <button type="button" className="t35-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
-        <span>{i + 1} / {SLIDES.length}</span>
-        <button type="button" className="t35-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
-      </footer>
+  <button type="button" className="t35-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
+  <button type="button" className="t35-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
+</footer>
     </div>
   );
 }

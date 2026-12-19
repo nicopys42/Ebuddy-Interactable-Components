@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .p75-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .p75-page h1 { font-size: 20px; margin: 8px 0; color: #0f172a; }
 .p75-page h2 { font-size: 17px; margin: 0; color: #0f172a; }
@@ -23,3 +24,19 @@
 .p75-horses { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; font-size: 28px; }
 .p75-q { background: #fff; border-radius: 10px; padding: 10px; font-size: 14px; }
 .p75-q .p75-row { justify-content: flex-start; margin-top: 8px; }
+/* same type as 5.1 to 7.4 / chapter 2: c21-main + c21-subline */
+.p75-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.p75-hero { display: block; padding: 0 0 6px; }
+.p75-page .p75-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.p75-page .p75-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* section headings inside slides */
+.p75-page h2 { font-size: 15px; font-weight: 600; }
+
+/* block titles: same as the other chapters */
+.p75-block > b { font-size: 18px; }
+
+/* black buttons */
+.p75-big { background: #000; }
+.p75-chip { border-color: #000; color: #000; }
+.p75-chip.on { background: #000; color: #fff; }

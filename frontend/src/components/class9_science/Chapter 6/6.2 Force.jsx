@@ -588,7 +588,7 @@ function Beyond() {
 
 /* ---------- shell ---------- */
 const SL = [
-  { tag: "6.2", title: "6.2 Balanced and Unbalanced Forces", sub: "More than one force can act at the same time", C: Push },
+  { tag: "6.2", title: "Balanced and Unbalanced Forces", sub: "More than one force can act at the same time", C: Push },
   { tag: "6.2", title: "Forces on a floating ball", sub: "Gravity pulls down, water pushes up", C: Float },
   { tag: "6.2", title: "Tug of war", sub: "Be a member of the team", C: Tug },
   { tag: "6.2", title: "Forces in the same direction", sub: "Push the stalled car", C: Car },
@@ -604,10 +604,9 @@ export default function Topic62() {
   return (
     <div className="t62-page">
       <header className="t62-hero">
-        <span className="t62-tag">{S.tag}</span>
-        <h1>{S.title}</h1>
-        <p>{S.sub}</p>
-      </header>
+  <h1>6.2 Balanced and Unbalanced Forces</h1>
+  <p>{S.title} </p>
+</header>
       <nav className="t62-bars" aria-label="Slides">
         {SL.map((s, k) => <button key={k} className={`t62-bar ${k === i ? "now" : ""}`} aria-label={`Slide ${k + 1}: ${s.title}`} aria-current={k === i ? "step" : undefined} onClick={() => go(k)} />)}
       </nav>

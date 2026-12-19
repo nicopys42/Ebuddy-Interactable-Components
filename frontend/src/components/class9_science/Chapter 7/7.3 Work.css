@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .p73-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .p73-page h1 { font-size: 20px; margin: 8px 0; color: #0f172a; }
 .p73-page h2 { font-size: 17px; margin: 0 0 8px; color: #0f172a; }
@@ -43,3 +44,7 @@
 .p73-opts button.ok { border-color: #059669; background: #d1fae5; }
 .p73-opts button.bad { border-color: #dc2626; background: #fee2e2; }
 @media (max-width: 520px) { .p73-opts { grid-template-columns: 1fr; } }
+.p73-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.p73-hero { display: block; padding: 0 0 6px; }
+.p73-page .p73-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.p73-page .p73-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }

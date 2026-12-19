@@ -41,3 +41,22 @@
 @keyframes c13-rise { to { transform: translateY(-10px); } }
 @media (max-width: 640px) { .c13-page { padding: 10px; } .c13-stage { padding: 6px; } }
 @media (prefers-reduced-motion: reduce) { .c13-flow, .c13-rise { animation: none; } .c13-move, .c13-tilt { transition: none; } }
+/* Back / Next buttons: same black everywhere */
+[class$="-foot"] button,
+[class$="-footer"] button {
+  background: #000 !important;
+  border-color: #000 !important;
+  color: #fff !important;
+}
+[class$="-foot"] button:hover:not(:disabled),
+[class$="-footer"] button:hover:not(:disabled) {
+  background: #1f2937 !important;
+  border-color: #1f2937 !important;
+}
+[class$="-foot"] button:disabled,
+[class$="-footer"] button:disabled {
+  background: #94a3b8 !important;
+  border-color: #94a3b8 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+}

@@ -249,8 +249,11 @@ export default function Topic64() {
   const [title, C] = SLIDES[i];
   return (
     <div className="t64-page">
-      <header><span className="t64-tag">6.4</span><h1>Newton’s first law of motion</h1><h2>{title}</h2></header>
-      <nav className="t64-bars">{SLIDES.map(([t], k) => <button key={t} aria-label={t} className={k <= i ? "on" : ""} onClick={() => setI(k)} />)}</nav>
+      <header className="t64-hero">
+        <h1>6.4 Newton’s First Law of Motion</h1>
+        <p>{title}</p>
+      </header>
+      <nav className="t64-bars">{SLIDES.map(([t], k) => <button key={t} aria-label={t} className={k === i ? "on" : ""} onClick={() => setI(k)} />)}</nav>
       <main key={i}><C /></main>
       <footer>
         <button className="t64-btn" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>

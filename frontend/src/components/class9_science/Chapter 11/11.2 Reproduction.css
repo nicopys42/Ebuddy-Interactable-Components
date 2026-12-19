@@ -5,7 +5,7 @@
   --t112-bg: #f8fafc; --t112-ink: #111827; --t112-muted: #374151; --t112-line: #e2e8f0;
   --t112-accent: #059669; --t112-good: #059669; --t112-bad: #c0392b;
   --t112-tint-a: #f1f5f9; --t112-tint-b: #ecfdf5; --t112-gold: #f5b82e;
-  font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45;
+  font-family: inherit; font-size: 14px; line-height: 1.45;
   color: var(--t112-ink); background: var(--t112-bg); border: 1px solid var(--t112-line); border-radius: 14px;
   width: 100%; max-width: 100%; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box;
 }
@@ -143,3 +143,28 @@
 @media (prefers-reduced-motion: reduce) {
   .t112-page *, .t112-page *::before { animation: none !important; transition: none !important; }
 }
+/* match chapter 10 / 9.2: heading, title, bars, chips */
+@media (prefers-color-scheme: light) {
+  .t112-page { background: #f3f4f6; }
+}
+.t112-page { border-radius: 18px; padding: 16px; }
+.t112-page button, .t112-page input { font-family: inherit; }
+
+.t112-hero { padding: 0 0 6px; border-bottom: 0; }
+.t112-hero h1 { font-size: 20px; font-weight: 700; margin: 0; line-height: 1.25; color: #0f172a; }
+.t112-hero p { font-size: 15px; font-weight: 400; margin: 2px 0 0; line-height: 1.45; color: #374151; }
+
+/* slide bars: 8px tall, current = black */
+.t112-bars { gap: 6px; margin: 2px 0 12px; }
+.t112-bar::before { inset: 7px 0; border-radius: 99px; }
+
+/* black pill chips like chapter 10 */
+.t112-chip { border-color: #000; color: #000; border-radius: 99px; }
+.t112-chip.is-on { background: #000; color: #fff; }
+.t112-btn { border-radius: 12px; }
+.t112-footer { margin: 8px -16px -16px; padding: 10px 16px; border-radius: 0 0 18px 18px; }
+.t112-page { background: var(--t112-bg); border: 1px solid var(--t112-line); }
+.t112-lab, .t112-challenge, .t112-callout { background: var(--t112-tint-a); border-color: var(--t112-line); }
+.t112-callout { border-left-color: var(--t112-accent); }
+.t112-callout.good { background: var(--t112-tint-b); border-left-color: var(--t112-good); }
+.t112-footer { background: var(--t112-tint-a); }

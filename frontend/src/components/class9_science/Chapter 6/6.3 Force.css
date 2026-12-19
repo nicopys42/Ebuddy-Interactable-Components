@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .t63-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #1c1917; background: #fbfaf7; border: 1px solid #e7e2d8; border-radius: 18px; }
 .t63-page h1 { font-size: 20px; margin: 8px 0 0; }
 .t63-page h2 { font-size: 16px; margin: 4px 0; color: #9a3412; }
@@ -73,3 +74,13 @@
 .t63-svg .t63-tap:focus-visible rect { stroke: #fff; stroke-width: 2; }
 .t63-page { max-width: 720px; }
 .t63-page { max-width: none; width: 100%; margin: 0; box-sizing: border-box; }
+/* same type as 5.1 to 6.2 / chapter 2: c21-main + c21-subline */
+.t63-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.t63-hero { display: block; padding: 0 0 6px; border-bottom: 0; }
+.t63-page .t63-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.t63-page .t63-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; }
+
+/* progress bars: only the current slide is black, the rest stay grey */
+.t63-bars { margin: 2px 0; }
+.t63-bars button { background: #cbd5e1; }
+.t63-bars button.on { background: #000; }

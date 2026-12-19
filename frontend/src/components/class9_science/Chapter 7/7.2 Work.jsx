@@ -457,7 +457,7 @@ export default function WorkEnergyTheorem() {
   const Cur = SLIDES[s][1];
   return (
     <div className="p72-page">
-      <span className="p72-tag">7.2</span>
+      
       <h1>7.2 The Work-Energy Theorem</h1>
       <p className="p72-sub">{SLIDES[s][0]}: {SLIDES[s][2]}</p>
       <div className="p72-bars">
@@ -465,8 +465,8 @@ export default function WorkEnergyTheorem() {
       </div>
       <Cur key={s} />
       <div className="p72-footer">
-        <button className="p72-btn" disabled={s === 0} onClick={() => setS(s - 1)}>← Back</button>
-        <button className="p72-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next →</button>
+        <button className="p72-btn" disabled={s === 0} onClick={() => setS(s - 1)}> Back</button>
+        <button className="p72-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next </button>
       </div>
     </div>
   );

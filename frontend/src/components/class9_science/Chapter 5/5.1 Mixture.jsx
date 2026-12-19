@@ -512,9 +512,9 @@ export default function T51Mixtures() {
   return (
     <div className="t51-page">
       <header className="t51-hero">
-        <span className="t51-tag">5.1</span>
-        <h1>How can we classify mixtures?</h1>
-        <p>{title} · slide {n + 1} of {SLIDES.length}</p>
+       
+        <h1>5.1 How can we classify mixtures?</h1>
+        <p>{title} </p>
       </header>
       <nav className="t51-bars" aria-label="Slides">
         {SLIDES.map(([t], k) => (

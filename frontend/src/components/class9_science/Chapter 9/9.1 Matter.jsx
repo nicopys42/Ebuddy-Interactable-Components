@@ -719,15 +719,19 @@ export default function Section91() {
 
   return (
     <div className="s91-page">
-      <span className="s91-tag">Section 9.1</span>
-      <h1>Law of Conservation of Mass</h1>
-      <p className="s91-stepname">{STEPS[step].label}</p>
+      <header className="s91-hero">
+        <h1>9.1 Law of Conservation of Mass</h1>
+        <p>{STEPS[step].label} </p>
+      </header>
+
       <div className="s91-bars" role="tablist" aria-label="Steps">
         {STEPS.map((s, i) => (
           <button key={s.label} type="button" role="tab" aria-selected={i === step} aria-label={s.label} className={i === step ? "on" : ""} onClick={() => go(i)} />
         ))}
       </div>
+
       {body}
+
       <div className="s91-foot">
         <button type="button" className="s91-btn alt" onClick={() => go(step - 1)} disabled={step === 0}>Back</button>
         <span>{step + 1} / {STEPS.length}</span>

@@ -205,7 +205,7 @@ function SortGame({ items, yes, no, onDone }) {
             {fb.why}
           </p>
           <button type="button" className="cs-btn" onClick={next}>
-            {i + 1 >= items.length ? "See score" : "Next card →"}
+            {i + 1 >= items.length ? "See score" : "Next card "}
           </button>
         </div>
       )}
@@ -1607,12 +1607,9 @@ export default function CellStructure22() {
   return (
     <main className="cs22" ref={topRef}>
       <header className="cs-hero">
-        <div>
-       
-          <h1>2.2 Structure of a Cell</h1>
-        </div>
-        
-      </header>
+  <h1>2.2 Structure of a Cell</h1>
+  <div className="cs-subline">{slide.title}</div>
+</header>
 
       <nav className="cs-steps" aria-label="Slides">
         {SLIDES.map((s, i) => (
@@ -1629,17 +1626,12 @@ export default function CellStructure22() {
       </nav>
 
       <section className="cs-card" key={slide.id} style={{ "--dir": dir }}>
-        <header className="cs-card-head">
-          
-          <h2>{slide.title}</h2>
-          
-        </header>
-        <C onDone={(perfect) => finish(slide.id, perfect)} xp={xp} />
-      </section>
+  <C onDone={(perfect) => finish(slide.id, perfect)} xp={xp} />
+</section>
 
       <footer className="cs-nav">
         <button type="button" className="cs-btn cs-ghost" disabled={idx === 0} onClick={() => go(idx - 1)}>
-          ← Back
+           Back
         </button>
         
         {last ? (
@@ -1655,7 +1647,7 @@ export default function CellStructure22() {
           </button>
         ) : (
           <button type="button" className={"cs-btn" + (done[slide.id] ? " cs-pulse" : "")} onClick={() => go(idx + 1)}>
-            Next →
+            Next 
           </button>
         )}
       </footer>

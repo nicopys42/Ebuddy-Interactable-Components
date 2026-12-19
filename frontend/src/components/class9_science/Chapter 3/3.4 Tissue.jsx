@@ -44,7 +44,7 @@ function Parts() {
   const [sel, setSel] = useState(PARTS[0]);
   return (
     <section className="t34-section">
-      <div className="t34-sec-head"><span className="t34-tag">3.4</span><h2>The musculoskeletal system</h2></div>
+      <div className="t34-sec-head"><span className="t34-tag">3.4</span></div>
       <p className="t34-p">Bones, muscles, joints, cartilage, tendons and ligaments work together so you can stand, move and keep your posture. The nervous system controls them. Tap a number.</p>
       <div className="t34-card t34-pin-wrap">
         <div className="t34-pic" style={{ maxWidth: 280 }}>
@@ -98,7 +98,7 @@ function ArmLab() {
     <section className="t34-section">
       <div className="t34-sec-head">
         <span className="t34-tag">Try it</span>
-        <h2>Muscles pull bones</h2>
+       
       </div>
       <p className="t34-p">
         When a muscle contracts, the tendon passes the pull to the bone. The bone moves at the joint.
@@ -121,11 +121,19 @@ function ArmLab() {
         </svg>
 
         {/* Slider row with current state label */}
-     <div className="t34-slider-row">
-  <span className="t34-lbl">Muscle {m}%</span>
-  <span>{range[0]}%</span>
-  <input type="range" min={range[0]} max={range[1]} step="1" value={m} aria-label="Muscle percentage" onChange={(e) => setMus(+e.target.value)} />
-  <span>{range[1]}%</span>
+   <div className="t34-slider-row">
+  <span className="t34-lbl">Muscle {pull}%</span>
+  <span>0%</span>
+  <input
+    type="range"
+    min="0"
+    max="100"
+    step="1"
+    value={pull}
+    aria-label="Muscle percentage"
+    onChange={(e) => setPull(Number(e.target.value))}
+  />
+  <span>100%</span>
 </div>
         {/* Quick buttons */}
         <div className="t34-btns" style={{ justifyContent: "flex-start", marginTop: 12 }}>
@@ -189,7 +197,7 @@ function Calc() {
 
   return (
     <section className="t34-section">
-      <div className="t34-sec-head"><span className="t34-tag">Activity 3.4</span><h2>Let us investigate</h2></div>
+      <div className="t34-sec-head"><span className="t34-tag">Activity 3.4</span></div>
       <p className="t34-p">What share of your body weight comes from bones and muscles? Enter your weight and estimate.</p>
       <div className="t34-card">
         <label className="t34-field">Body weight (kg)
@@ -247,7 +255,7 @@ function Moves() {
   const label = (v) => (v === null ? "–" : v ? "Yes" : "No");
   return (
     <section className="t34-section">
-      <div className="t34-sec-head"><span className="t34-tag">Activity 3.5</span><h2>Let us observe</h2></div>
+      <div className="t34-sec-head"><span className="t34-tag">Activity 3.5</span></div>
       <p className="t34-p">Move each body part. Tap a box to mark Yes or No. Then check.</p>
       <div className="t34-scroll">
         <table className="t34-grid">
@@ -297,7 +305,7 @@ function Check() {
   const matched = (v) => PAIRS.some((p) => p.v === v && done[p.k]);
   return (
     <section className="t34-section">
-      <div className="t34-sec-head"><span className="t34-tag">Quick check</span><h2>Match and ponder</h2></div>
+      <div className="t34-sec-head"><span className="t34-tag">Quick check</span></div>
       <p className="t34-p">Tap a part on the left. Then tap what it does.</p>
       <div className="t34-match">
         <div className="t34-col">
@@ -335,6 +343,13 @@ const SLIDES = [
   { name: "Activity 3.5", C: Moves },
   { name: "Quick check", C: Check },
 ];
+const SLIDE_TITLES = [
+  "The Musculoskeletal system",
+  "Muscles pull bones",
+  "Let us investigate",
+  "Let us observe",
+  "Match and ponder",
+];
 
 export default function MusculoskeletalSystem() {
   const [i, setI] = useState(0);
@@ -343,10 +358,10 @@ export default function MusculoskeletalSystem() {
   const { C } = SLIDES[i];
   return (
     <div className="t34-page">
-      <header className="t34-hero">
-        <h1>3.4 The musculoskeletal system</h1>
-        <p>How bones, muscles and joints help you move.</p>
-      </header>
+     <header className="t34-hero">
+  <h1>3.4 The Musculoskeletal system</h1>
+  <div className="t34-subline">{SLIDE_TITLES[i]}</div>
+</header>
       <nav className="t34-nav" aria-label="Slides">
         <div className="t34-bars">
           {SLIDES.map((s, n) => (
@@ -358,10 +373,9 @@ export default function MusculoskeletalSystem() {
         <C />
       </div>
       <footer className="t34-footer">
-        <button className="t34-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
-        <span>{i + 1} / {SLIDES.length} · {SLIDES[i].name}</span>
-        <button className="t34-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
-      </footer>
+  <button className="t34-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
+  <button className="t34-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
+</footer>
     </div>
   );
 }

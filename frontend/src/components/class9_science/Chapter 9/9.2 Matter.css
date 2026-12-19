@@ -2,7 +2,7 @@
    Design tokens follow the 9.1 reference: navy #0f172a, page #fafbfd, lab panel #f3f5f9,
    dark blue scene. Hydrogen = orange, oxygen = indigo (colour-blind friendly).
    All classes are prefixed s92-. */
-
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .s92-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .s92-page h1 { font-size: 20px; margin: 8px 0 2px; }
 .s92-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
@@ -180,3 +180,22 @@
 }
 .s92-bars li.on button { background: #0f172a; }
 .s92-bars button:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+/* same type as 5.1 to 9.1: hero + subline */
+.s92-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s92-hero { display: block; padding: 0 0 6px; }
+.s92-page .s92-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s92-page .s92-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* progress bars: only the current step is black */
+.s92-bars { margin: 2px 0 8px; }
+.s92-bars li.on button { background: #000; }
+
+/* box titles: same as the other chapters */
+.s92-box > b { font-size: 18px; }
+
+/* black buttons (white "alt" buttons keep their own style) */
+.s92-btn { background: #000; }
+.s92-btn.alt { background: #fff; color: #0f172a; }
+.s92-chip { border-color: #000; color: #000; }
+.s92-chip.on { background: #000; color: #fff; }
+.s92-table th { background: #000; }

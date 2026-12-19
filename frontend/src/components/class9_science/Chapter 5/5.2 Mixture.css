@@ -148,3 +148,15 @@
 }
 @media (max-width: 480px) { .t52-btn, .t52-chip { width: 100%; } .t52-step .t52-btn { width: 44px; } .t52-footer .t52-btn { width: 96px; } }
 .t52-scale { max-width: 260px; margin: 0 auto; }
+/* same type as 5.1 / chapter 2: c21-main + c21-subline */
+.t52-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; }
+.t52-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: var(--t52-muted); }
+.t52-hero { display: block; padding: 0 0 6px; }
+
+/* tag at the left of the progress bars, same as 5.1 */
+.t52-bars { align-items: center; margin: 2px 0; }
+.t52-bars .t52-tag { flex: none; margin-right: 4px; font-size: 13px; padding: 2px 10px; }
+
+/* header sits close to the content */
+.t52-section { padding-top: 2px; }
+.t52-section h2 { margin-top: 0; }

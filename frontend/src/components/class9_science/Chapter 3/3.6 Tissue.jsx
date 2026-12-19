@@ -4,11 +4,10 @@ import skeletonImg from "../asset/skelteon.png";
 import ribcageImg from "../asset/ribcage.svg";
 
 /* ---------- helpers ---------- */
-function Head({ tag, title }) {
+function Head({ tag }) {
   return (
     <div className="t36-sec-head">
       <span className="t36-tag">{tag}</span>
-      <h2>{title}</h2>
     </div>
   );
 }
@@ -151,7 +150,7 @@ function RibCage() {
     <section className="t36-section">
       <div className="t36-sec-head">
         <span className="t36-tag">Count</span>
-        <h2>The rib cage</h2>
+      
       </div>
       <p className="t36-p">
         Ribs join the <b>spine</b> at the back and the <b>breast bone (sternum)</b> in front, using flexible cartilage.
@@ -435,6 +434,14 @@ function QuickCheck() {
 
 /* ---------- page shell ---------- */
 const SLIDES = [Framework, Backbone, RibCage, Breathing, Yoga, QuickCheck];
+const SLIDE_TITLES = [
+  "Skeletal system",
+  "The flexible backbone",
+  "The rib cage",
+  "How can a strong cage move?",
+  "Surya Namaskar",
+  "Quick check",
+];
 
 export default function SkeletalSystem() {
   const [[i, dir], setPos] = useState([0, 1]);
@@ -443,19 +450,30 @@ export default function SkeletalSystem() {
 
   return (
     <div className="t36-page">
-      <nav className="t36-bars" aria-label="Slides">
-        {SLIDES.map((_, n) => (
-          <button key={n} type="button" aria-label={`Slide ${n + 1}`} aria-current={n === i} className={`t36-bar ${n === i ? "now" : ""}`} onClick={() => go(n)} />
-        ))}
-      </nav>
+      <header className="t36-hero">
+  <h1>3.6 Skeletal System</h1>
+  <div className="t36-subline">{SLIDE_TITLES[i]}</div>
+</header>
+
+<nav className="t36-bars" aria-label="Slides">
+  {SLIDES.map((_, n) => (
+    <button
+      key={n}
+      type="button"
+      aria-label={`Slide ${n + 1}: ${SLIDE_TITLES[n]}`}
+      aria-current={n === i ? "step" : undefined}
+      className={`t36-bar ${n === i ? "now" : ""}`}
+      onClick={() => go(n)}
+    />
+  ))}
+</nav>
       <div className="t36-slide" key={i} style={{ "--dir": dir }}>
         <Slide />
       </div>
       <footer className="t36-footer">
-        <button type="button" className="t36-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
-        <span>{i + 1} / {SLIDES.length}</span>
-        <button type="button" className="t36-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
-      </footer>
+  <button type="button" className="t36-btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
+  <button type="button" className="t36-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
+</footer>
     </div>
   );
 }

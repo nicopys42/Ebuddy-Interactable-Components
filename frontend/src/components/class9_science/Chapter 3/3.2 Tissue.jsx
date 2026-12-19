@@ -22,6 +22,16 @@ import systemsImg from "../asset/tissue-systems.png";
 
 // Intro, Apical, Root tip, Lateral, Intercalary, Permanent A, Permanent B, Quick check
 const SLIDES = 8;
+const SLIDE_TITLES = [
+  "How do plants grow?",
+  "Apical meristem: growing longer",
+  "Inside a root tip",
+  "Lateral meristem: growing thicker",
+  "Intercalary meristem: growing back",
+  "Permanent tissues",
+  "Conducting tissues and tissue systems",
+  "Quick check",
+];
 
 const DAYS = 7;
 const CUT_DAY = 4;
@@ -43,27 +53,29 @@ const MICRO_FRAMES = [630, 720];
 
 function SlideBars({ now, go }) {
   return (
-    <div className="t32-bars" role="group" aria-label="Slides">
+    <nav className="t32-bars" aria-label="Slides">
       {Array.from({ length: SLIDES }).map((_, i) => (
         <button
           key={i}
+          type="button"
           className={"t32-bar" + (i === now ? " now" : "")}
           onClick={() => go(i)}
-          aria-label={"Slide " + (i + 1) + " of " + SLIDES}
+          aria-label={"Slide " + (i + 1) + ": " + SLIDE_TITLES[i]}
           aria-current={i === now ? "step" : undefined}
         />
       ))}
-    </div>
+    </nav>
   );
 }
 
-function Section({ id, tag, title, children }) {
+function Section({ id, tag, children }) {
   return (
     <section id={id} className="t32-section">
-      <header className="t32-sec-head">
-        {tag && <span className="t32-tag">{tag}</span>}
-        <h2>{title}</h2>
-      </header>
+      {tag && (
+        <header className="t32-sec-head">
+          <span className="t32-tag">{tag}</span>
+        </header>
+      )}
       {children}
     </section>
   );
@@ -957,9 +969,13 @@ export default function Tissue32() {
 
   return (
     <div className="t32-page" ref={top}>
-      <div className="t32-nav">
-        <SlideBars now={slide} go={go} />
-      </div>
+      <header className="t32-hero">
+  <h1>3.2 Tissues for Growth in Plants</h1>
+  <div className="t32-subline">{SLIDE_TITLES[slide]}</div>
+</header>
+<div className="t32-nav">
+  <SlideBars now={slide} go={go} />
+</div>
 
       <div className="t32-slide" key={slide} style={{ "--dir": dir }}>
         {slide === 0 && (
@@ -1058,17 +1074,14 @@ export default function Tissue32() {
         )}
       </div>
 
-      <div className="t32-footer">
-        <button className="t32-btn ghost" disabled={slide === 0} onClick={() => go(slide - 1)}>
-          Back
-        </button>
-        <span>
-          {slide + 1} of {SLIDES}
-        </span>
-        <button className="t32-btn" disabled={slide === SLIDES - 1} onClick={() => go(slide + 1)}>
-          Next
-        </button>
-      </div>
+    <div className="t32-footer">
+  <button className="t32-btn ghost" disabled={slide === 0} onClick={() => go(slide - 1)}>
+    Back
+  </button>
+  <button className="t32-btn" disabled={slide === SLIDES - 1} onClick={() => go(slide + 1)}>
+    Next
+  </button>
+</div>
     </div>
   );
 }

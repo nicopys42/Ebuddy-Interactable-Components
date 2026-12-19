@@ -78,3 +78,20 @@
 @media (prefers-reduced-motion: reduce) {
   .t61-slide, .t61-wave, .t61-paddle, .t61-pulse, .t61-spin, .t61-fade, .t61-drip, .t61-fric, .t61-fall, .t61-rise { animation: none; }
 }
+/* same type as 5.1 to 5.5 / chapter 2: c21-main + c21-subline */
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+
+.t61-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.t61-hero { display: block; padding: 0 0 6px; }
+.t61-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; }
+.t61-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; opacity: 1; color: #374151; }
+
+/* slide headings and callout titles: same as the other chapters */
+.t61-section h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.t61-callout b { font-size: 18px; }
+
+/* header sits close to the content */
+.t61-bars { margin: 2px 0; }
+.t61-section { padding-top: 2px; }
+/* remove the thin line above the progress bars */
+.t61-hero { border-bottom: 0 !important; }

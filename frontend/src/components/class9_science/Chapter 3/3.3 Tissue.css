@@ -614,3 +614,33 @@ button.t33-fn:focus-visible { outline: 3px solid var(--t33-ink); outline-offset:
 @media (prefers-reduced-motion: reduce) {
   .t33-hbeat img, .t33-hring { animation: none; }
 }
+/* Header: main heading, slide title, then bars */
+.t33-hero { display: flex; flex-direction: column; gap: 4px; padding: 0 0 6px; }
+.t33-hero h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; color: #111827; }
+.t33-subline { font-size: 15px; font-weight: 400; color: #374151; }
+
+/* Top bars: all grey, only the current one is black */
+.t33-nav { margin: 4px 0 8px; }
+.t33-bar::before { background: #d1d5db; }
+.t33-bar:hover:not(.now)::before { background: #9ca3af; }
+.t33-bar.now::before { background: #111827; }
+
+/* Action dots: finished = black, not finished = no colour */
+.t33-dotbtn,
+.t33-dotbtn.is-on {
+  background: transparent;
+  border-color: #cbd5e1;
+  box-shadow: none;
+}
+.t33-dotbtn.is-on { border-color: #111827; }          /* current, not finished: dark outline only */
+.t33-dotbtn.done,
+.t33-dotbtn.is-on.done {
+  background: #111827;
+  border-color: #111827;
+  box-shadow: none;
+}
+.t33-dotbtn.is-on.done { box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.2); }  /* current and finished: black with a soft ring */
+.t33-dotbtn:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+
+/* Footer: Back on the left, Next on the right */
+.t33-footer { justify-content: space-between; }

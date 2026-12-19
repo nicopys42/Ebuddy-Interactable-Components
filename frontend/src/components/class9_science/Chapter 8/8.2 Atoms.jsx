@@ -561,13 +561,14 @@ export default function Section82() {
   const [title, Slide] = SLIDES[s];
   return (
     <div className="p82-page">
-      <span className="p82-tag">8.2</span>
-      <h1>A short historical journey through atomic models</h1>
+      <header className="p82-hero">
+        <h1>8.2 A Short Historical Journey Through Atomic Models</h1>
+        <p>{title} </p>
+      </header>
       <div className="p82-bars">
         {SLIDES.map(([t], k) => <button key={t} aria-label={t} className={k === s ? "on" : ""} onClick={() => setS(k)} />)}
       </div>
       <section className="p82-lab">
-        <h2>{title}</h2>
         <Slide key={s} />
       </section>
       <div className="p82-foot">

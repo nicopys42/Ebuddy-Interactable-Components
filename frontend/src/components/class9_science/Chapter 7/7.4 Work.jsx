@@ -396,14 +396,16 @@ export default function MechanicalEnergy() {
   const [name, Cur] = SLIDES[s];
   return (
     <div className="p74-page">
-      <span className="p74-tag">7.4</span>
-      <h1>7.4 Mechanical Energy</h1>
-      <div className="p74-bars">{SLIDES.map(([n], i) => <button key={n} aria-label={n} className={i === s ? "now" : i < s ? "done" : ""} onClick={() => setS(i)} />)}</div>
-      <div className="p74-lab" key={s}><h2>{name}</h2><Cur /></div>
+      <header className="p74-hero">
+        <h1>7.4 Mechanical Energy</h1>
+        <p>{name}</p>
+      </header>
+      <div className="p74-bars">{SLIDES.map(([n], i) => <button key={n} aria-label={n} className={i === s ? "now" : ""} onClick={() => setS(i)} />)}</div>
+      <div className="p74-lab" key={s}><Cur /></div>
       <div className="p74-footer">
-        <button className="p74-btn" disabled={s === 0} onClick={() => setS(s - 1)}>← Back</button>
+        <button className="p74-btn" disabled={s === 0} onClick={() => setS(s - 1)}> Back</button>
         <span>{s + 1} / {SLIDES.length}</span>
-        <button className="p74-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next →</button>
+        <button className="p74-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next </button>
       </div>
     </div>
   );

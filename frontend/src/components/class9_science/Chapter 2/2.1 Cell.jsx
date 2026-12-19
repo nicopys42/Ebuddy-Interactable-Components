@@ -11,6 +11,13 @@ import CorkCellsImg from '../asset/cork_cell.png';
 
 const TOTAL = 5;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const SLIDE_TITLES = [
+  'Limit of resolution of the human eye',
+  'How do we see what the eye cannot?',
+  'Robert Hooke and the first cells, 1665',
+  'The light microscope in your school lab',
+  'Activity 2.1: estimate the size of a cell',
+];
 
 /* ---------- Two dots, centres `centrePx` apart (flex gap = no overlap) ---------- */
 function DotPair({ centrePx, animate = false }) {
@@ -105,7 +112,7 @@ function LensSlide() {
 
   return (
     <>
-      <h2>How do we see what the eye cannot?</h2>
+      
       <p className="c21-lead">
         These two dots are only 0.05 mm apart, so the eye sees one point. Drag the convex lens over
         the dot.
@@ -522,7 +529,7 @@ function Activity() {
 
   return (
     <>
-      <h2>Activity 2.1: estimate the size of a cell</h2>
+      
 
       {/* ---------- Step 1: measure the field of view ---------- */}
       {act === 1 && (
@@ -743,16 +750,35 @@ export default function CellStudy21({ onComplete }) {
   return (
     <div className="c21">
       <header className="c21-head">
-        <span className="c21-title">2.1 How to study cells?</span>
-        <span className="c21-count">
-          {step} of {TOTAL}
-        </span>
-      </header>
+  <h1 className="c21-main">2.1 How to study cells?</h1>
+  <div className="c21-subline">{SLIDE_TITLES[step - 1]}</div>
+
+  <nav
+    className="c21-bars"
+    aria-label="Lesson slides"
+    style={{ '--n': TOTAL, '--i': step - 1 }}
+  >
+    {SLIDE_TITLES.map((title, i) => (
+      <button
+        key={title}
+        type="button"
+        title={title}
+        aria-label={`Go to slide ${i + 1}: ${title}`}
+        aria-current={step === i + 1 ? 'step' : undefined}
+        className="c21-bar"
+        onClick={() => goTo(i + 1)}
+      >
+        <span className="c21-bar-fill" />
+      </button>
+    ))}
+    <span className="c21-bar-active" aria-hidden="true" />
+  </nav>
+</header>
 
       <main className="c21-slide" key={step}>
         {step === 1 && (
           <>
-            <h2>Limit of resolution of the human eye</h2>
+            
             <p className="c21-lead">
               Look at two dots on paper from 25 cm. Drag the slider to bring them closer.
             </p>
@@ -826,7 +852,7 @@ export default function CellStudy21({ onComplete }) {
 
         {step === 3 && (
           <>
-            <h2>Robert Hooke and the first cells, 1665</h2>
+            
             <div className="c21-who">
               <img className="c21-blend" src={robertHookeImg} alt="Robert Hooke" />
               <p className="c21-lead">
@@ -881,31 +907,26 @@ export default function CellStudy21({ onComplete }) {
         {step === 5 && <Activity />}
       </main>
 
-      <footer className="c21-foot">
-        <button type="button" className="c21-btn is-quiet" onClick={() => goTo(step - 1)} disabled={step === 1}>
-          Previous
-        </button>
-        <div className="c21-dotsnav">
-          {Array.from({ length: TOTAL }).map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-label={`Go to slide ${i + 1}`}
-              className={`c21-pip ${step === i + 1 ? 'is-on' : ''}`}
-              onClick={() => goTo(i + 1)}
-            />
-          ))}
-        </div>
-        {step < TOTAL ? (
-          <button type="button" className="c21-btn" onClick={() => goTo(step + 1)}>
-            Next
-          </button>
-        ) : (
-          <button type="button" className="c21-btn" onClick={() => onComplete && onComplete()}>
-            Finish 2.1
-          </button>
-        )}
-      </footer>
+     <footer className="c21-foot">
+  <button
+    type="button"
+    className="c21-btn is-quiet"
+    onClick={() => goTo(step - 1)}
+    disabled={step === 1}
+  >
+    Back
+  </button>
+
+  {step < TOTAL ? (
+    <button type="button" className="c21-btn" onClick={() => goTo(step + 1)}>
+      Next
+    </button>
+  ) : (
+    <button type="button" className="c21-btn" onClick={() => onComplete && onComplete()}>
+      Finish 2.1
+    </button>
+  )}
+</footer>
     </div>
   );
 }

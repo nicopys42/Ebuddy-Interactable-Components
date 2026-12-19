@@ -675,7 +675,7 @@ const SLIDES = [
   { title: "Average atomic mass", el: <Average /> },
   { title: "Calculate the average atomic mass", el: <Calc /> },
   { title: "8.9.2 Isobars", el: <Isobars /> },
-  { title: "Isotope or isobar?", el: <Classify /> },
+  { title: "Isotope or Isobar?", el: <Classify /> },
   { title: "The journey continues", el: <Journey /> },
 ];
 
@@ -683,8 +683,10 @@ export default function Atoms89() {
   const [i, setI] = useState(0);
   return (
     <div className="p89-page">
-      <span className="p89-tag">8.9</span>
-      <h1>A Deeper Look into Atomic Structure</h1>
+      <header className="p89-hero">
+        <h1>8.9 Atomic Structure</h1>
+        <p>{SLIDES[i].title}</p>
+      </header>
 
       <div className="p89-bars" role="tablist" aria-label="Slides">
         {SLIDES.map((s, k) => (
@@ -692,7 +694,6 @@ export default function Atoms89() {
         ))}
       </div>
 
-      <h2 style={{ marginTop: 12 }}>{SLIDES[i].title}</h2>
       <div key={i}>{SLIDES[i].el}</div>
 
       <div className="p89-foot">

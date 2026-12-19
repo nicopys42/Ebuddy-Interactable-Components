@@ -647,29 +647,30 @@ export default function Section107({ onComplete }) {
     }
   }, [done, step, last, audio.fx]);
 
-  const canGo = (i) => i <= step || done.slice(0, i).every(Boolean);
   const Slides = [ReflectSlide, EchoSlide, DistanceSlide, SurfaceSlide, ReverbSlide, CheckSlide];
   const Slide = Slides[step];
 
   return (
     <div className="s107-page">
-      <div className="s107-head">
-        <span className="s107-tag">10.7 Reflection of Sound</span>
-      </div>
+      <header className="s107-hero">
+        <h1>10.7 Reflection of Sound</h1>
+        <p>{TITLES[step]}</p>
+      </header>
+
       <div className="s107-bars">
         {STEPS.map((n, i) => (
           <button key={n} aria-label={`Go to step ${i + 1}: ${n}`} aria-current={i === step ? "step" : undefined}
-            disabled={!canGo(i)} className={i === step ? "on" : ""} onClick={() => setStep(i)} />
+            className={i === step ? "on" : ""} onClick={() => setStep(i)} />
         ))}
       </div>
-      <h2>{TITLES[step]}</h2>
+
       <Slide key={step} onDone={onDone} audio={audio} later={later} />
 
       <div className="s107-foot">
         <button className="s107-btn" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>
         <span>{step + 1} / {STEPS.length}</span>
         {step < last ? (
-          <button className="s107-btn" disabled={!done[step]} onClick={() => setStep(step + 1)}>Next</button>
+          <button className="s107-btn" onClick={() => setStep(step + 1)}>Next</button>
         ) : (
           <button className="s107-btn" disabled={!done[step]} onClick={() => onComplete && onComplete()}>Finish</button>
         )}

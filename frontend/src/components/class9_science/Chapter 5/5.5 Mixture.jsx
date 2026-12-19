@@ -351,7 +351,7 @@ function Table() {
 
 /* ---------- shell ---------- */
 const SL = [
-  { tag: "5.5", title: "5.5 Tyndall Effect", sub: "Does a beam of light show up inside a mixture?", C: Torch },
+  { tag: "5.5", title: "Tyndall Effect", sub: "Does a beam of light show up inside a mixture?", C: Torch },
   { tag: "5.5", title: "Why light scatters", sub: "Particle size decides what we see", C: Size },
   { tag: "5.5", title: "Tyndall effect in daily life", sub: "Fog, floodlights and sunbeams", C: Examples },
   { tag: "5.5", title: "Comparing the three mixtures", sub: "Activity 5.9: Table 5.1", C: Table },
@@ -365,10 +365,9 @@ export default function Topic55() {
   return (
     <div className="t55-page">
       <header className="t55-hero">
-        <span className="t55-tag">{S.tag}</span>
-        <h1>{S.title}</h1>
-        <p>{S.sub}</p>
-      </header>
+  <h1>5.5 Tyndall Effect</h1>
+  <p>{S.title} </p>
+</header>
       <nav className="t55-bars" aria-label="Slides">
         {SL.map((s, k) => <button key={k} className={`t55-bar ${k === i ? "now" : ""}`} aria-label={`Slide ${k + 1}: ${s.title}`} aria-current={k === i ? "step" : undefined} onClick={() => go(k)} />)}
       </nav>

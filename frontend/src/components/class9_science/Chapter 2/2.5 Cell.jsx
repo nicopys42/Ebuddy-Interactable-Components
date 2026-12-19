@@ -207,23 +207,29 @@ export default function CellTheory25() {
   return (
     <section className="cd24" aria-label="2.5 Cell Theory">
       <header className="cd-hero">
-        <div className="cd-steps" role="tablist" aria-label="Slides">
-          {SLIDES.map((s, n) => (
-            <button key={n} role="tab" aria-selected={n === i} aria-label={`Slide ${n + 1}: ${s.t}`}
-              className={"cd-step" + (n === i ? " now" : seen[n] ? " done" : "")} onClick={() => go(n)} />
-          ))}
-        </div>
-        <h1>2.5 Cell Theory: The Unifying Principle of Biology</h1>
-      </header>
+  <h1>2.5 Cell Theory: The Unifying Principle of Biology</h1>
+  <div className="cd-subline">{t}</div>
+
+  <nav className="cd-steps" aria-label="Slides">
+    {SLIDES.map((s, n) => (
+      <button
+        key={n}
+        type="button"
+        aria-label={`Slide ${n + 1}: ${s.t}`}
+        aria-current={n === i ? "step" : undefined}
+        className={"cd-step" + (n === i ? " now" : "")}
+        onClick={() => go(n)}
+      />
+    ))}
+  </nav>
+</header>
       <article className="cd-card" key={i} style={{ "--dir": dir }}>
-        <h2>{t}</h2>
-        <C />
-      </article>
+  <C />
+</article>
       <nav className="cd-nav">
-        <button className="cd-btn cd-ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
-        <span className="cd-nav-mid">{i + 1} of {SLIDES.length}</span>
-        <button className="cd-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
-      </nav>
+  <button className="cd-btn cd-ghost" disabled={i === 0} onClick={() => go(i - 1)}>Back</button>
+  <button className="cd-btn" disabled={i === SLIDES.length - 1} onClick={() => go(i + 1)}>Next</button>
+</nav>
     </section>
   );
 }

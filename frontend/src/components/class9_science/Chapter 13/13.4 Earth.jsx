@@ -467,9 +467,9 @@ export default function HumanImpact() {
       </div>
       <Cur key={s} />
       <div className="p13-footer">
-        <button className="p13-btn" disabled={s === 0} onClick={() => setS(s - 1)}>← Back</button>
+        <button className="p13-btn" disabled={s === 0} onClick={() => setS(s - 1)}> Back</button>
         <span>{s + 1} / {SLIDES.length}: {SLIDES[s][0]}</span>
-        <button className="p13-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next →</button>
+        <button className="p13-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next </button>
       </div>
     </div>
   );

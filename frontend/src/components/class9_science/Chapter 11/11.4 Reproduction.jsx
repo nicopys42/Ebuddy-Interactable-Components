@@ -479,9 +479,9 @@ export default function ReproductionVariations() {
         <Slide />
       </main>
       <footer className="t114-footer">
-        <button type="button" className="t114-btn ghost" disabled={page === 0} onClick={() => go(page - 1)}>← Back</button>
+        <button type="button" className="t114-btn ghost" disabled={page === 0} onClick={() => go(page - 1)}>Back</button>
         <span>{page + 1} / {SLIDES.length}</span>
-        <button type="button" className="t114-btn" disabled={page === SLIDES.length - 1} onClick={() => go(page + 1)}>Next →</button>
+        <button type="button" className="t114-btn" disabled={page === SLIDES.length - 1} onClick={() => go(page + 1)}>Next </button>
       </footer>
     </div>
   );

@@ -1254,9 +1254,9 @@ export default function Reproduction() {
         <Slide />
       </main>
       <footer className="t111-footer">
-        <button type="button" className="t111-btn ghost" disabled={page === 0} onClick={() => go(page - 1)}>← Back</button>
+        <button type="button" className="t111-btn ghost" disabled={page === 0} onClick={() => go(page - 1)}> Back</button>
         <span>{page + 1} / {SLIDES.length}</span>
-        <button type="button" className="t111-btn" disabled={page === SLIDES.length - 1} onClick={() => go(page + 1)}>Next →</button>
+        <button type="button" className="t111-btn" disabled={page === SLIDES.length - 1} onClick={() => go(page + 1)}>Next </button>
       </footer>
     </div>
   );

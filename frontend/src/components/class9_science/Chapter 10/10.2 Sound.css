@@ -1,5 +1,6 @@
 /* ---------- page shell ---------- */
-.s102-page { padding: 16px; color: #0f172a; background: linear-gradient(180deg, #f0f9ff, #fdf4ff); border: 1px solid #e2e8f0; border-radius: 18px; }
+
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");.s102-page { padding: 16px; color: #0f172a; background: linear-gradient(180deg, #f0f9ff, #fdf4ff); border: 1px solid #e2e8f0; border-radius: 18px; }
 .s102-page h1 { font-size: 20px; margin: 8px 0 12px; }
 .s102-page p { margin: 4px 0; font-size: 14px; line-height: 1.5; }
 .s102-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -182,4 +183,32 @@
   25% { transform: translateX(-3px); }
   60% { transform: translateX(2px); }
   100% { transform: translateX(0); }
+}
+/* same type as 5.1 to 10.1: hero + subline */
+.s102-page { font-family: inherit; font-size: 14px; line-height: 1.45; }
+.s102-hero { display: block; padding: 0 0 6px; }
+.s102-page .s102-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.s102-page .s102-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }
+
+/* slide bars: current = black, others = normal grey */
+.s102-page .s102-bars { display: flex; gap: 6px; margin: 2px 0 12px; }
+.s102-bars button,
+.s102-bars button:disabled { background: #cbd5e1 !important; opacity: 1 !important; }
+.s102-bars button.on { background: #000 !important; }
+
+.s102-box > b:first-child { font-size: 18px; }
+.s102-btn { background: #000; }
+.s102-foot .s102-btn { background: #000 !important; border-color: #000 !important; }
+.s102-foot .s102-btn:hover:not(:disabled) { background: #1f2937 !important; }
+.s102-chip { border-color: #000; color: #000; }
+.s102-chip.on { background: #000; color: #fff; }
+/* grey theme: remove light blue / pink */
+.s102-page { background: #f8fafc !important; border-color: #e2e8f0 !important; }
+.s102-lab { background: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+
+/* "heard" states: green instead of light blue */
+.s102-box.heard { background: #ecfdf5; border-color: #10b981; }
+.s102-lights .snd.on {
+  background: #16a34a; color: #fff; border-color: #16a34a;
+  box-shadow: none;
 }

@@ -770,32 +770,32 @@ export default function Section92() {
   const [seen, setSeen] = useState({ 0: true });
   const go = (k) => { setI(k); setSeen((s) => ({ ...s, [k]: true })); };
   const Cur = STEPS[i].C;
-  return (
-    <div className="s92-page">
-      <div className="s92-head">
-  <span className="s92-tag">Section 9.2</span>
-  <h1>Law of Constant Proportions</h1>
-</div>
-<p className="s92-stepname">{STEPS[i].name}</p>
-<ol className="s92-bars" aria-label="Steps">
-  {STEPS.map((s, k) => (
-    <li key={s.name} className={k === i ? "on" : ""}>
-      <button
-        aria-label={`Step ${k + 1}: ${s.name}`}
-        aria-current={k === i ? "step" : undefined}
-        title={s.short}
-        onClick={() => go(k)}
-      />
-    </li>
-  ))}
-</ol>
-   
-      <Cur key={i} />
-      <div className="s92-foot">
-        <button className="s92-btn alt" onClick={() => go(i - 1)} disabled={i === 0}>Previous</button>
-        <span>Step {i + 1} of {STEPS.length}</span>
-        <button className="s92-btn" onClick={() => go(i + 1)} disabled={i === STEPS.length - 1}>Next</button>
-      </div>
+return (
+  <div className="s92-page">
+    <header className="s92-hero">
+      <h1>9.2 Law of Constant Proportions</h1>
+      <p>{STEPS[i].name} </p>
+    </header>
+
+    <ol className="s92-bars" aria-label="Steps">
+      {STEPS.map((s, k) => (
+        <li key={s.name} className={k === i ? "on" : ""}>
+          <button
+            aria-label={`Step ${k + 1}: ${s.name}`}
+            aria-current={k === i ? "step" : undefined}
+            title={s.short}
+            onClick={() => go(k)}
+          />
+        </li>
+      ))}
+    </ol>
+
+    <Cur key={i} />
+    <div className="s92-foot">
+      <button className="s92-btn alt" onClick={() => go(i - 1)} disabled={i === 0}>Back</button>
+      <span>Step {i + 1} of {STEPS.length}</span>
+      <button className="s92-btn" onClick={() => go(i + 1)} disabled={i === STEPS.length - 1}>Next</button>
     </div>
-  );
+  </div>
+);
 }

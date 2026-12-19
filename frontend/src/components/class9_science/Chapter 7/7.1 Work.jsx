@@ -665,16 +665,16 @@ export default function Work() {
   const Cur = SLIDES[s][1];
   return (
     <div className="p7-page">
-      <span className="p7-tag">7.1</span>
-      <h1>Work, Energy, and Simple Machines: Work Done by a Constant Force</h1>
+     
+      <h1>7.1 Work Done by a Constant Force</h1>
       <p className="p7-sub">{SLIDES[s][0]}: {SLIDES[s][2]}</p>
       <div className="p7-bars">
         {SLIDES.map((x, i) => <button key={x[0]} title={x[0]} className={i === s ? "now" : i < s ? "done" : ""} onClick={() => setS(i)} />)}
       </div>
       <Cur key={s} />
       <div className="p7-footer">
-        <button className="p7-btn" disabled={s === 0} onClick={() => setS(s - 1)}>← Back</button>
-        <button className="p7-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next →</button>
+        <button className="p7-btn" disabled={s === 0} onClick={() => setS(s - 1)}> Back</button>
+        <button className="p7-btn" disabled={s === SLIDES.length - 1} onClick={() => setS(s + 1)}>Next </button>
       </div>
     </div>
   );

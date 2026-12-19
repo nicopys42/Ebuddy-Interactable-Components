@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap");
 .p7-page { max-width: 940px; margin: 0 auto; padding: 16px; color: #0f172a; background: #fafbfd; border: 1px solid #e2e8f0; border-radius: 18px; }
 .p7-page h1 { font-size: 20px; margin: 8px 0; }
 .p7-page h2 { font-size: 17px; margin: 0 0 8px; }
@@ -88,3 +89,7 @@
   font-size: 14px;
   color: #64748b;
 }
+.p71-page { font-family: "Atkinson Hyperlegible", inherit; font-size: 14px; line-height: 1.45; }
+.p71-hero { display: block; padding: 0 0 6px; }
+.p71-page .p71-hero h1 { font-size: 20px !important; font-weight: 700 !important; margin: 0 !important; line-height: 1.25; color: #0f172a; }
+.p71-page .p71-hero p  { font-size: 15px !important; font-weight: 400 !important; margin: 2px 0 0 !important; color: #374151; line-height: 1.45; }

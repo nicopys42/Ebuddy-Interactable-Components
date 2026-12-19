@@ -656,7 +656,6 @@ export default function Sound103() {
   const [done, setDone] = useState({});
   const play = useCallback((name, ...a) => SFX[name](...a), []);
   const finish = useCallback((k) => setDone((d) => (d[k] ? d : { ...d, [k]: true })), []);
-  const unlocked = (n) => { for (let k = 0; k < n; k++) if (!done[k]) return false; return true; };
   const last = TITLES.length - 1;
 
   const body = [
@@ -669,20 +668,23 @@ export default function Sound103() {
 
   return (
     <div className="s103-page">
-      <div className="s103-head">
-        <span className="s103-tag">10.3 Sound Waves</span>
-      </div>
+      <header className="s103-hero">
+        <h1>10.3 Sound Waves</h1>
+        <p>{TITLES[i]} </p>
+      </header>
+
       <div className="s103-bars">
         {TITLES.map((t, n) => (
-          <button key={t} className={n === i ? "on" : ""} disabled={!unlocked(n)} onClick={() => setI(n)} aria-label={`Go to slide ${n + 1}: ${t}`} />
+          <button key={t} className={n === i ? "on" : ""} onClick={() => setI(n)} aria-label={`Go to slide ${n + 1}: ${t}`} />
         ))}
       </div>
-      <h1>{TITLES[i]}</h1>
+
       {body}
+
       <div className="s103-foot">
         <button className="s103-btn" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
         <span>{i + 1} / {TITLES.length}</span>
-        <button className="s103-btn" disabled={i === last || !done[i]} onClick={() => setI(i + 1)}>Next</button>
+        <button className="s103-btn" disabled={i === last} onClick={() => setI(i + 1)}>Next</button>
       </div>
     </div>
   );
