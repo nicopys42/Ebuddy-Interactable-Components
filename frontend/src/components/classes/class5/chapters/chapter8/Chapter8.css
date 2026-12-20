@@ -1,0 +1,102 @@
+.chapter8 {
+  width: 100%;
+  padding: 24px;
+  color: #304d3e;
+  box-sizing: border-box;
+}
+
+.chapter8-heading {
+  padding: 30px;
+  margin-bottom: 28px;
+  background: linear-gradient(135deg, #f3f5e9, #e7efdf);
+  border: 1px solid #dce6d4;
+  border-radius: 22px;
+}
+
+.chapter8-kicker {
+  color: #78906e;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.chapter8-heading h1 {
+  color: #304d3e;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 800;
+  margin: 0 0 12px;
+}
+
+.chapter8-heading > p {
+  max-width: 700px;
+  color: #687b6c;
+  font-size: 16px;
+  line-height: 1.7;
+  margin-bottom: 26px;
+}
+
+.chapter8-topic-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  font-weight: 800;
+  color: #71876a;
+}
+
+.chapter8-topic-progress strong {
+  color: #426b50;
+}
+
+.chapter8-progress-track {
+  height: 9px;
+  background: #d9e3d2;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.chapter8-progress-track > div {
+  height: 100%;
+  background: linear-gradient(90deg, #82a777, #426b50);
+  border-radius: inherit;
+  transition: width 0.5s ease;
+}
+
+.chapter8-coming-soon {
+  padding: 50px 24px;
+  text-align: center;
+  background: #f5f7ef;
+  border: 1px solid #dce6d4;
+  border-radius: 20px;
+}
+
+.chapter8-coming-soon span {
+  color: #8a9c78;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.chapter8-coming-soon h2 {
+  color: #304d3e;
+  margin: 14px 0;
+}
+
+.chapter8-coming-soon p {
+  color: #718174;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .chapter8 {
+    padding: 12px;
+  }
+
+  .chapter8-heading {
+    padding: 22px 18px;
+  }
+}

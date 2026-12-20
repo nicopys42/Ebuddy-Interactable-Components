@@ -1,0 +1,1336 @@
+.chapter9-container {
+  --nature-green: #315d49;
+  --nature-dark: #29483b;
+  --nature-light: #edf3e8;
+  --nature-border: #dce5d5;
+  --nature-muted: #7d8b7e;
+  width: 100%;
+  color: var(--nature-dark);
+  padding: 28px 0 40px;
+  animation: chapter9Enter 0.7s ease both;
+}
+
+@keyframes chapter9Enter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chapter9-heading {
+  padding: 0 8px 28px;
+}
+
+.chapter9-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #81917c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.chapter9-eyebrow span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b1c49b;
+}
+
+.chapter9-heading h1 {
+  margin: 15px 0 9px;
+  font-size: clamp(29px, 4vw, 40px);
+  font-weight: 800;
+  letter-spacing: -1.4px;
+  color: #294b3b;
+}
+
+.chapter9-heading > p {
+  max-width: 720px;
+  color: #7c897f;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.chapter9-progress {
+  margin-top: 25px;
+  max-width: 650px;
+}
+
+.chapter9-progress-track {
+  height: 7px;
+  width: 100%;
+  background: #e7ecdf;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.chapter9-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #799c72, #c5a76b);
+  border-radius: 20px;
+  transition: width 0.6s ease;
+}
+
+.chapter9-progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: #879285;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.chapter9-progress-label strong {
+  color: var(--nature-green);
+  font-size: 12px;
+}
+
+/* Current topic */
+
+.chapter9-current {
+  margin-top: 8px;
+}
+
+.chapter9-section-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 8px 14px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: #82917e;
+}
+
+.chapter9-live-dot {
+  width: 8px;
+  height: 8px;
+  background: #83a77c;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #e9f0e4;
+  animation: chapter9Pulse 2s infinite;
+}
+
+@keyframes chapter9Pulse {
+  50% {
+    box-shadow: 0 0 0 9px rgba(131, 167, 124, 0);
+  }
+}
+
+.chapter9-feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 390px;
+  background: #fff;
+  border: 1px solid var(--nature-border);
+  border-radius: 25px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px rgba(53, 78, 54, 0.06);
+}
+
+.chapter9-feature-copy {
+  padding: 42px 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chapter9-topic-number {
+  color: #92a084;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.chapter9-feature-copy h2 {
+  margin: 17px 0 10px;
+  color: #315b47;
+  font-size: clamp(25px, 3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+}
+
+.chapter9-feature-copy h3 {
+  margin: 0 0 17px;
+  color: #a28b62;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.chapter9-feature-copy > p {
+  color: #78857b;
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 0;
+}
+
+.chapter9-focus {
+  margin-top: 25px;
+  padding: 17px 19px;
+  background: #eff4e9;
+  border: 1px solid #e2ead9;
+  border-radius: 13px;
+}
+
+.chapter9-focus span {
+  display: block;
+  color: #84947b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.chapter9-focus p {
+  color: #47634e;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+  margin: 8px 0 0;
+}
+
+/* Animated illustration frame */
+
+.chapter9-art {
+  position: relative;
+  min-height: 390px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #e8f0df 0%, #f5efd9 100%);
+}
+
+.nature-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #e4efdf 0%, #f4efd9 85%);
+  z-index: -3;
+}
+
+.nature-sun {
+  position: absolute;
+  top: 12%;
+  right: 16%;
+  width: 67px;
+  height: 67px;
+  border-radius: 50%;
+  background: #f6ce75;
+  box-shadow:
+    0 0 0 13px rgba(246, 206, 117, 0.16),
+    0 0 45px rgba(246, 206, 117, 0.5);
+  animation: sunFloat 5s ease-in-out infinite;
+}
+
+@keyframes sunFloat {
+  50% {
+    transform: translateY(-9px);
+    box-shadow:
+      0 0 0 20px rgba(246, 206, 117, 0.1),
+      0 0 55px rgba(246, 206, 117, 0.6);
+  }
+}
+
+.nature-cloud {
+  position: absolute;
+  width: 80px;
+  height: 22px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.78);
+  animation: cloudDrift 12s linear infinite alternate;
+}
+
+.nature-cloud::before,
+.nature-cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.nature-cloud::before {
+  width: 33px;
+  height: 33px;
+  left: 15px;
+  bottom: 3px;
+}
+
+.nature-cloud::after {
+  width: 27px;
+  height: 27px;
+  right: 15px;
+  bottom: 3px;
+}
+
+.nature-cloud-one {
+  top: 26%;
+  left: 12%;
+}
+
+.nature-cloud-two {
+  top: 42%;
+  right: 10%;
+  transform: scale(0.75);
+  animation-delay: -4s;
+}
+
+@keyframes cloudDrift {
+  to {
+    translate: 25px 0;
+  }
+}
+
+.nature-art-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 18px;
+  text-align: center;
+  color: #fff;
+  background: rgba(48, 86, 64, 0.83);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+/* Changes around us */
+
+.changes-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.growth-ground {
+  position: absolute;
+  bottom: 43px;
+  height: 24%;
+  width: 100%;
+  background: #91aa7d;
+  border-radius: 50% 50% 0 0 / 25% 25% 0 0;
+}
+
+.growth-plant {
+  position: absolute;
+  bottom: 20%;
+  width: 12px;
+  background: #648d5b;
+  border-radius: 10px;
+  transform-origin: bottom;
+  animation: plantGrow 3s ease-in-out infinite alternate;
+}
+
+.growth-plant span,
+.growth-plant i {
+  position: absolute;
+  width: 30px;
+  height: 16px;
+  background: #7eaa70;
+  border-radius: 100% 0 100% 0;
+}
+
+.growth-plant span {
+  top: 25%;
+  left: -25px;
+  transform: rotate(-20deg);
+}
+
+.growth-plant i {
+  top: 43%;
+  left: 5px;
+  transform: rotate(30deg) scaleX(-1);
+}
+
+.growth-plant-small {
+  height: 35px;
+  left: 22%;
+  transform: scale(0.65);
+}
+
+.growth-plant-medium {
+  height: 65px;
+  left: 48%;
+  animation-delay: -1s;
+}
+
+.growth-plant-large {
+  height: 105px;
+  left: 76%;
+  animation-delay: -2s;
+}
+
+@keyframes plantGrow {
+  from {
+    scale: 0.88;
+  }
+  to {
+    scale: 1.05;
+  }
+}
+
+.growth-timeline {
+  position: absolute;
+  bottom: 15%;
+  left: 10%;
+  right: 10%;
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* Day and night */
+
+.daynight-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.earth-orbit {
+  position: absolute;
+  width: 245px;
+  height: 245px;
+  border: 1px dashed rgba(107, 137, 104, 0.5);
+  border-radius: 50%;
+  animation: orbitRotate 18s linear infinite;
+}
+
+@keyframes orbitRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.earth {
+  position: relative;
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(90deg, #467c9a 50%, #243e50 50%);
+  box-shadow: 0 15px 35px rgba(38, 67, 64, 0.2);
+  animation: earthRotate 8s linear infinite;
+}
+
+.earth-land {
+  position: absolute;
+  background: #80a978;
+  border-radius: 45% 55% 40% 60%;
+}
+
+.earth-land-one {
+  width: 52px;
+  height: 39px;
+  top: 28px;
+  left: 20px;
+  transform: rotate(25deg);
+}
+
+.earth-land-two {
+  width: 38px;
+  height: 56px;
+  top: 77px;
+  left: 73px;
+  transform: rotate(-25deg);
+}
+
+.earth-land-three {
+  width: 28px;
+  height: 21px;
+  top: 15px;
+  right: 12px;
+}
+
+.earth-equator {
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  top: 50%;
+}
+
+@keyframes earthRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.earth-axis {
+  position: absolute;
+  width: 2px;
+  height: 190px;
+  background: rgba(89, 105, 83, 0.5);
+  transform: rotate(25deg);
+}
+
+.rotation-arrow {
+  position: absolute;
+  bottom: 23%;
+  color: #557a58;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  animation: rotationBlink 2s infinite;
+}
+
+@keyframes rotationBlink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.daynight-label {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.day-label {
+  top: 28%;
+  right: 16%;
+  color: #aa853b;
+}
+
+.night-label {
+  bottom: 29%;
+  left: 15%;
+  color: #526d87;
+}
+
+/* Observing nature */
+
+.nature-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.nature-hill {
+  position: absolute;
+  bottom: 43px;
+  width: 120%;
+  height: 35%;
+  border-radius: 50% 50% 0 0;
+}
+
+.nature-hill-back {
+  left: -25%;
+  background: #b7c9a4;
+}
+
+.nature-hill-front {
+  right: -25%;
+  bottom: 35px;
+  background: #8ea978;
+}
+
+.nature-tree {
+  position: absolute;
+  bottom: 17%;
+  left: 42%;
+  height: 180px;
+  width: 100px;
+}
+
+.tree-trunk {
+  position: absolute;
+  bottom: 0;
+  left: 44px;
+  height: 100px;
+  width: 17px;
+  background: #896b4d;
+  border-radius: 7px;
+}
+
+.tree-crown {
+  position: absolute;
+  background: #668f63;
+  border-radius: 50%;
+  animation: crownSway 4s ease-in-out infinite alternate;
+}
+
+.tree-crown-one {
+  width: 90px;
+  height: 80px;
+  top: 15px;
+  left: 2px;
+}
+
+.tree-crown-two {
+  width: 85px;
+  height: 80px;
+  top: 0;
+  left: 35px;
+  background: #82a976;
+  animation-delay: -1s;
+}
+
+.tree-crown-three {
+  width: 65px;
+  height: 65px;
+  top: 42px;
+  left: 27px;
+  background: #749967;
+  animation-delay: -2s;
+}
+
+@keyframes crownSway {
+  to {
+    transform: rotate(5deg) translateX(3px);
+  }
+}
+
+.nature-flower {
+  position: absolute;
+  bottom: 17%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #e6bd67;
+  box-shadow:
+    0 -8px #e6bd67,
+    0 8px #e6bd67,
+    8px 0 #e6bd67,
+    -8px 0 #e6bd67;
+  animation: flowerSway 3s ease-in-out infinite alternate;
+}
+
+.flower-one {
+  left: 20%;
+}
+
+.flower-two {
+  right: 18%;
+  animation-delay: -1s;
+}
+
+@keyframes flowerSway {
+  to {
+    transform: rotate(25deg) scale(1.1);
+  }
+}
+
+.nature-bird {
+  position: absolute;
+  width: 23px;
+  height: 8px;
+  border-top: 3px solid #536e61;
+  border-radius: 50%;
+  animation: birdFly 5s ease-in-out infinite alternate;
+}
+
+.bird-one {
+  top: 35%;
+  left: 20%;
+}
+
+.bird-two {
+  top: 45%;
+  right: 20%;
+  animation-delay: -2s;
+}
+
+@keyframes birdFly {
+  to {
+    transform: translate(25px, -15px);
+  }
+}
+
+.nature-stream {
+  position: absolute;
+  bottom: 14%;
+  right: 0;
+  width: 30%;
+  height: 10px;
+  background: #85b7b0;
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+/* Six seasons */
+
+.seasons-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.season-orbit {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  border: 2px dashed rgba(113, 146, 105, 0.6);
+  border-radius: 50%;
+  animation: orbitRotate 30s linear infinite;
+}
+
+.season-center {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #d7e5c8;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 35px rgba(83, 115, 80, 0.13);
+}
+
+.season-tree {
+  position: relative;
+  width: 50px;
+  height: 75px;
+}
+
+.season-trunk {
+  position: absolute;
+  width: 9px;
+  height: 40px;
+  bottom: 0;
+  left: 20px;
+  background: #95734e;
+}
+
+.season-leaves {
+  position: absolute;
+  width: 47px;
+  height: 45px;
+  top: 0;
+  background: #739c68;
+  border-radius: 50% 50% 45% 45%;
+  animation: seasonalChange 6s ease-in-out infinite alternate;
+}
+
+@keyframes seasonalChange {
+  25% {
+    background: #d8b86e;
+  }
+  50% {
+    background: #6d9d74;
+  }
+  75% {
+    background: #c58b65;
+  }
+  100% {
+    background: #9ba67d;
+  }
+}
+
+.season-marker {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: #fff8e7;
+  border: 2px solid #d5c28e;
+  border-radius: 50%;
+  color: #607d58;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 5px 15px rgba(54, 82, 51, 0.12);
+  animation: markerFloat 3s ease-in-out infinite alternate;
+}
+
+.season-marker-one {
+  top: 13%;
+  left: 47%;
+}
+
+.season-marker-two {
+  top: 29%;
+  right: 16%;
+  animation-delay: -0.5s;
+}
+
+.season-marker-three {
+  bottom: 25%;
+  right: 20%;
+  animation-delay: -1s;
+}
+
+.season-marker-four {
+  bottom: 13%;
+  left: 47%;
+  animation-delay: -1.5s;
+}
+
+.season-marker-five {
+  bottom: 25%;
+  left: 18%;
+  animation-delay: -2s;
+}
+
+.season-marker-six {
+  top: 29%;
+  left: 16%;
+  animation-delay: -2.5s;
+}
+
+@keyframes markerFloat {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+.season-caption {
+  position: absolute;
+  bottom: 18%;
+  color: #617d58;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* Celebrating seasons */
+
+.celebration-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.celebration-ground {
+  position: absolute;
+  bottom: 43px;
+  height: 27%;
+  width: 100%;
+  background: #91a97a;
+  border-radius: 50% 50% 0 0;
+}
+
+.festival-house {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 145px;
+  height: 115px;
+  background: #d8b27f;
+  border: 5px solid #a17c55;
+  border-top: 0;
+  animation: houseFloat 4s ease-in-out infinite alternate;
+}
+
+@keyframes houseFloat {
+  to {
+    transform: translate(-50%, -5px);
+  }
+}
+
+.festival-roof {
+  position: absolute;
+  width: 175px;
+  height: 80px;
+  top: -65px;
+  left: -20px;
+  background: #a96f53;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.festival-door {
+  position: absolute;
+  bottom: 0;
+  left: 53px;
+  height: 65px;
+  width: 38px;
+  background: #805a42;
+  border-radius: 18px 18px 0 0;
+}
+
+.festival-window {
+  position: absolute;
+  top: 20px;
+  right: 14px;
+  width: 23px;
+  height: 25px;
+  background: #f4df9d;
+  border: 3px solid #a17c55;
+}
+
+.festival-banner {
+  position: absolute;
+  top: 25%;
+  left: 20%;
+  right: 20%;
+  display: flex;
+  justify-content: space-around;
+}
+
+.festival-banner span {
+  width: 24px;
+  height: 35px;
+  background: #d6a75f;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: bannerWave 2s ease-in-out infinite alternate;
+}
+
+.festival-banner span:nth-child(2) {
+  background: #7c9b76;
+  animation-delay: -0.5s;
+}
+
+.festival-banner span:nth-child(3) {
+  background: #c77f61;
+  animation-delay: -1s;
+}
+
+@keyframes bannerWave {
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+.festival-crop {
+  position: absolute;
+  bottom: 18%;
+  width: 5px;
+  height: 65px;
+  background: #638759;
+  transform-origin: bottom;
+  animation: cropSway 3s ease-in-out infinite alternate;
+}
+
+.festival-crop::before,
+.festival-crop::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 9px;
+  background: #89a96c;
+  border-radius: 100% 0 100% 0;
+}
+
+.festival-crop::before {
+  top: 15px;
+  left: -17px;
+}
+
+.festival-crop::after {
+  top: 35px;
+  left: 2px;
+  transform: scaleX(-1);
+}
+
+.crop-one {
+  left: 18%;
+}
+
+.crop-two {
+  left: 26%;
+  animation-delay: -1s;
+}
+
+.crop-three {
+  right: 17%;
+  animation-delay: -2s;
+}
+
+@keyframes cropSway {
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+.festival-decoration {
+  position: absolute;
+  top: 48%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d5a55c;
+  box-shadow: 0 0 0 6px rgba(213, 165, 92, 0.2);
+  animation: decorationGlow 2s infinite alternate;
+}
+
+.decoration-one {
+  left: 15%;
+}
+
+.decoration-two {
+  right: 15%;
+  animation-delay: -1s;
+}
+
+@keyframes decorationGlow {
+  to {
+    box-shadow: 0 0 0 12px rgba(213, 165, 92, 0);
+  }
+}
+
+/* Chapter map */
+
+.chapter9-journey {
+  margin-top: 38px;
+  padding: 27px;
+  border: 1px solid var(--nature-border);
+  border-radius: 22px;
+  background: #f8faf4;
+}
+
+.chapter9-journey-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 23px;
+}
+
+.chapter9-journey-heading span,
+.chapter9-activity-heading > span {
+  color: #8b987f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.chapter9-journey-heading h2 {
+  margin: 7px 0 0;
+  color: #345642;
+  font-size: 23px;
+}
+
+.chapter9-journey-heading > p {
+  color: #899488;
+  font-size: 12px;
+}
+
+.chapter9-journey-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.chapter9-journey-card {
+  min-height: 145px;
+  padding: 17px 14px;
+  background: #fff;
+  border: 1px solid #e4e9de;
+  border-radius: 13px;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.chapter9-journey-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 20px rgba(52, 83, 58, 0.08);
+}
+
+.chapter9-journey-card.active {
+  background: #edf4e8;
+  border-color: #9eb994;
+  box-shadow: 0 5px 18px rgba(87, 125, 83, 0.1);
+}
+
+.chapter9-journey-card.visited {
+  border-color: #c7d7bd;
+}
+
+.journey-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.journey-card-top > span:first-child {
+  color: #77956e;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.journey-card-status {
+  color: #94a08e;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.chapter9-journey-card h3 {
+  color: #3c5c47;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 17px 0;
+}
+
+.journey-card-line {
+  height: 3px;
+  width: 100%;
+  background: #edf0e9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.journey-card-line span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #8eaa7d;
+  transition: width 0.5s ease;
+}
+
+.chapter9-journey-card.active .journey-card-line span,
+.chapter9-journey-card.visited .journey-card-line span {
+  width: 100%;
+}
+
+/* Activity placeholder */
+
+.chapter9-activity-area {
+  margin-top: 38px;
+}
+
+.chapter9-activity-heading {
+  margin-bottom: 16px;
+}
+
+.chapter9-activity-heading h2 {
+  color: #345642;
+  font-size: 23px;
+  margin: 8px 0 0;
+}
+
+.chapter9-activity-placeholder {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 35px 25px;
+  background: #f6f8f1;
+  border: 1px dashed #cbd8c2;
+  border-radius: 20px;
+}
+
+.placeholder-nature {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 45px;
+  margin-bottom: 18px;
+}
+
+.placeholder-nature span {
+  display: block;
+  width: 11px;
+  height: 25px;
+  border-radius: 10px;
+  background: #83a77b;
+  animation: placeholderGrow 1.2s ease-in-out infinite alternate;
+}
+
+.placeholder-nature span:nth-child(2) {
+  height: 40px;
+  background: #c2a66f;
+  animation-delay: -0.4s;
+}
+
+.placeholder-nature span:nth-child(3) {
+  height: 32px;
+  background: #9bb28a;
+  animation-delay: -0.8s;
+}
+
+@keyframes placeholderGrow {
+  to {
+    transform: scaleY(0.55);
+    opacity: 0.6;
+  }
+}
+
+.chapter9-activity-placeholder h3 {
+  color: #41634b;
+  font-size: 18px;
+  margin: 0 0 9px;
+}
+
+.chapter9-activity-placeholder p {
+  max-width: 590px;
+  color: #899489;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .chapter9-feature {
+    grid-template-columns: 1fr;
+  }
+
+  .chapter9-art {
+    min-height: 340px;
+    grid-row: 1;
+  }
+
+  .chapter9-feature-copy {
+    padding: 30px;
+  }
+
+  .chapter9-journey-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chapter9-journey-card:last-child {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .chapter9-container {
+    padding-top: 18px;
+  }
+
+  .chapter9-heading {
+    padding: 0 4px 22px;
+  }
+
+  .chapter9-eyebrow {
+    flex-wrap: wrap;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .chapter9-feature-copy {
+    padding: 25px 21px;
+  }
+
+  .chapter9-art {
+    min-height: 290px;
+  }
+
+  .chapter9-journey {
+    padding: 19px;
+  }
+
+  .chapter9-journey-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .chapter9-journey-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chapter9-journey-card:last-child {
+    grid-column: auto;
+  }
+
+  .chapter9-journey-card {
+    min-height: 110px;
+  }
+
+  .chapter9-activity-placeholder {
+    padding: 25px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter9-container *,
+  .chapter9-container *::before,
+  .chapter9-container *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.chapter9 {
+  width: 100%;
+  padding: 28px 24px;
+  box-sizing: border-box;
+  color: #294c3e;
+}
+
+.chapter9-heading {
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.chapter9-kicker {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: #718575;
+  margin-bottom: 24px;
+}
+
+.chapter9-heading h1 {
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.15;
+  font-weight: 800;
+  margin: 0 0 14px;
+  color: #294c3e;
+}
+
+.chapter9-heading > p {
+  max-width: 850px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #78847b;
+  margin-bottom: 24px;
+}
+
+.chapter9-topic-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #718575;
+}
+
+.chapter9-topic-progress strong {
+  color: #294c3e;
+}
+
+.chapter9-progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e6ebdf;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.chapter9-progress-track > div {
+  height: 100%;
+  background: #39745a;
+  border-radius: 20px;
+  transition: width 0.5s ease;
+}
+
+.chapter9-coming-soon {
+  padding: 50px 24px;
+  text-align: center;
+  background: #f3f6ed;
+  border: 1px solid #dce5d4;
+  border-radius: 24px;
+}
+
+@media (max-width: 600px) {
+  .chapter9 {
+    padding: 20px 14px;
+  }
+
+  .chapter9-heading h1 {
+    font-size: 32px;
+  }
+
+  .chapter9-heading > p {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,254 @@
+.chapter7-container {
+  --energy-green: #54765b;
+  --energy-dark: #294b3b;
+  --energy-light: #e8f1df;
+  --energy-yellow: #f5c969;
+  padding: 24px;
+  color: var(--energy-dark);
+  font-family: inherit;
+}
+
+.chapter7-heading {
+  position: relative;
+  overflow: hidden;
+  padding: 34px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #e5f0df, #fff2d6);
+  border: 1px solid #dce8d5;
+}
+
+.chapter7-eyebrow,
+.chapter7-topic-label > span,
+.chapter7-demo-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: #71876d;
+}
+
+.chapter7-heading h1 {
+  margin: 12px 0;
+  font-size: clamp(26px, 4vw, 38px);
+  color: #294b3b;
+  font-weight: 850;
+}
+
+.chapter7-heading p {
+  max-width: 650px;
+  color: #66796a;
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.chapter7-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.chapter7-progress-track {
+  flex: 1;
+  height: 9px;
+  background: #d4e1cd;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.chapter7-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #6c9b70, #e7b95c);
+  border-radius: inherit;
+  transition: width 0.5s ease;
+}
+
+.chapter7-progress span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #617b63;
+  white-space: nowrap;
+}
+
+.chapter7-topic-label {
+  margin: 30px 0 18px;
+}
+
+.chapter7-topic-label h2 {
+  margin: 8px 0 0;
+  font-size: 25px;
+  font-weight: 800;
+  color: #315642;
+}
+
+.chapter7-demo {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.85fr) 1.15fr;
+  align-items: center;
+  gap: 30px;
+  min-height: 300px;
+  padding: 28px;
+  border-radius: 22px;
+  border: 1px solid #e1e9dc;
+  background: #fffefa;
+  box-shadow: 0 8px 28px rgba(55, 83, 55, 0.07);
+}
+
+.chapter7-demo-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 235px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 45%, #fff6c9 0 18%, transparent 19%),
+    linear-gradient(145deg, #e7f0dd, #c9dfc2);
+}
+
+.energy-core {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f8d77e, #e8a84d);
+  box-shadow: 0 0 35px rgba(240, 190, 87, 0.6);
+  animation: energy-pulse 2.4s ease-in-out infinite;
+}
+
+.energy-core span {
+  color: #72502b;
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.energy-orbit {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border: 2px solid rgba(89, 130, 91, 0.45);
+  border-radius: 50%;
+  animation: energy-spin 9s linear infinite;
+}
+
+.orbit-two {
+  width: 205px;
+  height: 105px;
+  transform: rotate(55deg);
+  border-color: rgba(197, 151, 73, 0.6);
+  animation-duration: 12s;
+  animation-direction: reverse;
+}
+
+.energy-particle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #6e9870;
+  animation: energy-float 3s ease-in-out infinite;
+}
+
+.particle-one {
+  top: 24%;
+  left: 25%;
+}
+
+.particle-two {
+  right: 22%;
+  top: 35%;
+  background: #d99c55;
+  animation-delay: 0.7s;
+}
+
+.particle-three {
+  bottom: 20%;
+  left: 38%;
+  background: #88a9a0;
+  animation-delay: 1.2s;
+}
+
+.chapter7-demo-content h3 {
+  margin: 10px 0;
+  font-size: 25px;
+  color: #315642;
+}
+
+.chapter7-demo-content p {
+  max-width: 560px;
+  color: #728074;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.chapter7-demo-hint {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 11px 15px;
+  border-radius: 10px;
+  background: #edf4e9;
+  color: #5e805f;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+@keyframes energy-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 25px rgba(240, 190, 87, 0.4);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 45px rgba(240, 190, 87, 0.75);
+  }
+}
+
+@keyframes energy-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes energy-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+@media (max-width: 700px) {
+  .chapter7-container {
+    padding: 14px;
+  }
+
+  .chapter7-heading {
+    padding: 24px;
+  }
+
+  .chapter7-demo {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .chapter7-demo-visual {
+    min-height: 200px;
+  }
+
+  .chapter7-progress {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .chapter7-progress-track {
+    width: 100%;
+    flex: auto;
+  }
+}

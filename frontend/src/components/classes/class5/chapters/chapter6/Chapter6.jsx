@@ -6,6 +6,8 @@ import LifeBeneathTheSea from "./activities/LifeBeneathTheSea.jsx";
 import SundarbansMangroves from "./activities/SundarbansMangroves.jsx";
 import NortheastIndia from "./activities/NortheastIndia.jsx";
 import WesternGhats from "./activities/WesternGhats.jsx";
+import Chapter6Conclusion from "./activities/Chapter6Conclusion.jsx";
+
 const chapterTopics = [
   "Islands of India",
   "Life Beneath the Sea",
@@ -15,26 +17,28 @@ const chapterTopics = [
   "Our Natural Heritage",
 ];
 
-export default function Chapter6({ activeTopic = 0 }) {
+export default function Chapter6({ activeTopic = 0, onGoToChapter7 }) {
+  const safeTopic = Math.min(
+    Math.max(Number(activeTopic) || 0, 0),
+    chapterTopics.length - 1,
+  );
+
   const topicComponents = [
     <IslandsOfIndia key="islands" />,
     <LifeBeneathTheSea key="marine" />,
     <SundarbansMangroves key="sundarbans" />,
     <NortheastIndia key="northeast" />,
     <WesternGhats key="western-ghats" />,
-    <ComingSoon title="Our Natural Heritage" key="heritage" />,
+    <Chapter6Conclusion key="conclusion" onGoToChapter7={onGoToChapter7} />,
   ];
-
-  const safeTopic = Math.min(
-    Math.max(Number(activeTopic) || 0, 0),
-    chapterTopics.length - 1,
-  );
 
   return (
     <div className="chapter6-container">
       <div className="chapter6-heading">
         <div className="chapter6-eyebrow">CLASS 5 • OUR WONDROUS WORLD</div>
+
         <h1>Some Unique Places</h1>
+
         <p>
           Travel across India and discover the wonderful places, plants, animals
           and people that make our country unique.
@@ -49,6 +53,7 @@ export default function Chapter6({ activeTopic = 0 }) {
               }}
             />
           </div>
+
           <span>
             Journey stop {safeTopic + 1} of {chapterTopics.length}
           </span>
@@ -61,16 +66,6 @@ export default function Chapter6({ activeTopic = 0 }) {
       </div>
 
       <div className="chapter6-activity">{topicComponents[safeTopic]}</div>
-    </div>
-  );
-}
-
-function ComingSoon({ title }) {
-  return (
-    <div className="chapter6-coming-soon">
-      <span>UP NEXT ON OUR JOURNEY</span>
-      <h2>{title}</h2>
-      <p>This learning destination is being prepared.</p>
     </div>
   );
 }

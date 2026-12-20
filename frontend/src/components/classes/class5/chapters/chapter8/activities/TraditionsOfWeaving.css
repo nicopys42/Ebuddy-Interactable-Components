@@ -1,0 +1,1323 @@
+
+.weaving-topic {
+  --weave-green: #355b48;
+  --weave-muted: #718174;
+  --weave-cream: #f6f5e9;
+  --weave-border: #dfe7d8;
+  width: 100%;
+  padding: 22px;
+  color: var(--weave-green);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.weaving-topic * {
+  box-sizing: border-box;
+}
+
+.weaving-topic button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.weaving-topic button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* HEADER */
+
+.weaving-header {
+  padding: 30px;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #f3f4e8, #e5efdf);
+  border: 1px solid var(--weave-border);
+  margin-bottom: 18px;
+}
+
+.weaving-eyebrow,
+.weaving-kicker {
+  color: #849576;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 2px;
+}
+
+.weaving-eyebrow span {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 8px 2px;
+  border-radius: 50%;
+  background: #b9854f;
+}
+
+.weaving-header h1 {
+  margin: 12px 0;
+  font-size: clamp(28px, 4vw, 40px);
+  color: #304f3d;
+}
+
+.weaving-header > p {
+  max-width: 700px;
+  color: #718174;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+.weaving-progress-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #829276;
+  margin-bottom: 10px;
+}
+
+.weaving-progress-info strong {
+  color: #42694f;
+}
+
+.weaving-progress-track {
+  height: 8px;
+  border-radius: 20px;
+  background: #d9e3d1;
+  overflow: hidden;
+}
+
+.weaving-progress-track > div {
+  height: 100%;
+  background: linear-gradient(90deg, #a3b88a, #426b50);
+  border-radius: inherit;
+  transition: width 0.6s ease;
+}
+
+/* NAVIGATION AND TIMER */
+
+.weaving-navigation {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.weaving-nav-button {
+  min-height: 45px;
+  width: fit-content;
+  padding: 0 20px;
+  border: 1px solid #dce5d6;
+  border-radius: 13px;
+  background: #fff;
+  color: #3d604a;
+  font-weight: 800;
+  transition: 0.2s ease;
+}
+
+.weaving-nav-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #8eaa83;
+}
+
+.weaving-next-button {
+  justify-self: end;
+  background: #315b46;
+  color: white;
+  border-color: #315b46;
+}
+
+.weaving-timer {
+  color: #788a75;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-align: center;
+}
+
+.weaving-timer strong {
+  color: #385e49;
+  font-size: 14px;
+}
+
+.timer-pulse,
+.timer-paused-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #8eaf78;
+  animation: timerPulse 1.5s infinite;
+}
+
+.timer-paused-dot {
+  background: #d2a15f;
+  animation: none;
+}
+
+@keyframes timerPulse {
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+/* GENERAL STAGE LAYOUT */
+
+.weaving-stage {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--weave-border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(49, 75, 53, 0.05);
+  animation: stageEnter 0.55s ease both;
+}
+
+@keyframes stageEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.weaving-copy {
+  padding: clamp(22px, 4vw, 42px);
+}
+
+.weaving-copy h2,
+.traditions-intro h2,
+.game-intro h2,
+.weaving-finish-stage h2 {
+  color: #315541;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.2;
+  margin: 12px 0 18px;
+}
+
+.weaving-copy > p,
+.traditions-intro > p,
+.game-intro > p,
+.weaving-finish-stage > p {
+  color: #748276;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.weaving-highlight {
+  display: flex;
+  gap: 13px;
+  padding: 16px;
+  margin-top: 22px;
+  border-radius: 13px;
+  background: #f0f5eb;
+}
+
+.highlight-line {
+  width: 4px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: #8eaa76;
+}
+
+.weaving-highlight strong {
+  font-size: 13px;
+  color: #47674d;
+}
+
+.weaving-highlight p {
+  color: #758375;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+
+.weaving-fact-button,
+.weaving-submit-button,
+.weaving-restart-button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 20px;
+  margin-top: 20px;
+  background: #b9784e;
+  color: white;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #8f5838;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.weaving-fact-button:hover,
+.weaving-submit-button:hover:not(:disabled),
+.weaving-restart-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #8f5838;
+}
+
+/* WELCOME SCENE */
+
+.weaving-welcome-scene {
+  min-height: 420px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 75% 20%, #fff1b7 0 9%, transparent 9.5%),
+    linear-gradient(165deg, #e0eddf, #f7efd6 75%);
+  display: grid;
+  place-items: center;
+}
+
+.welcome-thread {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border: 2px dashed rgba(168, 129, 78, 0.5);
+  border-radius: 50%;
+  animation: threadOrbit 18s linear infinite;
+}
+
+.welcome-thread-a { transform: rotate(25deg) scaleY(0.6); }
+.welcome-thread-b {
+  width: 290px;
+  height: 290px;
+  animation-direction: reverse;
+  opacity: 0.45;
+}
+
+@keyframes threadOrbit {
+  to { transform: rotate(385deg) scaleY(0.6); }
+}
+
+.welcome-fabric-roll {
+  position: relative;
+  width: 230px;
+  height: 145px;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 15px 12px rgba(65, 68, 43, 0.16));
+  animation: fabricFloat 4s ease-in-out infinite;
+}
+
+.roll-cloth {
+  position: absolute;
+  inset: 12px 12px 12px 0;
+  border-radius: 12px 25px 25px 12px;
+  background: repeating-linear-gradient(
+    0deg,
+    #b66f4d 0 8px,
+    #c98460 8px 11px
+  );
+  border: 4px solid #e2b18a;
+}
+
+.roll-core {
+  position: absolute;
+  right: -9px;
+  top: 12px;
+  width: 38px;
+  height: 120px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(
+    90deg,
+    #e9c9a2 0 4px,
+    #b98458 4px 8px
+  );
+  border: 3px solid #a66b48;
+}
+
+@keyframes fabricFloat {
+  0%, 100% { transform: rotate(-8deg) translateY(0); }
+  50% { transform: rotate(-4deg) translateY(-12px); }
+}
+
+.welcome-loom-label {
+  position: absolute;
+  bottom: 25px;
+  color: #607b5c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+/* LOOM SCENE */
+
+.weaving-loom-scene {
+  position: relative;
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(#e5efdf 0%, #f7edcf 80%);
+}
+
+.loom-sunlight {
+  position: absolute;
+  top: 30px;
+  right: 60px;
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: #f5d77c;
+  box-shadow: 0 0 0 16px rgba(245, 215, 124, 0.18),
+    0 0 45px rgba(245, 215, 124, 0.5);
+}
+
+.loom-frame {
+  position: relative;
+  width: min(78%, 390px);
+  height: 270px;
+  margin-top: 25px;
+}
+
+.loom-frame-top,
+.loom-frame-bottom {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 15px;
+  background: #926344;
+  border: 3px solid #704c34;
+  border-radius: 5px;
+}
+
+.loom-frame-top { top: 0; }
+.loom-frame-bottom { bottom: 0; }
+
+.loom-frame-left,
+.loom-frame-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 13px;
+  background: #a97951;
+  border: 2px solid #704c34;
+}
+
+.loom-frame-left { left: 0; }
+.loom-frame-right { right: 0; }
+
+.loom-warp-threads {
+  position: absolute;
+  inset: 13px 15px 75px;
+  display: flex;
+  justify-content: space-around;
+  overflow: hidden;
+}
+
+.loom-warp-threads span {
+  height: 100%;
+  width: 3px;
+  background: #e6c48c;
+  box-shadow: 1px 0 #fff0c9;
+  animation: warpMove 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes warpMove {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(5px); }
+}
+
+.loom-woven-cloth {
+  position: absolute;
+  bottom: 16px;
+  left: 15px;
+  right: 15px;
+  height: 105px;
+  display: flex;
+  overflow: hidden;
+  background: #a65f4c;
+  border: 3px solid #e6bd82;
+}
+
+.loom-woven-cloth span {
+  flex: 1;
+  border-right: 3px solid rgba(255, 223, 160, 0.65);
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 224, 160, 0.55) 0 4px,
+    transparent 4px 10px
+  );
+  animation: clothBuild 3s ease-in-out infinite alternate;
+}
+
+@keyframes clothBuild {
+  from { transform: translateY(10px); }
+  to { transform: translateY(0); }
+}
+
+.loom-shuttle {
+  position: absolute;
+  z-index: 3;
+  top: 75px;
+  left: 20px;
+  width: 55px;
+  height: 17px;
+  border-radius: 50%;
+  background: #d49b59;
+  box-shadow: 0 3px 0 #93633e;
+  animation: shuttlePass 3.4s ease-in-out infinite alternate;
+}
+
+.loom-shuttle span {
+  position: absolute;
+  inset: 5px 10px;
+  background: #f8e1a8;
+  border-radius: 50%;
+}
+
+@keyframes shuttlePass {
+  from { left: 20px; }
+  to { left: calc(100% - 75px); }
+}
+
+.loom-floor {
+  position: absolute;
+  height: 65px;
+  bottom: 0;
+  width: 100%;
+  background: #a6b98f;
+  clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 100%);
+}
+
+.loom-scene-caption {
+  position: absolute;
+  bottom: 20px;
+  z-index: 2;
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+/* LOOM STEPS */
+
+.loom-steps {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.loom-steps div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #66796a;
+  font-size: 13px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f3f5ed;
+}
+
+.loom-steps span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #dce9d5;
+  color: #476b4d;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+/* TRADITIONS INTRO AND PREVIEW */
+
+.weaving-traditions-stage,
+.fabric-explorer-stage,
+.weaving-game-stage {
+  padding: 28px;
+  border: 1px solid var(--weave-border);
+  border-radius: 22px;
+  background: #fff;
+  animation: stageEnter 0.5s ease both;
+}
+
+.traditions-intro,
+.game-intro {
+  max-width: 760px;
+  margin-bottom: 25px;
+}
+
+.tradition-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.tradition-preview {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e1e6d9;
+  border-radius: 17px;
+  background: #fbfaf4;
+  text-align: left;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.tradition-preview:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(51, 77, 54, 0.1);
+}
+
+.tradition-preview-copy {
+  padding: 17px;
+}
+
+.tradition-preview-copy > span {
+  color: #899778;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+}
+
+.tradition-preview-copy h3 {
+  margin: 7px 0;
+  font-size: 20px;
+  color: #385b45;
+}
+
+.tradition-preview-copy p {
+  margin: 0;
+  color: #7c897b;
+  font-size: 12px;
+}
+
+/* FABRIC ARTWORKS */
+
+.weave-art {
+  position: relative;
+  height: 175px;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.tradition-kanjeevaram .weave-art,
+.fabric-detail-kanjeevaram .fabric-large-view {
+  background: linear-gradient(140deg, #f5e4bd, #e8c98e);
+}
+
+.tradition-pashmina .weave-art,
+.fabric-detail-pashmina .fabric-large-view {
+  background: linear-gradient(140deg, #e8e8df, #c8d3c4);
+}
+
+.tradition-ikat .weave-art,
+.fabric-detail-ikat .fabric-large-view {
+  background: linear-gradient(140deg, #dce9dc, #e9d5bd);
+}
+
+.fabric-pattern {
+  position: absolute;
+  inset: 20px 12%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 7px;
+  transform: perspective(400px) rotateX(4deg);
+  animation: patternBreathe 5s ease-in-out infinite;
+}
+
+.fabric-pattern span {
+  display: block;
+  position: relative;
+}
+
+.weave-art-kanjeevaram .fabric-pattern span {
+  background:
+    radial-gradient(ellipse, #f6d98a 0 18%, transparent 20%),
+    linear-gradient(135deg, #a33d36, #772b30);
+  border: 2px solid #e7c36e;
+  border-radius: 3px;
+}
+
+.weave-art-kanjeevaram .fabric-pattern span::after {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  border: 1px solid #f4d78c;
+  transform: rotate(45deg);
+}
+
+.weave-art-pashmina .fabric-pattern span {
+  border-radius: 50%;
+  background: repeating-linear-gradient(
+    135deg,
+    #d7d4c5 0 3px,
+    #b5c2b0 3px 5px,
+    #e9e5d7 5px 8px
+  );
+  border: 1px solid rgba(117, 137, 116, 0.35);
+  animation: woolWave 4s ease-in-out infinite alternate;
+}
+
+.weave-art-ikat .fabric-pattern span {
+  background:
+    linear-gradient(45deg, transparent 35%, #f3d9a3 36% 62%, transparent 63%),
+    linear-gradient(135deg, #356c68, #b85f4d);
+  border: 2px solid #f0d5a2;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: ikatShift 4s ease-in-out infinite alternate;
+}
+
+@keyframes patternBreathe {
+  0%, 100% { transform: perspective(400px) rotateX(4deg) scale(1); }
+  50% { transform: perspective(400px) rotateX(4deg) scale(1.035); }
+}
+
+@keyframes woolWave {
+  from { transform: translateY(-2px); }
+  to { transform: translateY(3px); }
+}
+
+@keyframes ikatShift {
+  from { background-position: 0 0; }
+  to { background-position: 10px 10px; }
+}
+
+.fabric-border {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: repeating-linear-gradient(
+    90deg,
+    #e7c36e 0 12px,
+    #a63f37 12px 20px,
+    #f4df9d 20px 27px
+  );
+}
+
+.weave-art-pashmina .fabric-border {
+  background: repeating-linear-gradient(
+    90deg,
+    #a9b7a2 0 8px,
+    #e6e4d7 8px 15px
+  );
+}
+
+.weave-art-ikat .fabric-border {
+  background: repeating-linear-gradient(
+    90deg,
+    #376d68 0 12px,
+    #e6c48b 12px 19px,
+    #b9604d 19px 27px
+  );
+}
+
+.fabric-border-top { top: 0; }
+.fabric-border-bottom { bottom: 0; }
+
+.fabric-shimmer {
+  position: absolute;
+  z-index: 3;
+  inset: -50% auto -50% -40%;
+  width: 30%;
+  transform: rotate(25deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.35),
+    transparent
+  );
+  animation: fabricShine 6s ease-in-out infinite;
+}
+
+@keyframes fabricShine {
+  0%, 25% { left: -40%; }
+  75%, 100% { left: 130%; }
+}
+
+/* FABRIC EXPLORER */
+
+.fabric-explorer {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 18px;
+}
+
+.fabric-selector {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.fabric-selector button {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  text-align: left;
+  color: #637566;
+  border: 1px solid #e2e8dc;
+  border-radius: 12px;
+  background: #fafbf7;
+  font-weight: 800;
+}
+
+.fabric-selector button.selected {
+  background: #eaf2e5;
+  border-color: #91ad83;
+  color: #345a42;
+}
+
+.fabric-mini {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: repeating-linear-gradient(45deg, #9d3735 0 4px, #e6c36f 4px 7px);
+}
+
+.fabric-mini-pashmina {
+  background: repeating-linear-gradient(135deg, #d9d8ca 0 3px, #9ead9c 3px 5px);
+}
+
+.fabric-mini-ikat {
+  background: repeating-linear-gradient(45deg, #3d7770 0 6px, #e6c48b 6px 10px, #b65e4c 10px 14px);
+}
+
+.fabric-seen {
+  margin-left: auto;
+  font-size: 8px;
+  letter-spacing: 0.6px;
+  color: #7b9a6e;
+}
+
+.fabric-detail {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  overflow: hidden;
+  border-radius: 17px;
+  border: 1px solid #e3e8dc;
+  background: #fbfaf5;
+}
+
+.fabric-large-view {
+  min-height: 300px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.weave-art-large {
+  height: 100%;
+  min-height: 300px;
+  width: 100%;
+}
+
+.weave-art-large .fabric-pattern {
+  inset: 12% 10%;
+  gap: 12px;
+}
+
+.weave-art-large .fabric-pattern span {
+  border-width: 3px;
+}
+
+.weave-art-large .fabric-border {
+  height: 20px;
+}
+
+.fabric-view-caption {
+  position: absolute;
+  bottom: 30px;
+  color: #fff;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.fabric-detail-copy {
+  padding: 24px;
+}
+
+.fabric-detail-copy h3 {
+  font-size: 29px;
+  margin: 9px 0 5px;
+  color: #355944;
+}
+
+.fabric-region {
+  display: inline-block;
+  padding: 7px 11px;
+  background: #e9f0e3;
+  border-radius: 20px;
+  color: #5d785d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.fabric-detail-copy > p {
+  color: #758276;
+  line-height: 1.7;
+  font-size: 14px;
+  margin-top: 17px;
+}
+
+.fabric-observation {
+  padding: 13px;
+  margin-top: 18px;
+  border-radius: 12px;
+  background: #f0f3e8;
+}
+
+.fabric-observation strong {
+  color: #718963;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.fabric-observation p {
+  color: #647668;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+.fabric-counter {
+  margin-top: 18px;
+  color: #849477;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.fabric-explorer-hint {
+  text-align: center;
+  color: #849477;
+  font-size: 12px;
+  margin: 18px 0 0;
+}
+
+/* GAME */
+
+.game-display {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  overflow: hidden;
+  border: 1px solid #e1e8da;
+  border-radius: 18px;
+  background: #fafbf6;
+}
+
+.game-fabric-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #f1e6c8;
+}
+
+.game-fabric-preview > span {
+  text-align: center;
+  padding: 12px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #806c4c;
+}
+
+.game-fabric-preview .weave-art {
+  height: 260px;
+}
+
+.game-question {
+  padding: 28px;
+}
+
+.game-question-number {
+  color: #91a17e;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.game-question h3 {
+  color: #345a43;
+  font-size: 22px;
+  line-height: 1.4;
+  margin: 12px 0 20px;
+}
+
+.game-options {
+  display: grid;
+  gap: 10px;
+}
+
+.game-options button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #dce5d7;
+  border-radius: 11px;
+  color: #637566;
+  background: white;
+  text-align: left;
+  font-weight: 700;
+}
+
+.game-options button.chosen {
+  border-color: #6e9972;
+  background: #eaf3e6;
+  color: #355c43;
+}
+
+.option-radio {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #a6b69c;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chosen .option-radio {
+  border: 5px solid #54805a;
+}
+
+.weaving-submit-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.game-feedback {
+  padding: 15px;
+  margin-top: 18px;
+  border-radius: 12px;
+  animation: stageEnter 0.35s ease both;
+}
+
+.game-feedback.correct {
+  background: #e8f3e4;
+  border: 1px solid #c7dfbd;
+}
+
+.game-feedback.incorrect {
+  background: #f7eee1;
+  border: 1px solid #ead6b7;
+}
+
+.game-feedback strong {
+  color: #426c4b;
+}
+
+.game-feedback p {
+  color: #68796a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.game-feedback button {
+  border: 0;
+  background: transparent;
+  color: #3b684b;
+  font-weight: 900;
+  padding: 5px 0;
+}
+
+/* FINISH */
+
+.weaving-finish-stage {
+  text-align: center;
+  padding: 38px 25px;
+  border: 1px solid var(--weave-border);
+  border-radius: 22px;
+  background: linear-gradient(140deg, #f4f5e9, #fff);
+  animation: stageEnter 0.5s ease both;
+}
+
+.finish-fabric-art {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  max-width: 540px;
+  margin: 0 auto 28px;
+}
+
+.finish-fabric-art .weave-art {
+  width: 32%;
+  height: 115px;
+  border-radius: 9px;
+}
+
+.weaving-finish-stage > p {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.finish-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 650px;
+  margin: 28px auto;
+  border: 1px solid #e0e8d9;
+  border-radius: 15px;
+  background: white;
+  overflow: hidden;
+}
+
+.finish-summary div {
+  display: grid;
+  gap: 6px;
+  padding: 18px 8px;
+  border-right: 1px solid #e7ebdf;
+}
+
+.finish-summary div:last-child {
+  border-right: 0;
+}
+
+.finish-summary strong {
+  color: #41664a;
+  font-size: 17px;
+}
+
+.finish-summary span {
+  color: #879481;
+  font-size: 11px;
+}
+
+.reflection-label {
+  display: block;
+  max-width: 600px;
+  margin: 25px auto 10px;
+  text-align: left;
+  color: #55705a;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.weaving-finish-stage textarea {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 13px;
+  border: 1px solid #dce5d7;
+  border-radius: 12px;
+  background: white;
+  color: #45604c;
+  resize: vertical;
+  font: inherit;
+}
+
+.weaving-restart-button {
+  background: #355e48;
+  box-shadow: 0 4px 0 #234532;
+}
+
+/* DO YOU KNOW MODAL */
+
+.weaving-modal-backdrop {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(30, 49, 37, 0.55);
+  backdrop-filter: blur(5px);
+  animation: backdropIn 0.25s ease both;
+}
+
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.weaving-fact-modal {
+  position: relative;
+  width: min(100%, 530px);
+  padding: 34px;
+  overflow: hidden;
+  border: 1px solid #e9c17e;
+  border-radius: 20px;
+  background: #fff7e4;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.22);
+  animation: factPop 0.4s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes factPop {
+  from { opacity: 0; transform: translateY(25px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.weaving-modal-close {
+  position: absolute;
+  top: 13px;
+  right: 15px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  color: #835b3b;
+  background: #f1e3c6;
+  font-size: 24px;
+}
+
+.fact-decoration {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.fact-decoration span {
+  display: block;
+  height: 5px;
+  width: 45px;
+  border-radius: 10px;
+  background: #bd7950;
+  animation: threadStretch 2s ease-in-out infinite alternate;
+}
+
+.fact-decoration span:nth-child(2) {
+  background: #879b72;
+  animation-delay: 0.3s;
+}
+
+.fact-decoration span:nth-child(3) {
+  background: #d5ae63;
+  animation-delay: 0.6s;
+}
+
+@keyframes threadStretch {
+  to { width: 65px; }
+}
+
+.weaving-fact-modal h2 {
+  color: #76543b;
+  font-size: 27px;
+  margin: 12px 0;
+}
+
+.weaving-fact-modal p {
+  color: #776d5c;
+  line-height: 1.75;
+  font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+  .weaving-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .weaving-welcome-scene,
+  .weaving-loom-scene {
+    min-height: 300px;
+  }
+
+  .fabric-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .fabric-large-view,
+  .weave-art-large {
+    min-height: 230px;
+  }
+}
+
+@media (max-width: 620px) {
+  .weaving-topic {
+    padding: 10px;
+  }
+
+  .weaving-header {
+    padding: 22px 18px;
+  }
+
+  .weaving-navigation {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .weaving-timer {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .weaving-nav-button {
+    padding: 0 12px;
+  }
+
+  .weaving-traditions-stage,
+  .fabric-explorer-stage,
+  .weaving-game-stage {
+    padding: 18px;
+  }
+
+  .tradition-preview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tradition-preview {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+  }
+
+  .tradition-preview .weave-art {
+    height: 150px;
+  }
+
+  .fabric-explorer {
+    grid-template-columns: 1fr;
+  }
+
+  .fabric-selector {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .fabric-selector button {
+    min-height: 75px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+    font-size: 11px;
+  }
+
+  .fabric-seen {
+    margin: 0;
+  }
+
+  .game-display {
+    grid-template-columns: 1fr;
+  }
+
+  .game-fabric-preview .weave-art {
+    height: 180px;
+  }
+
+  .game-question {
+    padding: 20px;
+  }
+
+  .finish-summary strong {
+    font-size: 13px;
+  }
+
+  .finish-summary span {
+    font-size: 9px;
+  }
+
+  .weaving-fact-modal {
+    padding: 26px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weaving-topic *,
+  .weaving-topic *::before,
+  .weaving-topic *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
