@@ -1956,7 +1956,10 @@ function KidneyLevel({ nav, paused }) {
   useEffect(() => { if (saved >= 5) L.complete('save'); }, [saved]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (urea >= 5) L.complete('urea'); }, [urea]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (greenT >= 15) L.complete('water'); }, [greenT >= 15]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (parts.some((p) => p.s > 0.05)) setSeen((s) => (s.filtered ? s : { ...s, filtered: true })); if (parts.some((p) => p.s > 0.8)) setSeen((s) => (s.duct ? s : { ...s, duct: true })); }, [parts]);
+  const reachedFilter = parts.some((p) => p.s > 0.05);
+  const reachedDuct = parts.some((p) => p.s > 0.8);
+  useEffect(() => { if (reachedFilter && !seen.filtered) setSeen((s) => ({ ...s, filtered: true })); }, [reachedFilter, seen.filtered]);
+  useEffect(() => { if (reachedDuct && !seen.duct) setSeen((s) => ({ ...s, duct: true })); }, [reachedDuct, seen.duct]);
 
   const posOf = (p) => pointAlong(TUBULE, Math.min(0.999, p.s));
   const reabsorb = (p, at) => {
