@@ -165,3 +165,103 @@ test('turning the flask: old growth keeps its direction, new growth bends back t
   assert.deepEqual(shoot.points.slice(0, before).map((p) => p.join()), rotatedOld, 'old parts do not change');
   assert.equal(shoot.tipAngle, -70);
 });
+
+// ---------------- Game rules used by the playable levels ----------------
+import {
+  relayOutcome, reflexSlotVerdict, brainDropVerdict, protectorFits, dropDamage, muscleActivationStep, armLift,
+  hormoneMatches, injectInsulin, fastingState, mealInput, bloodSugarStep, thyroidWeek, heightAtAge, seedlingBend,
+  plantHormoneVerdict, tendrilCurl, mirrorOrgan, extendOrgan, burnAfter, SUGAR_BAND,
+} from '../src/components/class10_science/biology/coordinationModel.js';
+
+test('neuron relay: the impulse passes only through neurons facing dendrite-first; a gap or backwards neuron stops it', () => {
+  assert.deepEqual(relayOutcome(['forward', 'forward', 'forward']), { complete: true, stopAt: null, reason: null });
+  assert.deepEqual(relayOutcome(['forward', 'reversed', 'forward']), { complete: false, stopAt: 1, reason: 'reversed' });
+  assert.deepEqual(relayOutcome(['forward', null, 'forward']), { complete: false, stopAt: 1, reason: 'gap' });
+});
+
+test('reflex arc: each neuron card fits only its own path, and a reflex burns less than thinking', () => {
+  for (const id of ['sensory', 'relay', 'motor']) assert.equal(reflexSlotVerdict(id, id).correct, true);
+  assert.equal(reflexSlotVerdict('motor', 'relay').correct, false);
+  assert.equal(reflexSlotVerdict('relay', 'sensory').correct, false);
+  assert.ok(burnAfter(34) < burnAfter(250));
+});
+
+test('brain sorter: actions land on the NCERT brain part, wrong drops give a reason', () => {
+  assert.equal(brainDropVerdict('walk', 'cerebellum').correct, true);
+  assert.equal(brainDropVerdict('cycle', 'cerebellum').correct, true);
+  assert.equal(brainDropVerdict('blood-pressure', 'medulla').correct, true);
+  assert.equal(brainDropVerdict('vomit', 'medulla').correct, true);
+  assert.equal(brainDropVerdict('full', 'hypothalamus').correct, true);
+  assert.equal(brainDropVerdict('think', 'cerebrum').correct, true);
+  const wrong = brainDropVerdict('salivation', 'cerebrum');
+  assert.equal(wrong.correct, false);
+  assert.match(wrong.reason, /medulla/);
+  assert.ok(wrong.reason.length <= 48, 'reason fits a scene toast');
+});
+
+test('drop test: skull and fluid protect the brain, the vertebral column protects the spinal cord', () => {
+  assert.ok(protectorFits('skull', 'brain') && protectorFits('fluid', 'brain') && protectorFits('vertebrae', 'spinal'));
+  assert.ok(!protectorFits('vertebrae', 'brain') && !protectorFits('skull', 'spinal'));
+  assert.ok(dropDamage('brain', 1, {}) > 0.9);
+  assert.ok(dropDamage('brain', 1, { skull: true }) > 0.2, 'skull alone is not enough for the goal');
+  assert.ok(dropDamage('brain', 1, { skull: true, fluid: true }) < 0.2);
+  assert.ok(dropDamage('spinal', 1, { vertebrae: true }) < 0.35);
+});
+
+test('muscle: impulses build activation that fades; heavier weights need more', () => {
+  let a = 0;
+  for (let i = 0; i < 20; i += 1) a = muscleActivationStep(a, 0.2, 1);
+  assert.ok(a > 0.8);
+  assert.ok(muscleActivationStep(a, 3, 0) < 0.1, 'relaxes when impulses stop');
+  assert.ok(armLift(0.6, 1) > armLift(0.6, 5));
+  assert.equal(armLift(0.1, 3), 0);
+});
+
+test('hormone labels match Table 6.1 glands', () => {
+  assert.ok(hormoneMatches('Insulin', 'pancreas'));
+  assert.ok(hormoneMatches('Thyroxin', 'thyroid'));
+  assert.ok(hormoneMatches('Adrenaline', 'adrenal'));
+  assert.ok(hormoneMatches('Growth hormone', 'pituitary'));
+  assert.ok(!hormoneMatches('Insulin', 'thyroid'));
+});
+
+test('diabetes challenge: without insulin a meal pushes sugar out of the band; timed doses keep it in', () => {
+  const run = (doses) => { let s = fastingState(0.2); let max = 0; for (let t = 0; t <= 180; t += 1) { if (doses.includes(t)) s = injectInsulin(s); s = bloodSugarStep(s, { capacity: 0.2, mealInput: mealInput(t) }); max = Math.max(max, s.sugar); } return max; };
+  assert.ok(run([]) > SUGAR_BAND.high);
+  assert.ok(run([0, 30]) <= SUGAR_BAND.high);
+});
+
+test('thyroid: weeks of plain salt give goitre, iodised salt removes it', () => {
+  let s = { iodine: 1, swelling: 0 };
+  for (let w = 0; w < 6; w += 1) s = thyroidWeek(s, false);
+  assert.equal(s.goitre, true);
+  for (let w = 0; w < 8; w += 1) s = thyroidWeek(s, true);
+  assert.equal(s.goitre, false);
+  assert.ok(s.swelling < 0.1);
+});
+
+test('growth: low growth hormone in childhood gives a shorter adult', () => {
+  assert.ok(heightAtAge(18, 0.4) < heightAtAge(18, 1) - 20);
+  assert.ok(heightAtAge(5, 1) < heightAtAge(15, 1));
+});
+
+test('plants: seedling bending needs growth; plant hormones act where NCERT says', () => {
+  assert.equal(seedlingBend(5, false), 0);
+  assert.ok(seedlingBend(3, true) > 0);
+  assert.equal(plantHormoneVerdict('auxin', 'tip').correct, true);
+  assert.equal(plantHormoneVerdict('gibberellin', 'stem').correct, true);
+  assert.equal(plantHormoneVerdict('cytokinin', 'fruit').correct, true);
+  assert.equal(plantHormoneVerdict('abscisic', 'leaf').correct, true);
+  assert.equal(plantHormoneVerdict('cytokinin', 'stem').correct, false);
+  assert.equal(tendrilCurl(4).curlsTowardSupport, true);
+  assert.ok(tendrilCurl(4).turns > tendrilCurl(2).turns);
+});
+
+test('turning the flask round on the table mirrors old growth; new growth bends back to light', () => {
+  let shoot = extendOrgan({ points: [[0, 0]], tipAngle: 0 }, 70, 4);
+  const turned = mirrorOrgan(shoot, 0);
+  assert.ok(turned.tipAngle < 0, 'shoot now points away from the light on the right');
+  assert.ok(turned.points.every(([, y], i) => y === shoot.points[i][1]), 'still pointing up, not upside down');
+  const regrown = extendOrgan(turned, 70, 5);
+  assert.ok(regrown.tipAngle > 40);
+});

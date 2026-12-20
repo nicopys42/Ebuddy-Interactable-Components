@@ -326,3 +326,165 @@ export function rotateOrgan(organ, degrees, [cx, cy]) {
   });
   return { points, tipAngle: normaliseAngle(organ.tipAngle + degrees) };
 }
+
+// ================= Game rules (used by the playable levels) =================
+
+/**
+ * Neuron relay: each slot holds a neuron placed 'forward' (dendrite towards the receptor),
+ * 'reversed' (axon towards the receptor) or null (empty). The impulse enters a neuron only at its
+ * dendrite and leaves only from its axon ending, so a reversed neuron or a gap stops it.
+ */
+export function relayOutcome(orientations) {
+  for (let i = 0; i < orientations.length; i += 1) {
+    if (orientations[i] == null) return { complete: false, stopAt: i, reason: 'gap' };
+    if (orientations[i] === 'reversed') return { complete: false, stopAt: i, reason: 'reversed' };
+  }
+  return { complete: orientations.length > 0, stopAt: null, reason: null };
+}
+
+/** Receptors from section 6.1: which stimulus each detects. */
+export const RECEPTORS = {
+  tongue: { organ: 'Tongue', receptor: 'Gustatory receptors', stimulus: 'Sugar', sense: 'taste' },
+  nose: { organ: 'Nose', receptor: 'Olfactory receptors', stimulus: 'Agarbatti smoke', sense: 'smell' },
+  skin: { organ: 'Skin', receptor: 'Heat and pain receptors', stimulus: 'Hot pin', sense: 'touch' },
+};
+
+// Reflex arc (Fig. 6.2): each neuron belongs in one place.
+export const REFLEX_SLOTS = {
+  sensory: { label: 'Sensory neuron', place: 'skin → spinal cord' },
+  relay: { label: 'Relay neuron', place: 'inside the spinal cord' },
+  motor: { label: 'Motor neuron', place: 'spinal cord → muscle' },
+};
+
+/** Short verdict (fits a scene toast) when a neuron card is dropped on a path of the reflex arc. */
+export function reflexSlotVerdict(neuronId, slotId) {
+  if (neuronId === slotId) return { correct: true, reason: `${REFLEX_SLOTS[slotId].label} in place` };
+  const neuron = REFLEX_SLOTS[neuronId];
+  return { correct: false, reason: neuron ? `No: the ${neuron.label.toLowerCase()} goes ${neuron.place}` : 'Not a neuron of the reflex arc' };
+}
+
+/** Burn on the hand after a response time in ms (0..1), from heatExposure. */
+export function burnAfter(responseMs) {
+  return heatExposure(Math.max(0, responseMs));
+}
+
+// Brain sorter: reasons shown when a card lands on the wrong part.
+const REGION_REASON = {
+  cerebrum: 'thinking and senses use the cerebrum',
+  hypothalamus: 'hunger centre is in the hypothalamus',
+  medulla: 'involuntary: the medulla controls it',
+  cerebellum: 'balance and precision: cerebellum',
+  spinal: 'a reflex: the spinal cord handles it',
+};
+
+export function brainDropVerdict(taskId, regionId) {
+  const task = BRAIN_TASKS.find((item) => item.id === taskId);
+  if (!task) return { correct: false, reason: 'Unknown action' };
+  if (task.region === regionId) return { correct: true, reason: `${BRAIN_REGIONS[regionId].name} controls this.` };
+  return { correct: false, reason: `Not here: ${REGION_REASON[task.region]}` };
+}
+
+// Protection: which structure protects which organ.
+export const PROTECTORS = {
+  skull: { name: 'Skull (bony box)', protects: 'brain' },
+  fluid: { name: 'Fluid-filled balloon', protects: 'brain' },
+  vertebrae: { name: 'Vertebral column', protects: 'spinal' },
+};
+
+export function protectorFits(tool, organ) {
+  return PROTECTORS[tool]?.protects === organ;
+}
+
+/** Damage 0..1 when the organ falls from `heightShare` (0..1 of the tower) with its protection. */
+export function dropDamage(organ, heightShare, protection = {}) {
+  return shockReachingTissue({
+    impact: clamp(heightShare, 0, 1),
+    organ,
+    skull: Boolean(protection.skull),
+    fluid: Boolean(protection.fluid),
+    vertebrae: Boolean(protection.vertebrae),
+  });
+}
+
+// Muscle: every impulse raises activation; it fades when impulses stop (illustrative).
+export function muscleActivationStep(activation, dt, impulses = 0) {
+  return clamp(activation * Math.exp(-dt / 0.9) + impulses * 0.22, 0, 1);
+}
+
+/** Forearm angle (degrees lifted, 0..100) for an activation and a weight in kg. Heavier weights need more activation. */
+export function armLift(activation, weightKg = 2) {
+  const needed = clamp(0.15 + weightKg * 0.07, 0, 0.9);
+  if (activation <= needed) return 0;
+  return Math.round(clamp((activation - needed) / (1 - needed), 0, 1) * 100);
+}
+
+// Hormones: drag a hormone label onto the gland that secretes it (Table 6.1).
+export function hormoneMatches(hormone, glandId) {
+  return glandById(glandId)?.hormone === hormone;
+}
+
+export const SUGAR_BAND = { low: 70, high: 165 }; // illustrative healthy band for the game
+
+/** Insulin injection used in the diabetes challenge (illustrative units added to blood). */
+export function injectInsulin(state, dose = 35) {
+  return { ...state, insulin: state.insulin + dose };
+}
+
+/** Steady fasting state for a pancreas with this capacity. */
+export function fastingState(capacity = 1) {
+  let state = { sugar: 90, insulin: 10 };
+  for (let t = 0; t < 2000; t += 1) state = bloodSugarStep(state, { capacity });
+  return state;
+}
+
+/** Meal sugar entering the blood `minutesSinceMeal` after eating. */
+export function mealInput(minutesSinceMeal) {
+  if (minutesSinceMeal == null || minutesSinceMeal < 0) return 0;
+  return 3.5 * Math.exp(-minutesSinceMeal / 30);
+}
+
+/** Thyroxin follows iodine in the diet slowly: one step per week. */
+export function thyroidWeek(state, iodisedSalt) {
+  const iodine = clamp(state.iodine + ((iodisedSalt ? 1 : 0) - state.iodine) * 0.35, 0, 1);
+  const swelling = clamp(state.swelling + (iodine < 0.5 ? 0.18 : -0.22), 0, 1);
+  return { iodine, swelling, thyroxin: thyroidResponse(iodine).thyroxin, goitre: swelling > 0.35 };
+}
+
+/** Height (cm) of a person at `age` years with growth hormone level `gh` in childhood (1 normal). */
+export function heightAtAge(age, gh = 1) {
+  const adult = growthOutcome(gh).heightCm;
+  const a = clamp(age, 0, 20);
+  const birth = 50;
+  const share = a >= 18 ? 1 : 1 - Math.exp(-a / 5.2) * (1 - a / 60);
+  return Math.round(birth + (adult - birth) * clamp(share / (1 - Math.exp(-18 / 5.2) * 0.7), 0, 1));
+}
+
+/** Two kinds of plant movement: the touch response needs no growth, directional movement does. */
+export function seedlingBend(days, growing = true) {
+  return growing ? clamp(days / 4, 0, 1) : 0;
+}
+
+/** Turning the flask half-way round on the table mirrors it left-to-right about the flask's axis `cx`. */
+export function mirrorOrgan(organ, cx) {
+  return { points: organ.points.map(([x, y]) => [2 * cx - x, y]), tipAngle: normaliseAngle(-organ.tipAngle) };
+}
+
+/** Where each plant hormone acts in the hormone level (NCERT 6.2.2). */
+export const PLANT_HORMONE_TARGET = {
+  auxin: { part: 'tip', hint: 'Auxin is made at the shoot tip' },
+  gibberellin: { part: 'stem', hint: 'Gibberellins help the stem grow' },
+  cytokinin: { part: 'fruit', hint: 'Cytokinins: fast cell division in fruit' },
+  abscisic: { part: 'leaf', hint: 'Abscisic acid: look for wilting leaves' },
+};
+
+export function plantHormoneVerdict(hormoneId, part) {
+  const target = PLANT_HORMONE_TARGET[hormoneId];
+  if (!target) return { correct: false, reason: 'Unknown hormone' };
+  return target.part === part ? { correct: true, reason: target.hint } : { correct: false, reason: target.hint };
+}
+
+/** Tendril touching a support: the side in contact grows more slowly, so the tendril curls toward it. */
+export function tendrilCurl(daysInContact) {
+  const { contactSideGrowth, farSideGrowth, turns } = tendrilCoil(daysInContact);
+  return { turns, curlsTowardSupport: contactSideGrowth < farSideGrowth };
+}

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import '../class10_science/physics/OpticsLabs.css';
 
 export default function SimulationCheck({ topicId, question, choices, answer, explanation, onActivity, xp = 10 }) {
   const [selected, setSelected] = useState('');

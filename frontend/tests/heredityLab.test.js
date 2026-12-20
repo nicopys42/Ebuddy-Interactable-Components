@@ -4,7 +4,8 @@ import {
   createRng, runLineage, countDistinctDesigns, meanPairwiseDifference, variationSpread, VARIATION_GENERATIONS,
   generateClass, tallyEarlobes, gametes, punnettSquare, phenotype, normaliseGenotype, expectedPhenotypeFractions,
   sampleOffspring, countPhenotypes, CROSSES, NCERT_DIHYBRID_COUNTS, expressHeight, simulateBirths, childFromGametes,
-  turtleFemaleChance,
+  turtleFemaleChance, fieldCounts, divideOrganism, mateOrganisms, founders, newVariations, isGameteOf, punnettSlotAllele,
+  seedLook, makeSpermPool,
 } from '../src/components/class10_science/biology/heredityModel.js';
 
 test('seeded generator is reproducible', () => {
@@ -102,4 +103,39 @@ test('sex determination: mother gives X, father decides, ratio near 1:1', () => 
   assert.equal(tally.girls, tally.sperm.X);
   assert.ok(Math.abs(tally.girls / 20000 - 0.5) < 0.015);
   assert.ok(turtleFemaleChance(33) > 0.9 && turtleFemaleChance(25) < 0.1);
+});
+
+test('F2 field counts never use a zero or negative denominator', () => {
+  const empty = fieldCounts([]);
+  assert.deepEqual(empty, { grown: 0, tall: 0, short: 0, tallPercent: 0, shortPercent: 0, ratio: null });
+  assert.equal(fieldCounts(undefined).grown, 0);
+  const allTall = fieldCounts(['Tt', 'TT', 'Tt']);
+  assert.equal(allTall.tallPercent, 100);
+  assert.equal(allTall.ratio, null);
+  const f = fieldCounts(['TT', 'Tt', 'Tt', 'tt', '', null]);
+  assert.equal(f.grown, 4);
+  assert.equal(f.tall, 3); assert.equal(f.short, 1);
+  assert.equal(f.tallPercent, 75); assert.equal(f.shortPercent, 25);
+  assert.equal(f.ratio, 3);
+  const field = fieldCounts(sampleOffspring('Tt', 'Tt', 40, 5));
+  assert.equal(field.grown, 40);
+  assert.ok(field.tallPercent >= 0 && field.tallPercent <= 100 && field.shortPercent >= 0);
+  assert.equal(field.tall + field.short, field.grown);
+});
+
+test('game helpers: division, mating, germ cells, Punnett slots, seed looks and sperm pool', () => {
+  let id = 0; const nextId = () => { id += 1; return id; };
+  const rng = createRng(3);
+  const [a, b] = divideOrganism(founders('asexual')[0], 0, rng, { errorRate: 0, gen: 1, nextId });
+  assert.deepEqual(a.genes, founders('asexual')[0].genes); assert.deepEqual(b.parents, [0]);
+  const [p, q] = founders('sexual');
+  const child = mateOrganisms(p, q, [0, 1], rng, { errorRate: 0, gen: 1, nextId });
+  child.genes.forEach((gene, i) => assert.ok(gene === p.genes[i] || gene === q.genes[i]));
+  const mutated = divideOrganism(founders('asexual')[0], 0, createRng(1), { errorRate: 1, gen: 2, nextId })[0];
+  assert.equal(newVariations(mutated, 2).length, 5);
+  assert.ok(isGameteOf('RrYy', 'rY')); assert.ok(!isGameteOf('RrYy', 'Rr')); assert.ok(!isGameteOf('RrYy', 'Yy')); assert.ok(!isGameteOf('RRyy', 'rY'));
+  assert.equal(punnettSlotAllele('t', 'T', 0), 't'); assert.equal(punnettSlotAllele('t', 'T', 1), 'T');
+  assert.deepEqual(seedLook('rrYy'), { round: false, yellow: true }); assert.deepEqual(seedLook('Rryy'), { round: true, yellow: false });
+  const pool = makeSpermPool(8, createRng(2));
+  assert.equal(pool.filter((k) => k === 'X').length, 4); assert.equal(pool.filter((k) => k === 'Y').length, 4);
 });

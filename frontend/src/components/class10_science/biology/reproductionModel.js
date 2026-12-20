@@ -3,12 +3,12 @@
 
 export const TOPIC_MODE = {
   'organism-reproduction': 'dna',
-  'importance-of-variation': 'variation',
-  'asexual-reproduction': 'asexual',
+  'importance-of-variation': 'pond',
+  'asexual-reproduction': 'yeast',
   fission: 'fission',
-  fragmentation: 'fragmentation',
-  regeneration: 'regeneration',
-  budding: 'budding',
+  fragmentation: 'fragment',
+  regeneration: 'planaria',
+  budding: 'hydra',
   'vegetative-propagation': 'vegetative',
   'spore-formation': 'spores',
   'sexual-reproduction': 'gametes',
@@ -20,6 +20,18 @@ export const TOPIC_MODE = {
   'unfertilised-egg': 'cycle',
   'reproductive-health': 'health',
 };
+
+/** Game levels, grouped so each topic shows the neighbouring levels as tabs. */
+export const LEVEL_GROUPS = {
+  copy: ['dna', 'pond'],
+  asexual: ['yeast', 'fission', 'fragment', 'planaria', 'hydra', 'vegetative', 'spores'],
+  sexual: ['gametes', 'flower', 'seed'],
+  human: ['puberty', 'male', 'female', 'cycle', 'health'],
+};
+
+export function groupOfLevel(level) {
+  return Object.keys(LEVEL_GROUPS).find((g) => LEVEL_GROUPS[g].includes(level)) || 'copy';
+}
 
 /** Small seeded random generator (mulberry32) so every run can be replayed. */
 export function makeRng(seed = 1) {
@@ -383,6 +395,142 @@ export const PUBERTY_CHANGES = [
 
 export function visibleChanges(maturity) {
   return PUBERTY_CHANGES.filter((c) => maturity >= c.at);
+}
+
+/* ---------------- Game rules that encode the science ---------------- */
+
+/** Result of one DNA copy, from the number of changes compared with the parent copy. */
+export function copyOutcome(changes) {
+  if (changes === 0) return 'identical';
+  return changes < DRASTIC_CHANGES ? 'variant' : 'dies';
+}
+
+/** Leishmania divides along its length (a definite plane): the halves move apart side by side. */
+export function leishmaniaPullOk(dx, dy) {
+  return Math.abs(dx) > 1.4 * Math.abs(dy) && Math.abs(dx) > 20;
+}
+
+/** Amoeba can split in any plane: any clear pull separates the halves. */
+export function amoebaPullOk(dx, dy) {
+  return Math.hypot(dx, dy) > 20;
+}
+
+export const FULL_FILAMENT = 12;
+export const MIN_FRAGMENT = 2;
+
+/** Break a Spirogyra filament of n cells after cell k. Each piece must keep at least 2 cells. */
+export function splitFragment(cells, k) {
+  if (k < MIN_FRAGMENT || cells - k < MIN_FRAGMENT) return null;
+  return [k, cells - k];
+}
+
+/** Hydra bud stage after a number of meals (the bud grows by repeated cell division at one site). */
+export const HYDRA_BUD_STAGES = ['none', 'outgrowth', 'growing', 'tentacles', 'detached'];
+export function hydraBudStage(meals) {
+  return HYDRA_BUD_STAGES[Math.max(0, Math.min(HYDRA_BUD_STAGES.length - 1, meals))];
+}
+
+/** Yeast buds when it has sugar to use as food (Activity 7.1). */
+export function yeastBuds(food) {
+  return food === 'sugar';
+}
+
+/** Vegetative propagation: what grows from a planted part, if the cotton or soil is moist. */
+export function plantedPartGrows(part, moist) {
+  if (!moist) return false;
+  if (part.kind === 'bryophyllum') return true;
+  if (part.kind === 'potato') return potatoPieceSprouts(part);
+  return false;
+}
+
+/** Flower whorls from outside to centre (Fig. 7.7). */
+export const FLOWER_WHORLS = ['sepal', 'petal', 'stamen', 'pistil'];
+export function flowerPartFits(part, slot) {
+  return FLOWER_WHORLS.includes(part) && part === slot;
+}
+
+/** Pollination by an insect: anthers first, then a stigma. Another flower = cross-pollination. */
+export function pollinationKind(fromFlower, toFlower) {
+  if (fromFlower == null || toFlower == null) return null;
+  return fromFlower === toFlower ? 'self' : 'cross';
+}
+
+/** Germ cells get one chromosome of every pair. chromosome: { pair, version }. */
+export function canAddToGerm(germ, chromosome) {
+  return !germ.some((c) => c.pair === chromosome.pair);
+}
+export function germComplete(germ, pairCount) {
+  return germ.length === pairCount && new Set(germ.map((c) => c.pair)).size === pairCount;
+}
+
+export const SEED_PARTS = {
+  plumule: 'Plumule (future shoot)',
+  radicle: 'Radicle (future root)',
+  cotyledon: 'Cotyledon (food store)',
+};
+
+/** Activity 7.7: soaked seeds swell and open; they need water to germinate. */
+export function seedGerminates(soaked) {
+  return Boolean(soaked);
+}
+
+/** Sorting puberty changes. */
+export function pubertyGroup(text) {
+  return PUBERTY_CHANGES.find((c) => c.text === text)?.group ?? null;
+}
+
+/** Where each contraceptive method acts. */
+export function methodActsAt(id, site) {
+  return contraceptive(id).blocksAt === site;
+}
+export function reducesStdSpread(id) {
+  return contraceptive(id).stdProtection === 'some';
+}
+
+/** Fertilisation can only take place in the oviduct. */
+export function fertilisationSiteOk(site) {
+  return site === FERTILISATION_SITE;
+}
+
+/* Path helpers for tracing a route along a duct. pts: [[x, y], ...]. */
+export function pathLengths(pts) {
+  const out = [0];
+  for (let i = 1; i < pts.length; i += 1) out.push(out[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return out;
+}
+export function pointAlong(pts, cum, s) {
+  const total = cum[cum.length - 1];
+  const t = Math.max(0, Math.min(total, s));
+  for (let i = 1; i < pts.length; i += 1) {
+    if (t <= cum[i] || i === pts.length - 1) {
+      const seg = cum[i] - cum[i - 1] || 1;
+      const k = (t - cum[i - 1]) / seg;
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
+    }
+  }
+  return pts[pts.length - 1];
+}
+export function nearestAlong(pts, cum, p) {
+  let best = { s: 0, d: Infinity };
+  for (let i = 1; i < pts.length; i += 1) {
+    const [ax, ay] = pts[i - 1]; const [bx, by] = pts[i];
+    const vx = bx - ax; const vy = by - ay; const len2 = vx * vx + vy * vy || 1;
+    const k = Math.max(0, Math.min(1, ((p.x - ax) * vx + (p.y - ay) * vy) / len2));
+    const x = ax + vx * k; const y = ay + vy * k;
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < best.d) best = { s: cum[i - 1] + k * (cum[i] - cum[i - 1]), d };
+  }
+  return best;
+}
+/** Move along a route without skipping ahead: a jump larger than maxJump is refused. */
+export function advanceAlong(current, candidate, maxJump = 60) {
+  return candidate - current > maxJump ? current : Math.max(0, candidate);
+}
+
+/** Day (1–28) from a dial angle in degrees, 0 at the top, clockwise. */
+export function dayFromAngle(deg) {
+  const a = ((deg % 360) + 360) % 360;
+  return Math.min(CYCLE_DAYS, Math.floor((a / 360) * CYCLE_DAYS) + 1);
 }
 
 function round1(x) { return Math.round(x * 10) / 10; }

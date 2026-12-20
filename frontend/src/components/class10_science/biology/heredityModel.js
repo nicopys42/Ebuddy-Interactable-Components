@@ -41,6 +41,32 @@ function copyWithErrors(genes, rng, errorRate, gen, nextId) {
   });
 }
 
+/** Founders of a lineage: one individual for asexual, two slightly different parents for sexual. */
+export function founders(reproduction = 'asexual') {
+  if (reproduction === 'asexual') return [{ genes: founderGenes([0, 0, 0, 0, 0], 'base'), parents: [] }];
+  return [
+    { genes: founderGenes([0, 1, 0, 1, 0], 'A'), parents: [] },
+    { genes: founderGenes([1, 0, 1, 0, 1], 'B'), parents: [] },
+  ];
+}
+
+/** Asexual division: one parent gives two offspring, each a copy of its DNA with small copying errors. */
+export function divideOrganism(parent, parentIndex, rng, { errorRate = 0.02, gen = 1, nextId }) {
+  return [0, 1].map(() => ({ genes: copyWithErrors(parent.genes, rng, errorRate, gen, nextId), parents: [parentIndex] }));
+}
+
+/** Sexual reproduction: the child takes each gene from one of the two parents, then copying errors apply. */
+export function mateOrganisms(a, b, parentIndices, rng, { errorRate = 0.02, gen = 1, nextId }) {
+  const mixed = a.genes.map((gene, index) => (rng() < 0.5 ? gene : b.genes[index]));
+  return { genes: copyWithErrors(mixed, rng, errorRate, gen, nextId), parents: parentIndices };
+}
+
+/** Genes in this individual that changed by a copying error in its own generation. */
+export function newVariations(individual, gen) {
+  return individual.genes.map((gene, index) => ({ gene, index })).filter(({ gene }) => gene.gen === gen && gen > 0)
+    .map(({ index }) => BODY_GENES[index].label);
+}
+
 /**
  * Builds generation rows like NCERT Fig. 8.1.
  * Asexual: one founder divides; each individual gives two, copying its DNA with small errors.
@@ -51,35 +77,22 @@ export function runLineage({ reproduction = 'asexual', errorRate = 0.02, seed = 
   const rng = createRng(seed);
   let counter = 0;
   const nextId = () => { counter += 1; return counter; };
-  const rows = [];
-  if (reproduction === 'asexual') {
-    rows.push([{ genes: founderGenes([0, 0, 0, 0, 0], 'base'), parents: [] }]);
-    for (let gen = 1; gen < VARIATION_GENERATIONS.asexual; gen += 1) {
-      const previous = rows[gen - 1];
-      const row = [];
-      previous.forEach((parent, parentIndex) => {
-        for (let k = 0; k < 2; k += 1) row.push({ genes: copyWithErrors(parent.genes, rng, errorRate, gen, nextId), parents: [parentIndex] });
-      });
-      rows.push(row);
-    }
-  } else {
-    rows.push([
-      { genes: founderGenes([0, 1, 0, 1, 0], 'A'), parents: [] },
-      { genes: founderGenes([1, 0, 1, 0, 1], 'B'), parents: [] },
-    ]);
-    for (let gen = 1; gen < VARIATION_GENERATIONS.sexual; gen += 1) {
-      const previous = rows[gen - 1];
-      const size = previous.length * 2;
-      const row = [];
-      for (let i = 0; i < size; i += 1) {
+  const rows = [founders(reproduction)];
+  const generations = VARIATION_GENERATIONS[reproduction === 'asexual' ? 'asexual' : 'sexual'];
+  for (let gen = 1; gen < generations; gen += 1) {
+    const previous = rows[gen - 1];
+    const row = [];
+    if (reproduction === 'asexual') {
+      previous.forEach((parent, parentIndex) => row.push(...divideOrganism(parent, parentIndex, rng, { errorRate, gen, nextId })));
+    } else {
+      for (let i = 0; i < previous.length * 2; i += 1) {
         const a = Math.floor(rng() * previous.length);
         let b = Math.floor(rng() * (previous.length - 1));
         if (b >= a) b += 1;
-        const mixed = previous[a].genes.map((gene, index) => (rng() < 0.5 ? gene : previous[b].genes[index]));
-        row.push({ genes: copyWithErrors(mixed, rng, errorRate, gen, nextId), parents: [a, b] });
+        row.push(mateOrganisms(previous[a], previous[b], [a, b], rng, { errorRate, gen, nextId }));
       }
-      rows.push(row);
     }
+    rows.push(row);
   }
   return rows;
 }
@@ -168,6 +181,18 @@ export function gameteSlots(genotype) {
   return genePairs(genotype).reduce((combos, pair) => combos.flatMap((combo) => pair.split('').map((allele) => combo + allele)), ['']);
 }
 
+/** True when a germ-cell token carries exactly one allele of every gene pair of the parent. */
+export function isGameteOf(genotype, token) {
+  const pairs = genePairs(genotype);
+  if (token.length !== pairs.length) return false;
+  return pairs.every((pair, index) => pair.includes(token[index]));
+}
+
+/** Allele that belongs in one slot of a Punnett cell: slot 0 comes from the row (egg), slot 1 from the column (pollen). */
+export function punnettSlotAllele(rowGamete, colGamete, slot) {
+  return slot === 0 ? rowGamete : colGamete;
+}
+
 export function fertilise(eggGamete, pollenGamete) {
   let genotype = '';
   for (let i = 0; i < eggGamete.length; i += 1) genotype += eggGamete[i] + pollenGamete[i];
@@ -181,6 +206,11 @@ export function phenotype(genotype) {
   }).join(', ');
 }
 
+/** What a seed looks like: dominant R gives round, dominant Y gives yellow. */
+export function seedLook(genotype) {
+  return { round: genotype.includes('R'), yellow: genotype.includes('Y') };
+}
+
 /** Punnett square: rows are one parent's gametes, columns the other's. */
 export function punnettSquare(parentA, parentB) {
   const rows = gametes(parentA);
@@ -192,6 +222,19 @@ export function countPhenotypes(genotypes) {
   const counts = {};
   genotypes.forEach((genotype) => { const p = phenotype(genotype); counts[p] = (counts[p] || 0) + 1; });
   return counts;
+}
+
+/**
+ * Counts of a grown field of plants (monohybrid height). Percentages come only from plants actually
+ * grown, so the denominator is never zero or negative. ratio is tall per short (null with no short plants).
+ */
+export function fieldCounts(genotypes = []) {
+  const list = Array.isArray(genotypes) ? genotypes.filter((g) => typeof g === 'string' && g.length > 0) : [];
+  const grown = list.length;
+  const tall = list.filter((g) => phenotype(g) === 'tall').length;
+  const short = grown - tall;
+  const pct = (n) => (grown > 0 ? (100 * n) / grown : 0);
+  return { grown, tall, short, tallPercent: pct(tall), shortPercent: pct(short), ratio: short > 0 ? tall / short : null };
 }
 
 /** Phenotype ratio implied by equally likely gamete combinations. */
@@ -245,6 +288,13 @@ export const FATHER = 'XY';
 export function childFromGametes(egg, sperm) {
   const chromosomes = [egg, sperm].sort().join('');
   return { chromosomes, sex: chromosomes === 'XX' ? 'girl' : 'boy' };
+}
+
+/** Sperm made by the father (XY): half carry X and half carry Y, in random order. */
+export function makeSpermPool(n, rng) {
+  const pool = Array.from({ length: n }, (_, i) => (i % 2 === 0 ? 'X' : 'Y'));
+  for (let i = pool.length - 1; i > 0; i -= 1) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool;
 }
 
 /** Each birth: the egg always carries X; the sperm carries X or Y with equal chance. */

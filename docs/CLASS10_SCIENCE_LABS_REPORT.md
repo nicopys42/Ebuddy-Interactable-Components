@@ -35,6 +35,27 @@ Four chapters also offer an official PhET HTML5 simulation through the existing 
 - Ch 4: Build a Molecule
 - Ch 8: Natural Selection
 
+## Biology rebuilt as games (Chapters 5–8)
+
+Review feedback: the first biology labs looked like generated diagrams driven by buttons and sliders. All four biology labs were rebuilt as playable game levels on a shared kit, `frontend/src/components/class10_science/game/GameKit.jsx`. The kit provides:
+
+- an illustrated scene;
+- levels, goals and a 3-star score;
+- feedback shown where the student acted;
+- drag helpers that work with touch, mouse and keyboard;
+- painted gradients and textures, and a microscope view.
+
+Each level is played by direct manipulation and follows the NCERT activities and figures:
+
+| Chapter | Levels | Examples of play |
+|---|---|---|
+| 5 Life Processes | 9 | Destarch a variegated plant and test it with iodine (Act. 5.1, 5.2); steer an Amoeba to engulf food; drag digestive juices onto food along the canal; keep a heart beating to keep the brain, muscles and gut supplied with oxygen; bag a plant (Act. 5.8); save glucose in a nephron. |
+| 6 Control and Coordination | 9 (with sub-levels) | Link neurons from receptor to muscle; build the reflex arc before the flame reaches the hand; sort action cards onto brain parts; drop-test the brain with skull and fluid; touch the touch-me-not plant; move a lamp around a seedling; keep blood sugar in range with insulin. |
+| 7 How do Organisms Reproduce? | 17 | Copy DNA before the enzyme passes; heat a pond of variants; pull dividing Amoebae apart; swipe to cut Planaria; feed Hydra until it buds; build a flower, fly the bee and grow the pollen tube; turn the menstrual-cycle dial; place each contraceptive where it acts. |
+| 8 Heredity | 6 | Breed a beetle family tree; stamp the earlobe types in a class survey; emasculate, pollinate and bag a pea flower, then sow an F2 field (3 : 1); fill monohybrid and dihybrid Punnett squares; build T/t genes into a cell nucleus; drag X or Y sperm to an egg. |
+
+`SimulationCheck` now imports its own stylesheet, so the quick check is styled in every lab. Tests: 182 pass (biology model and game-rule tests are included). Numbers such as speeds, damage percentages and rates are illustrative, and the scenes say so.
+
 ## Studio changes
 
 - `physics-studio/scienceLabs.js` registers the nine labs, their topics, PhET supplements and Experiment Missions. `SimulationRegistry.js` merges it in.

@@ -160,3 +160,114 @@ test('plant excretion: oxygen leaves by day, CO2 at night; NCERT routes listed',
   assert.equal(plantGasExchange({ light: 0 }).out, 'carbon dioxide');
   assert.deepEqual(PLANT_EXCRETION.map((r) => r.id), ['gases', 'water', 'leaves', 'vacuoles', 'resins', 'soil']);
 });
+
+// ---------- game logic ----------
+import {
+  bodySupply, leafIodine, SUN_HOURS_NEEDED, sunLight, vacuoleStage, JUICES, JUICES_AT, initialFood, applyJuice, canMoveOn,
+  moveFood, absorbInVilli, respire, chestVolume, airFlow, beatDelivery, isNextInTrace, TRACE_ORDER, plantWater,
+  bagDropletsPerHour, tubuleDecision,
+} from '../src/components/class10_science/biology/lifeProcessesModel.js';
+
+test('level 1: a vessel from the surface feeds the inner cells; a vessel not reaching the surface does not', () => {
+  assert.equal(bodySupply({ size: 7 }).starved, 9);
+  const across = Array.from({ length: 7 }, (_, c) => `3,${c}`);
+  assert.equal(bodySupply({ size: 7, vessels: across }).starved, 0);
+  const island = ['3,3'];
+  assert.equal(bodySupply({ size: 7, vessels: island }).starved, 9);
+  assert.equal(bodySupply({ size: 3 }).starved, 0);
+});
+
+test('level 2: iodine test of a destarched variegated leaf', () => {
+  assert.deepEqual(leafIodine({ destarched: true, hoursWithCO2: SUN_HOURS_NEEDED }), { green: 'blue-black', pale: 'brown', valid: true });
+  // KOH absorbed the CO2: no starch anywhere
+  assert.deepEqual(leafIodine({ destarched: true, hoursWithCO2: 0 }), { green: 'brown', pale: 'brown', valid: true });
+  assert.equal(leafIodine({ destarched: false, hoursWithCO2: 0 }).valid, false);
+  assert.ok(sunLight(70) === 100 && sunLight(320) === 0);
+});
+
+test('level 3: a food vacuole forms, digests, then leaves waste', () => {
+  assert.equal(vacuoleStage(0.2), 'forming');
+  assert.equal(vacuoleStage(3), 'digesting');
+  assert.equal(vacuoleStage(10), 'waste');
+});
+
+test('level 4: each juice acts only in its organ, in the NCERT order', () => {
+  assert.equal(JUICES.saliva.actsIn, 'mouth');
+  assert.ok(JUICES.gastric.contains.includes('Pepsin') && JUICES.gastric.contains.includes('Hydrochloric acid'));
+  assert.equal(JUICES.bile.source, 'Liver');
+  assert.deepEqual(JUICES.pancreatic.contains, ['Trypsin', 'Lipase']);
+  let food = initialFood();
+  assert.equal(applyJuice(food, 'gastric').ok, false); // gastric juice is not in the mouth
+  assert.equal(canMoveOn(food).ok, false);
+  food = applyJuice(food, 'saliva').food;
+  assert.equal(food.starch, 'sugar-partly');
+  food = moveFood(food).food; // oesophagus: no juice
+  assert.equal(food.stop, 'oesophagus');
+  food = moveFood(food).food;
+  assert.equal(applyJuice(food, 'saliva').ok, false);
+  food = applyJuice(food, 'gastric').food;
+  assert.equal(food.medium, 'acidic');
+  food = moveFood(food).food;
+  assert.equal(food.stop, 'small-intestine');
+  assert.equal(applyJuice(food, 'pancreatic').ok, false); // still acidic: bile first
+  assert.equal(absorbInVilli(food).ok, false);
+  for (const id of JUICES_AT['small-intestine']) food = applyJuice(food, id).food;
+  assert.equal(food.medium, 'alkaline');
+  assert.deepEqual([food.starch, food.protein, food.fat], ['glucose', 'amino-acids', 'fatty-acids']);
+  assert.equal(moveFood(food).ok, false); // must absorb first
+  food = absorbInVilli(food).food;
+  food = moveFood(food).food;
+  assert.equal(food.stop, 'large-intestine');
+  food = moveFood(food).food;
+  assert.equal(food.waterAbsorbed, true);
+});
+
+test('level 5: mitochondria need oxygen and release far more energy; yeast gives CO2, muscle does not', () => {
+  assert.equal(respire('aerobic', { oxygen: 0 }).ok, false);
+  const aerobic = respire('aerobic', { oxygen: 50 });
+  const yeast = respire('yeast');
+  const muscle = respire('muscle');
+  assert.ok(aerobic.energy > yeast.energy && aerobic.energy > muscle.energy);
+  assert.equal(yeast.co2, true);
+  assert.equal(muscle.co2, false);
+  assert.deepEqual(muscle.products, ['Lactic acid']);
+  assert.ok(chestVolume(1) > chestVolume(0));
+  assert.equal(airFlow(0, 0.8), 'in');
+  assert.equal(airFlow(0.8, 0.1), 'out');
+});
+
+test('level 6: a leaky valve lowers delivery; trace follows double circulation', () => {
+  assert.ok(beatDelivery({ leakyValve: true }) < beatDelivery());
+  assert.equal(isNextInTrace(null, 'right atrium'), true);
+  assert.equal(isNextInTrace('right ventricle', 'left atrium'), false);
+  assert.equal(isNextInTrace('right ventricle', 'lungs'), true);
+  assert.equal(isNextInTrace('left ventricle', 'body'), true);
+  assert.equal(heartPassesPerCycle(['body', ...TRACE_ORDER]), 2);
+});
+
+test('level 7: wind speeds transpiration; a bagged plant makes droplets, a bagged stick does not', () => {
+  const calm = plantWater({ light: 90, humidity: 60, wind: 0 });
+  const windy = plantWater({ light: 90, humidity: 60, wind: 100 });
+  assert.ok(windy.total > calm.total);
+  assert.equal(plantWater({ light: 90, humidity: 40, bagged: true }).droplets, 1);
+  assert.equal(plantWater({ light: 0, humidity: 40, bagged: true }).droplets, 0);
+  assert.ok(plantWater({ light: 0, humidity: 40 }).total > 0); // root pressure at night
+  assert.equal(bagDropletsPerHour({ hasPlant: false, light: 90 }), 0);
+  assert.ok(bagDropletsPerHour({ hasPlant: true, light: 90 }) > 0);
+});
+
+test('level 8: tubule keeps glucose and amino acids, lets urea go, water depends on need', () => {
+  assert.equal(tubuleDecision('glucose'), 'reabsorb');
+  assert.equal(tubuleDecision('amino acids'), 'reabsorb');
+  assert.equal(tubuleDecision('urea'), 'excrete');
+  assert.equal(tubuleDecision('water', { bodyWater: 40 }), 'reabsorb');
+  assert.equal(tubuleDecision('water', { bodyWater: 90 }), 'excrete');
+});
+
+test('every Chapter 5 topic opens a level', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { LAB_LEVELS, TOPIC_LEVEL } = await import('../src/components/class10_science/biology/lifeProcessesModel.js');
+  const chapter = JSON.parse(readFileSync(new URL('../src/curriculum/class10/science/chapters/chapter-05.json', import.meta.url), 'utf8'));
+  const ids = new Set(LAB_LEVELS.map((l) => l.id));
+  for (const topic of chapter.topics) assert.ok(ids.has(TOPIC_LEVEL[topic.topicId]), topic.topicId);
+});

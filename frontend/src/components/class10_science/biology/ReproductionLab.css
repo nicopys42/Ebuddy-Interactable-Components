@@ -1,52 +1,29 @@
-/* Reproduction lab (Class 10 Biology, Chapter 7). Shared look comes from ../physics/OpticsLabs.css. */
-.repro-lab .repro-diagram svg { width: 100%; touch-action: manipulation; }
-.repro-lab .lab-label.repro-caption { font-size: 15px; fill: #385f4b; }
-.repro-lab .lab-label.repro-warm { fill: #96581f; }
-.repro-lab .lab-label.repro-alert { fill: #9c4a40; }
-.repro-lab .lab-label.repro-big { font-size: 24px; }
-.repro-lab .lab-label.repro-small { font-size: 13px; }
-.repro-lab .lab-label.repro-off { fill: #a3a9ad; font-weight: 500; }
-.repro-lab .repro-base { font: 700 13px system-ui, sans-serif; fill: #fffefa; pointer-events: none; }
-
-.repro-lab .repro-hit { cursor: pointer; }
-.repro-lab .repro-part { transition: filter .15s ease; }
-.repro-lab .repro-part.picked { filter: drop-shadow(0 0 0 #bd752b) drop-shadow(0 0 3px #bd752b) drop-shadow(0 0 2px #bd752b); }
-.repro-lab .repro-part.repro-hit:hover { filter: brightness(1.04) drop-shadow(0 0 2px #56856b); }
-.repro-lab .repro-part.picked.repro-hit:hover { filter: drop-shadow(0 0 3px #bd752b) drop-shadow(0 0 2px #bd752b); }
-
-.repro-lab .repro-picker,
-.repro-lab .repro-actions { margin: 0 0 10px; }
-.repro-lab .repro-actions { margin-top: 10px; }
-.repro-lab .circuit-parts button:disabled { opacity: .45; cursor: not-allowed; }
-.repro-lab .repro-play { min-width: 92px; font-weight: 650; }
-.repro-lab .repro-play-cell { display: flex; align-items: center; }
-.repro-lab .repro-play-cell .repro-play {
-  width: 100%; min-height: 44px; border: 1px solid #385f4b; border-radius: 7px; background: #385f4b; color: #fff;
-  font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
-}
-.repro-lab .repro-play-cell .repro-play[aria-pressed='true'] { background: #fffefa; color: #385f4b; }
-.repro-lab .repro-play-cell .repro-play:focus-visible { outline: 3px solid #8bb6a0; outline-offset: 2px; }
-.repro-lab .repro-inline { margin: 0; align-items: center; }
-
-.repro-lab .repro-compare-wrap { overflow-x: auto; margin-top: 12px; }
-.repro-lab .repro-compare { width: 100%; border-collapse: collapse; font-size: 12px; color: #46534f; background: #fffefa; border: 1px solid #dedbd1; border-radius: 7px; }
-.repro-lab .repro-compare th { text-align: left; font-weight: 650; color: #6d777c; padding: 7px 9px; border-bottom: 1px solid #dedbd1; }
-.repro-lab .repro-compare td { padding: 7px 9px; border-bottom: 1px solid #eeebe3; vertical-align: top; }
-.repro-lab .repro-compare tr.is-selected td { background: #e8efe8; color: #29343b; font-weight: 600; }
-
-/* Live motion */
-.repro-lab .repro-wiggle { animation: repro-wiggle 1.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-@keyframes repro-wiggle { from { transform: translate(-2px, 1px) rotate(-6deg); } to { transform: translate(2px, -1px) rotate(6deg); } }
-.repro-lab .repro-fade { animation: repro-fade .55s ease-out both; }
-@keyframes repro-fade { from { opacity: 0; } to { opacity: 1; } }
-.repro-lab .repro-drip { animation: repro-drip 1.35s ease-in infinite; }
-@keyframes repro-drip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(95px); opacity: 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .repro-lab .repro-wiggle, .repro-lab .repro-fade { animation: none; }
-  .repro-lab .repro-drip { animation: none; opacity: .9; }
-}
-@media (max-width: 650px) {
-  .repro-lab .repro-compare { font-size: 11px; }
-  .repro-lab .optics-formula { white-space: normal; }
-}
+/* Reproduction game lab (Class 10 Biology, Chapter 7). Layout and HUD come from ../game/GameKit.css. */
+.repro-game{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;max-width:100%}
+.repro-game>*{min-width:0}
+.repro-game .repro-drag{cursor:grab;outline:none}
+.repro-game .repro-drag:focus-visible>*:first-child,.repro-game .gk-hotspot:focus-visible>*{stroke:#4f8fbf;stroke-width:3}
+.repro-game .repro-drag.is-dragging{cursor:grabbing;filter:drop-shadow(0 8px 6px #0004)}
+.repro-game .repro-drag.is-selected{filter:drop-shadow(0 0 6px #f2b632) drop-shadow(0 0 2px #f2b632)}
+.repro-game .repro-trail{stroke:#fffaf0;stroke-width:4;stroke-dasharray:8 6;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 0 2px #2b2a26)}
+.repro-game .repro-base{font:900 20px "Nunito","Segoe UI",system-ui,sans-serif;fill:#fff;paint-order:stroke;stroke:#2b2a2655;stroke-width:2px}
+.repro-game .repro-base.dim{fill:#b48a12;stroke:none}
+.repro-game .repro-mini{font:800 12.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#3b342a;paint-order:stroke;stroke:#fffaf0;stroke-width:3px}
+.repro-game .repro-mini.light{fill:#f3ead6;stroke:#1f1c17}
+.repro-game .repro-tally{font:900 22px "Nunito","Segoe UI",system-ui,sans-serif;fill:#2b2a26;paint-order:stroke;stroke:#fffaf0;stroke-width:4px}
+.repro-game .repro-dial-day{font:900 40px "Nunito","Segoe UI",system-ui,sans-serif;fill:#2b2a26}
+.repro-game .repro-chip{fill:#fffaf0;stroke:#8a7a5f;stroke-width:2}
+.repro-game .repro-chip-blue{fill:#e4f1fa;stroke:#4f8fbf}
+.repro-game .repro-chip-rose{fill:#fbe6e2;stroke:#b26a5f}
+.repro-game .repro-chip-gold{fill:#fdf1d2;stroke:#c99a2e}
+.repro-game .repro-chip.sel{stroke:#f2b632;stroke-width:3.5}
+.repro-game .repro-chip-text{font:800 13px "Nunito","Segoe UI",system-ui,sans-serif;fill:#2b2a26;pointer-events:none}
+.repro-game .repro-chip-text.light{fill:#fff}
+.repro-game .repro-card-text{font:800 11.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#2b2a26;pointer-events:none}
+.repro-game .repro-sporangium{transition:transform .15s}
+.repro-game .gk-hotspot:hover .repro-sporangium{transform-box:fill-box;transform-origin:center;transform:scale(1.15)}
+.repro-game .gk-hotspot.found path{stroke:#3f8f5a}
+.repro-game .repro-enzyme{transition:transform .12s linear}
+@media (prefers-reduced-motion:reduce){.repro-game .repro-enzyme{transition:none}}
+.repro-game .gk-scene svg [tabindex]:focus{outline:none}
+.repro-game .gk-scene svg [tabindex]:focus-visible{outline:none;filter:drop-shadow(0 0 3px #4f8fbf) drop-shadow(0 0 1px #4f8fbf)}

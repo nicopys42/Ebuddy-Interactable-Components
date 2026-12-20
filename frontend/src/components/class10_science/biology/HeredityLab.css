@@ -1,28 +1,47 @@
-/* Heredity lab (Class 10 Science, Chapter 8). All classes use the hd- prefix. */
-.hd-lab .hd-parts{margin:12px 0 0}
-.hd-lab .circuit-parts button:disabled{opacity:.45;cursor:not-allowed}
-.hd-lab .hd-small{font-size:13px;font-weight:600}
-.hd-lab .hd-cell{font-size:13px}
-.hd-lab .hd-gamete{fill:#385f4b;font-size:14px}
-.hd-lab .hd-allele{font-size:20px;fill:#29343b}
-.hd-lab .hd-chromosome{font:800 24px Georgia,serif;fill:#29343b}
-.hd-lab .hd-verdict{font:800 20px system-ui,sans-serif}
-.hd-lab .hd-drag{cursor:grab;touch-action:none}
-.hd-lab .hd-drag:active{cursor:grabbing}
-.hd-lab .hd-ear{cursor:pointer;outline:none}
-.hd-lab .hd-ear:hover .hd-ear-cell{stroke:#789b83}
-.hd-lab .hd-ear:focus-visible .hd-ear-cell{stroke:#287f88;stroke-width:3}
-.hd-lab .hd-tally{display:flex;height:26px;margin-top:10px;border:1px solid #dedbd1;border-radius:6px;background:#fffefa;overflow:hidden;font-size:12px;font-weight:650}
-.hd-lab .hd-tally span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:width .3s ease}
-.hd-lab .hd-tally-free{background:#dfeadf;color:#315a42}
-.hd-lab .hd-tally-attached{background:#f3e2cf;color:#7a4a1c}
-.hd-lab .hd-pop{animation:hd-pop .55s ease-out both}
-.hd-lab .hd-fade{animation:hd-fade .55s ease-out both}
-.hd-lab .hd-pulse{animation:hd-pulse 1.4s ease-in-out infinite}
+/* Heredity lab (Class 10 Science, Chapter 8). Scene styles on top of the game kit. All classes use the hd- prefix. */
+.hd-lab{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.hd-lab .hd-drag{outline:none}
+.hd-lab .hd-drag:focus-visible>*{filter:drop-shadow(0 0 4px #4f8fbf)}
+.hd-lab .hd-drag.is-dragging{filter:drop-shadow(0 8px 6px #0004)}
+.hd-lab .hd-used{opacity:.35}
+.hd-lab .gk-hotspot:focus-visible>*{filter:drop-shadow(0 0 4px #4f8fbf)}
+
+.hd-lab text{font-family:"Nunito","Segoe UI",system-ui,sans-serif}
+.hd-gen-label{font-weight:900;font-size:15px;fill:#4c6b3a;paint-order:stroke;stroke:#fffaf0;stroke-width:4px}
+.hd-chip-text{font-weight:800;font-size:12.5px;fill:#5a3d1c}
+.hd-badge-text{font-weight:900;font-size:11px;fill:#fff}
+.hd-chalk{font:700 22px "Comic Sans MS","Segoe Print","Nunito",cursive;fill:#f5f1e4}
+.hd-chalk.small{font-size:16px}
+.hd-stamp-text{font-weight:900;font-size:12px;fill:#fff;letter-spacing:.06em}
+.hd-allele-text{font:900 18px Georgia,"Times New Roman",serif;fill:#fff}
+.hd-sign-title{font-weight:900;font-size:20px;fill:#5a3d1c}
+.hd-sign-text{font-weight:900;font-size:19px;fill:#2b2a26}
+.hd-sign-small{font-weight:800;font-size:15px;fill:#4a3420}
+.hd-pouch-text{font-weight:900;font-size:12px;fill:#5a3d1c}
+.hd-axis{font-weight:800;font-size:13px;fill:#6f5a3c;font-style:italic}
+.hd-cell-tag{font-weight:800;font-size:11px;fill:#4c6b3a}
+.hd-geno{font:800 15px Georgia,"Times New Roman",serif;fill:#3a2a18}
+.hd-geno.small{font-size:13px}
+.hd-geno.tiny{font-size:11px}
+.hd-geno.faded{fill:#b9a88c}
+.hd-tiny{font-weight:800;font-size:11.5px;fill:#5a4a36}
+.hd-tiny.light{fill:#f3eefc}
+.hd-bin-label{font-weight:800;font-size:12.5px;fill:#3a2a18}
+.hd-bin-count{font-weight:900;font-size:16px;fill:#b4521f}
+.hd-tile-token{font:900 15px Georgia,serif;color:#3a2a18}
+.hd-xy{font:900 11px Georgia,serif;fill:#3a2a18}
+.hd-q{font:900 34px Georgia,serif;fill:#fff}
+.hd-baby{font-weight:900;font-size:13px;fill:#3a2a18}
+.hd-tally-text{font-weight:900;font-size:16px;fill:#3a2a18}
+
+.hd-pop{animation:hd-pop .45s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes hd-pop{from{opacity:0}to{opacity:1}}
-@keyframes hd-fade{from{opacity:0}to{opacity:1}}
-@keyframes hd-pulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.25}}
-@media (prefers-reduced-motion: reduce){
-  .hd-lab .hd-pop,.hd-lab .hd-fade,.hd-lab .hd-pulse{animation:none}
-  .hd-lab .hd-tally span{transition:none}
+.hd-sprout{transform-box:view-box;transform-origin:0 0;animation:hd-sprout .9s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes hd-sprout{from{transform:scale(.15,.05);opacity:.2}to{transform:scale(1,1);opacity:1}}
+.hd-sparkle{animation:hd-twinkle 1.1s ease-in-out infinite}
+@keyframes hd-twinkle{0%,100%{opacity:.6}50%{opacity:1}}
+.hd-flash{animation:hd-flash .9s ease-out}
+@keyframes hd-flash{0%{filter:brightness(1.6)}100%{filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){
+  .hd-pop,.hd-sprout,.hd-sparkle,.hd-flash{animation:none}
 }
