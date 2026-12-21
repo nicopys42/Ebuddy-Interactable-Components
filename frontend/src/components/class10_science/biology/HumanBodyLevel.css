@@ -1,0 +1,36 @@
+.hb-ghost > *{fill:#ffffff;fill-opacity:.35;stroke:#a9614f;stroke-width:2;stroke-dasharray:5 5}
+.hb-ghost.armed{cursor:pointer}
+.hb-ghost.armed > *{stroke:#e0703c;fill:#fff3ea;fill-opacity:.7;animation:gk-pulse 1.2s ease-in-out infinite}
+.hb-ghost.wrong > *{stroke:#b23a2c;fill:#f7c8c0;fill-opacity:.8}
+.hb-ghost:focus-visible > *{stroke:#4f8fbf;stroke-width:3}
+.hb-shelf-item:focus{outline:none}
+.hb-shelf-item:focus-visible rect{stroke:#4f8fbf;stroke-width:3}
+.hb-shelf-label{font:800 12.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#4a3b28}
+.hb-small{font-size:12.5px}
+.hb-placed:focus{outline:none}
+.hb-placed:focus-visible{filter:drop-shadow(0 0 4px #4f8fbf)}
+.hb-lifted{animation:none}
+.hb-beat{animation:hb-beat .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hb-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(.98)}45%{transform:scale(1.08)}}
+.hb-breathe{animation:hb-breathe 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes hb-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.hb-churn{animation:hb-churn 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hb-churn{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(-4deg) scale(1.04,.97)}}
+.hb-think{animation:hb-think 2s ease-in-out infinite}
+@keyframes hb-think{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px #f2b632)}}
+.hb-flow{animation:hb-flow 1.2s linear infinite}
+.hb-flow-back{animation-direction:reverse}
+@keyframes hb-flow{to{stroke-dashoffset:-38}}
+@media (prefers-reduced-motion:reduce){.hb-beat,.hb-breathe,.hb-churn,.hb-think,.hb-flow{animation:none}}
+.hb-drop circle{fill:#fff3ea;fill-opacity:.85;stroke:#e0703c;stroke-width:2.2;stroke-dasharray:4 3;animation:gk-pulse 1.1s ease-in-out infinite}
+.hb-drop .hb-drop-core{fill:#e0703c;stroke:none;stroke-dasharray:none}
+.hb-drop.wrong circle{fill:#f7c8c0;stroke:#b23a2c}
+.hb-drop[role=button]{cursor:pointer}
+.hb-shown{filter:drop-shadow(0 0 5px #f2b632)}
+.hb-panel-title{font:900 14px "Nunito","Segoe UI",system-ui,sans-serif;fill:#4a3b28}
+.hb-card-title{font:900 20px "Nunito","Segoe UI",system-ui,sans-serif;fill:#2b2a26}
+.hb-card-system{font:800 13px "Nunito","Segoe UI",system-ui,sans-serif;fill:#b4521f}
+.hb-card-job{font:700 14px "Nunito","Segoe UI",system-ui,sans-serif;fill:#4a3b28}
+.hb-sys-name{font:800 13.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#2b2a26}
+.hb-sys-organs{font:700 11.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#7a6d58}
+.hb-sys-state{font:900 12px "Nunito","Segoe UI",system-ui,sans-serif}

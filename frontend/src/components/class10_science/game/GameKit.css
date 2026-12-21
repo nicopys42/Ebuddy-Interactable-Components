@@ -54,6 +54,7 @@
 .gk-btn:disabled{opacity:.5;cursor:not-allowed}
 
 /* In-scene elements */
+.gk-feedback{pointer-events:none}
 .gk-toast rect{fill:#2b2a26;opacity:.94}
 .gk-toast text{fill:#fff8ea;font:800 13.5px "Nunito","Segoe UI",system-ui,sans-serif}
 .gk-toast-good rect{fill:#2f7a4a}.gk-toast-bad rect{fill:#b23a2c}

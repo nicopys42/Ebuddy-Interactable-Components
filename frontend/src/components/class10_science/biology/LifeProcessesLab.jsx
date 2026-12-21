@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './LifeProcessesLab.css';
 import SimulationCheck from '../../physics-studio/SimulationCheck.jsx';
+import HumanBodyLevel from './HumanBodyLevel.jsx';
 import {
   GameStage, ToolTile, PartLabel, Gloss, MicroscopeView, SceneFeedback,
   useGameLoop, useGoals, useFeedback, svgPoint, inCircle, inRect, prefersReducedMotion,
@@ -2230,7 +2231,12 @@ function PlantExcretionLevel({ nav, paused }) {
   </GameStage>;
 }
 
+function BodyLevel({ nav }) {
+  return <HumanBodyLevel stageProps={{ chapter: CHAPTER, levels: LEVELS, level: nav.level, onLevel: nav.onLevel }} />;
+}
+
 const LEVEL_COMPONENTS = {
+  body: BodyLevel,
   diffusion: DiffusionLevel,
   photosynthesis: PhotosynthesisLevel,
   feeding: FeedingLevel,
@@ -2249,6 +2255,7 @@ const LEVEL_COMPONENTS = {
 function checkFor(level) {
   const c = (question, choices, answer, explanation) => ({ question, choices: choices.map(([value, label]) => ({ value, label })), answer, explanation });
   switch (level) {
+    case 'body': return c('Which organ system do the kidneys and the urinary bladder belong to?', [['excretory', 'Excretory system'], ['digestive', 'Digestive system'], ['respiratory', 'Respiratory system']], 'excretory', 'The kidneys filter urea out of the blood as urine, and the urinary bladder stores the urine. Together they are part of the excretory system.');
     case 'diffusion': return c('Grow the body to 7 cells across with no blood vessels. Which cells get no oxygen?', [['inner', 'The inner cells, far from the surface'], ['outer', 'The cells on the surface'], ['none', 'Every cell gets enough oxygen']], 'inner', 'Diffusion is too slow to reach cells deep inside a large body. A transport system carries oxygen to them.');
     case 'photosynthesis': return c('A destarched variegated leaf is kept in sunlight, then tested with iodine. Which part turns blue-black?', [['green', 'Only the green part'], ['pale', 'Only the non-green part'], ['all', 'The whole leaf']], 'green', 'Only the green part has chlorophyll, so only it made starch. Chlorophyll is essential for photosynthesis.');
     case 'feeding': return c('How does Amoeba take in a food particle?', [['pseudo', 'Pseudopodia fuse over it to form a food vacuole'], ['cilia', 'Cilia sweep it to one fixed spot'], ['outside', 'It digests the food outside the cell first']], 'pseudo', 'Temporary finger-like extensions fuse over the food particle and form a food vacuole, where it is broken down.');

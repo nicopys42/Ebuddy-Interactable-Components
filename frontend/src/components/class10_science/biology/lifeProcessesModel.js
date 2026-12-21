@@ -306,6 +306,7 @@ export function plantGasExchange({ light }) {
 // ---------- Levels: every chapter topic opens one level ----------
 
 export const LAB_LEVELS = [
+  { id: 'body', label: 'Human body' },
   { id: 'diffusion', label: 'Grow a body' },
   { id: 'photosynthesis', label: 'Starch garden' },
   { id: 'feeding', label: 'Microscope feeding' },
@@ -318,7 +319,7 @@ export const LAB_LEVELS = [
 ];
 
 export const TOPIC_LEVEL = {
-  'life-processes-introduction': 'diffusion',
+  'life-processes-introduction': 'body',
   nutrition: 'photosynthesis',
   'autotrophic-nutrition': 'photosynthesis',
   'heterotrophic-nutrition': 'feeding',
@@ -559,4 +560,43 @@ export function tubuleDecision(substance, { bodyWater = 50 } = {}) {
   if (substance === 'urea') return 'excrete';
   if (substance === 'water') return bodyWater > 70 ? 'excrete' : 'reabsorb';
   return 'either';
+}
+
+// ---------- Human body level: organs, their places and their systems ----------
+
+// Slots are in body units (the body is drawn at 1.2× in the scene); the body's midline is x = 300.
+export const BODY_ORGANS = [
+  { id: 'brain', name: 'Brain', system: 'Nervous system', job: 'thinks and controls the body', slot: { x: 300, y: 56 } },
+  { id: 'lungs', name: 'Lungs', system: 'Respiratory system', job: 'take in oxygen, give out carbon dioxide', slot: { x: 300, y: 176 } },
+  { id: 'heart', name: 'Heart', system: 'Circulatory system', job: 'pumps blood to the lungs and the body', slot: { x: 310, y: 204 } },
+  { id: 'liver', name: 'Liver', system: 'Digestive system', job: 'makes bile, which breaks fat into small drops', slot: { x: 282, y: 246 } },
+  { id: 'stomach', name: 'Stomach', system: 'Digestive system', job: 'acid and pepsin start protein digestion', slot: { x: 328, y: 250 } },
+  { id: 'kidneys', name: 'Kidneys', system: 'Excretory system', job: 'filter blood and remove urea as urine', slot: { x: 300, y: 286 } },
+  { id: 'large-intestine', name: 'Large intestine', system: 'Digestive system', job: 'absorbs water; waste leaves through the anus', slot: { x: 300, y: 305 } },
+  { id: 'small-intestine', name: 'Small intestine', system: 'Digestive system', job: 'completes digestion; villi absorb the food', slot: { x: 300, y: 308 } },
+  { id: 'bladder', name: 'Urinary bladder', system: 'Excretory system', job: 'stores urine until it is passed out', slot: { x: 300, y: 374 } },
+];
+
+export const BODY_SNAP = 36;
+
+/** Where a dragged organ lands: its own slot, another organ's slot, or nowhere. */
+export function dropOrgan(id, point, placed = new Set()) {
+  const organ = BODY_ORGANS.find((o) => o.id === id);
+  if (!organ || placed.has(id)) return { result: 'miss' };
+  const d = (o) => Math.hypot(point.x - o.slot.x, point.y - o.slot.y);
+  if (d(organ) <= BODY_SNAP) return { result: 'placed' };
+  const other = BODY_ORGANS.filter((o) => o.id !== id && d(o) <= BODY_SNAP).sort((a, b) => d(a) - d(b))[0];
+  return other ? { result: 'wrong', other: other.id } : { result: 'miss' };
+}
+
+// Each body system runs only when the organs it needs are in place.
+export const BODY_SYSTEMS = {
+  breathe: { name: 'Breathing', needs: ['lungs'] },
+  blood: { name: 'Blood flow', needs: ['heart', 'lungs'] },
+  digest: { name: 'Digestion', needs: ['stomach', 'liver', 'small-intestine', 'large-intestine'] },
+  urine: { name: 'Making urine', needs: ['heart', 'kidneys', 'bladder'] },
+};
+
+export function systemMissing(system, placed = new Set()) {
+  return (BODY_SYSTEMS[system]?.needs || []).filter((id) => !placed.has(id));
 }

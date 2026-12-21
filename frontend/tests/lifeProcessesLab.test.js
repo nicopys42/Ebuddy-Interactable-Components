@@ -271,3 +271,15 @@ test('every Chapter 5 topic opens a level', async () => {
   const ids = new Set(LAB_LEVELS.map((l) => l.id));
   for (const topic of chapter.topics) assert.ok(ids.has(TOPIC_LEVEL[topic.topicId]), topic.topicId);
 });
+
+test('human body level: organs snap only to their own outline, systems need their organs', async () => {
+  const { BODY_ORGANS, dropOrgan, systemMissing } = await import('../src/components/class10_science/biology/lifeProcessesModel.js');
+  const slot = (id) => BODY_ORGANS.find((o) => o.id === id).slot;
+  assert.equal(dropOrgan('heart', slot('heart')).result, 'placed');
+  assert.deepEqual(dropOrgan('heart', slot('bladder')), { result: 'wrong', other: 'bladder' });
+  assert.equal(dropOrgan('brain', { x: 700, y: 400 }).result, 'miss');
+  assert.equal(dropOrgan('heart', slot('heart'), new Set(['heart'])).result, 'miss');
+  assert.equal(BODY_ORGANS.find((o) => o.id === 'kidneys').system, 'Excretory system');
+  assert.deepEqual(systemMissing('digest', new Set(['stomach', 'liver'])), ['small-intestine', 'large-intestine']);
+  assert.deepEqual(systemMissing('breathe', new Set(['lungs'])), []);
+});
