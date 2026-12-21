@@ -1,418 +1,139 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { calculateMirrorImage, getImagePositionLabel } from './mirrorCalculations.js';
-import MirrorCanvas from './MirrorCanvas.jsx';
-import MirrorChallenges from './MirrorChallenges.jsx';
+import React, { useState } from 'react';
+import { Lesson, Prompt, Segments, Caption, Picture, Split } from '../lesson/LessonKit.jsx';
+import SimulationCheck from '../../physics-studio/SimulationCheck.jsx';
+import OpticalBench from './MirrorCanvas.jsx';
+import { PHOTOS, LIGHT_CREDITS, Photo, MoveObjectStep, PredictStep, RayRulesStep, BuildRaysStep, PartsStep, BeamStep, SignStep, FormulaStep, ExampleStep } from './MirrorChallenges.jsx';
+import './lt-light.css';
 
-const STAGES = [
-  { id: 'discover-reflection', title: 'Discover Reflection', description: 'Compare the angle of incidence with the angle of reflection.' },
-  { id: 'meet-spherical-mirrors', title: 'Meet Spherical Mirrors', description: 'Switch between a concave and a convex reflecting surface.' },
-  { id: 'mirror-components', title: 'Explore Mirror Components', description: 'Reveal P, F, C, the principal axis, and the curvature radius.' },
-  { id: 'principal-rays', title: 'Understand Principal Rays', description: 'Turn on the principal rays and follow each path.' },
-  { id: 'experiment-concave', title: 'Experiment with Concave Mirrors', description: 'Move the object and observe the image change.' },
-  { id: 'experiment-convex', title: 'Experiment with Convex Mirrors', description: 'Explore the virtual, erect image for different object distances.' },
-  { id: 'image-formation', title: 'Master Image Formation', description: 'Use the object-at-C case to test image properties.' },
-  { id: 'mirror-formula', title: 'Mirror Formula', description: 'Calculate image distance using the Cartesian sign convention.' },
-  { id: 'physics-challenges', title: 'Physics Challenges', description: 'Earn five challenge points to unlock the final assessment.' },
-  { id: 'final-assessment', title: 'Final Assessment', description: 'Apply the image-formation rule for an object between F and P.' },
-];
+// Spherical mirrors, NCERT Class 10 Science sections 9.2 – 9.2.4. One lesson per topic.
 
-const PRESETS = [
-  { label: 'At infinity', distance: Infinity },
-  { label: 'Beyond C', multiplier: 3 },
-  { label: 'At C', multiplier: 2 },
-  { label: 'Between C and F', multiplier: 1.5 },
-  { label: 'At F', multiplier: 1 },
-  { label: 'Between F and P', multiplier: 0.5 },
-];
+const F = 15;
 
-const COMPONENT_TOGGLES = [
-  { key: 'axis', label: 'Principal axis', state: 'showAxis' },
-  { key: 'focus', label: 'Focus F', state: 'showFocus' },
-  { key: 'center', label: 'Centre C', state: 'showCenter' },
-  { key: 'rays', label: 'Principal rays', state: 'showRays' },
-];
-
-function formatDistance(value) {
-  if (!Number.isFinite(value)) return value < 0 ? '−∞' : '∞';
-  return `${value.toFixed(1)} cm`;
+/* ---------- 9.2 Spherical mirrors ---------- */
+function SpoonStep() {
+  const [side, setSide] = useState('inner');
+  const p = side === 'inner' ? PHOTOS.spoonConcave : PHOTOS.spoonConvex;
+  return <>
+    <Prompt kicker="Observe">A shining spoon is a curved mirror (Activity 9.1). Tap a side of the spoon.</Prompt>
+    <Segments label="Side of the spoon" value={side} onChange={setSide} options={[{ value: 'inner', label: 'Inner side (curved in)' }, { value: 'outer', label: 'Outer side (bulging out)' }]} />
+    <Picture src={p.src} w={p.w} h={p.h} alt={p.alt} maxHeight={380} />
+    {p.note && <p className="lt-photo-note">{p.note}</p>}
+    <Caption term={side === 'inner' ? 'Concave mirror' : 'Convex mirror'}>{side === 'inner'
+      ? 'The inner surface curves inwards, towards the centre of the sphere. Seen from arm’s length, your face looks upside down.'
+      : 'The outer surface bulges outwards. Your face looks upright and smaller, and you see a wide view around it.'}</Caption>
+  </>;
 }
 
-function StageCheck({ stageIndex, onVerified, completed }) {
-  const [reflectionAnswer, setReflectionAnswer] = useState('');
-  const [imageAnswer, setImageAnswer] = useState({ position: '', orientation: '', nature: '' });
-  const [formulaAnswer, setFormulaAnswer] = useState('');
-  const [finalAnswer, setFinalAnswer] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+const MIRROR_PARTS = [
+  { id: 'P', label: 'Pole P', mark: 'P', text: 'The centre of the reflecting surface. It lies on the mirror.' },
+  { id: 'C', label: 'Centre C', term: 'Centre of curvature C', mark: 'C', text: 'The centre of the sphere the mirror is part of. It is not on the mirror; for a concave mirror it is in front.' },
+  { id: 'R', label: 'Radius R', term: 'Radius of curvature R', mark: 'R', text: 'The radius of that sphere, the distance PC. For small mirrors R = 2f, so F is midway between P and C.' },
+  { id: 'axis', label: 'Principal axis', mark: 'axis', text: 'The straight line through P and C. It is normal to the mirror at its pole.' },
+  { id: 'F', label: 'Focus F', term: 'Principal focus F', mark: 'F', beam: true, text: 'Rays parallel to the principal axis meet at F after reflection. PF is the focal length f.' },
+];
 
-  useEffect(() => {
-    setSubmitted(false);
-    setReflectionAnswer('');
-    setImageAnswer({ position: '', orientation: '', nature: '' });
-    setFormulaAnswer('');
-    setFinalAnswer('');
-  }, [stageIndex]);
-
-  function finish() {
-    if (submitted) return;
-    setSubmitted(true);
-    onVerified();
-  }
-
-  if (stageIndex === 0) {
-    return (
-      <div className="stage-check">
-        <p>When measured from the normal, the angle of incidence is…</p>
-        <div className="stage-answer-buttons">
-          <button type="button" className={reflectionAnswer === 'equal' ? 'selected' : ''} onClick={() => setReflectionAnswer('equal')}>equal to the angle of reflection</button>
-          <button type="button" className={reflectionAnswer === 'different' ? 'selected' : ''} onClick={() => setReflectionAnswer('different')}>different from the angle of reflection</button>
-        </div>
-        {reflectionAnswer && !submitted && <button type="button" className="stage-complete-button" disabled={reflectionAnswer !== 'equal'} onClick={finish}>Check answer</button>}
-        {submitted && <p className="stage-success" role="status">Correct. Both angles are measured from the normal.</p>}
-      </div>
-    );
-  }
-
-  if (stageIndex === 6) {
-    const correct = imageAnswer.position === 'At C'
-      && imageAnswer.orientation === 'inverted'
-      && imageAnswer.nature === 'real';
-    return (
-      <div className="stage-check">
-        <p>A concave mirror has an object at C. Predict its image.</p>
-        <div className="stage-answer-grid">
-          <label>Position<select value={imageAnswer.position} disabled={submitted} onChange={(event) => setImageAnswer((previous) => ({ ...previous, position: event.target.value }))}>
-            <option value="">Choose…</option><option>At C</option><option>Between C and F</option><option>Behind the mirror</option>
-          </select></label>
-          <label>Orientation<select value={imageAnswer.orientation} disabled={submitted} onChange={(event) => setImageAnswer((previous) => ({ ...previous, orientation: event.target.value }))}>
-            <option value="">Choose…</option><option>erect</option><option>inverted</option>
-          </select></label>
-          <label>Nature<select value={imageAnswer.nature} disabled={submitted} onChange={(event) => setImageAnswer((previous) => ({ ...previous, nature: event.target.value }))}>
-            <option value="">Choose…</option><option>real</option><option>virtual</option>
-          </select></label>
-        </div>
-        {!submitted && <button type="button" className="stage-complete-button" disabled={Object.values(imageAnswer).some((answer) => !answer) || !correct} onClick={finish}>Check answer</button>}
-        {submitted && <p className="stage-success" role="status">Correct. The image is at C, real, inverted, and the same size.</p>}
-      </div>
-    );
-  }
-
-  if (stageIndex === 7) {
-    const correct = Math.abs(Number(formulaAnswer) + 30) < 0.01;
-    return (
-      <div className="stage-check">
-        <p>Concave mirror: f = −15 cm and u = −30 cm. Find v from 1/v + 1/u = 1/f.</p>
-        <label className="stage-numeric-answer">Image distance v (cm)
-          <input type="number" value={formulaAnswer} disabled={submitted} onChange={(event) => setFormulaAnswer(event.target.value)} />
-        </label>
-        {!submitted && <button type="button" className="stage-complete-button" disabled={!correct} onClick={finish}>Check and continue</button>}
-        {submitted && <p className="stage-success" role="status">Correct: v = −30 cm, so the real image forms in front of the mirror.</p>}
-      </div>
-    );
-  }
-
-  if (stageIndex === 9) {
-    return (
-      <div className="stage-check">
-        <p>For a concave mirror, what kind of image forms when the object is between F and P?</p>
-        <div className="stage-answer-buttons">
-          {['virtual', 'real'].map((answer) => (
-            <button key={answer} type="button" className={finalAnswer === answer ? 'selected' : ''} onClick={() => setFinalAnswer(answer)}>{answer}</button>
-          ))}
-        </div>
-        {!submitted && <button type="button" className="stage-complete-button" disabled={finalAnswer !== 'virtual'} onClick={finish}>Submit final answer</button>}
-        {submitted && <p className="stage-success" role="status">Correct. The image is virtual, erect, and magnified behind the mirror.</p>}
-      </div>
-    );
-  }
-
-  return completed
-    ? <p className="stage-success">Stage completed.</p>
-    : <p className="stage-requirement">Complete the experiment or interaction described above to unlock this stage.</p>;
+function ConvexSpreadStep() {
+  const [kind, setKind] = useState('concave-mirror');
+  return <>
+    <Prompt kicker="Observe">Send a parallel beam to each mirror. Tap a mirror.</Prompt>
+    <Segments label="Mirror" value={kind} onChange={setKind} options={[{ value: 'concave-mirror', label: 'Concave' }, { value: 'convex-mirror', label: 'Convex' }]} />
+    <Split side={<Photo photo={kind === 'concave-mirror' ? PHOTOS.solar : PHOTOS.road} maxHeight={220} />}>
+      <OpticalBench device={kind} f={F} beam beamRays={5} marks={['P', 'F', 'C']} />
+    </Split>
+    <Caption term={kind === 'concave-mirror' ? 'Converging mirror' : 'Diverging mirror'}>{kind === 'concave-mirror'
+      ? 'The reflected rays meet at F in front of the mirror.'
+      : 'The reflected rays spread out. Traced back (dashed), they appear to come from F behind the mirror.'}</Caption>
+  </>;
 }
 
-export default function SphericalMirrorLab({ progress, onCompleteStage, onExperimentStateChange, onChallengeResult, mode }) {
-  const [view, setView] = useState('lab');
-  const [mirrorType, setMirrorType] = useState('concave');
-  const [focalLength, setFocalLength] = useState(12);
-  const [objectDistance, setObjectDistance] = useState(36);
-  const [showAxis, setShowAxis] = useState(true);
-  const [showFocus, setShowFocus] = useState(true);
-  const [showCenter, setShowCenter] = useState(true);
-  const [showRays, setShowRays] = useState(true);
-  const [activeStageIndex, setActiveStageIndex] = useState(() =>
-    Math.min(STAGES.length - 1, progress?.completedMirrorStages?.length || 0),
-  );
-  const [mirrorsSeen, setMirrorsSeen] = useState(['concave']);
-  const [exploredComponents, setExploredComponents] = useState([]);
-  const [raysExplored, setRaysExplored] = useState(false);
-  const [concaveExperimented, setConcaveExperimented] = useState(false);
-  const [convexExperimented, setConvexExperimented] = useState(false);
-  const [imageFormationCorrect, setImageFormationCorrect] = useState(false);
-  const [formulaCorrect, setFormulaCorrect] = useState(false);
-  const [finalCheckCorrect, setFinalCheckCorrect] = useState(false);
-  const [reflectionAnswer, setReflectionAnswer] = useState('');
-  const [challengeDifficulty, setChallengeDifficulty] = useState('beginner');
+/* ---------- 9.2.1 uses of spherical mirrors ---------- */
+const USES = {
+  torch: { label: 'Torch', photo: 'torch', term: 'Concave mirror: reflector', text: 'The bulb sits at the focus of a concave mirror, so the reflected light leaves as a strong parallel beam.' },
+  shaving: { label: 'Shaving mirror', photo: 'shaving', term: 'Concave mirror: face inside F', text: 'Your face is between P and F, so you see an erect, enlarged image.' },
+  solar: { label: 'Solar cooker', photo: 'solarLeh', term: 'Concave mirror: sunlight to a point', text: 'Large concave mirrors bring sunlight to the focus to heat a pot. Far-away people look upside down in it: their image is real and inverted.' },
+  wing: { label: 'Rear-view mirror', photo: 'wing', term: 'Convex mirror', text: 'It always gives an erect, diminished image and a wider field of view, so the driver sees more of the traffic behind.' },
+};
 
-  useEffect(() => {
-    setView(mode === 'challenge' ? 'games' : 'lab');
-  }, [mode]);
+function UsesStep() {
+  const [use, setUse] = useState('torch');
+  const u = USES[use];
+  return <>
+    <Prompt kicker="Explore">Tap a use. Which mirror is it, and why?</Prompt>
+    <Segments label="Use" value={use} onChange={setUse} options={Object.entries(USES).map(([value, x]) => ({ value, label: x.label }))} />
+    <Photo photo={PHOTOS[u.photo]} maxHeight={360} />
+    <Caption term={u.term}>{u.text}</Caption>
+  </>;
+}
 
-  const completedStages = progress?.completedMirrorStages || [];
-  const challengeScore = progress?.mirrorChallengeScore || 0;
-  const challengeStreak = progress?.mirrorChallengeStreak || 0;
-  const maxUnlockedStage = Math.min(STAGES.length - 1, completedStages.length);
-  const activeStage = STAGES[activeStageIndex];
-  const objectHeight = focalLength * 0.42;
-  const image = useMemo(() => calculateMirrorImage({
-    mirrorType,
-    objectDistance,
-    focalLength,
-    objectHeight,
-  }), [mirrorType, objectDistance, focalLength, objectHeight]);
+/* ---------- lessons ---------- */
+const LESSONS = {
+  'spherical-mirrors': {
+    section: '9.2 Spherical mirrors',
+    steps: [
+      { id: 'spoon', title: 'A spoon is a curved mirror', render: () => <SpoonStep /> },
+      { id: 'parts', title: 'Pole, centre and principal axis', render: () => <PartsStep device="concave-mirror" f={F} parts={MIRROR_PARTS} photo={PHOTOS.concaveMirror} /> },
+      { id: 'sun', title: 'Find the focus with sunlight', render: () => <BeamStep device="concave-mirror" f={F} photo={PHOTOS.solar} prompt="Activity 9.2: sunlight falls on a concave mirror. Move the paper to get the sharpest, brightest spot." /> },
+      { id: 'convex', title: 'Concave and convex mirrors', render: () => <ConvexSpreadStep /> },
+    ],
+    check: { question: 'The radius of curvature of a spherical mirror is 20 cm. What is its focal length?', choices: [{ value: '10', label: '10 cm' }, { value: '20', label: '20 cm' }, { value: '40', label: '40 cm' }], answer: '10', explanation: 'For small mirrors R = 2f, so f = R/2 = 10 cm.' },
+  },
+  'image-formation-by-spherical-mirrors': {
+    section: '9.2.1 Image formation by spherical mirrors',
+    steps: [
+      { id: 'move', title: 'Move the object: concave mirror', render: () => <MoveObjectStep device="concave-mirror" f={F} photo={PHOTOS.shaving} /> },
+      { id: 'predict', title: 'Predict the image', render: () => <PredictStep device="concave-mirror" f={F} photo={PHOTOS.concaveMirror} /> },
+      { id: 'convex', title: 'A convex mirror', render: () => <MoveObjectStep device="convex-mirror" f={F} start={2.4} photo={PHOTOS.road} prompt={<>Drag the object near and far from the convex mirror. Does the image ever change its nature?</>} /> },
+      { id: 'uses', title: 'Uses of spherical mirrors', render: () => <UsesStep /> },
+    ],
+    check: { question: 'Where should an object be placed in front of a concave mirror to get an erect, enlarged image?', choices: [{ value: 'fp', label: 'Between P and F' }, { value: 'c', label: 'At C' }, { value: 'beyond', label: 'Beyond C' }], answer: 'fp', explanation: 'Only between P and F does a concave mirror give a virtual, erect and enlarged image (Table 9.1).' },
+  },
+  'spherical-mirror-ray-diagrams': {
+    section: '9.2.2 Representation of images using ray diagrams',
+    steps: [
+      { id: 'rules', title: 'Four useful rays', render: () => <RayRulesStep device="concave-mirror" f={F} photo={PHOTOS.concaveMirror} /> },
+      { id: 'real', title: 'Two rays locate the image', render: () => <BuildRaysStep device="concave-mirror" f={F} start={2.6} photo={PHOTOS.concaveMirror} /> },
+      { id: 'virtual', title: 'Object between P and F', render: () => <BuildRaysStep device="concave-mirror" f={F} start={0.55} photo={PHOTOS.shaving} prompt={<>The object is between P and F. Add two rays. They spread out, so follow their dashed extensions <b>behind</b> the mirror.</>} /> },
+      { id: 'convex', title: 'Ray diagram for a convex mirror', render: () => <BuildRaysStep device="convex-mirror" f={F} start={2} photo={PHOTOS.wing} /> },
+    ],
+    check: { question: 'A ray passing through the centre of curvature of a concave mirror, after reflection…', choices: [{ value: 'back', label: 'is reflected back along the same path' }, { value: 'f', label: 'passes through F' }, { value: 'parallel', label: 'becomes parallel to the axis' }], answer: 'back', explanation: 'A ray through C meets the mirror along the normal, so it retraces its path.' },
+  },
+  'mirror-sign-convention': {
+    section: '9.2.3 Sign convention for spherical mirrors',
+    steps: [
+      { id: 'concave', title: 'Signs for a concave mirror', render: () => <SignStep device="concave-mirror" f={F} u={30} photo={PHOTOS.concaveMirror} /> },
+      { id: 'virtual', title: 'A virtual image', render: () => <SignStep device="concave-mirror" f={F} u={9} photo={PHOTOS.shaving} /> },
+      { id: 'convex', title: 'Signs for a convex mirror', render: () => <SignStep device="convex-mirror" f={F} u={30} photo={PHOTOS.wing} /> },
+    ],
+    check: { question: 'In the New Cartesian Sign Convention, the focal length of a concave mirror is…', choices: [{ value: 'neg', label: 'negative' }, { value: 'pos', label: 'positive' }, { value: 'zero', label: 'zero' }], answer: 'neg', explanation: 'F of a concave mirror is in front of it, to the left of P, so f is negative.' },
+  },
+  'mirror-formula-and-magnification': {
+    section: '9.2.4 Mirror formula and magnification',
+    steps: [
+      { id: 'formula', title: 'The mirror formula', render: () => <FormulaStep device="concave-mirror" f={F} photo={PHOTOS.concaveMirror} /> },
+      { id: 'mag', title: 'Magnification', render: () => <FormulaStep device="concave-mirror" f={F} start={1.6} focus="mag" photo={PHOTOS.shaving} /> },
+      { id: 'ex1', title: 'Example 9.1: a rear-view mirror', render: () => <ExampleStep device="convex-mirror" u={5} f={1.5} h={1.2} unit="m"
+        question="A convex rear-view mirror has R = 3.00 m. A bus is 5.00 m away. Where is the image?"
+        options={[{ value: 'a', label: 'v = +1.15 m, behind the mirror' }, { value: 'b', label: 'v = −1.15 m, in front' }, { value: 'c', label: 'v = +2.14 m, behind the mirror' }]} answer="a"
+        working="f = R/2 = +1.50 m, u = −5.00 m. 1/v = 1/f − 1/u = 1/1.50 + 1/5.00 = 6.50/7.50, so v = +1.15 m. m = −v/u = +0.23."
+        term="The image is 1.15 m behind the mirror: virtual, erect and 0.23 times the size of the bus." photo={PHOTOS.wing} /> },
+      { id: 'ex2', title: 'Example 9.2: where to put the screen', render: () => <ExampleStep device="concave-mirror" u={25} f={15} h={4} scale={11}
+        question="A 4.0 cm object is 25.0 cm in front of a concave mirror, f = 15.0 cm. Where should the screen go?"
+        options={[{ value: 'a', label: '37.5 cm in front of the mirror' }, { value: 'b', label: '9.4 cm in front of the mirror' }, { value: 'c', label: '37.5 cm behind the mirror' }]} answer="a"
+        working="u = −25.0 cm, f = −15.0 cm. 1/v = 1/f − 1/u = −1/15 + 1/25 = −2/75, so v = −37.5 cm. h′ = −v h / u = −6.0 cm."
+        term="The image is real, inverted and enlarged: 6.0 cm tall, 37.5 cm in front of the mirror." photo={PHOTOS.concaveMirror} /> },
+    ],
+    check: { question: 'A mirror gives magnification m = −2. The image is…', choices: [{ value: 'real', label: 'real, inverted, twice the size' }, { value: 'virtual', label: 'virtual, erect, twice the size' }, { value: 'half', label: 'real, erect, half the size' }], answer: 'real', explanation: 'A negative m means a real, inverted image; |m| = 2 means it is twice as tall.' },
+  },
+};
 
-  const experimentState = {
-    mirrorType,
-    objectDistance: objectDistance === Infinity ? 'infinity' : objectDistance,
-    objectDistanceSigned: image.objectDistanceSigned,
-    focalLength: image.focalLength,
-    imageDistance: Number.isFinite(image.imageDistanceSigned) ? image.imageDistanceSigned : 'infinity',
-    imageOrientation: image.orientation,
-    imageNature: image.nature,
-    imageSize: image.size,
-    imagePosition: getImagePositionLabel(image),
-    learningStage: activeStage.title,
-  };
-
-  useEffect(() => {
-    onExperimentStateChange?.(experimentState);
-  }, [mirrorType, objectDistance, focalLength, image.imageDistanceSigned, image.orientation, image.nature, image.size, activeStageIndex, onExperimentStateChange]);
-
-  const stageReady = [
-    reflectionAnswer === 'equal',
-    mirrorsSeen.includes('concave') && mirrorsSeen.includes('convex'),
-    exploredComponents.length === COMPONENT_TOGGLES.length,
-    raysExplored,
-    concaveExperimented,
-    convexExperimented,
-    imageFormationCorrect,
-    formulaCorrect,
-    challengeScore >= 5,
-    finalCheckCorrect,
-  ][activeStageIndex];
-
-  function chooseMirror(nextMirror) {
-    setMirrorType(nextMirror);
-    setMirrorsSeen((previous) => previous.includes(nextMirror) ? previous : [...previous, nextMirror]);
-  }
-
-  function updateObjectDistance(nextDistance) {
-    setObjectDistance(nextDistance);
-    if (mirrorType === 'concave') setConcaveExperimented(true);
-    if (mirrorType === 'convex') setConvexExperimented(true);
-  }
-
-  function choosePreset(preset) {
-    updateObjectDistance(preset.distance === Infinity ? Infinity : preset.multiplier * focalLength);
-  }
-
-  function toggleComponent(toggle) {
-    setExploredComponents((previous) => previous.includes(toggle.key) ? previous : [...previous, toggle.key]);
-    if (toggle.state === 'showAxis') setShowAxis((value) => !value);
-    if (toggle.state === 'showFocus') setShowFocus((value) => !value);
-    if (toggle.state === 'showCenter') setShowCenter((value) => !value);
-    if (toggle.state === 'showRays') {
-      setShowRays((value) => !value);
-      setRaysExplored(true);
-    }
-  }
-
-  function completeActiveStage() {
-    if (!stageReady || completedStages.includes(activeStage.id)) return;
-    onCompleteStage?.(activeStage.id);
-    setActiveStageIndex((index) => Math.min(STAGES.length - 1, index + 1));
-  }
-
-  function verifyActiveStage() {
-    if (activeStageIndex === 0) setReflectionAnswer('equal');
-    if (activeStageIndex === 6) setImageFormationCorrect(true);
-    if (activeStageIndex === 7) setFormulaCorrect(true);
-    if (activeStageIndex === 9) setFinalCheckCorrect(true);
-  }
-
-  function resetExperiment() {
-    chooseMirror('concave');
-    setFocalLength(12);
-    setObjectDistance(36);
-    setShowAxis(true);
-    setShowFocus(true);
-    setShowCenter(true);
-    setShowRays(true);
-  }
-
-  function randomExperiment() {
-    const nextMirror = Math.random() < 0.5 ? 'concave' : 'convex';
-    chooseMirror(nextMirror);
-    const multipliers = [0.5, 1.5, 2, 3, 4];
-    let multiplier = multipliers[Math.floor(Math.random() * multipliers.length)];
-    if (nextMirror === 'concave' && multiplier === 1) multiplier = 1.5;
-    updateObjectDistance(multiplier * focalLength);
-  }
-
-  return (
-    <section className="spherical-mirror-lab" aria-label="Spherical mirrors physics laboratory">
-      <header className="spherical-lab-header">
-        <div>
-          <p>NCERT CLASS 10 · CHAPTER 9 · SECTION 9.2</p>
-          <h2>Spherical mirror laboratory</h2>
-        </div>
-        <div className="spherical-lab-context">
-          <span>Experiment context for Oden questions</span>
-          <strong>{mirrorType} · u={Number.isFinite(image.objectDistanceSigned) ? `${image.objectDistanceSigned.toFixed(1)} cm` : '−∞'} · v={formatDistance(image.imageDistanceSigned)}</strong>
-        </div>
-      </header>
-
-      <div className="mirror-stage-rail" aria-label="Learning progression">
-        {STAGES.map((stage, index) => {
-          const unlocked = index <= maxUnlockedStage;
-          const stageCompleted = completedStages.includes(stage.id);
-          return (
-            <button
-              key={stage.id}
-              type="button"
-              className={`${index === activeStageIndex ? 'active' : ''} ${stageCompleted ? 'completed' : ''}`}
-              disabled={!unlocked}
-              onClick={() => setActiveStageIndex(index)}
-              title={stage.title}
-              aria-current={index === activeStageIndex ? 'step' : undefined}
-            >
-              <span>{stageCompleted ? '✓' : index + 1}</span>
-              <small>{stage.title}</small>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mirror-view-switch" role="tablist" aria-label="Mirror lesson views">
-        <button type="button" role="tab" aria-selected={view === 'lab'} className={view === 'lab' ? 'active' : ''} onClick={() => setView('lab')}>Laboratory</button>
-        <button type="button" role="tab" aria-selected={view === 'games'} className={view === 'games' ? 'active' : ''} onClick={() => setView('games')}>Challenges</button>
-      </div>
-
-      {view === 'lab' ? (
-        <div className="mirror-lab-workspace">
-          <aside className="mirror-control-panel">
-            <div className="mirror-control-section">
-              <p className="mirror-control-label">MIRROR TYPE</p>
-              <div className="mirror-type-switch">
-                {['concave', 'convex'].map((type) => (
-                  <button key={type} type="button" className={mirrorType === type ? 'active' : ''} onClick={() => chooseMirror(type)}>{type}</button>
-                ))}
-              </div>
-            </div>
-
-            <label className="mirror-range-control">
-              <span>Focal length <strong>{focalLength} cm</strong></span>
-              <input type="range" min="8" max="20" step="1" value={focalLength} onChange={(event) => setFocalLength(Number(event.target.value))} />
-            </label>
-
-            <label className="mirror-range-control">
-              <span>Object distance <strong>{objectDistance === Infinity ? '∞' : `${objectDistance.toFixed(1)} cm`}</strong></span>
-              <input type="range" min={focalLength * 0.22} max={focalLength * 5} step={focalLength * 0.025} value={objectDistance === Infinity ? focalLength * 5 : objectDistance} onChange={(event) => updateObjectDistance(Number(event.target.value))} />
-            </label>
-
-            <div className="mirror-presets" aria-label="Object position presets">
-              {PRESETS.map((preset) => (
-                <button key={preset.label} type="button" onClick={() => choosePreset(preset)}>{preset.label}</button>
-              ))}
-            </div>
-
-            <div className="mirror-component-toggles">
-              <p className="mirror-control-label">DIAGRAM LAYERS</p>
-              {COMPONENT_TOGGLES.map((toggle) => (
-                <button key={toggle.key} type="button" aria-pressed={{ showAxis, showFocus, showCenter, showRays }[toggle.state]} onClick={() => toggleComponent(toggle)}>
-                  <span className="mirror-toggle-indicator" />{toggle.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="mirror-action-buttons">
-              <button type="button" onClick={randomExperiment}>New experiment</button>
-              <button type="button" onClick={resetExperiment}>Reset</button>
-            </div>
-          </aside>
-
-          <div className="mirror-main-column">
-            <MirrorCanvas
-              mirrorType={mirrorType}
-              objectDistance={objectDistance}
-              focalLength={focalLength}
-              objectHeight={objectHeight}
-              image={image}
-              showAxis={showAxis}
-              showFocus={showFocus}
-              showCenter={showCenter}
-              showRays={showRays}
-              onObjectDistanceChange={updateObjectDistance}
-            />
-
-            <section className="mirror-stage-card" aria-label={`Stage ${activeStageIndex + 1}: ${activeStage.title}`}>
-              <div className="mirror-stage-card-heading">
-                <div><p>STAGE {activeStageIndex + 1} OF 10</p><h3>{activeStage.title}</h3></div>
-                {completedStages.includes(activeStage.id) && <span>Completed</span>}
-              </div>
-              <p>{activeStage.description}</p>
-              <StageCheck
-                stageIndex={activeStageIndex}
-                onVerified={verifyActiveStage}
-                completed={completedStages.includes(activeStage.id)}
-              />
-              {stageReady && !completedStages.includes(activeStage.id) && (
-                <button type="button" className="stage-complete-button" onClick={completeActiveStage}>Complete stage</button>
-              )}
-            </section>
-          </div>
-
-          <aside className="mirror-image-panel" aria-label="Live image properties">
-            <p className="mirror-control-label">LIVE IMAGE</p>
-            <h3>{image.nature}</h3>
-            <dl>
-              <div><dt>Position</dt><dd>{getImagePositionLabel(image)}</dd></div>
-              <div><dt>Orientation</dt><dd>{image.orientation}</dd></div>
-              <div><dt>Relative size</dt><dd>{image.size}</dd></div>
-              <div><dt>Object u</dt><dd>{formatDistance(image.objectDistanceSigned)}</dd></div>
-              <div><dt>Image v</dt><dd>{formatDistance(image.imageDistanceSigned)}</dd></div>
-              <div><dt>Focal length f</dt><dd>{formatDistance(image.focalLength)}</dd></div>
-              <div><dt>Radius R</dt><dd>{image.radiusOfCurvature} cm</dd></div>
-              <div><dt>Magnification m</dt><dd>{Number.isFinite(image.magnification) ? image.magnification.toFixed(2) : '−∞'}</dd></div>
-            </dl>
-            <div className="mirror-formula-card">
-              <p>NEW CARTESIAN SIGN CONVENTION</p>
-              <strong>1/v + 1/u = 1/f</strong>
-              <strong>m = hᵢ/hₒ = −v/u</strong>
-              <span>Concave f is negative; convex f is positive. Object distance u is negative.</span>
-            </div>
-            <details className="mirror-definitions">
-              <summary>Mirror parts and terms</summary>
-              <dl>
-                <div><dt>Pole P</dt><dd>Centre point of the reflecting surface.</dd></div>
-                <div><dt>Principal axis</dt><dd>Line through P and C.</dd></div>
-                <div><dt>Centre C</dt><dd>Centre of the sphere of which the mirror is a part.</dd></div>
-                <div><dt>Radius R</dt><dd>Distance PC; for a small-aperture spherical mirror, R = 2f.</dd></div>
-                <div><dt>Focus F</dt><dd>Parallel paraxial rays converge at F, or appear to diverge from it.</dd></div>
-                <div><dt>Focal length f</dt><dd>Distance PF, with sign set by the Cartesian convention.</dd></div>
-                <div><dt>Aperture</dt><dd>Effective diameter of the reflecting surface.</dd></div>
-              </dl>
-            </details>
-          </aside>
-        </div>
-      ) : (
-        <MirrorChallenges
-          difficulty={challengeDifficulty}
-          onDifficultyChange={setChallengeDifficulty}
-          score={challengeScore}
-          streak={challengeStreak}
-          onResult={onChallengeResult}
-        />
-      )}
-    </section>
-  );
+export default function SphericalMirrorLab({ topicId, onSimulationActivity }) {
+  const lesson = LESSONS[topicId] || LESSONS['image-formation-by-spherical-mirrors'];
+  const [step, setStep] = useState(lesson.steps[0].id);
+  const current = lesson.steps.find((s) => s.id === step) || lesson.steps[0];
+  return <div className="lt-lab">
+    <Lesson section={lesson.section} title={lesson.section} steps={lesson.steps} step={current.id} onStep={setStep} credits={LIGHT_CREDITS}>
+      <React.Fragment key={current.id}>{current.render()}</React.Fragment>
+    </Lesson>
+    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} {...lesson.check} />
+  </div>;
 }

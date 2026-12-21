@@ -1,0 +1,8 @@
+/* Metals and Non-metals lessons: a thin layer over LessonKit. */
+.mt-lab{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0}
+.mt-stack{position:relative}
+.mt-over{position:absolute;inset:0;pointer-events:none;transition:opacity .2s linear}
+.mt-question{margin:0;font-size:14.5px;font-weight:600;line-height:1.45;color:#1f2933}
+.mt-lab .lk-row .lk-btn{max-width:100%;white-space:normal;text-align:left}
+.mt-lab .lk-segments{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.mt-lab .lk-picture-svg g[role=button]:focus-visible rect:first-child{stroke:#287fd1}

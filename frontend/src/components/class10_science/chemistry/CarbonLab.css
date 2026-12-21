@@ -1,0 +1,3 @@
+/* Carbon and its Compounds lessons: uses the Metals lab step player (mt- classes). */
+.cb-lab{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0}
+.cb-formula{font-variant-numeric:tabular-nums;white-space:nowrap}

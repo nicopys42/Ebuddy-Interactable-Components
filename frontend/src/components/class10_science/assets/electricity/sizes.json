@@ -1,0 +1,109 @@
+{
+ "filings-bar": {
+  "w": 1000,
+  "h": 550,
+  "views": {
+   "whole": {
+    "label": "Whole magnet",
+    "zoom": null,
+    "ring": null,
+    "text": "The filings form curved lines from one end of the magnet to the other."
+   },
+   "pole": {
+    "label": "Near the N pole",
+    "zoom": {
+     "x": 540,
+     "y": 160,
+     "w": 340,
+     "h": 225
+    },
+    "ring": {
+     "cx": 700,
+     "cy": 273,
+     "rx": 70,
+     "ry": 85
+    },
+    "text": "The filings crowd thickly at the poles. The magnetic field is strongest there."
+   },
+   "middle": {
+    "label": "Above the middle",
+    "zoom": {
+     "x": 370,
+     "y": 30,
+     "w": 260,
+     "h": 210
+    },
+    "ring": {
+     "cx": 500,
+     "cy": 140,
+     "rx": 115,
+     "ry": 70
+    },
+    "text": "Far from the poles the filings are spread out and lie in long curves. The field is weaker here."
+   }
+  }
+ },
+ "filings-wire": {
+  "w": 600,
+  "h": 600,
+  "cx": 300,
+  "cy": 305
+ },
+ "loop-field": {
+  "w": 800,
+  "h": 800,
+  "views": {
+   "whole": {
+    "label": "Whole loop",
+    "zoom": null,
+    "ring": null,
+    "text": "Iron filings round a circular loop of wire carrying current."
+   },
+   "wire": {
+    "label": "Near the wire",
+    "zoom": {
+     "x": 80,
+     "y": 290,
+     "w": 330,
+     "h": 220
+    },
+    "ring": {
+     "cx": 225,
+     "cy": 400,
+     "rx": 70,
+     "ry": 70
+    },
+    "text": "Close to the wire the filings form small circles round it, like those round a straight wire."
+   },
+   "centre": {
+    "label": "At the centre",
+    "zoom": {
+     "x": 200,
+     "y": 270,
+     "w": 400,
+     "h": 260
+    },
+    "ring": {
+     "cx": 400,
+     "cy": 395,
+     "rx": 120,
+     "ry": 80
+    },
+    "text": "At the centre the lines are almost straight. Every part of the loop makes the field point the same way inside it."
+   }
+  }
+ },
+ "rhtr": {
+  "caption": "Right-hand thumb rule"
+ },
+ "oersted-off": {
+  "w": 1000,
+  "h": 666,
+  "ring": {
+   "cx": 450,
+   "cy": 295,
+   "rx": 75,
+   "ry": 55
+  }
+ }
+}

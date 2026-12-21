@@ -1,0 +1,20 @@
+/* Our Environment lesson extras. The lesson look comes from lesson/LessonKit.css. */
+.env-lab { display: flex; flex-direction: column; gap: 14px; }
+.env-tile { cursor: grab; touch-action: none; outline: none; }
+.env-tile:focus-visible .env-tile-ring { stroke: #287fd1; stroke-width: 8; }
+.env-tile-name { font: 700 30px Inter, "Segoe UI", system-ui, sans-serif; fill: #1f2933; paint-order: stroke; stroke: #fff; stroke-width: 7px; }
+.env-small { font: 600 26px Inter, "Segoe UI", system-ui, sans-serif; fill: #1f2933; paint-order: stroke; stroke: #fff; stroke-width: 6px; }
+.env-slot { fill: #fff; fill-opacity: .72; stroke: #8b95a3; stroke-width: 4; stroke-dasharray: 14 10; }
+.env-slot.hot { stroke: #287fd1; fill-opacity: .9; }
+.env-bin { fill: #fff; fill-opacity: .86; stroke-width: 5; }
+.env-bin.bio { stroke: #2f8a5b; }
+.env-bin.non { stroke: #7a5b9b; }
+.env-bin.hot { fill-opacity: 1; stroke-dasharray: 14 10; }
+.env-meter-label { font: 700 28px Inter, "Segoe UI", system-ui, sans-serif; fill: #1f2933; }
+.env-gone { filter: grayscale(1); opacity: .35; }
+.env-tap { cursor: pointer; outline: none; }
+.env-tap:focus-visible circle, .env-tap:focus-visible rect { stroke: #287fd1; stroke-width: 8; }
+.env-stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #3c4752; }
+.env-stats span { padding: 4px 9px; border: 1px solid #e3e7eb; border-radius: 6px; background: #fff; }
+.env-stats b { font-variant-numeric: tabular-nums; }
+.env-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }

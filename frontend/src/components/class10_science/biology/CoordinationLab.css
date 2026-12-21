@@ -1,0 +1,30 @@
+/* Control and Coordination lessons (Class 10 Biology, NCERT Chapter 6). Lab classes use the cl- prefix. */
+.cl-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.cl-lab .cl-tag { font-family: Inter, "Segoe UI", system-ui, sans-serif; font-weight: 700; paint-order: stroke; stroke-linejoin: round; }
+.cl-lab .cl-tray { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-lab .cl-card { min-height: 36px; padding: 6px 12px; border-radius: 6px; border: 1px solid #c9ced6; background: #fff; color: #1f2933; font: inherit; font-size: 13px; font-weight: 600; cursor: grab; touch-action: none; user-select: none; }
+.cl-lab .cl-card.selected { border-color: #1f2a37; background: #1f2a37; color: #fff; }
+.cl-lab .cl-card.placed { border-color: #b9dcc8; background: #eef7f1; color: #2f8a5b; cursor: default; }
+.cl-lab .cl-card:focus-visible { outline: 2px solid #287fd1; outline-offset: 2px; }
+.cl-lab .cl-drop { fill: rgba(255, 255, 255, 0.04); stroke: #1f2a37; stroke-width: 3; stroke-dasharray: 10 7; cursor: pointer; transition: fill .2s ease; }
+.cl-lab .cl-drop.armed { stroke: #287fd1; fill: rgba(40, 127, 209, 0.10); }
+.cl-lab .cl-drop.good { stroke: #2f8a5b; fill: rgba(47, 138, 91, 0.22); }
+.cl-lab .cl-drop.bad { stroke: #c2412d; fill: rgba(194, 65, 45, 0.18); }
+.cl-lab .cl-drop:focus-visible { outline: none; stroke-width: 5; }
+.cl-ghost { position: fixed; z-index: 100000; transform: translate(-50%, -120%); padding: 6px 12px; border-radius: 6px; background: #1f2a37; color: #fff; font: 600 13px Inter, system-ui, sans-serif; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); white-space: nowrap; }
+.cl-lab .cl-predict { display: flex; flex-wrap: wrap; gap: 8px; }
+.cl-lab .cl-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; }
+.cl-lab .cl-meter { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #1f2933; }
+.cl-lab .cl-meter-label { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.cl-lab .cl-meter-label b { font-variant-numeric: tabular-nums; color: #5f6b76; font-weight: 600; }
+.cl-lab .cl-meter-track { height: 8px; border-radius: 4px; background: #e3e7eb; overflow: hidden; }
+.cl-lab .cl-meter-track i { display: block; height: 100%; border-radius: 4px; transition: width .2s linear; }
+.cl-lab .cl-meter small { color: #5f6b76; font-size: 12px; }
+.cl-lab .cl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
+.cl-lab .cl-pair-chart { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.cl-lab .cl-chart { width: 100%; height: auto; display: block; border: 1px solid #eef0f3; border-radius: 10px; background: #fff; }
+.cl-lab .cl-chart-axis { font: 500 12px Inter, system-ui, sans-serif; fill: #5f6b76; }
+.cl-lab .cl-chart-note { font: 600 12px Inter, system-ui, sans-serif; fill: #5f6b76; }
+@media (max-width: 700px) {
+  .cl-lab .cl-pair, .cl-lab .cl-pair-chart { grid-template-columns: 1fr; }
+}

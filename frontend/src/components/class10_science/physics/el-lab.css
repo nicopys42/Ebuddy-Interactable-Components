@@ -1,0 +1,27 @@
+/* Electricity and magnetism lessons (Class 10, Chapters 11 and 12). Lab prefix: el- */
+.el-wrap{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
+.el-board{margin:0;display:flex;justify-content:center;background:#fff;border:1px solid #eef0f3;border-radius:10px;overflow:hidden}
+.el-board svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.el-board text{font-family:Inter,"Segoe UI",system-ui,sans-serif}
+.el-ink{stroke:#1f2933;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.el-t{fill:#1f2933;font-weight:700;paint-order:stroke;stroke:#fff;stroke-linejoin:round}
+.el-t-muted{fill:#5f6b76;font-weight:600}
+.el-tap{cursor:pointer;outline:none}
+.el-tap .el-hit{fill:transparent}
+.el-tap:hover .el-hit,.el-tap:focus-visible .el-hit{fill:#287fd1;fill-opacity:.08;stroke:#287fd1;stroke-opacity:.6;stroke-dasharray:8 6;stroke-width:3}
+.el-tap.el-on .el-hit{stroke:#2f8a5b;stroke-opacity:.9;stroke-width:4;stroke-dasharray:none;fill:#2f8a5b;fill-opacity:.06}
+.el-tap.el-bad .el-hit{stroke:#c2412d;stroke-opacity:.9;stroke-width:4;stroke-dasharray:none}
+.el-drop{fill:#287fd1;fill-opacity:.05;stroke:#287fd1;stroke-width:3;stroke-dasharray:10 8}
+.el-drop.el-near{fill-opacity:.15;stroke-width:5}
+.el-photo{fill:#fff;stroke:#d6dbe1;stroke-width:2}
+.el-readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.el-readout div{padding:8px 10px;border:1px solid #e3e7eb;border-radius:8px;background:#fff;min-width:0}
+.el-readout span{display:block;font-size:11.5px;font-weight:600;color:#5f6b76}
+.el-readout strong{display:block;font-size:16px;font-variant-numeric:tabular-nums;color:#1f2933;overflow-wrap:anywhere}
+.el-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.el-table th,.el-table td{padding:5px 8px;border-bottom:1px solid #e3e7eb;text-align:left}
+.el-table th{font-size:11.5px;color:#5f6b76;font-weight:600}
+.el-choices{display:flex;flex-wrap:wrap;gap:8px}
+.el-choices .lk-btn{flex:1 1 140px}
+.el-note{margin:0;font-size:12.5px;color:#5f6b76;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.el-board *{animation:none!important;transition:none!important}}

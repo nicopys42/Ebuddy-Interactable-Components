@@ -1,0 +1,20 @@
+/* The Human Eye and the Colourful World: lesson extras. The lesson look comes from lesson/LessonKit.css. */
+.vl-lab { display: flex; flex-direction: column; gap: 14px; }
+.vl-figure { margin: 0; display: flex; justify-content: center; border: 1px solid #eef0f3; border-radius: 10px; overflow: hidden; background: #fff; }
+.vl-figure svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.vl-text { font-family: Inter, "Segoe UI", system-ui, sans-serif; font-weight: 700; fill: #1f2933; paint-order: stroke; stroke: #fff; stroke-linejoin: round; }
+.vl-muted { fill: #5f6b76; font-weight: 600; }
+.vl-ray { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.vl-normal { stroke: #5f6b76; stroke-dasharray: 8 7; fill: none; }
+.vl-tap { cursor: pointer; outline: none; }
+.vl-tap:hover .vl-tap-ring, .vl-tap:focus-visible .vl-tap-ring { stroke: #287fd1; stroke-opacity: .9; }
+.vl-tap-ring { fill: transparent; stroke: transparent; stroke-width: 6; stroke-dasharray: 10 8; }
+.vl-stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #3c4752; }
+.vl-stats span { padding: 4px 9px; border: 1px solid #e3e7eb; border-radius: 6px; background: #fff; }
+.vl-stats b { font-variant-numeric: tabular-nums; color: #1f2933; }
+.vl-stack { position: relative; }
+.vl-stack-top { position: absolute; inset: 0; pointer-events: none; }
+.vl-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.vl-note { font-size: 12.5px; line-height: 1.45; color: #5f6b76; }
+.vl-with-photo { grid-template-columns: minmax(0, 2.2fr) minmax(180px, 1fr); }
+@media (max-width: 700px) { .vl-with-photo { grid-template-columns: 1fr; } .vl-with-photo .lk-split-side { flex-direction: row; align-items: center; } .vl-with-photo .lk-split-side .lk-picture { flex: 0 0 38%; } }

@@ -1,0 +1,52 @@
+/* Reproduction lessons (Class 10 Biology, Chapter 7). The page look comes from ../lesson/LessonKit.css. */
+.repro-lab{display:flex;flex-direction:column;gap:14px;min-width:0;max-width:100%}
+.repro-lab>*{min-width:0}
+.repro-chip{min-height:32px;padding:4px 10px;border-radius:6px;border:1px solid #d6dbe1;background:#fff;color:#1f2933;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.repro-chip.seen{border-color:#2f8a5b;color:#24714a;background:#f1f8f4}
+.repro-chip.on{background:#1f2a37;border-color:#1f2a37;color:#fff}
+.repro-chip:focus-visible,.repro-choice:focus-visible{outline:2px solid #287fd1;outline-offset:2px}
+.repro-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.repro-choices.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.repro-choice{min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid #d6dbe1;background:#fff;color:#1f2933;font:inherit;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer;line-height:1.35}
+.repro-choices.three .repro-choice{text-align:center}
+.repro-choice small{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#eef1f4;color:#5f6b76;font-size:11.5px}
+.repro-choice:disabled{opacity:.5;cursor:default}
+.repro-choice.right{border-color:#2f8a5b;background:#eef7f1}
+.repro-choice.wrong{border-color:#c9732c;background:#fbf6f1}
+.repro-choice.answer{box-shadow:inset 4px 0 0 #2f8a5b}
+.repro-card{margin:0;padding:10px 14px;border:1px solid #d6dbe1;border-radius:8px;font-size:15px;font-weight:700;text-align:center;color:#1f2933}
+.repro-seq{margin:0;padding-left:22px;font-size:13.5px;line-height:1.6;color:#3c4752}
+.repro-seq:empty{display:none}
+.repro-stack{position:relative}
+.repro-layer{inset:0;top:0;left:0;width:100%;transition:opacity .45s ease}
+.repro-tag{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:700;fill:#1f2933;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.repro-tag.light{fill:#fff;stroke:#1f2933}
+.repro-base{font-family:"JetBrains Mono",Consolas,monospace;font-weight:700}
+.repro-big{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:800}
+.repro-num{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:800;fill:#fff;paint-order:stroke;stroke:#1f2933;stroke-width:6px;pointer-events:none}
+.repro-cut,.repro-site{cursor:pointer;outline:none}
+.repro-cut:hover .repro-cut-line,.repro-cut:focus-visible .repro-cut-line{stroke:#287fd1}
+.repro-site:focus-visible circle{stroke:#287fd1;stroke-width:8}
+.repro-lab svg [role=button]:focus{outline:none}
+.repro-pulse{animation:repro-pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes repro-pulse{0%,100%{opacity:.9}50%{opacity:.25}}
+@media (max-width:520px){
+  .repro-choices{grid-template-columns:1fr}
+  .repro-choices.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .repro-choices.three .repro-choice{padding:8px 6px;font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){.repro-pulse{animation:none}.repro-layer{transition:none}}
+.repro-meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.repro-meter{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#3c4752}
+.repro-meter i{display:block;height:12px;border-radius:6px;background:#eef1f4;overflow:hidden}
+.repro-meter b{display:block;height:100%;border-radius:6px;transition:width .3s}
+@media (max-width:520px){.repro-meters{grid-template-columns:1fr}}
+.repro-strands{display:flex;flex-direction:column;gap:4px}
+.repro-strands small{font-size:12px;font-weight:700;color:#5f6b76}
+.repro-strand{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.repro-strand span{display:flex;align-items:center;justify-content:center;height:34px;border:1px solid #c9ced6;border-radius:6px;font:700 16px "JetBrains Mono",Consolas,monospace;color:#1f2933;background:#fff}
+.repro-strand span.changed{border-color:#c2412d;background:#fde3df;color:#c2412d}
+.repro-counter{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;border:1px solid #e3e7eb;border-radius:8px;font-size:13.5px;font-weight:600;color:#3c4752}
+.repro-counter b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.repro-counter b.ok{color:#2f8a5b}
+.repro-counter b.bad{color:#c2412d}

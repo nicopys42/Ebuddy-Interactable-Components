@@ -1,0 +1,68 @@
+/* Chemical Reactions and Equations lessons (prefix: rl-). Built on lesson/LessonKit. */
+.rl-lab{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0}
+.rl-choices{display:flex;flex-wrap:wrap;gap:8px}
+.rl-choice{min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid #d6dbe1;background:#fff;color:#1f2933;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rl-choice:hover{border-color:#8b95a3}
+.rl-choice.right{background:#e8f4ed;border-color:#2f8a5b;color:#1d5e3c}
+.rl-choice.wrong{background:#fbf1ec;border-color:#c9732c;color:#8a4a17}
+.rl-choice:disabled{cursor:default}
+.rl-choice:focus-visible{outline:2px solid #287fd1;outline-offset:2px}
+
+/* Equation strip with coefficient slots */
+.rl-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;padding:10px 8px;border:1px solid #e3e7eb;border-radius:10px;background:#fff;font-size:19px;font-weight:600;color:#1f2933}
+.rl-eq .rl-op{color:#5f6b76;font-weight:500}
+.rl-term{display:inline-flex;align-items:center;gap:3px}
+.rl-slot{display:inline-flex;align-items:center;gap:2px}
+.rl-slot-box{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1.5px dashed #8b95a3;border-radius:6px;background:#f6f8fa;font:inherit;font-size:18px;color:#1f2933;cursor:pointer;padding:0 4px}
+.rl-slot-box.filled{border-style:solid;border-color:#1f2a37;background:#fff}
+.rl-slot-box.hot{border-color:#287fd1;background:#eaf3fc}
+.rl-slot-box:focus-visible,.rl-step:focus-visible,.rl-tile:focus-visible,.rl-word:focus-visible{outline:2px solid #287fd1;outline-offset:2px}
+.rl-step{width:22px;height:22px;border-radius:5px;border:1px solid #d6dbe1;background:#eef1f4;font:inherit;font-size:14px;line-height:1;font-weight:700;color:#1f2933;cursor:pointer;padding:0}
+.rl-formula{white-space:nowrap}
+.rl-state{font-size:14px;color:#2f6f9c;font-weight:600}
+.rl-tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.rl-tray-label{font-size:12px;font-weight:600;color:#5f6b76}
+.rl-tile{min-width:40px;height:38px;padding:0 10px;border-radius:7px;border:1px solid #1f2a37;background:#1f2a37;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.rl-tile.picked{background:#287fd1;border-color:#287fd1}
+.rl-tile.ghost{position:fixed;z-index:1000;pointer-events:none;opacity:.9;transform:translate(-50%,-50%)}
+.rl-word{padding:6px 12px;border-radius:7px;border:1px solid #c9ced6;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#1f2933;cursor:grab;touch-action:none;user-select:none}
+.rl-word.picked{border-color:#287fd1;background:#eaf3fc}
+.rl-word.used{opacity:.35;cursor:default}
+
+/* Atom counter */
+.rl-atoms{display:grid;max-width:560px;width:100%;box-sizing:border-box;margin:0 auto;grid-template-columns:auto 1fr auto auto auto 1fr;align-items:center;gap:6px 8px;padding:10px 12px;border:1px solid #e3e7eb;border-radius:10px;font-size:13px}
+.rl-atoms-head{font-size:11.5px;font-weight:700;color:#5f6b76}
+.rl-atoms-el{font-weight:700;font-size:14px;min-width:24px}
+.rl-dots{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.rl-dots.right{justify-content:flex-start}
+.rl-dots.left{justify-content:flex-end}
+.rl-dot{width:11px;height:11px;border-radius:50%;background:#8b95a3}
+.rl-num{font-variant-numeric:tabular-nums;font-weight:700;min-width:18px;text-align:center}
+.rl-eqmark{font-weight:700;text-align:center;min-width:18px}
+.rl-eqmark.ok{color:#2f8a5b}
+.rl-eqmark.no{color:#c2412d}
+
+/* Small two-column table */
+.rl-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.rl-table th,.rl-table td{padding:6px 8px;border-bottom:1px solid #e3e7eb;text-align:center}
+.rl-table th{font-size:12px;color:#5f6b76;font-weight:700}
+.rl-table td:first-child,.rl-table th:first-child{text-align:left;font-weight:700}
+.rl-table tr.rl-new td{background:#f2f8f4}
+
+.rl-svgtext{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:#fff;stroke-linejoin:round}
+.rl-svgtext.dark{fill:#1f2933}
+.rl-svgtext.light{fill:#fff;stroke:#1f2933}
+.rl-drop{fill:#fff;fill-opacity:.85;stroke:#287fd1;stroke-width:3;stroke-dasharray:10 8}
+.rl-drop.ok{stroke:#2f8a5b;stroke-dasharray:none}
+.rl-drag{cursor:grab}
+.rl-drag:focus-visible{outline:none}
+.rl-drag:focus-visible rect{stroke:#287fd1;stroke-width:5}
+.rl-meter-track{fill:#fff;fill-opacity:.9;stroke:#1f2933;stroke-width:3}
+.rl-count{font-size:12.5px;font-weight:600;color:#5f6b76}
+
+@media (max-width:700px){
+  .rl-eq{font-size:16px;gap:4px 6px}
+  .rl-slot-box{min-width:30px;height:30px;font-size:16px}
+  .rl-atoms{font-size:12px;gap:5px 6px;padding:8px}
+  .rl-dot{width:9px;height:9px}
+}
