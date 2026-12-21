@@ -190,3 +190,12 @@ test('soap forms scum only in hard water; micelle orientation depends on solvent
   for (const m of micelleLayout(12, 'water')) assert.ok(m.tailRadius < m.headRadius, 'tails point into the oil');
   for (const m of micelleLayout(12, 'hydrocarbon')) assert.ok(m.headRadius < m.tailRadius, 'heads point inwards');
 });
+
+test('lesson numbers: alkane steps add 14 u, ester smell appears after about 4.3 minutes, weak acid pH', () => {
+  for (let n = 2; n <= 5; n += 1) assert.equal(seriesMember('alkane', n).mass - seriesMember('alkane', n - 1).mass, 14);
+  assert.equal(seriesMember('alkane', 5).formula, 'C5H12');
+  const smellAt = -2.5 * Math.log(1 - ESTER_SMELL_THRESHOLD / 0.67);
+  assert.ok(esterFraction(smellAt + 0.01) >= ESTER_SMELL_THRESHOLD && esterFraction(smellAt - 0.01) < ESTER_SMELL_THRESHOLD);
+  assert.ok(acidPH('acetic', 0.1) > acidPH('HCl', 0.1));
+  assert.equal(Math.round(acidPH('HCl', 0.1)), 1);
+});

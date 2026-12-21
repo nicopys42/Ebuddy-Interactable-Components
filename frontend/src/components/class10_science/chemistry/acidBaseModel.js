@@ -476,3 +476,50 @@ export const isAcidRain = (pH) => pH < ACID_RAIN_PH;
 export function stomachAfterAntacid(excessAcid, tablets) {
   return Math.max(0, excessAcid - 2 * tablets);
 }
+
+/* ---------- Household items on the pH scale (Activity 2.11, Fig. 2.7) ---------- */
+// Approximate pH values of typical samples; real samples vary.
+export const PH_ITEMS = [
+  { id: 'hcl', name: '1 M HCl', pH: 0 },
+  { id: 'gastric', name: 'Gastric juice', pH: 1.2 },
+  { id: 'lemon', name: 'Lemon juice', pH: 2.2 },
+  { id: 'soda', name: 'Aerated drink', pH: 3 },
+  { id: 'tomato', name: 'Tomato juice', pH: 4.2 },
+  { id: 'coffee', name: 'Coffee', pH: 5 },
+  { id: 'saliva-after', name: 'Saliva after a meal', pH: 5.8 },
+  { id: 'water', name: 'Pure water', pH: 7 },
+  { id: 'blood', name: 'Blood', pH: 7.4 },
+  { id: 'baking-soda', name: 'Baking soda solution', pH: 8.3 },
+  { id: 'magnesia', name: 'Milk of magnesia', pH: 10 },
+  { id: 'naoh', name: '1 M NaOH', pH: 14 },
+];
+
+// The three bands of the pH scale.
+export function phBand(pH) {
+  return natureFromPH(pH);
+}
+
+/* ---------- Oxides (Sections 2.1.5, 2.1.6) ---------- */
+export const OXIDES = [
+  { id: 'cuo', formula: 'CuO', name: 'copper oxide', metal: true },
+  { id: 'mgo', formula: 'MgO', name: 'magnesium oxide', metal: true },
+  { id: 'cao', formula: 'CaO', name: 'calcium oxide (quick lime)', metal: true },
+  { id: 'co2', formula: 'CO2', name: 'carbon dioxide', metal: false },
+  { id: 'so2', formula: 'SO2', name: 'sulphur dioxide', metal: false },
+];
+// Metallic oxides react with acids (basic oxides); non-metallic oxides react with bases (acidic).
+export const oxideNature = (oxide) => (oxide.metal ? 'basic' : 'acidic');
+
+/* ---------- Soil (Activity 2.12, Section 2.3.1 Q4) ---------- */
+// Most crops grow best near neutral soil; acidic soil is treated with quick lime, slaked lime or chalk.
+export function soilAdvice(pH) {
+  if (pH < 6) return 'acidic: add quick lime, slaked lime or chalk';
+  if (pH > 8) return 'basic';
+  return 'good for most crops';
+}
+
+/* ---------- Heating baking soda (Section 2.4.3) ---------- */
+// mmol of NaHCO3 heated -> mmol of products (2NaHCO3 -> Na2CO3 + H2O + CO2).
+export function heatBakingSodaProducts(nahco3Mmol) {
+  return { na2co3: nahco3Mmol / 2, h2o: nahco3Mmol / 2, co2: nahco3Mmol / 2 };
+}

@@ -163,3 +163,43 @@ test('rusting needs both air and water; coatings block it', () => {
   assert.equal(protectedRust('alloy', true, 7).scratch, 0);
   assert.equal(Object.keys(PROTECTION_METHODS).length, 7);
 });
+
+test('displacement game outcomes follow the reactivity series (Activity 3.12)', () => {
+  const salts = { Cu: 'SO4', Fe: 'SO4', Zn: 'SO4', Ag: 'NO3' };
+  const expected = {
+    Zn: { Cu: true, Fe: true, Zn: false, Ag: true },
+    Fe: { Cu: true, Fe: false, Zn: false, Ag: true },
+    Cu: { Cu: false, Fe: false, Zn: false, Ag: true },
+  };
+  for (const [metal, row] of Object.entries(expected)) {
+    for (const [salt, reacts] of Object.entries(row)) {
+      assert.equal(canDisplace(metal, salt), reacts, `${metal} in ${salt} salt`);
+      const eq = displacementEquation(metal, salt, salts[salt]);
+      assert.equal(Boolean(eq), reacts);
+      if (eq) assert.equal(isBalanced(eq.equation), true, eq.equation);
+    }
+  }
+  assert.equal(displacementEquation('Cu', 'Ag', 'NO3').equation, 'Cu + 2AgNO3 → Cu(NO3)2 + 2Ag');
+  assert.equal(displacementEquation('Fe', 'Cu', 'SO4').equation, 'Fe + CuSO4 → FeSO4 + Cu');
+});
+
+test('acid lesson: bubbles order Mg > Al > Zn > Fe and copper gives none', () => {
+  const order = ['Mg', 'Al', 'Zn', 'Fe', 'Cu'].sort((a, b) => ACID_METALS[b].vigour - ACID_METALS[a].vigour);
+  assert.deepEqual(order, ['Mg', 'Al', 'Zn', 'Fe', 'Cu']);
+  assert.equal(ACID_METALS.Cu.vigour, 0);
+  for (const m of ['Mg', 'Al', 'Zn', 'Fe']) assert.equal(displacesHydrogen(m), true);
+  assert.equal(displacesHydrogen('Cu'), false);
+});
+
+test('water lesson: which metals react in cold water, hot water and steam', () => {
+  const reacting = (cond) => ['Na', 'Mg', 'Al', 'Fe', 'Cu'].filter((m) => waterReaction(m, cond).reacts);
+  assert.deepEqual(reacting('cold'), ['Na']);
+  assert.deepEqual(reacting('hot'), ['Na', 'Mg']);
+  assert.deepEqual(reacting('steam'), ['Na', 'Mg', 'Al', 'Fe']);
+});
+
+test('extraction lesson: ore order and method bands', () => {
+  assert.deepEqual(['Al', 'Fe', 'Cu', 'Hg', 'Au'].map(extractionBand), ['high', 'middle', 'low', 'low', 'native']);
+  const ranks = ['Al', 'Fe', 'Cu', 'Hg', 'Au'].map(reactivityRank);
+  assert.deepEqual([...ranks].sort((a, b) => a - b), ranks);
+});

@@ -1,7 +1,7 @@
 # eBuddy Class 10 Science labs: chemistry, biology and environment
 
 **Branch:** `anshul-class10-science` (stacked on `feature/class10-refraction-phet`)
-**Report date:** 2026-12-19
+**Report date:** 2026-12-21
 **Project:** eBuddy AI Tutor, NCERT Class 10 Science (Reprint 2026-27)
 
 ## Summary
@@ -35,26 +35,31 @@ Four chapters also offer an official PhET HTML5 simulation through the existing 
 - Ch 4: Build a Molecule
 - Ch 8: Natural Selection
 
-## Biology rebuilt as games (Chapters 5–8)
+## All chapters rebuilt as realistic lessons (Chapters 1–13)
 
-Review feedback: the first biology labs looked like generated diagrams driven by buttons and sliders. All four biology labs were rebuilt as playable game levels on a shared kit, `frontend/src/components/class10_science/game/GameKit.jsx`. The kit provides:
+Review feedback (21 December 2026): the labs looked drawn and cartoon-like. The reference was a Class 9 skeletal-system lesson: a white page, step bars, real medical images, tap-to-zoom with a dashed ring, a caption with a green edge, sliders and dark buttons. Every lab in Chapters 1–13 now follows that style. The earlier game levels (`game/GameKit`) and the human-body level are removed.
 
-- an illustrated scene;
-- levels, goals and a 3-star score;
-- feedback shown where the student acted;
-- drag helpers that work with touch, mouse and keyboard;
-- painted gradients and textures, and a microscope view.
+**Shared kit.** `frontend/src/components/class10_science/lesson/LessonKit.jsx` provides:
+- `Lesson` with step bars, Back/Next and image credits;
+- `Prompt`, `Segments`, `Caption` (good, warn or bad), `Slider` and `Button`;
+- `Picture`, a real image with zoom regions, a dashed ring, tappable parts and SVG overlays in image pixels;
+- `Arrow`, `Label`, `useDrag` and `useTicker`.
 
-Each level is played by direct manipulation and follows the NCERT activities and figures:
+**Lessons.** Each topic opens one lesson of 3–5 steps. Each step has a real image and an interaction on the picture: zoom, tap the parts, tap in order, drag to a target, a slider or a prediction. Every drag also works by tapping and from the keyboard. The topic's Quick Check follows the lesson.
 
-| Chapter | Levels | Examples of play |
-|---|---|---|
-| 5 Life Processes | 9 | Destarch a variegated plant and test it with iodine (Act. 5.1, 5.2); steer an Amoeba to engulf food; drag digestive juices onto food along the canal; keep a heart beating to keep the brain, muscles and gut supplied with oxygen; bag a plant (Act. 5.8); save glucose in a nephron. |
-| 6 Control and Coordination | 9 (with sub-levels) | Link neurons from receptor to muscle; build the reflex arc before the flame reaches the hand; sort action cards onto brain parts; drop-test the brain with skull and fluid; touch the touch-me-not plant; move a lamp around a seedling; keep blood sugar in range with insulin. |
-| 7 How do Organisms Reproduce? | 17 | Copy DNA before the enzyme passes; heat a pond of variants; pull dividing Amoebae apart; swipe to cut Planaria; feed Hydra until it buds; build a flower, fly the bee and grow the pollen tube; turn the menstrual-cycle dial; place each contraceptive where it acts. |
-| 8 Heredity | 6 | Breed a beetle family tree; stamp the earlobe types in a class survey; emasculate, pollinate and bag a pea flower, then sow an F2 field (3 : 1); fill monohybrid and dihybrid Punnett squares; build T/t genes into a cell nucleus; drag X or Y sperm to an egg. |
+**Images.** 296 images from Wikimedia Commons, in `assets/<lab>/` with a `credits.json` per folder. The lesson shows them under "Image credits".
+- Licences: public domain, CC0, CC BY and CC BY-SA only.
+- Each image is WebP, at most 1000 px wide and normally 150 KB or less. One image is 164 KB.
+- About 19 MB in total. Images load only with their lab.
+- Key sources: Blausen Medical (CC BY 3.0) for anatomy, Ben Mills (public domain) for molecule models, and Fairbanks (CC BY/BY-SA) for the Mendel pea paintings.
 
-`SimulationCheck` now imports its own stylesheet, so the quick check is styled in every lab. Tests: 182 pass (biology model and game-rule tests are included). Numbers such as speeds, damage percentages and rates are illustrative, and the scenes say so.
+**Stand-ins.** Where no licensed photo existed, a lesson uses the closest real image and says so in the caption. Examples:
+- a road safety mirror stands in for the back of a spoon;
+- the iodine leaf is a recoloured photo, credited as simulated;
+- indicator colours are recoloured copies of real flask photos;
+- refining and electrolysis cells are drawn over photos of the real materials.
+
+Overlays (bubbles, ions, rays, electron shells) are drawn on top of the photos.
 
 ## Studio changes
 
@@ -72,20 +77,21 @@ Each lab has a component, a stylesheet with a lab prefix, a pure science model a
 - `frontend/src/components/class10_science/chemistry/`: `ReactionLab`, `AcidBaseLab`, `MetalsLab`, `CarbonLab`
 - `frontend/src/components/class10_science/biology/`: `LifeProcessesLab`, `CoordinationLab`, `ReproductionLab`, `HeredityLab`
 - `frontend/src/components/class10_science/environment/`: `EnvironmentLab`
-- `frontend/tests/<lab>.test.js`: 121 science tests
-
-About 13,000 lines in total.
+- `frontend/src/components/class10_science/lesson/`: `LessonKit` (shared lesson kit)
+- `frontend/src/components/class10_science/assets/<lab>/`: images and `credits.json`
+- The physics labs (`physics/`) were rewritten on the same kit, keeping their calculation modules.
+- `frontend/tests/<lab>.test.js`: science and lesson-coverage tests
 
 ## Verification
 
 | Check | Result |
 |---|---|
-| `npm test` | 152 tests pass: 121 new lab-model tests plus the existing physics, progress and curriculum tests. |
+| `npm test` | 174 tests pass: lab-model tests, lesson coverage against the chapter files, and the existing physics, progress and curriculum tests. |
 | Science checks | All lab equations balance (atoms and charge), indicator colours, pH of strong and weak acids, displacement only by a more reactive metal, valency and names of carbon compounds, Punnett ratios, energy at each trophic level and more. |
 | Curriculum coverage | Every one of the 157 topics in the curriculum index resolves to a simulation. |
 | `vite build` | Builds. The existing large-chunk warning comes from the 3D avatar. |
-| Browser, desktop | Each topic recorded in headless Chrome at 1280 px while the recorder pressed the lab's buttons, sliders and menus (see Review videos). |
-| Browser, phone | One topic per lab checked at 375 px. No horizontal page overflow after the formula-badge fix. |
+| Browser, all topics | A sweep opened all 157 topics in the app at 390 px. Every topic shows a lesson and a Quick Check, with no console errors and no horizontal overflow. |
+| Browser, every step | Each step of each lesson was captured at 1280×1000 and 390×844, about 1,000 screenshots, kept outside the repository. |
 
 ### Review videos
 

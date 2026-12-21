@@ -161,102 +161,57 @@ test('plant excretion: oxygen leaves by day, CO2 at night; NCERT routes listed',
   assert.deepEqual(PLANT_EXCRETION.map((r) => r.id), ['gases', 'water', 'leaves', 'vacuoles', 'resins', 'soil']);
 });
 
-// ---------- game logic ----------
+// ---------- lesson orders ----------
 import {
-  bodySupply, leafIodine, SUN_HOURS_NEEDED, sunLight, vacuoleStage, JUICES, JUICES_AT, initialFood, applyJuice, canMoveOn,
-  moveFood, absorbInVilli, respire, chestVolume, airFlow, beatDelivery, isNextInTrace, TRACE_ORDER, plantWater,
-  bagDropletsPerHour, tubuleDecision,
+  TOPIC_LESSONS, PROCESS_ORGANS, CANAL_ORDER, AIR_PATH, HEART_FLOW, URINE_PATH, NEPHRON_ORDER, isNextInOrder,
+  JUICES, JUICE_SOURCE, NUTRITION_MODE, HETEROTROPH_STRATEGY, tubuleDecision, chestVolume,
 } from '../src/components/class10_science/biology/lifeProcessesModel.js';
 
-test('level 1: a vessel from the surface feeds the inner cells; a vessel not reaching the surface does not', () => {
-  assert.equal(bodySupply({ size: 7 }).starved, 9);
-  const across = Array.from({ length: 7 }, (_, c) => `3,${c}`);
-  assert.equal(bodySupply({ size: 7, vessels: across }).starved, 0);
-  const island = ['3,3'];
-  assert.equal(bodySupply({ size: 7, vessels: island }).starved, 9);
-  assert.equal(bodySupply({ size: 3 }).starved, 0);
+test('every Chapter 5 topic opens its own lesson', async () => {
+  const { readFileSync } = await import('node:fs');
+  const chapter = JSON.parse(readFileSync(new URL('../src/curriculum/class10/science/chapters/chapter-05.json', import.meta.url), 'utf8'));
+  assert.deepEqual([...TOPIC_LESSONS].sort(), chapter.topics.map((t) => t.topicId).sort());
 });
 
-test('level 2: iodine test of a destarched variegated leaf', () => {
-  assert.deepEqual(leafIodine({ destarched: true, hoursWithCO2: SUN_HOURS_NEEDED }), { green: 'blue-black', pale: 'brown', valid: true });
-  // KOH absorbed the CO2: no starch anywhere
-  assert.deepEqual(leafIodine({ destarched: true, hoursWithCO2: 0 }), { green: 'brown', pale: 'brown', valid: true });
-  assert.equal(leafIodine({ destarched: false, hoursWithCO2: 0 }).valid, false);
-  assert.ok(sunLight(70) === 100 && sunLight(320) === 0);
+test('life processes map to their organs', () => {
+  assert.deepEqual(PROCESS_ORGANS.respiration, ['lungs']);
+  assert.deepEqual(PROCESS_ORGANS.transportation, ['heart']);
+  assert.deepEqual(PROCESS_ORGANS.excretion, ['kidneys']);
+  assert.ok(PROCESS_ORGANS.nutrition.includes('small-intestine'));
 });
 
-test('level 3: a food vacuole forms, digests, then leaves waste', () => {
-  assert.equal(vacuoleStage(0.2), 'forming');
-  assert.equal(vacuoleStage(3), 'digesting');
-  assert.equal(vacuoleStage(10), 'waste');
+test('food, air, blood and urine follow the NCERT order', () => {
+  assert.deepEqual(CANAL_ORDER, ['mouth', 'oesophagus', 'stomach', 'small-intestine', 'large-intestine', 'anus']);
+  assert.deepEqual(AIR_PATH, ['nose', 'pharynx', 'trachea', 'bronchus', 'alveoli']);
+  assert.deepEqual(URINE_PATH, ['kidney', 'ureter', 'bladder', 'urethra']);
+  assert.deepEqual(NEPHRON_ORDER, ['artery', 'glomerulus', 'bowman', 'tubule', 'collecting-duct']);
+  // the heart path is double circulation: right side to the lungs, left side to the body
+  assert.ok(HEART_FLOW.indexOf('right ventricle') < HEART_FLOW.indexOf('pulmonary artery'));
+  assert.ok(HEART_FLOW.indexOf('pulmonary artery') < HEART_FLOW.indexOf('left atrium'));
+  assert.equal(HEART_FLOW.at(-1), 'aorta');
+  assert.ok(isNextInOrder(CANAL_ORDER, 0, 'mouth'));
+  assert.ok(!isNextInOrder(CANAL_ORDER, 1, 'stomach'));
+  assert.ok(isNextInOrder(CANAL_ORDER, 2, 'stomach'));
 });
 
-test('level 4: each juice acts only in its organ, in the NCERT order', () => {
-  assert.equal(JUICES.saliva.actsIn, 'mouth');
-  assert.ok(JUICES.gastric.contains.includes('Pepsin') && JUICES.gastric.contains.includes('Hydrochloric acid'));
-  assert.equal(JUICES.bile.source, 'Liver');
-  assert.deepEqual(JUICES.pancreatic.contains, ['Trypsin', 'Lipase']);
-  let food = initialFood();
-  assert.equal(applyJuice(food, 'gastric').ok, false); // gastric juice is not in the mouth
-  assert.equal(canMoveOn(food).ok, false);
-  food = applyJuice(food, 'saliva').food;
-  assert.equal(food.starch, 'sugar-partly');
-  food = moveFood(food).food; // oesophagus: no juice
-  assert.equal(food.stop, 'oesophagus');
-  food = moveFood(food).food;
-  assert.equal(applyJuice(food, 'saliva').ok, false);
-  food = applyJuice(food, 'gastric').food;
-  assert.equal(food.medium, 'acidic');
-  food = moveFood(food).food;
-  assert.equal(food.stop, 'small-intestine');
-  assert.equal(applyJuice(food, 'pancreatic').ok, false); // still acidic: bile first
-  assert.equal(absorbInVilli(food).ok, false);
-  for (const id of JUICES_AT['small-intestine']) food = applyJuice(food, id).food;
-  assert.equal(food.medium, 'alkaline');
-  assert.deepEqual([food.starch, food.protein, food.fat], ['glucose', 'amino-acids', 'fatty-acids']);
-  assert.equal(moveFood(food).ok, false); // must absorb first
-  food = absorbInVilli(food).food;
-  food = moveFood(food).food;
-  assert.equal(food.stop, 'large-intestine');
-  food = moveFood(food).food;
-  assert.equal(food.waterAbsorbed, true);
+test('digestive juices come from the right organs', () => {
+  assert.equal(JUICE_SOURCE.bile, 'liver');
+  assert.equal(JUICE_SOURCE.pancreatic, 'pancreas');
+  assert.equal(JUICE_SOURCE.saliva, 'salivary-glands');
+  assert.equal(JUICE_SOURCE.gastric, 'stomach');
+  assert.deepEqual(Object.keys(JUICE_SOURCE).sort(), Object.keys(JUICES).sort());
+  assert.ok(JUICES.pancreatic.contains.includes('Trypsin') && JUICES.pancreatic.contains.includes('Lipase'));
+  assert.ok(JUICES.gastric.contains.includes('Pepsin'));
 });
 
-test('level 5: mitochondria need oxygen and release far more energy; yeast gives CO2, muscle does not', () => {
-  assert.equal(respire('aerobic', { oxygen: 0 }).ok, false);
-  const aerobic = respire('aerobic', { oxygen: 50 });
-  const yeast = respire('yeast');
-  const muscle = respire('muscle');
-  assert.ok(aerobic.energy > yeast.energy && aerobic.energy > muscle.energy);
-  assert.equal(yeast.co2, true);
-  assert.equal(muscle.co2, false);
-  assert.deepEqual(muscle.products, ['Lactic acid']);
-  assert.ok(chestVolume(1) > chestVolume(0));
-  assert.equal(airFlow(0, 0.8), 'in');
-  assert.equal(airFlow(0.8, 0.1), 'out');
+test('only green plants are autotrophs; heterotroph strategies follow 5.2.2', () => {
+  for (const [k, v] of Object.entries(NUTRITION_MODE)) assert.equal(v, k === 'plant' ? 'autotroph' : 'heterotroph');
+  assert.equal(HETEROTROPH_STRATEGY.mould, 'outside');
+  assert.equal(HETEROTROPH_STRATEGY.cow, 'inside');
+  assert.equal(HETEROTROPH_STRATEGY.cuscuta, 'parasite');
 });
 
-test('level 6: a leaky valve lowers delivery; trace follows double circulation', () => {
-  assert.ok(beatDelivery({ leakyValve: true }) < beatDelivery());
-  assert.equal(isNextInTrace(null, 'right atrium'), true);
-  assert.equal(isNextInTrace('right ventricle', 'left atrium'), false);
-  assert.equal(isNextInTrace('right ventricle', 'lungs'), true);
-  assert.equal(isNextInTrace('left ventricle', 'body'), true);
-  assert.equal(heartPassesPerCycle(['body', ...TRACE_ORDER]), 2);
-});
-
-test('level 7: wind speeds transpiration; a bagged plant makes droplets, a bagged stick does not', () => {
-  const calm = plantWater({ light: 90, humidity: 60, wind: 0 });
-  const windy = plantWater({ light: 90, humidity: 60, wind: 100 });
-  assert.ok(windy.total > calm.total);
-  assert.equal(plantWater({ light: 90, humidity: 40, bagged: true }).droplets, 1);
-  assert.equal(plantWater({ light: 0, humidity: 40, bagged: true }).droplets, 0);
-  assert.ok(plantWater({ light: 0, humidity: 40 }).total > 0); // root pressure at night
-  assert.equal(bagDropletsPerHour({ hasPlant: false, light: 90 }), 0);
-  assert.ok(bagDropletsPerHour({ hasPlant: true, light: 90 }) > 0);
-});
-
-test('level 8: tubule keeps glucose and amino acids, lets urea go, water depends on need', () => {
+test('tubule keeps glucose and amino acids, lets urea go, water depends on need', () => {
   assert.equal(tubuleDecision('glucose'), 'reabsorb');
   assert.equal(tubuleDecision('amino acids'), 'reabsorb');
   assert.equal(tubuleDecision('urea'), 'excrete');
@@ -264,22 +219,7 @@ test('level 8: tubule keeps glucose and amino acids, lets urea go, water depends
   assert.equal(tubuleDecision('water', { bodyWater: 90 }), 'excrete');
 });
 
-test('every Chapter 5 topic opens a level', async () => {
-  const { readFileSync } = await import('node:fs');
-  const { LAB_LEVELS, TOPIC_LEVEL } = await import('../src/components/class10_science/biology/lifeProcessesModel.js');
-  const chapter = JSON.parse(readFileSync(new URL('../src/curriculum/class10/science/chapters/chapter-05.json', import.meta.url), 'utf8'));
-  const ids = new Set(LAB_LEVELS.map((l) => l.id));
-  for (const topic of chapter.topics) assert.ok(ids.has(TOPIC_LEVEL[topic.topicId]), topic.topicId);
-});
-
-test('human body level: organs snap only to their own outline, systems need their organs', async () => {
-  const { BODY_ORGANS, dropOrgan, systemMissing } = await import('../src/components/class10_science/biology/lifeProcessesModel.js');
-  const slot = (id) => BODY_ORGANS.find((o) => o.id === id).slot;
-  assert.equal(dropOrgan('heart', slot('heart')).result, 'placed');
-  assert.deepEqual(dropOrgan('heart', slot('bladder')), { result: 'wrong', other: 'bladder' });
-  assert.equal(dropOrgan('brain', { x: 700, y: 400 }).result, 'miss');
-  assert.equal(dropOrgan('heart', slot('heart'), new Set(['heart'])).result, 'miss');
-  assert.equal(BODY_ORGANS.find((o) => o.id === 'kidneys').system, 'Excretory system');
-  assert.deepEqual(systemMissing('digest', new Set(['stomach', 'liver'])), ['small-intestine', 'large-intestine']);
-  assert.deepEqual(systemMissing('breathe', new Set(['lungs'])), []);
+test('breathing in enlarges the chest cavity', () => {
+  assert.ok(chestVolume(1) > chestVolume(0));
+  assert.equal(chestVolume(2), chestVolume(1));
 });

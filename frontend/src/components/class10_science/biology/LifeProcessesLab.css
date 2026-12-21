@@ -1,79 +1,22 @@
-/* Life Processes game levels (Class 10, Chapter 5). Scene styles only; the frame comes from GameKit. */
-.lp-game{display:grid;gap:14px}
-.lp-game .gk-scene svg text{user-select:none}
-.lp-small{font-size:12.5px}
-.lp-tag{font:800 13px "Nunito","Segoe UI",system-ui,sans-serif;fill:#2b2a26;paint-order:stroke;stroke:#fffaf0;stroke-width:4px}
-.lp-o2label{fill:#1f5f8f}
-.lp-calendar{font:900 22px "Nunito","Segoe UI",system-ui,sans-serif;fill:#b4521f}
-.lp-tile-hint{font:700 13px "Nunito","Segoe UI",system-ui,sans-serif;fill:#a59f90}
-.lp-hud-text{font:800 12px "Nunito","Segoe UI",system-ui,sans-serif;fill:#d9d2c1;letter-spacing:.06em;text-transform:uppercase}
-.lp-hud-num{font:900 22px "Nunito","Segoe UI",system-ui,sans-serif;fill:#ffd560}
-.lp-mol{font:800 12.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#4a3a2a}
-.lp-ph{font:900 10.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#fff;text-transform:uppercase}
-.lp-bottle-label{font:800 11.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#2b2a26;paint-order:stroke;stroke:#f6e3d6;stroke-width:3px}
-.lp-mini{font:900 8.5px system-ui,sans-serif;fill:#fff}
-.lp-mini.dark{fill:#6b5410;font-size:10px}
-.lp-cramp-text{font:900 13px "Nunito","Segoe UI",system-ui,sans-serif;fill:#fff3c4}
-.lp-legend{font:800 11.5px "Nunito","Segoe UI",system-ui,sans-serif;fill:#4a3a2a}
-.lp-gas{font:900 9.5px system-ui,sans-serif;fill:#fff}
-.lp-gas.small{font-size:8px}
-.lp-spark{font-size:18px}
-.lp-used{opacity:.55}
-.lp-faint{animation:lp-faint 1s ease-in-out infinite}
-.lp-starving path:first-child{animation:lp-faint 1.8s ease-in-out infinite}
-
-/* motion */
-.lp-flow{animation:lp-dash 1s linear infinite}
-@keyframes lp-dash{to{stroke-dashoffset:-32}}
-.lp-o2dot{animation:lp-diffuse 3.2s ease-in infinite}
-@keyframes lp-diffuse{0%{transform:translate(0,0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
-.lp-bubble{animation:lp-rise 4s ease-in infinite}
-@keyframes lp-rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
-.lp-co2in{animation:lp-co2in 1.6s ease-in infinite}
-@keyframes lp-co2in{0%{transform:translate(-70px,-56px);opacity:0}25%{opacity:1}100%{transform:translate(0,0);opacity:0}}
-.lp-absorb{animation:lp-down 1.4s ease-in infinite}
-@keyframes lp-down{0%{transform:translateY(0);opacity:1}100%{transform:translateY(70px);opacity:0}}
-.lp-peristalsis{transform-box:fill-box;transform-origin:center;animation:lp-squeeze 1s ease-in-out infinite}
-@keyframes lp-squeeze{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.55)}}
-.lp-splash{transform-box:fill-box;transform-origin:center;animation:lp-splash .7s ease-out}
-@keyframes lp-splash{0%{transform:scale(1);opacity:1}100%{transform:scale(2.8);opacity:0}}
-.lp-water-out{animation:lp-out 1.6s ease-out infinite}
-@keyframes lp-out{0%{transform:translate(0,0);opacity:1}100%{transform:translate(34px,-26px);opacity:0}}
-.lp-air-in{animation:lp-air-in 1s linear infinite}
-@keyframes lp-air-in{0%{transform:translateY(0);opacity:1}100%{transform:translateY(110px);opacity:0}}
-.lp-air-out{animation:lp-air-out 1s linear infinite}
-@keyframes lp-air-out{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-90px);opacity:0}}
-.lp-spark{animation:lp-float 1.2s ease-out infinite}
-@keyframes lp-float{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-28px);opacity:0}}
-.lp-bubble-up{animation:lp-bub 1.2s ease-in infinite}
-@keyframes lp-bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-70px);opacity:0}}
-.lp-cramp{animation:lp-shake .18s linear infinite}
-@keyframes lp-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-@keyframes lp-faint{0%,100%{opacity:1}50%{opacity:.6}}
-.lp-backflow-up{animation:lp-back-up .45s ease-out infinite}
-@keyframes lp-back-up{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-34px);opacity:0}}
-.lp-backflow-down{animation:lp-back-down .45s ease-out infinite}
-@keyframes lp-back-down{0%{transform:translateY(0);opacity:1}100%{transform:translateY(34px);opacity:0}}
-.lp-root-in{animation:lp-root 2s ease-in infinite}
-@keyframes lp-root{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
-.lp-vapour{animation:lp-vap 1.6s ease-out infinite}
-@keyframes lp-vap{0%{transform:translateY(6px)}100%{transform:translateY(-22px)}}
-.lp-wind{animation:lp-wind .9s linear infinite}
-@keyframes lp-wind{0%{transform:translateX(0);opacity:0}30%{opacity:1}100%{transform:translateX(-70px);opacity:0}}
-.lp-gas-out{animation:lp-gas-out 1.8s ease-out infinite}
-@keyframes lp-gas-out{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(46px,-74px);opacity:0}}
-.lp-gas-in{animation:lp-gas-in 1.8s ease-in infinite}
-@keyframes lp-gas-in{0%{transform:translate(-60px,-60px);opacity:0}30%{opacity:1}100%{transform:translate(0,0);opacity:0}}
-.lp-door{transition:transform .5s ease}
-
-/* phones: larger scene text so labels stay readable when the scene shrinks */
-@media (max-width:760px){
-  .lp-game .gk-scene-text,.lp-game .gk-part-label text,.lp-tag{font-size:19px}
-  .lp-small{font-size:17px}
-}
-
-/* The key rule sits in a strip under the scene, so it never hides the play area. */
-.lp-game .gk-rule{position:static;max-width:none;border-radius:0;box-shadow:none;padding:7px 12px;font-size:13px}
-@media (max-width:760px){.lp-game .gk-rule{font-size:11.5px;padding:5px 9px}}
-.lp-game svg [tabindex]:focus:not(:focus-visible){outline:none}
-.lp-game svg [tabindex]:focus-visible{outline:3px solid #4f8fbf;outline-offset:2px}
+/* Life Processes lessons (Class 10, Chapter 5). The page look comes from lesson/LessonKit.css. */
+.lp-lab{display:grid;gap:14px}
+.lp-count{font-size:12.5px;font-weight:600;color:#5f6b76}
+.lp-count b{color:#1f2933}
+.lp-stack{position:relative}
+.lp-stack-top{position:absolute;inset:0;pointer-events:none}
+.lp-fade{transition:opacity .9s ease}
+.lp-pale{background:rgba(245,240,215,.55);border-radius:10px}
+.lp-svg-text{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:700;fill:#1f2933;paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+.lp-chip{cursor:grab;outline:none}
+.lp-chip rect{fill:#fff;stroke:#1f2a37}
+.lp-chip text{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:700;fill:#1f2933;pointer-events:none}
+.lp-chip:focus-visible rect,.lp-chip:hover rect{stroke:#287fd1}
+.lp-chip.sel rect{stroke:#287fd1;fill:#eaf3fc}
+.lp-chip.placed{cursor:default}
+.lp-chip.placed rect{stroke:#2f8a5b;fill:#eef7f1}
+.lp-chip.placed text{fill:#22663f}
+.lp-pseudo{fill:rgba(180,190,160,.35);stroke:#1f2933;stroke-width:4;stroke-dasharray:10 7}
+.lp-vacuole{fill:rgba(255,255,255,.35);stroke:#1f2933;stroke-width:4;stroke-dasharray:10 7}
+.lp-diaphragm{fill:none;stroke:#c9732c;stroke-width:7;stroke-dasharray:16 10;stroke-linecap:round}
+.lp-bag{fill:rgba(220,235,245,.12);stroke:#5b6470;stroke-width:4;stroke-dasharray:14 10}
+.lp-drop{fill:rgba(120,170,220,.55);stroke:#4f7fae;stroke-width:2}

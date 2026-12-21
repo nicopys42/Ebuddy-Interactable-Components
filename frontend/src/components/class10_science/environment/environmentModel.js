@@ -222,3 +222,31 @@ export function uvAtGround(ozone) {
   const absorbedByFullLayer = 0.97;
   return Math.round(100 * (1 - absorbedByFullLayer * ozone));
 }
+
+/* ---------- Lesson helpers ---------- */
+
+// A small grassland web made from the organisms in the grassland food chain (Fig. 13.1 b)
+// plus one more plant eater (a mouse), in the style of Fig. 13.3.
+export const GRASSLAND_WEB = {
+  grass: { name: 'Grass', eats: [] },
+  grasshopper: { name: 'Grasshopper', eats: ['grass'] },
+  mouse: { name: 'Mouse', eats: ['grass'] },
+  frog: { name: 'Frog', eats: ['grasshopper'] },
+  snake: { name: 'Snake', eats: ['frog', 'mouse'] },
+  eagle: { name: 'Eagle', eats: ['snake', 'mouse'] },
+};
+
+/** Trophic level (1 = producer) of each organism in a straight food chain. */
+export function trophicLevels(chain) {
+  return chain.map((id, i) => ({ id, level: i + 1, name: TROPHIC_NAMES[i] }));
+}
+
+// Biotic = living parts; abiotic = physical factors (NCERT 13.1).
+export const ECOSYSTEM_FACTORS = {
+  plants: 'biotic', animals: 'biotic', fish: 'biotic', birds: 'biotic', insects: 'biotic', bacteria: 'biotic', fungi: 'biotic',
+  water: 'abiotic', sunlight: 'abiotic', soil: 'abiotic', air: 'abiotic', temperature: 'abiotic', rainfall: 'abiotic', minerals: 'abiotic', rocks: 'abiotic',
+};
+
+export function isBiotic(factor) {
+  return ECOSYSTEM_FACTORS[factor] === 'biotic';
+}

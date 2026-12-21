@@ -1,1361 +1,250 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import SimulationCheck from '../../physics-studio/SimulationCheck.jsx';
-import '../physics/OpticsLabs.css';
+import { Lesson, Prompt, Segments, Caption, Slider, Button, Row, Picture, Arrow, useDrag } from '../lesson/LessonKit.jsx';
 import './MetalsLab.css';
+
+// Metals and Non-metals (NCERT Class 10, Chapter 3): one realistic lesson per topic, built from
+// real photos with thin overlays. The step player below is shared with the Carbon lab.
+
+import mixedSrc from '../assets/metals/tray-mixed.webp';
+import metalsTraySrc from '../assets/metals/tray-metals.webp';
+import nonmetalsSrc from '../assets/metals/tray-nonmetals.webp';
+import burnTraySrc from '../assets/metals/tray-burn.webp';
+import waterTraySrc from '../assets/metals/tray-water.webp';
+import oresSrc from '../assets/metals/tray-ores.webp';
+import rustsSrc from '../assets/metals/tray-corrosion.webp';
+import stripsSrc from '../assets/metals/tray-strips.webp';
+import naCl2Src from '../assets/metals/tray-na-cl.webp';
+import allotropesSrc from '../assets/metals/diamond-graphite.webp';
+import sodiumSrc from '../assets/metals/sodium.webp';
+import sulphurSrc from '../assets/metals/sulphur.webp';
+import ironSrc from '../assets/metals/iron.webp';
+import alBlockSrc from '../assets/metals/aluminium.webp';
+import galvanisedSrc from '../assets/metals/galvanised.webp';
+import latticeSrc from '../assets/metals/nacl-lattice.webp';
+import copperWireSrc from '../assets/metals/copper-wire.webp';
+import alFoilSrc from '../assets/metals/aluminium-foil.webp';
+import mgBurnSrc from '../assets/metals/mg-burning.webp';
+import naWaterSrc from '../assets/metals/na-water.webp';
+import acidTubeSrc from '../assets/metals/rack.webp';
+import silver1Src from '../assets/metals/silver-1.webp';
+import rackSrc from '../assets/metals/tray-tubes.webp';
+import samplesSrc from '../assets/metals/lab-samples.webp';
+import haliteSrc from '../assets/metals/halite.webp';
+import panningSrc from '../assets/metals/panning.webp';
+import cinnabarSrc from '../assets/metals/cinnabar.webp';
+import mercurySrc from '../assets/metals/mercury.webp';
+import furnaceSrc from '../assets/metals/tray-zinc.webp';
+import thermiteMixSrc from '../assets/metals/thermite-mix.webp';
+import thermiteSrc from '../assets/metals/thermite.webp';
+import refiningSrc from '../assets/metals/tray-refining.webp';
+import rustSrc from '../assets/metals/rust.webp';
+import brassSrc from '../assets/metals/brass.webp';
+import nativeCopperSrc from '../assets/metals/native-copper.webp';
+import credits from '../assets/metals/credits.json';
 import * as M from './metalsModel.js';
 
-const TOPIC_MODE = {
-  'physical-properties-metals-nonmetals': 'properties',
-  'metals-physical-properties': 'properties',
-  'nonmetals-physical-properties': 'properties',
-  'chemical-properties-metals': 'oxygen',
-  'metals-burning-air': 'oxygen',
-  'metals-water': 'water',
-  'metals-acids': 'acid',
-  'metal-salt-solutions': 'displacement',
-  'reactivity-series': 'displacement',
-  'metal-nonmetal-reactions': 'ionic',
-  'ionic-compounds': 'ionicProps',
-  'occurrence-metals': 'extraction',
-  'extraction-metals': 'extraction',
-  'enrichment-ores': 'enrichment',
-  'extraction-low-activity-metals': 'extraction',
-  'extraction-middle-activity-metals': 'extraction',
-  'extraction-high-activity-metals': 'extraction',
-  'refining-metals': 'refining',
-  'corrosion-metals': 'corrosion',
-  'prevention-corrosion': 'prevention',
-};
-
-const INK = '#29343b';
-const MUTED = '#667078';
-const GREEN = '#56856b';
-const DGREEN = '#385f4b';
-const WARM = '#bd752b';
-const TEAL = '#287f88';
-const PAPER = '#fffefa';
-const GLASS = '#dfe8ea';
-const P = M.pretty;
-
 /* ------------------------------------------------------------------ */
-/* Shared hooks and small pieces                                        */
-/* ------------------------------------------------------------------ */
+/* Step player: each topic is data (steps of a few kinds) shown with the LessonKit look.
+   Exported so the Carbon lab can use the same player. */
 
-function useReducedMotion() {
-  const query = '(prefers-reduced-motion: reduce)';
-  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches));
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const list = window.matchMedia(query);
-    const update = () => setReduced(list.matches);
-    list.addEventListener?.('change', update);
-    return () => list.removeEventListener?.('change', update);
-  }, []);
-  return reduced;
+const fontFor = (w) => Math.max(24, Math.round(w * 0.032));
+
+export function TopicLesson({ topic, credits, topicId, onActivity }) {
+  const steps = topic.steps.map((s, i) => ({ id: `s${i}`, title: s.title }));
+  const [step, setStep] = useState('s0');
+  const index = Number(step.slice(1));
+  const spec = topic.steps[index];
+  return <>
+    <Lesson section={topic.section} title={topic.title} steps={steps} step={step} onStep={setStep} credits={credits}>
+      <StepView key={`${topicId}-${step}`} spec={spec} />
+    </Lesson>
+    {topic.check && <SimulationCheck key={topicId} topicId={topicId} onActivity={onActivity} {...topic.check} />}
+  </>;
 }
 
-/** 0 → 1 over `duration` each time `runKey` changes (a positive counter). Reduced motion jumps to 1. */
-function useTween(runKey, duration = 1800) {
-  const reduced = useReducedMotion();
-  const [progress, setProgress] = useState(1);
-  useEffect(() => {
-    if (!runKey || reduced) { setProgress(1); return undefined; }
-    let frame;
-    const start = performance.now();
-    const step = (now) => {
-      const value = Math.min(1, (now - start) / duration);
-      setProgress(value);
-      if (value < 1) frame = requestAnimationFrame(step);
-    };
-    setProgress(0);
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [runKey, duration, reduced]);
-  return progress;
+function StepView({ spec }) {
+  const Kind = KINDS[spec.type];
+  return <>
+    <Prompt kicker={spec.kicker}>{spec.prompt}</Prompt>
+    <Kind spec={spec} />
+  </>;
 }
 
-/** Seconds elapsed while `running`. Reduced motion holds still at `stillValue`. */
-function useClock(running, stillValue = 0) {
-  const reduced = useReducedMotion();
-  const [time, setTime] = useState(0);
-  useEffect(() => {
-    if (!running || reduced) return undefined;
-    let frame;
-    let last = performance.now();
-    const step = (now) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      setTime((value) => value + dt);
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [running, reduced]);
-  return reduced ? stillValue : time;
+function Pic({ img, zoom, ring, parts, onPart, activePart, children, alt }) {
+  return <Picture src={img.src} w={img.w} h={img.h} alt={alt || img.alt} zoom={zoom} ring={ring} parts={parts} onPart={onPart} activePart={activePart} maxHeight={img.maxHeight || 420}>{children}</Picture>;
 }
 
-/** Advance a numeric state towards `max` while playing (used by the time sliders). */
-function usePlayback(playing, value, setValue, max, perSecond, onEnd) {
-  const reduced = useReducedMotion();
-  const valueRef = useRef(value);
-  valueRef.current = value;
-  useEffect(() => {
-    if (!playing) return undefined;
-    if (reduced) { setValue(max); onEnd(); return undefined; }
-    let frame;
-    let last = performance.now();
-    let current = valueRef.current;
-    const step = (now) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      current = Math.min(max, current + dt * perSecond);
-      setValue(current);
-      if (current >= max) { onEnd(); return; }
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [playing, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
+// A text tag drawn on the picture, sized in image pixels.
+export function Tag({ x, y, text, w, color = '#1f2933', anchor = 'middle', size, halo = '#fff' }) {
+  const fs = size || fontFor(w);
+  return <text x={x} y={y} textAnchor={anchor} pointerEvents="none" style={{ font: `700 ${fs}px Inter, system-ui, sans-serif`, fill: color, paintOrder: 'stroke', stroke: halo, strokeWidth: halo === 'none' ? 0 : fs / 4, strokeLinejoin: 'round' }}>{text}</text>;
 }
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-function mix(a, b, t) {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * clamp01(t)).toString(16).padStart(2, '0')).join('')}`;
+function Marker({ x, y, n, w, color = '#1f2a37' }) {
+  const r = Math.max(18, w * 0.026);
+  return <g pointerEvents="none"><circle cx={x} cy={y} r={r} fill={color} stroke="#fff" strokeWidth={r / 4} />
+    <text x={x} y={y + r * 0.36} textAnchor="middle" fill="#fff" style={{ font: `700 ${r * 1.05}px Inter, system-ui, sans-serif` }}>{n}</text></g>;
 }
 
-function Heading({ title, hint, formula }) {
-  return <div className="optics-lab-heading">
-    <div><span className="optics-eyebrow">CLASS 10 · METALS AND NON-METALS</span><h2>{title}</h2><p>{hint}</p></div>
-    <span className="optics-formula">{formula}</span>
-  </div>;
+/* Zoom: segmented buttons zoom into the picture with a dashed ring. */
+function ZoomStep({ spec }) {
+  const [i, setI] = useState(0);
+  const o = spec.options[i];
+  const img = o.img || spec.img;
+  return <>
+    <Segments value={i} onChange={setI} options={spec.options.map((x, k) => ({ value: k, label: x.label }))} />
+    <Pic img={img} zoom={o.zoom || null} ring={o.ring || null}>{o.overlay?.(img)}</Pic>
+    <Caption term={o.term}>{o.text}</Caption>
+  </>;
 }
 
-function Stage({ label, children, svgRef, ...rest }) {
-  return <div className="optics-diagram-wrap ml-stage">
-    <svg ref={svgRef} viewBox="0 0 840 410" role="img" aria-label={label} {...rest}>
-      <rect width="840" height="410" rx="18" fill="#f0eee5" />
-      {children}
-    </svg>
-  </div>;
+/* Tap: tap regions of the picture; each shows its own caption. */
+function TapStep({ spec }) {
+  const [id, setId] = useState(null);
+  const [seen, setSeen] = useState([]);
+  const p = spec.parts.find((x) => x.id === id);
+  const tap = (k) => { setId(k); setSeen((s) => (s.includes(k) ? s : [...s, k])); };
+  return <>
+    <Pic img={spec.img} parts={spec.parts} onPart={tap} activePart={id} ring={p?.ring || (p ? { cx: p.x + p.w / 2, cy: p.y + p.h / 2, rx: p.w * 0.6, ry: p.h * 0.6 } : null)}>
+      {spec.overlay?.(spec.img, seen)}
+      {spec.parts.map((q) => seen.includes(q.id) && q.tag !== false && <Tag key={q.id} x={q.tx ?? q.x + q.w / 2} y={q.ty ?? q.y - 12} text={q.tag || q.label} w={spec.img.w} />)}
+    </Pic>
+    {spec.parts.length > 2 && <Row><span className="lk-count">{seen.length} of {spec.parts.length} tapped</span></Row>}
+    {p ? <Caption term={p.term || p.label}>{p.text}</Caption> : <Caption term={spec.intro.term}>{spec.intro.text}</Caption>}
+    {seen.length === spec.parts.length && spec.done && <Caption term={spec.done.term}>{spec.done.text}</Caption>}
+  </>;
 }
 
-function ChoiceRow({ label, options, value, onChange }) {
-  return <div className="circuit-parts ml-row" role="group" aria-label={label}>
-    <span className="ml-row-label">{label}</span>
-    {options.map((option) => <button key={option.value} type="button" className={value === option.value ? 'active' : ''} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{option.label}</button>)}
-  </div>;
-}
-
-function RangeControl({ label, value, display, min, max, step = 1, onChange, disabled }) {
-  return <label>{label}<output>{display ?? value}</output><input type="range" min={min} max={max} step={step} value={value} disabled={disabled} onChange={(event) => onChange(Number(event.target.value))} /></label>;
-}
-
-function Result({ label, value }) { return <div><span>{label}</span><strong>{value}</strong></div>; }
-
-function hitProps(onActivate, label, pressed) {
-  return {
-    role: 'button', tabIndex: 0, 'aria-label': label, className: 'ml-hit', ...(pressed === undefined ? {} : { 'aria-pressed': pressed }),
-    onClick: onActivate,
-    onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onActivate(); } },
+/* Order: tap regions in the right order; numbered markers and arrows build up. */
+function OrderStep({ spec }) {
+  const [done, setDone] = useState(0);
+  const [miss, setMiss] = useState(null);
+  const list = spec.parts;
+  const next = list[done];
+  const at = (p) => p.at || { x: p.x + p.w / 2, y: p.y + p.h / 2 };
+  const tap = (id) => {
+    if (!next) return;
+    if (id === next.id) { setDone(done + 1); setMiss(null); } else setMiss(list.find((f) => f.id === id));
   };
-}
-
-function Bubbles({ t, x, width, bottom, top, rate, seed = 1, r = 3.2 }) {
-  if (!rate) return null;
-  const n = Math.round(rate * 5);
-  return <g>{Array.from({ length: n }, (_, i) => {
-    const phase = (t * (0.35 + rate * 0.25) + i / n + seed * 0.137) % 1;
-    const bx = x + (((i * 37 + seed * 23) % 100) / 100) * width + Math.sin((t + i) * 3) * 2.5;
-    const by = bottom - phase * (bottom - top);
-    return <circle key={i} cx={bx} cy={by} r={r * (0.7 + ((i * 7) % 5) / 9)} fill="#ffffff" fillOpacity=".8" stroke="#7c9aa2" strokeWidth="1" />;
-  })}</g>;
-}
-
-function Burner({ x, y, size = 1, t = 0 }) {
-  const flicker = Math.sin(t * 17) * 3;
-  return <g>
-    <rect x={x - 34} y={y + 70} width="68" height="14" rx="3" fill="#7b8186" />
-    <rect x={x - 9} y={y} width="18" height="72" fill="#9aa0a5" stroke="#6d7378" />
-    <path d={`M${x - 12 * size} ${y} Q${x} ${y - (58 + flicker) * size} ${x + 12 * size} ${y} Z`} fill="#6c8fd6" fillOpacity=".85" />
-    <path d={`M${x - 6 * size} ${y} Q${x} ${y - 28 * size} ${x + 6 * size} ${y} Z`} fill="#c9dcff" />
-  </g>;
-}
-
-function TestTube({ x, top, bottom, width = 44, fill, level, children }) {
-  const r = width / 2;
-  const path = `M${x - r} ${top} V${bottom - r} A${r} ${r} 0 0 0 ${x + r} ${bottom - r} V${top}`;
-  const liquid = `M${x - r} ${level} V${bottom - r} A${r} ${r} 0 0 0 ${x + r} ${bottom - r} V${level} Z`;
-  return <g>
-    {fill && <path d={liquid} fill={fill} />}
-    {children}
-    <path d={path} fill="none" stroke="#8c9aa0" strokeWidth="2.5" />
-  </g>;
-}
-
-/* ------------------------------------------------------------------ */
-/* Mode 1: physical properties bench                                    */
-/* ------------------------------------------------------------------ */
-
-function SampleShape({ sample, x, y, w, h, shine = 1, dullness = 0 }) {
-  if (sample.state === 'liquid') {
-    return <g><ellipse cx={x + w / 2} cy={y + h - 10} rx={w / 2} ry="13" fill={sample.colour} stroke="#7d858c" strokeWidth="1.5" />
-      <ellipse cx={x + w / 2 - 18} cy={y + h - 14} rx="16" ry="3.5" fill="#fff" opacity=".8" /></g>;
-  }
-  if (sample.id === 'diamond') {
-    const pts = `${x + w * 0.25},${y} ${x + w * 0.75},${y} ${x + w},${y + h * 0.38} ${x + w / 2},${y + h} ${x},${y + h * 0.38}`;
-    return <g><polygon points={pts} fill={sample.colour} stroke="#6f9cab" strokeWidth="2" />
-      <path d={`M${x} ${y + h * 0.38}H${x + w}M${x + w * 0.25} ${y}L${x + w / 2} ${y + h}L${x + w * 0.75} ${y}`} stroke="#8fb7c4" fill="none" />
-      <path d={`M${x + w * 0.3} ${y + 6}l10 10`} stroke="#fff" strokeWidth="3" opacity={shine} /></g>;
-  }
-  const lump = sample.type === 'non-metal';
-  const body = lump
-    ? <path d={`M${x + 6} ${y + h} L${x} ${y + h * 0.45} L${x + w * 0.22} ${y + 4} L${x + w * 0.55} ${y} L${x + w * 0.86} ${y + h * 0.18} L${x + w} ${y + h * 0.62} L${x + w * 0.9} ${y + h} Z`} fill={sample.colour} stroke="#55585c" strokeWidth="1.5" />
-    : <rect x={x} y={y} width={w} height={h} rx="5" fill={sample.colour} stroke="#5e656b" strokeWidth="1.5" />;
-  return <g>
-    {body}
-    {sample.lustrous && <g opacity={shine * 0.85}><path d={`M${x + w * 0.18} ${y + h * 0.75} L${x + w * 0.36} ${y + h * 0.2}`} stroke="#fff" strokeWidth="4" strokeLinecap="round" /><path d={`M${x + w * 0.45} ${y + h * 0.7} L${x + w * 0.55} ${y + h * 0.35}`} stroke="#fff" strokeWidth="2.5" strokeLinecap="round" /></g>}
-    {dullness > 0 && (lump ? null : <rect x={x} y={y} width={w} height={h} rx="5" fill="#77746a" opacity={dullness * 0.7} />)}
-  </g>;
-}
-
-const BENCH_Y = 330;
-
-function PropertyScene({ sample, testId, p, value, clock }) {
-  const cx = 270;
-  if (!testId) {
-    return <g>
-      <SampleShape sample={sample} x={cx - 60} y={BENCH_Y - 50} w={120} h={50} />
-      <text x={cx} y={150} textAnchor="middle" className="ml-text">{sample.name} on the bench</text>
-      <text x={cx} y={175} textAnchor="middle" className="ml-muted">Pick a test above to try it on this sample</text>
-    </g>;
-  }
-  if (testId === 'lustre') {
-    const dull = sample.lustrous ? 1 - p : 0;
-    const paperX = cx - 70 + ((Math.sin(p * Math.PI * 5) + 1) / 2) * 90;
-    return <g>
-      <SampleShape sample={sample} x={cx - 80} y={BENCH_Y - 60} w={160} h={60} shine={sample.lustrous ? p : 0} dullness={dull} />
-      {p < 1 && <g><rect x={paperX} y={BENCH_Y - 78} width="50" height="20" rx="3" fill="#c7a46a" stroke="#8d6f3e" /><text x={paperX + 25} y={BENCH_Y - 86} textAnchor="middle" className="ml-muted">sandpaper</text></g>}
-    </g>;
-  }
-  if (testId === 'knife') {
-    const cuts = value === true;
-    const liquid = value === null;
-    const top = BENCH_Y - 50;
-    const bladeBottom = cuts ? top - 40 + Math.min(1, p / 0.6) * 90 : top - 40 + Math.min(1, p / 0.4) * 40 - (p > 0.4 ? Math.sin((p - 0.4) * 30) * 4 * (1 - p) : 0);
-    const gap = cuts ? Math.max(0, (p - 0.6) / 0.4) * 26 : 0;
-    return <g>
-      {cuts ? <>
-        <g transform={`translate(${-gap} 0)`}><SampleShape sample={sample} x={cx - 70} y={top} w={70} h={50} /></g>
-        <g transform={`translate(${gap} 0)`}><SampleShape sample={sample} x={cx} y={top} w={70} h={50} /></g>
-      </> : <SampleShape sample={sample} x={cx - 70} y={top} w={140} h={50} />}
-      {!liquid && <g transform={`translate(${cx} ${bladeBottom})`}>
-        <path d="M-4 0 L4 0 L8 -70 L-8 -70 Z" fill="#d9dee2" stroke="#7b858c" />
-        <rect x="-10" y="-120" width="20" height="52" rx="4" fill="#6b4a33" />
-      </g>}
-    </g>;
-  }
-  if (testId === 'hammer') {
-    const q = clamp01((p - 0.5) / 0.5);
-    const malleable = value === true;
-    const liquid = value === null;
-    const w = malleable ? 120 + 130 * q : 120;
-    const h = malleable ? 44 - 30 * q : 44;
-    const impactTop = BENCH_Y - 30 - 44;
-    const restTop = BENCH_Y - 30 - h;
-    const headBottom = p < 0.5 ? 140 + (impactTop - 140) * (p / 0.5) : restTop - q * 110;
-    return <g>
-      <path d={`M${cx - 90} ${BENCH_Y} L${cx - 70} ${BENCH_Y - 30} H${cx + 70} L${cx + 90} ${BENCH_Y} Z`} fill="#6d7378" />
-      <text x={cx + 100} y={BENCH_Y - 8} className="ml-muted">iron block</text>
-      {liquid ? <g>
-        <SampleShape sample={sample} x={cx - 60} y={BENCH_Y - 30 - 26} w={120} h={26} />
-        {q > 0 && [0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={cx + Math.cos(-Math.PI * (k + 0.5) / 6) * 80 * q} cy={BENCH_Y - 40 + Math.sin(-Math.PI * (k + 0.5) / 6) * 50 * q * (1 - q) * 2} r="5" fill={sample.colour} stroke="#7d858c" />)}
-      </g> : malleable || q === 0 ? <SampleShape sample={sample} x={cx - w / 2} y={BENCH_Y - 30 - h} w={w} h={h} shine={0.8} /> : <g>
-        {[0, 1, 2, 3, 4, 5, 6].map((k) => {
-          const angle = Math.PI + (k / 6) * Math.PI;
-          const d = 30 + 70 * q;
-          const px = cx + Math.cos(angle) * d;
-          const py = Math.min(BENCH_Y - 40, BENCH_Y - 52 + Math.sin(angle) * 40 * (1 - q));
-          return <polygon key={k} points={`${px - 10},${py + 10} ${px - 4},${py - 8} ${px + 9},${py - 4} ${px + 8},${py + 10}`} fill={sample.colour} stroke="#55585c" />;
-        })}
-      </g>}
-      <g transform={`translate(${cx} ${headBottom})`}>
-        <rect x="-45" y="-40" width="90" height="40" rx="4" fill="#4d555b" />
-        <rect x="35" y="-160" width="14" height="124" rx="5" fill="#8c6141" transform="rotate(18 42 -40)" />
-      </g>
-    </g>;
-  }
-  if (testId === 'wire') {
-    const ductile = value === true;
-    const plateX = 360;
-    const barW = ductile ? 160 * (1 - 0.65 * p) : 160;
-    const wireLen = ductile ? 140 * p : 0;
-    const broken = value === false && p > 0.45;
-    const shift = broken ? (p - 0.45) * 60 : 0;
-    return <g>
-      <rect x={plateX} y={BENCH_Y - 130} width="16" height="130" fill="#7a8187" />
-      <text x={plateX + 8} y={BENCH_Y - 140} textAnchor="middle" className="ml-muted">draw plate</text>
-      {value === null ? <SampleShape sample={sample} x={plateX - 170} y={BENCH_Y - 40} w={160} h={40} /> : broken ? <>
-        <SampleShape sample={sample} x={plateX - 170} y={BENCH_Y - 82} w={95} h={32} />
-        <g transform={`translate(${shift} ${shift * 0.6})`}><SampleShape sample={sample} x={plateX - 70} y={BENCH_Y - 82} w={62} h={32} /></g>
-      </> : <SampleShape sample={sample} x={plateX - barW - 8} y={BENCH_Y - 82} w={barW} h={32} />}
-      {wireLen > 0 && <line x1={plateX + 16} y1={BENCH_Y - 66} x2={plateX + 16 + wireLen} y2={BENCH_Y - 66} stroke={sample.colour} strokeWidth="4" strokeLinecap="round" />}
-      {wireLen > 0 && <path d={`M${plateX + 16 + wireLen} ${BENCH_Y - 66} l14 -10 m-14 10 l14 10`} stroke="#4d555b" strokeWidth="4" />}
-    </g>;
-  }
-  if (testId === 'circuit') {
-    const on = value === true;
-    const glow = on ? p : 0;
-    const path = [[70, 290], [70, 90], [470, 90], [470, 290], [350, 290], [190, 290], [70, 290]];
-    const lens = path.slice(1).map((pt, i) => Math.hypot(pt[0] - path[i][0], pt[1] - path[i][1]));
-    const total = lens.reduce((a, b) => a + b, 0);
-    const pointAt = (d) => {
-      let rest = ((d % total) + total) % total;
-      for (let i = 0; i < lens.length; i += 1) {
-        if (rest <= lens[i]) { const f = rest / lens[i]; return [path[i][0] + (path[i + 1][0] - path[i][0]) * f, path[i][1] + (path[i + 1][1] - path[i][1]) * f]; }
-        rest -= lens[i];
-      }
-      return path[0];
-    };
-    return <g>
-      <path d="M70 290 V215 M70 175 V90 H248 M292 90 H470 V290 H346 M194 290 H70" fill="none" stroke="#6a7379" strokeWidth="3" />
-      <line x1="52" y1="215" x2="88" y2="215" stroke={INK} strokeWidth="4" /><line x1="60" y1="200" x2="80" y2="200" stroke={INK} strokeWidth="4" />
-      <line x1="52" y1="190" x2="88" y2="190" stroke={INK} strokeWidth="4" /><line x1="60" y1="175" x2="80" y2="175" stroke={INK} strokeWidth="4" />
-      <text x="96" y="200" className="ml-muted">cells</text>
-      <circle cx="270" cy="90" r={30 + glow * 30} fill="#ffd45a" opacity={glow * 0.45} />
-      <circle cx="270" cy="90" r="22" fill={on ? mix('#f3f1e8', '#ffe27a', glow) : '#f3f1e8'} stroke="#8c9aa0" strokeWidth="2" />
-      <path d="M260 98 q5 -16 10 0 q5 -16 10 0" fill="none" stroke={on && glow > 0.3 ? '#c5761a' : '#7b858c'} strokeWidth="2" />
-      <text x="270" y="50" textAnchor="middle" className="ml-muted">bulb</text>
-      <SampleShape sample={sample} x={200} y={272} w={140} h={sample.state === 'liquid' ? 36 : 34} />
-      <circle cx="194" cy="290" r="6" fill={WARM} /><circle cx="346" cy="290" r="6" fill={WARM} />
-      <text x="186" y="322" className="ml-muted">A</text><text x="342" y="322" className="ml-muted">B</text>
-      {on && Array.from({ length: 14 }, (_, i) => { const [ex, ey] = pointAt(clock * 70 + (i * total) / 14); return <circle key={i} cx={ex} cy={ey} r="3.5" fill={TEAL} />; })}
-    </g>;
-  }
-  // bell / sonority
-  const q = clamp01((p - 0.3) / 0.7);
-  const rodY = p < 0.3 ? 140 + (p / 0.3) * 90 : 230 - q * 60;
-  return <g>
-    <rect x="80" y={BENCH_Y} width="380" height="14" fill="#a79d8b" />
-    <SampleShape sample={sample} x={cx - 60} y={BENCH_Y - 44} w={120} h={44} />
-    <g transform={`translate(${cx + 60} ${rodY})`}><rect x="-5" y="-90" width="10" height="90" rx="4" fill="#5f666c" /><circle cx="0" cy="0" r="9" fill="#4a5157" /></g>
-    {value && q > 0 && q < 1 && [0, 1, 2].map((k) => { const r = 30 + q * 120 + k * 28; return <path key={k} d={`M${cx - r} ${BENCH_Y - 40} A${r} ${r * 0.8} 0 0 1 ${cx + r} ${BENCH_Y - 40}`} fill="none" stroke={TEAL} strokeWidth="2.5" opacity={1 - q} />; })}
-    {q > 0 && <text x={cx} y={150} textAnchor="middle" className="ml-big" fill={value ? TEAL : MUTED}>{value ? 'ring!' : value === null ? '—' : 'thud'}</text>}
-  </g>;
-}
-
-function PropertyTable({ records }) {
-  const ids = Object.keys(records).slice(-9);
-  const x0 = 545;
-  const cols = M.PROPERTY_TESTS;
-  return <g>
-    <rect x="530" y="18" width="296" height="374" rx="10" fill={PAPER} stroke="#dedbd1" />
-    <text x="545" y="42" className="ml-text">Table 3.1 · your record</text>
-    {cols.map((col, i) => <text key={col.id} x={x0 + 112 + i * 29} y={112} transform={`rotate(-50 ${x0 + 112 + i * 29} 112)`} className="ml-muted">{col.column}</text>)}
-    <line x1="540" y1="120" x2="816" y2="120" stroke="#dedbd1" />
-    {ids.length === 0 && <text x="678" y="160" textAnchor="middle" className="ml-muted">Results appear as you test</text>}
-    {ids.map((id, row) => {
-      const sample = M.sampleById(id);
-      const y = 142 + row * 27;
-      const short = sample.name.replace('Carbon (', '').replace(')', '');
-      return <g key={id}>
-        <circle cx={x0 + 4} cy={y - 5} r="5" fill={sample.type === 'metal' ? TEAL : WARM} />
-        <text x={x0 + 14} y={y} className="ml-small">{short}</text>
-        {cols.map((col, i) => {
-          const v = records[id][col.id];
-          if (v === undefined) return null;
-          return <text key={col.id} x={x0 + 112 + i * 29} y={y} textAnchor="middle" className="ml-mark" fill={v === true ? DGREEN : v === false ? '#a3542a' : MUTED}>{v === true ? '✓' : v === false ? '✗' : '—'}</text>;
-        })}
-      </g>;
-    })}
-    <circle cx="552" cy="378" r="5" fill={TEAL} /><text x="562" y="383" className="ml-small">metal</text>
-    <circle cx="622" cy="378" r="5" fill={WARM} /><text x="632" y="383" className="ml-small">non-metal</text>
-  </g>;
-}
-
-function PropertiesMode({ topicId, paused }) {
-  const initial = topicId === 'nonmetals-physical-properties' ? 'sulphur' : topicId === 'metals-physical-properties' ? 'iron' : 'copper';
-  const [sampleId, setSampleId] = useState(initial);
-  const [active, setActive] = useState(null);
-  const [records, setRecords] = useState({});
-  const runs = useRef(0);
-  const p = useTween(active?.key || 0, 1700);
-  const sample = M.sampleById(sampleId);
-  const result = active ? M.runPropertyTest(sampleId, active.testId) : null;
-  const clock = useClock(Boolean(result?.value && active?.testId === 'circuit') && !paused);
-
-  function runTest(testId) {
-    runs.current += 1;
-    setActive({ testId, key: runs.current });
-    const value = M.runPropertyTest(sampleId, testId).value;
-    setRecords((r) => ({ ...r, [sampleId]: { ...(r[sampleId] || {}), [testId]: value } }));
-  }
-  function pick(id) { setSampleId(id); setActive(null); }
-
-  const tested = records[sampleId] ? Object.keys(records[sampleId]).length : 0;
+  const path = list.slice(0, done);
+  const w = spec.img.w;
   return <>
-    <Heading title="Property testing bench" hint="Pick a sample, then hammer it, cut it, wire it into a circuit or strike it." formula="Metals: lustrous · malleable · ductile · conductors · sonorous" />
-    <ChoiceRow label="Sample" value={sampleId} onChange={pick} options={M.SAMPLES.map((s) => ({ value: s.id, label: s.name }))} />
-    <ChoiceRow label="Test" value={active?.testId} onChange={runTest} options={M.PROPERTY_TESTS.map((t) => ({ value: t.id, label: t.label }))} />
-    <Stage label={`${sample.name} on the test bench. ${result ? result.text : 'No test run yet.'} ${Object.keys(records).length} samples recorded in the table.`}>
-      <PropertyScene sample={sample} testId={active?.testId} p={p} value={result?.value} clock={clock} />
-      {result && p >= 1 && <text x="270" y="385" textAnchor="middle" className="ml-text" fill={result.value ? DGREEN : '#8a4a24'}>{result.text}</text>}
-      <PropertyTable records={records} />
-    </Stage>
-    <div className="optics-results">
-      <Result label="Sample" value={`${sample.name} · ${sample.type}`} />
-      <Result label="Observation" value={result ? result.text : 'Run a test'} />
-      <Result label="Tests done on this sample" value={`${tested} of ${M.PROPERTY_TESTS.length}`} />
-    </div>
-    <p className="optics-explanation">{sample.note || (sample.type === 'metal' ? 'Metals in their pure state have a shining surface, can be beaten into sheets and drawn into wires, and conduct electricity.' : 'Most non-metals are dull and brittle and do not conduct electricity. Check the exceptions: iodine, graphite and diamond.')}</p>
+    <Pic img={spec.img} parts={list} onPart={tap}>
+      {spec.overlay?.(spec.img, done)}
+      {spec.arrows !== false && path.slice(1).map((f, k) => { const a = at(path[k]); const b = at(f); return <Arrow key={f.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} color="#287fd1" width={w * 0.008} head={w * 0.025} />; })}
+      {path.map((f, k) => <Marker key={f.id} {...at(f)} n={k + 1} w={w} />)}
+      {path.map((f) => f.tag && <Tag key={`t${f.id}`} x={at(f).x} y={at(f).y + w * 0.075} text={f.tag} w={w} />)}
+    </Pic>
+    <Row><span className="lk-count">{done} of {list.length}</span><Button ghost onClick={() => { setDone(0); setMiss(null); }}>Reset</Button></Row>
+    {miss ? <Caption tone="warn" term="Not yet">{miss.early || `${miss.label} comes later.`} {spec.hint}</Caption>
+      : done === list.length ? <Caption term={spec.done.term}>{spec.done.text}</Caption>
+        : done ? <Caption term={list[done - 1].label}>{list[done - 1].text}</Caption>
+          : <Caption term={spec.intro.term}>{spec.intro.text}</Caption>}
   </>;
 }
 
-/* ------------------------------------------------------------------ */
-/* Mode 2: burning in air, oxide nature                                 */
-/* ------------------------------------------------------------------ */
-
-const LITMUS = { red: '#d1625a', blue: '#4f74b8' };
-
-function OxygenMode({ paused }) {
-  const [symbol, setSymbol] = useState('Mg');
-  const [heatKey, setHeatKey] = useState(0);
-  const [testKey, setTestKey] = useState(0);
-  const sample = M.BURN_SAMPLES[symbol];
-  const p = useTween(heatKey, 2600);
-  const q = useTween(testKey, 1800);
-  const heated = heatKey > 0 && p >= 1;
-  const burning = heatKey > 0 && p < 1 && sample.burns;
-  const t = useClock(!paused && heatKey > 0 && p < 1, 0);
-  const litmus = M.litmusResult(symbol);
-  const tested = testKey > 0;
-  const runs = useRef(0);
-
-  function choose(next) { setSymbol(next); setHeatKey(0); setTestKey(0); }
-  function heat() { runs.current += 1; setHeatKey(runs.current); setTestKey(0); }
-  function test() { runs.current += 1; setTestKey(runs.current); }
-
-  const metalColour = { Na: '#d6d3c4', Mg: '#b5b9bd', Al: '#c4c9ce', Zn: '#a9b0b5', Fe: '#6f757b', Cu: '#b86a3e', Ag: '#d4d7da', Au: '#d3a52b', S: '#e6cf3f' }[symbol];
-  const changed = heatKey > 0 ? p : 0;
-  const bodyColour = !sample.product ? metalColour : symbol === 'Cu' || symbol === 'Al' || symbol === 'Zn' ? mix(metalColour, sample.productColour, changed * (symbol === 'Cu' ? 1 : 0.6)) : metalColour;
-  const consumed = sample.burns && symbol !== 'Fe' ? changed : 0;
-  const flameSize = burning ? Math.min(1, p / 0.25) * (p > 0.85 ? (1 - p) / 0.15 : 1) : 0;
-  const strips = { red: tested ? mix(LITMUS.red, LITMUS[litmus.red], q) : LITMUS.red, blue: tested ? mix(LITMUS.blue, LITMUS[litmus.blue], q) : LITMUS.blue };
-
+/* Fade: a slider cross-fades two photos of the same scene (before and after). */
+function FadeStep({ spec }) {
+  const [v, setV] = useState(spec.start ?? 0);
+  const stage = [...spec.stages].reverse().find((s) => v >= s.at) || spec.stages[0];
+  const t = v / 100;
   return <>
-    <Heading title="Burning metals in air" hint="Hold a sample in the flame, then dissolve the product in water and test it with litmus." formula="Metal + Oxygen → Metal oxide" />
-    <ChoiceRow label="Sample" value={symbol} onChange={choose} options={Object.entries(M.BURN_SAMPLES).map(([value, s]) => ({ value, label: s.name }))} />
-    <div className="circuit-parts ml-row">
-      <button type="button" onClick={heat}>Hold in the flame</button>
-      <button type="button" onClick={test} disabled={!heated || !sample.product}>Dissolve product · test litmus</button>
+    <div className="mt-stack">
+      <Pic img={spec.img}>{!spec.img2 && spec.overlay?.(t, spec.img)}</Pic>
+      {spec.img2 && <div className="mt-over" style={{ opacity: spec.fade ? spec.fade(t) : t }} aria-hidden="true"><Pic img={spec.img2} alt="">{spec.overlay?.(t, spec.img2)}</Pic></div>}
     </div>
-    <Stage label={`${sample.name}: ${heated ? sample.flameText : 'not heated yet'}. ${tested ? litmus.text : ''}`}>
-      <Burner x={250} y={262} t={t} />
-      {symbol === 'S' && <g>
-        <path d="M222 60 V170 A28 28 0 0 0 278 170 V60" fill={mix('#ffffff', '#d8d3c0', heatKey ? p : 0)} fillOpacity=".7" stroke="#8c9aa0" strokeWidth="2.5" transform="rotate(180 250 115)" />
-        <text x="292" y="90" className="ml-muted">test tube collects the gas</text>
-      </g>}
-      <path d="M540 120 L262 200 M540 132 L262 210" stroke="#59636a" strokeWidth="4" />
-      <text x="470" y="110" className="ml-muted">tongs</text>
-      {symbol === 'Fe' ? <g>
-        {(heatKey ? Array.from({ length: 22 }, (_, i) => i) : []).map((i) => {
-          const fall = clamp01(p * 1.3 - i / 40);
-          return <circle key={i} cx={232 + ((i * 13) % 36)} cy={150 + fall * 100} r="2.4" fill={fall > 0.5 && fall < 1 ? '#ffb347' : '#3b3d40'} />;
-        })}
-        {burning && Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2 + t * 3; const len = 14 + ((i * 7) % 10); return <line key={i} x1={250 + Math.cos(a) * 10} y1={218 + Math.sin(a) * 10} x2={250 + Math.cos(a) * (10 + len)} y2={218 + Math.sin(a) * (10 + len)} stroke="#ff9a3c" strokeWidth="2" />; })}
-        {heated && <ellipse cx="250" cy="352" rx="34" ry="6" fill="#2f2b29" />}
-      </g> : <g>
-        {consumed < 1 && <rect x={232} y={196} width={36 * (1 - consumed * 0.6)} height="14" rx="3" fill={bodyColour} stroke="#5e656b" />}
-        {sample.product && symbol !== 'S' && (heated || consumed > 0.3) && sample.burns && <ellipse cx="248" cy="208" rx={10 + consumed * 10} ry="6" fill={sample.productColour} stroke="#b9b5aa" />}
-      </g>}
-      {burning && sample.flame && symbol !== 'Fe' && <g>
-        {symbol === 'Mg' && <circle cx="250" cy="200" r={70 * flameSize} fill="#ffffff" opacity={0.85 * flameSize} />}
-        <path d={`M${232} 205 Q${250 + Math.sin(t * 12) * 6} ${205 - 70 * flameSize} ${268} 205 Z`} fill={sample.flame} opacity=".9" />
-      </g>}
-      {symbol === 'S' && heatKey > 0 && p < 1 && [0, 1, 2].map((k) => <path key={k} d={`M${240 + k * 10} ${190 - ((t * 30 + k * 20) % 60)} q6 -8 0 -16 q-6 -8 0 -16`} fill="none" stroke="#b6ad94" strokeWidth="2" />)}
-
-      <g>
-        <path d="M580 220 V340 H730 V220" fill="#e8f1f3" stroke="#8c9aa0" strokeWidth="2.5" />
-        <rect x="582" y="250" width="146" height="88" fill="#cfe6ec" />
-        <rect x="610" y="170" width="14" height="140" fill={strips.red} stroke="#7d6b64" />
-        <rect x="690" y="170" width="14" height="140" fill={strips.blue} stroke="#5d6b7d" />
-        <text x="617" y="162" textAnchor="middle" className="ml-small">red litmus</text>
-        <text x="697" y="162" textAnchor="middle" className="ml-small">blue litmus</text>
-        <text x="655" y="362" textAnchor="middle" className="ml-muted">water</text>
-        {tested && q < 1 && <ellipse cx="655" cy={200 + q * 120} rx="10" ry="6" fill={sample.productColour} stroke="#9c988c" />}
-        {tested && q >= 1 && sample.dissolves === false && <ellipse cx="655" cy="333" rx="14" ry="5" fill={sample.productColour} stroke="#9c988c" />}
-      </g>
-      <text x="40" y="40" className="ml-text">{sample.name}</text>
-      <text x="40" y="64" className="ml-muted">{heated ? sample.flameText : 'Not heated yet'}</text>
-      {heated && sample.equation && <text x="40" y="392" className="ml-formula">{P(sample.equation)}</text>}
-      {tested && <text x="820" y="392" textAnchor="end" className="ml-text">{litmus.text}</text>}
-    </Stage>
-    <div className="optics-results">
-      <Result label="Product" value={heated ? (sample.product ? `${P(sample.product)} · ${sample.productName}` : 'None') : '—'} />
-      <Result label="Nature of oxide" value={heated && sample.oxide ? sample.oxide : '—'} />
-      <Result label="In water" value={tested ? (sample.waterEquation ? P(sample.waterEquation) : 'Insoluble in water') : '—'} />
-    </div>
-    <p className="optics-explanation">{sample.oxide === 'amphoteric' && heated
-      ? `${P(sample.product)} is amphoteric: it reacts with both acids and bases to give salt and water.${sample.acidEquation ? ` ${P(sample.acidEquation)}; ${P(sample.baseEquation)}.` : ''}`
-      : sample.note || (symbol === 'S' ? 'Most non-metals give acidic oxides. Compare the litmus result with magnesium oxide.' : 'Most metal oxides are basic. Oxides that dissolve in water form alkalis.')}</p>
+    <Slider label={spec.label} value={v} min={0} max={100} onChange={setV} format={spec.format ? () => spec.format(t) : undefined} left={spec.left} right={spec.right} />
+    <Caption term={stage.term} tone={stage.tone}>{stage.text}</Caption>
   </>;
 }
 
-/* ------------------------------------------------------------------ */
-/* Mode 3: metals and water                                             */
-/* ------------------------------------------------------------------ */
-
-const WATER_COLOURS = { K: '#cfd0c6', Na: '#d6d3c4', Ca: '#d9d8cf', Mg: '#b5b9bd', Al: '#c4c9ce', Zn: '#a9b0b5', Fe: '#6f757b', Pb: '#6f747c', Cu: '#b86a3e', Ag: '#d4d7da', Au: '#d3a52b' };
-
-function WaterScene({ symbol, condition, paused }) {
-  const reaction = M.waterReaction(symbol, condition);
-  const t = useClock(!paused, 6);
-  const colour = WATER_COLOURS[symbol];
-  if (condition === 'steam') {
-    const gas = reaction.reacts ? Math.min(1, t * 0.06 * reaction.vigour) : 0;
-    const jarTop = 200;
-    const waterTop = jarTop + gas * 110;
-    return <g>
-      <rect x="120" y="180" width="320" height="40" rx="20" fill="#eef4f5" stroke="#8c9aa0" strokeWidth="2.5" />
-      <rect x="132" y="186" width="50" height="28" rx="10" fill="#f6f1e2" stroke="#c9c0a6" />
-      <text x="157" y="170" textAnchor="middle" className="ml-small">wet glass wool</text>
-      <rect x="300" y="190" width="44" height="20" rx="4" fill={reaction.reacts ? mix(colour, '#3a3a3a', Math.min(1, t * 0.05)) : colour} stroke="#5e656b" />
-      <text x="322" y="170" textAnchor="middle" className="ml-small">metal</text>
-      <Burner x={157} y={244} size={0.7} t={t} />
-      <Burner x={322} y={244} size={0.8} t={t} />
-      {[0, 1, 2].map((k) => <circle key={k} cx={190 + (((t * 60) + k * 40) % 110)} cy={200 + Math.sin(t * 4 + k) * 5} r="5" fill="#ffffff" stroke="#aac" opacity=".8" />)}
-      <path d="M440 200 H520 V340 H620" fill="none" stroke="#8c9aa0" strokeWidth="5" />
-      <rect x="560" y="300" width="240" height="70" fill="#cfe6ec" stroke="#8c9aa0" strokeWidth="2.5" />
-      <rect x="640" y={jarTop} width="70" height="150" fill="none" stroke="#8c9aa0" strokeWidth="2.5" />
-      <rect x="642" y={waterTop} width="66" height={348 - waterTop} fill="#cfe6ec" />
-      {reaction.reacts && <Bubbles t={t} x={650} width={50} bottom={345} top={waterTop + 4} rate={reaction.vigour + 1} />}
-      <text x="675" y="190" textAnchor="middle" className="ml-small">{reaction.reacts ? 'hydrogen collects' : 'no gas'}</text>
-      <text x="40" y="40" className="ml-text">Steam over hot {M.metalName(symbol).toLowerCase()} (Fig. 3.3)</text>
-    </g>;
-  }
-  const hot = condition === 'hot';
-  const surface = 190;
-  let pieceX = 420;
-  let pieceY = 322;
-  if (reaction.fire) { pieceX = 420 + Math.sin(t * 2.1) * 80; pieceY = surface - 6; } else if (reaction.floats) { pieceY = surface - 2 + Math.sin(t * 2) * 2; }
-  return <g>
-    {hot && <><Burner x={420} y={360} size={0.6} t={t} /><path d="M330 360 H510" stroke="#6d7378" strokeWidth="4" /></>}
-    <path d="M300 130 V350 H540 V130" fill="#eef4f5" stroke="#8c9aa0" strokeWidth="2.5" />
-    <rect x="302" y={surface} width="236" height="158" fill={hot ? '#d4e6ec' : '#dcecf2'} />
-    {hot && [0, 1, 2].map((k) => <path key={k} d={`M${360 + k * 50} ${170 - ((t * 20 + k * 15) % 40)} q8 -10 0 -20 q-8 -10 0 -20`} fill="none" stroke="#b8c4c8" strokeWidth="2" />)}
-    <rect x={pieceX - 16} y={pieceY - 8} width="32" height="16" rx="4" fill={colour} stroke="#5e656b" />
-    {reaction.reacts && !reaction.fire && <Bubbles t={t} x={pieceX - 30} width={60} bottom={pieceY} top={surface} rate={reaction.vigour + 1} />}
-    {reaction.floats && [0, 1, 2, 3].map((k) => <circle key={k} cx={pieceX - 14 + k * 9} cy={pieceY + 10} r="4" fill="#fff" stroke="#7c9aa2" />)}
-    {reaction.fire && <g>
-      <path d={`M${pieceX - 12} ${pieceY - 6} Q${pieceX + Math.sin(t * 15) * 5} ${pieceY - 52} ${pieceX + 12} ${pieceY - 6} Z`} fill={symbol === 'K' ? '#b48bd6' : '#f5b82e'} opacity=".9" />
-      {[0, 1, 2, 3].map((k) => <circle key={k} cx={pieceX - 30 + k * 18 + Math.sin(t * 9 + k) * 3} cy={pieceY + 2} r="3" fill="#fff" stroke="#7c9aa2" />)}
-    </g>}
-    <text x="40" y="40" className="ml-text">{hot ? 'Hot water' : 'Cold water'} · {M.metalName(symbol)}</text>
-  </g>;
-}
-
-function WaterMode({ paused }) {
-  const [symbol, setSymbol] = useState('Na');
-  const [condition, setCondition] = useState('cold');
-  const [record, setRecord] = useState({ Na: { cold: true } });
-  const reaction = M.waterReaction(symbol, condition);
-  function set(nextSymbol, nextCondition) {
-    setSymbol(nextSymbol); setCondition(nextCondition);
-    setRecord((r) => ({ ...r, [nextSymbol]: { ...(r[nextSymbol] || {}), [nextCondition]: M.waterReaction(nextSymbol, nextCondition).reacts } }));
-  }
-  const rows = Object.keys(record).slice(-6);
-  const observation = !reaction.reacts ? 'No reaction' : reaction.fire ? 'Violent; hydrogen catches fire' : reaction.floats ? 'Bubbles stick to it; it floats' : condition === 'steam' ? 'Hydrogen gas collects' : 'Bubbles of hydrogen';
+/* Predict, then reveal: pick an answer; the result photo and its caption appear. */
+function ChoiceStep({ spec }) {
+  const [pick, setPick] = useState(null);
+  const shown = pick !== null;
+  const right = pick === spec.answer;
+  const img = shown && spec.img2 ? spec.img2 : spec.img;
   return <>
-    <Heading title="Metals with water" hint="Choose a metal and try cold water, hot water, then steam." formula="Metal + Water → Metal oxide (or hydroxide) + Hydrogen" />
-    <ChoiceRow label="Metal" value={symbol} onChange={(s) => set(s, condition)} options={Object.keys(M.WATER_METALS).map((s) => ({ value: s, label: M.metalName(s) }))} />
-    <ChoiceRow label="Water" value={condition} onChange={(c) => set(symbol, c)} options={[{ value: 'cold', label: 'Cold water' }, { value: 'hot', label: 'Hot water' }, { value: 'steam', label: 'Steam' }]} />
-    <Stage label={`${M.metalName(symbol)} in ${condition === 'steam' ? 'steam' : `${condition} water`}: ${observation}.`}>
-      <WaterScene key={`${symbol}-${condition}`} symbol={symbol} condition={condition} paused={paused} />
-      <g>
-        <rect x="604" y="22" width="220" height={40 + rows.length * 22} rx="8" fill={PAPER} stroke="#dedbd1" />
-        <text x="616" y="44" className="ml-small">Reacts with:</text>
-        {['cold', 'hot', 'steam'].map((c, i) => <text key={c} x={706 + i * 40} y="44" textAnchor="middle" className="ml-small">{c}</text>)}
-        {rows.map((s, row) => <g key={s}>
-          <text x="616" y={66 + row * 22} className="ml-small">{M.metalName(s)}</text>
-          {['cold', 'hot', 'steam'].map((c, i) => { const v = record[s][c]; return v === undefined ? null : <text key={c} x={706 + i * 40} y={66 + row * 22} textAnchor="middle" className="ml-mark" fill={v ? DGREEN : '#a3542a'}>{v ? '✓' : '✗'}</text>; })}
-        </g>)}
-      </g>
-      {reaction.equation && <text x="40" y="392" className="ml-formula">{P(reaction.equation)}</text>}
-    </Stage>
-    <div className="optics-results">
-      <Result label="Observation" value={observation} />
-      <Result label="Equation" value={reaction.equation ? P(reaction.equation) : '—'} />
-      <Result label="Reacts first with" value={M.WATER_METALS[symbol].from ? (M.WATER_METALS[symbol].from === 'steam' ? 'steam' : `${M.WATER_METALS[symbol].from} water`) : 'Does not react with water at all'} />
-    </div>
-    <p className="optics-explanation">{symbol === 'Na' || symbol === 'K' ? 'The reaction is so violent and exothermic that the evolved hydrogen catches fire.' : symbol === 'Ca' ? 'The reaction of calcium is less violent; the heat is not enough to ignite the hydrogen. Calcium floats because hydrogen bubbles stick to it.' : symbol === 'Mg' ? 'Magnesium does not react with cold water. It reacts with hot water and floats on the bubbles of hydrogen.' : ['Al', 'Zn', 'Fe'].includes(symbol) ? 'Aluminium, iron and zinc react with neither cold nor hot water, but they react with steam to give the metal oxide and hydrogen.' : 'Lead, copper, silver and gold do not react with water at all.'}</p>
+    <Pic img={img}>{shown ? spec.overlay?.(img) : spec.before?.(img)}</Pic>
+    <p className="mt-question">{spec.question}</p>
+    <Row>{spec.choices.map((c) => <Button key={c.value} ghost={pick !== c.value} active={shown && c.value === spec.answer} disabled={shown && pick !== c.value && c.value !== spec.answer} onClick={() => setPick(c.value)}>{c.label}</Button>)}
+      {shown && <Button ghost onClick={() => setPick(null)}>Try again</Button>}</Row>
+    {!shown ? <Caption term="Predict" tone="warn">{spec.wait || 'Choose an answer to see what happens.'}</Caption>
+      : <Caption term={right ? spec.reveal.term : `Not quite. ${spec.reveal.term}`} tone={right ? 'good' : 'warn'}>{spec.reveal.text}</Caption>}
   </>;
 }
 
-/* ------------------------------------------------------------------ */
-/* Mode 4: metals and dilute hydrochloric acid                          */
-/* ------------------------------------------------------------------ */
-
-function AcidMode({ paused }) {
-  const metals = Object.keys(M.ACID_METALS);
-  const [addedAt, setAddedAt] = useState({});
-  const [selected, setSelected] = useState('Mg');
-  const anyAdded = Object.keys(addedAt).length > 0;
-  const t = useClock(anyAdded && !paused, 0);
-  const reduced = useReducedMotion();
-  function add(symbol) { setSelected(symbol); setAddedAt((a) => (symbol in a ? a : { ...a, [symbol]: t })); }
-  const temps = Object.fromEntries(metals.map((s) => {
-    if (!(s in addedAt)) return [s, 30];
-    const elapsed = reduced ? 10 : t - addedAt[s];
-    return [s, 30 + M.ACID_METALS[s].tempRise * clamp01(elapsed / 5)];
-  }));
-  const done = metals.filter((s) => s in addedAt);
-  const hottest = done.length ? done.reduce((a, b) => (temps[a] >= temps[b] ? a : b)) : null;
-  const eq = M.ACID_METALS[selected].equation;
+/* Count: a button marks the next item on the picture. */
+function CountStep({ spec }) {
+  const [n, setN] = useState(0);
+  const w = spec.img.w;
+  const cur = spec.marks[n - 1];
   return <>
-    <Heading title="Metals with dilute hydrochloric acid" hint="Drop each metal into its test tube of acid. Compare the bubbles and the thermometers." formula="Metal + Dilute acid → Salt + Hydrogen" />
-    <div className="circuit-parts ml-row" role="group" aria-label="Add a metal">
-      <span className="ml-row-label">Add</span>
-      {metals.map((s) => <button key={s} type="button" className={s in addedAt ? 'active' : ''} aria-pressed={s in addedAt} onClick={() => add(s)}>{M.metalName(s)}</button>)}
-    </div>
-    <Stage label={`Test tubes of dilute hydrochloric acid. ${done.length ? done.map((s) => `${M.metalName(s)} ${temps[s].toFixed(0)} °C`).join(', ') : 'No metal added yet'}.`}>
-      <rect x="70" y="300" width="700" height="16" rx="4" fill="#b59a76" />
-      {metals.map((s, i) => {
-        const x = 150 + i * 135;
-        const on = s in addedAt;
-        const level = 190;
-        const tempH = ((temps[s] - 20) / 30) * 120;
-        const vigour = M.ACID_METALS[s].vigour;
-        return <g key={s} {...hitProps(() => add(s), `Add ${M.metalName(s)} to dilute hydrochloric acid`, on)}>
-          <rect x={x - 40} y="70" width="80" height="300" fill="transparent" />
-          <TestTube x={x} top={95} bottom={330} width={50} fill="#e6f0d9" level={level}>
-            {on && <rect x={x - 14} y="300" width="16" height="22" rx="2" fill={WATER_COLOURS[s]} stroke="#5e656b" />}
-            {on && <Bubbles t={t} x={x - 18} width={22} bottom={300} top={level + 2} rate={vigour + (vigour ? 1 : 0)} seed={i + 1} r={2.6} />}
-          </TestTube>
-          <line x1={x + 12} y1="60" x2={x + 12} y2="290" stroke="#c8ced1" strokeWidth="5" strokeLinecap="round" />
-          <line x1={x + 12} y1="290" x2={x + 12} y2={290 - tempH} stroke="#c8443b" strokeWidth="3" />
-          <circle cx={x + 12} cy="292" r="5" fill="#c8443b" />
-          <text x={x} y="48" textAnchor="middle" className="ml-text">{temps[s].toFixed(0)} °C</text>
-          <text x={x} y="356" textAnchor="middle" className="ml-text">{M.metalName(s)}</text>
-          {selected === s && <rect x={x - 46} y="28" width="92" height="340" rx="10" fill="none" stroke={GREEN} strokeWidth="2" strokeDasharray="5 4" />}
-        </g>;
-      })}
-      <text x="30" y="395" className="ml-formula">{eq ? P(eq) : 'Copper: no bubbles, no temperature change'}</text>
-    </Stage>
-    <div className="optics-results">
-      <Result label="Fastest bubbling" value={done.length ? M.metalName(done.reduce((a, b) => (M.ACID_METALS[a].vigour >= M.ACID_METALS[b].vigour ? a : b))) : '—'} />
-      <Result label="Highest temperature" value={hottest ? `${M.metalName(hottest)} · ${temps[hottest].toFixed(0)} °C` : '—'} />
-      <Result label="Order seen" value={done.length > 1 ? [...done].sort((a, b) => M.ACID_METALS[b].vigour - M.ACID_METALS[a].vigour).join(' > ') : 'Add more metals'} />
-    </div>
-    <p className="optics-explanation">Reactivity with dilute acid decreases in the order Mg &gt; Al &gt; Zn &gt; Fe. Copper does not react with dilute HCl because it is below hydrogen in the activity series. Temperatures shown are illustrative.</p>
+    <Pic img={spec.img} ring={cur?.ring || null}>
+      {spec.marks.slice(0, n).map((m, k) => <g key={k}><Marker x={m.x} y={m.y} n={k + 1} w={w} color={m.color} />{m.tag && <Tag x={m.tx ?? m.x} y={m.ty ?? m.y + w * 0.07} text={m.tag} w={w} />}</g>)}
+    </Pic>
+    <Row><Button disabled={n >= spec.marks.length} onClick={() => setN(n + 1)}>{spec.button || 'Count next'}</Button><span className="lk-count">{n} of {spec.marks.length}</span>{n > 0 && <Button ghost onClick={() => setN(0)}>Reset</Button>}</Row>
+    {n === 0 ? <Caption term={spec.intro.term}>{spec.intro.text}</Caption>
+      : n === spec.marks.length && spec.done ? <Caption term={spec.done.term}>{cur.text ? `${cur.text} ` : ''}{spec.done.text}</Caption>
+        : <Caption term={cur.term || cur.tag}>{cur.text}</Caption>}
   </>;
 }
 
-/* ------------------------------------------------------------------ */
-/* Mode 5: displacement tray and reactivity series                      */
-/* ------------------------------------------------------------------ */
-
-function DisplacementMode({ topicId }) {
-  const [metal, setMetal] = useState('Fe');
-  const [salt, setSalt] = useState('Cu');
-  const [done, setDone] = useState({});
-  const [dropKey, setDropKey] = useState(0);
-  const runs = useRef(0);
-  const p = useTween(dropKey, 2600);
-  const saltInfo = M.TRAY_SALTS.find((s) => s.metal === salt);
-  const result = M.displacementEquation(metal, salt, saltInfo.anion);
-  const label = M.saltLabel(salt, saltInfo.anion);
-  const dropped = Boolean(done[`${metal}-${salt}`]);
-
-  function drop(m, s) {
-    if (m === s) return;
-    setMetal(m); setSalt(s);
-    runs.current += 1; setDropKey(runs.current);
-    setDone((d) => ({ ...d, [`${m}-${s}`]: true }));
-  }
-  const reactionsSeen = Object.keys(done).filter((k) => { const [m, s] = k.split('-'); return M.canDisplace(m, s); }).length;
-  const progress = dropped ? p : 0;
-  const tubeColour = result ? mix(saltInfo.colour, M.SOLUTION_COLOUR[metal], progress) : saltInfo.colour;
-  const cell = 62;
-  const gx = 110;
-  const gy = 84;
-
+/* Drag: drag items onto targets on the picture. Click an item, then tap a target, also works. */
+function DragStep({ spec }) {
+  const [sel, setSel] = useState(spec.items[0].id);
+  const [results, setResults] = useState({}); // targetId -> { item, ...judge }
+  const [last, setLast] = useState(null);
+  const w = spec.img.w;
+  const drop = (itemId, targetId) => {
+    const r = spec.judge(itemId, targetId);
+    setResults((old) => ({ ...old, [targetId]: { item: itemId, ...r } }));
+    setLast(r);
+  };
+  const targetAt = (p) => spec.targets.find((t) => p.x >= t.x && p.x <= t.x + t.w && p.y >= t.y && p.y <= t.y + t.h);
+  const placed = Object.values(results).length;
   return <>
-    <Heading title={topicId === 'reactivity-series' ? 'Build the reactivity series' : 'Metals in salt solutions'} hint="Put a metal strip into a salt solution. A reaction shows the metal is more reactive." formula="Metal A + Salt solution of B → Salt solution of A + Metal B" />
-    <div className="optics-controls">
-      <label>Metal strip<select value={metal} onChange={(e) => setMetal(e.target.value)}>{M.TRAY_METALS.map((m) => <option key={m} value={m}>{M.metalName(m)}</option>)}</select></label>
-      <label>Salt solution<select value={salt} onChange={(e) => setSalt(e.target.value)}>{M.TRAY_SALTS.map((s) => <option key={s.metal} value={s.metal}>{M.saltLabel(s.metal, s.anion).name}</option>)}</select></label>
-      <label>Leave for 20 minutes<button type="button" className="ml-action" disabled={metal === salt} onClick={() => drop(metal, salt)}>{metal === salt ? 'Same metal: choose another' : 'Put the strip in'}</button></label>
-    </div>
-    <Stage label={`${M.metalName(metal)} strip in ${label.name}. ${dropped && p >= 1 ? (result ? `Displacement: ${result.equation}` : 'No reaction') : 'Not yet placed'}. ${reactionsSeen} displacements seen.`}>
-      {M.TRAY_SALTS.map((s, c) => <text key={s.metal} x={gx + c * cell + cell / 2} y={gy - 12} textAnchor="middle" className="ml-small">{P(M.saltLabel(s.metal, s.anion).formula)}</text>)}
-      <text x={gx + 2.5 * cell} y="40" textAnchor="middle" className="ml-muted">salt solutions</text>
-      {M.TRAY_METALS.map((m, r) => <g key={m}>
-        <text x={gx - 12} y={gy + r * cell + cell / 2 + 5} textAnchor="end" className="ml-text">{m}</text>
-        {M.TRAY_SALTS.map((s, c) => {
-          const cx = gx + c * cell + cell / 2;
-          const cy = gy + r * cell + cell / 2;
-          if (m === s.metal) return <g key={s.metal}><circle cx={cx} cy={cy} r="22" fill="#e4e1d7" /><text x={cx} y={cy + 5} textAnchor="middle" className="ml-muted">—</text></g>;
-          const key = `${m}-${s.metal}`;
-          const isDone = done[key];
-          const reacts = M.canDisplace(m, s.metal);
-          const current = m === metal && s.metal === salt;
-          const f = isDone ? (current ? p : 1) : 0;
-          return <g key={s.metal} {...hitProps(() => drop(m, s.metal), `${M.metalName(m)} strip in ${M.saltLabel(s.metal, s.anion).name}${isDone ? (reacts ? ': displacement' : ': no reaction') : ''}`)}>
-            <circle cx={cx} cy={cy} r="24" fill={reacts ? mix(s.colour, M.SOLUTION_COLOUR[m], f) : s.colour} stroke={current ? GREEN : '#a9a597'} strokeWidth={current ? 3 : 1.5} />
-            {isDone && <rect x={cx - 3} y={cy - 18} width="6" height="30" rx="2" fill={reacts && f > 0.4 ? M.DEPOSIT_COLOUR[s.metal] : WATER_COLOURS[m]} />}
-            {isDone && f >= 1 && <text x={cx + 14} y={cy + 20} className="ml-mark" fill={reacts ? DGREEN : '#a3542a'}>{reacts ? '✓' : '✗'}</text>}
-          </g>;
-        })}
-      </g>)}
-      <text x={gx - 12} y={gy - 12} textAnchor="end" className="ml-muted">strip</text>
-
-      <TestTube x={500} top={60} bottom={330} width={64} fill={tubeColour} level={130}>
-        {dropped && <g>
-          <rect x="492" y={40 + (1 - Math.min(1, p * 3)) * -60} width="16" height="270" rx="3" fill={WATER_COLOURS[metal]} stroke="#5e656b" />
-          {result && Array.from({ length: 16 }, (_, i) => <circle key={i} cx={490 + (i % 2) * 20} cy={140 + i * 10} r={4 + (i % 3)} fill={M.DEPOSIT_COLOUR[salt]} opacity={clamp01((p - 0.3) / 0.6)} />)}
-        </g>}
-      </TestTube>
-      <text x="500" y="360" textAnchor="middle" className="ml-small">{dropped ? (p >= 1 ? 'after 20 minutes' : 'reacting…') : 'test tube'}</text>
-
-      <g>
-        <text x="610" y="34" className="ml-small">Table 3.2 · activity series</text>
-        {M.REACTIVITY_SERIES.map((entry, i) => {
-          const y = 52 + i * 24.5;
-          const isMetal = entry.symbol === metal;
-          const isSalt = entry.symbol === salt;
-          return <g key={entry.symbol}>
-            <rect x="606" y={y} width="150" height="21" rx="4" fill={isMetal ? '#dcebe0' : isSalt ? '#f5e6d3' : 'transparent'} stroke={isMetal ? GREEN : isSalt ? WARM : 'none'} />
-            <text x="614" y={y + 15} className="ml-small" fontWeight="700">{entry.symbol === 'H' ? '[H]' : entry.symbol}</text>
-            <text x="648" y={y + 15} className="ml-small">{entry.symbol === 'H' ? '[Hydrogen]' : entry.name}</text>
-          </g>;
-        })}
-        <path d="M776 58 V362" stroke={MUTED} strokeWidth="2" markerEnd="url(#ml-arrow)" />
-        <text x="792" y="210" transform="rotate(90 792 210)" textAnchor="middle" className="ml-small">reactivity decreases</text>
-        <defs><marker id="ml-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill={MUTED} /></marker></defs>
-      </g>
-      <text x="30" y="395" className="ml-formula">{dropped && p >= 1 ? (result ? P(result.equation) : `No reaction: ${M.metalName(metal).toLowerCase()} is less reactive than ${M.metalName(salt).toLowerCase()}`) : ' '}</text>
-    </Stage>
-    <div className="optics-results">
-      <Result label="Observation" value={!dropped ? 'Put the strip in' : p < 1 ? 'Wait…' : result ? `${M.metalName(salt)} coats the strip; solution becomes ${result.productSaltName}` : 'Nothing changes'} />
-      <Result label="More reactive" value={M.canDisplace(metal, salt) ? M.metalName(metal) : M.metalName(salt)} />
-      <Result label="Displacements found" value={`${reactionsSeen} of 10`} />
-    </div>
-    <p className="optics-explanation">{metal === 'Fe' && salt === 'Cu' ? 'Iron displaces copper: the blue colour of copper sulphate fades and a brown coat of copper forms on the iron nail.' : metal === 'Cu' && salt === 'Fe' ? 'Copper is less reactive than iron, so the copper wire does not change in iron sulphate solution.' : 'If metal A displaces metal B from its solution, A is more reactive than B. Fill the tray to rank all five metals.'}</p>
+    <Pic img={spec.img} parts={spec.targets} onPart={(id) => drop(sel, id)}>
+      {spec.targets.map((t) => { const r = results[t.id]; return <g key={t.id} pointerEvents="none">
+        {spec.tint && r?.tint && <rect x={t.x} y={t.y + t.h * (spec.tintTop ?? 0.45)} width={t.w} height={t.h * (1 - (spec.tintTop ?? 0.45))} rx={t.w * 0.2} fill={r.tint} opacity="0.45" />}
+        {!t.hidden && <rect x={t.x} y={t.y} width={t.w} height={t.h} rx={Math.min(t.w, t.h) * 0.15} fill="none" stroke={r ? (r.ok ? '#2f8a5b' : '#c9732c') : '#287fd1'} strokeWidth={w * 0.004} strokeDasharray={r ? undefined : `${w * 0.012} ${w * 0.009}`} />}
+        {t.label && <Tag x={t.x + t.w / 2} y={t.ly ?? t.y - w * 0.012} text={t.label} w={w} size={t.size} />}
+        {spec.draw?.(t, r, w)}
+        {r?.mark && <Tag x={t.x + t.w / 2} y={t.my ?? t.y + t.h + fontFor(w) * 1.1} text={r.mark} w={w} color={r.ok ? '#2f8a5b' : '#b5561c'} size={t.size} />}
+      </g>; })}
+      {spec.extra?.(results, w)}
+      {spec.items.map((it) => <DragItem key={it.id} item={it} w={w} selected={sel === it.id} onSelect={() => setSel(it.id)} onDrop={(p) => { const t = targetAt(p); if (t) drop(it.id, t.id); }} />)}
+    </Pic>
+    {spec.items.length > 1 && <Segments label="Choose what to place" value={sel} onChange={setSel} options={spec.items.map((it) => ({ value: it.id, label: it.label }))} />}
+    <Row><span className="lk-count">{spec.countLabel ? spec.countLabel(placed) : `${placed} of ${spec.targets.length} tried`}</span>{placed > 0 && <Button ghost onClick={() => { setResults({}); setLast(null); }}>Reset</Button>}</Row>
+    {spec.done && placed === spec.targets.length && Object.values(results).every((r) => r.ok) ? <Caption term={spec.done.term}>{spec.done.text}</Caption>
+      : last ? <Caption term={last.term} tone={last.ok ? 'good' : 'warn'}>{last.text}</Caption> : <Caption term={spec.intro.term}>{spec.intro.text}</Caption>}
   </>;
 }
 
-/* ------------------------------------------------------------------ */
-/* Mode 6: ionic bonding by dragging electrons                          */
-/* ------------------------------------------------------------------ */
-
-const SHELL_R = [22, 42, 62];
-const SUP = { '+': '⁺', '-': '⁻', 2: '²' };
-function ionLabel(symbol, charge) { const n = Math.abs(charge); return `${symbol}${n > 1 ? SUP[n] : ''}${charge > 0 ? SUP['+'] : SUP['-']}`; }
-
-function buildAtoms(pair) {
-  const f = M.ionicFormula(pair.metal, pair.nonmetal);
-  const list = [];
-  if (f.metalCount === 1 && f.nonmetalCount === 1) list.push(pair.metal, pair.nonmetal);
-  else if (f.nonmetalCount === 2) list.push(pair.nonmetal, pair.metal, pair.nonmetal);
-  else list.push(pair.metal, pair.nonmetal, pair.metal);
-  const xs = list.length === 2 ? [270, 570] : [150, 420, 690];
-  return list.map((symbol, i) => ({ symbol, x: xs[i], y: 200, metal: symbol === pair.metal, shells: M.shells(M.ATOMIC_NUMBER[symbol]) }));
-}
-
-function IonicMode() {
-  const [pairId, setPairId] = useState('NaCl');
-  const pair = M.IONIC_PAIRS.find((x) => x.id === pairId);
-  const atoms = useMemo(() => buildAtoms(pair), [pair]);
-  const [moves, setMoves] = useState([]);
-  const [drag, setDrag] = useState(null);
-  const [moveKey, setMoveKey] = useState(0);
-  const [hint, setHint] = useState('');
-  const svgRef = useRef(null);
-  const suppressClick = useRef(false);
-  const p = useTween(moveKey, 650);
-  const formula = M.ionicFormula(pair.metal, pair.nonmetal);
-  const need = M.electronsToTransfer(pair.nonmetal);
-
-  const metalElectrons = [];
-  atoms.forEach((atom, ai) => {
-    if (!atom.metal) return;
-    const v = atom.shells[atom.shells.length - 1];
-    const targets = atoms.map((a, i) => ({ a, i })).filter((o) => !o.a.metal).sort((m, n) => Math.abs(m.a.x - atom.x) - Math.abs(n.a.x - atom.x));
-    for (let e = 0; e < v; e += 1) {
-      const target = v === 2 && targets.length > 1 ? targets[e % targets.length] : targets[0];
-      const angle = target.a.x > atom.x ? 0 : Math.PI;
-      const spread = v === 2 && targets.length === 1 ? (e === 0 ? -0.45 : 0.45) : 0;
-      metalElectrons.push({ id: `${ai}-${e}`, atom: ai, x: atom.x + Math.cos(angle + spread) * SHELL_R[atom.shells.length - 1], y: atom.y + Math.sin(angle + spread) * SHELL_R[atom.shells.length - 1], target: target.i });
-    }
+function DragItem({ item, w, selected, onSelect, onDrop }) {
+  const [pos, setPos] = useState(null);
+  const size = item.size || w * 0.11;
+  const { dragging, dragProps } = useDrag({
+    onMove: (p) => setPos(p),
+    onEnd: (p, dist) => { setPos(null); if (dist < 6) onSelect(); else onDrop(p); },
   });
-  const moved = new Set(moves.map((m) => m.id));
-  const received = (ai) => moves.filter((m) => m.to === ai).length;
-  const lost = (ai) => moves.filter((m) => m.atom === ai).length;
-  const complete = moves.length === formula.electrons;
-
-  function slotOf(ai, k) {
-    const atom = atoms[ai];
-    const own = atom.shells[atom.shells.length - 1];
-    const index = own + k;
-    const angle = (index / 8) * Math.PI * 2 + Math.PI / 8 + (atom.x < 420 ? 0 : Math.PI);
-    const r = SHELL_R[atom.shells.length - 1];
-    return { x: atom.x + Math.cos(angle) * r, y: atom.y + Math.sin(angle) * r };
-  }
-  function transfer(electron, toIndex) {
-    if (moved.has(electron.id)) return;
-    const to = toIndex ?? electron.target;
-    if (received(to) >= need) { setHint(`${atoms[to].symbol} already has a complete octet.`); return; }
-    setMoves((m) => [...m, { id: electron.id, atom: electron.atom, to, from: { x: electron.x, y: electron.y }, slot: received(to) }]);
-    setMoveKey((k) => k + 1);
-    setHint('');
-  }
-  function nextElectron() {
-    const electron = metalElectrons.find((e) => !moved.has(e.id));
-    if (!electron) return;
-    const to = received(electron.target) < need ? electron.target : atoms.findIndex((a, i) => !a.metal && received(i) < need);
-    transfer(electron, to);
-  }
-  function toSvg(event) {
-    const svg = svgRef.current;
-    const point = svg.createSVGPoint();
-    point.x = event.clientX; point.y = event.clientY;
-    return point.matrixTransform(svg.getScreenCTM().inverse());
-  }
-  function onPointerDown(event, electron) {
-    event.preventDefault();
-    svgRef.current.setPointerCapture?.(event.pointerId);
-    const pt = toSvg(event);
-    setDrag({ electron, x: pt.x, y: pt.y, startX: pt.x, startY: pt.y });
-  }
-  function onPointerMove(event) { if (drag) { const pt = toSvg(event); setDrag((d) => d && { ...d, x: pt.x, y: pt.y }); } }
-  function onPointerUp() {
-    if (!drag) return;
-    const movedFar = Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 8;
-    if (!movedFar) { setDrag(null); return; }
-    suppressClick.current = true;
-    const target = atoms.findIndex((a) => !a.metal && Math.hypot(a.x - drag.x, a.y - drag.y) < 95);
-    if (target >= 0) transfer(drag.electron, target); else setHint('Drop the electron on a non-metal atom.');
-    setDrag(null);
-  }
-  function choosePair(id) { setPairId(id); setMoves([]); setHint(''); }
-
-  const last = moves[moves.length - 1];
-  return <>
-    <Heading title="Electron transfer: forming ions" hint="Drag each outer electron of the metal atom to the non-metal atom (or use the button)." formula={`${pair.metal} → ${ionLabel(pair.metal, M.electronsToTransfer(pair.metal))} + ${M.electronsToTransfer(pair.metal)}e⁻ ;  ${pair.nonmetal} + ${need}e⁻ → ${ionLabel(pair.nonmetal, -need)}`} />
-    <ChoiceRow label="Compound" value={pairId} onChange={choosePair} options={M.IONIC_PAIRS.map((x) => ({ value: x.id, label: `${x.name} (${P(x.id)})` }))} />
-    <div className="circuit-parts ml-row">
-      <button type="button" onClick={nextElectron} disabled={complete}>Transfer next electron</button>
-      <button type="button" onClick={() => setMoves([])} disabled={!moves.length}>Undo all transfers</button>
-    </div>
-    <Stage svgRef={svgRef} label={`${pair.name}. ${moves.length} of ${formula.electrons} electrons transferred.${complete ? ` Ions formed: ${atoms.map((a) => (a.metal ? ionLabel(a.symbol, M.electronsToTransfer(a.symbol)) : ionLabel(a.symbol, -need))).join(', ')}.` : ''}`} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => setDrag(null)}>
-      {complete && atoms.slice(1).map((a, i) => <g key={i}><line x1={atoms[i].x + 40} y1="320" x2={a.x - 40} y2="320" stroke={TEAL} strokeWidth="2" strokeDasharray="6 5" /><text x={(atoms[i].x + a.x) / 2} y="342" textAnchor="middle" className="ml-small">attraction</text></g>)}
-      {atoms.map((atom, ai) => {
-        const isIon = atom.metal ? lost(ai) === atom.shells[atom.shells.length - 1] : received(ai) === need;
-        const outer = atom.shells.length - 1;
-        const charge = atom.metal ? lost(ai) : -received(ai);
-        const config = M.ionConfiguration(atom.symbol, -charge);
-        return <g key={ai}>
-          {atom.shells.map((count, si) => {
-            const r = SHELL_R[si];
-            const empty = atom.metal && si === outer && isIon;
-            return <g key={si}>
-              <circle cx={atom.x} cy={atom.y} r={r} fill="none" stroke={empty ? '#c3c0b6' : '#8f9a9f'} strokeWidth="1.5" strokeDasharray={empty ? '4 5' : undefined} />
-              {(atom.metal && si === outer) || (!atom.metal && si === outer) ? null : Array.from({ length: count }, (_, k) => {
-                const angle = (k / count) * Math.PI * 2 + Math.PI / 4;
-                return <circle key={k} cx={atom.x + Math.cos(angle) * r} cy={atom.y + Math.sin(angle) * r} r="4" fill={INK} />;
-              })}
-              {!atom.metal && si === outer && Array.from({ length: count }, (_, k) => { const s = slotOf(ai, k - count); return <circle key={k} cx={s.x} cy={s.y} r="4.5" fill={INK} />; })}
-            </g>;
-          })}
-          <circle cx={atom.x} cy={atom.y} r="15" fill={atom.metal ? '#dcebe0' : '#f5e6d3'} stroke={atom.metal ? GREEN : WARM} />
-          <text x={atom.x} y={atom.y + 5} textAnchor="middle" className="ml-text">{atom.symbol}</text>
-          <text x={atom.x} y={atom.y - 82} textAnchor="middle" className="ml-text" fill={charge ? (charge > 0 ? DGREEN : '#8a4a24') : INK}>{charge === 0 ? atom.symbol : ionLabel(atom.symbol, charge)}</text>
-          <text x={atom.x} y={atom.y + 95} textAnchor="middle" className="ml-small">{charge === 0 ? M.shells(M.ATOMIC_NUMBER[atom.symbol]).join(',') : config}</text>
-        </g>;
-      })}
-      {moves.map((m, i) => {
-        const slot = slotOf(m.to, m.slot);
-        const anim = m === last && p < 1;
-        const x = anim ? m.from.x + (slot.x - m.from.x) * p : slot.x;
-        const y = anim ? m.from.y + (slot.y - m.from.y) * p - Math.sin(p * Math.PI) * 40 : slot.y;
-        return <circle key={i} cx={x} cy={y} r="6" fill={WARM} stroke="#7a4a1c" />;
-      })}
-      {metalElectrons.filter((e) => !moved.has(e.id)).map((e) => {
-        const dragging = drag?.electron.id === e.id;
-        return <circle key={e.id} cx={dragging ? drag.x : e.x} cy={dragging ? drag.y : e.y} r="8" fill={WARM} stroke="#7a4a1c" strokeWidth="2"
-          onPointerDown={(event) => onPointerDown(event, e)} {...hitProps(() => { if (suppressClick.current) { suppressClick.current = false; return; } transfer(e); }, `Outer electron of ${atoms[e.atom].symbol}; press Enter to transfer it`)} className="ml-hit ml-electron" />;
-      })}
-      <text x="30" y="385" className="ml-formula">{complete ? `${atoms.filter((a) => a.metal).length > 1 ? '2' : ''}${pair.metal} + ${atoms.filter((a) => !a.metal).length > 1 ? '2' : ''}${pair.nonmetal} → ${P(pair.id)} (${pair.name.toLowerCase()})` : hint || 'Orange dots: electrons that move'}</text>
-    </Stage>
-    <div className="optics-results">
-      <Result label="Electrons transferred" value={`${moves.length} of ${formula.electrons}`} />
-      <Result label={pair.metal} value={`${M.shells(M.ATOMIC_NUMBER[pair.metal]).join(',')} → ${M.ionConfiguration(pair.metal, -M.electronsToTransfer(pair.metal))} (${ionLabel(pair.metal, M.electronsToTransfer(pair.metal))})`} />
-      <Result label={pair.nonmetal} value={`${M.shells(M.ATOMIC_NUMBER[pair.nonmetal]).join(',')} → ${M.ionConfiguration(pair.nonmetal, need)} (${ionLabel(pair.nonmetal, -need)})`} />
-    </div>
-    <p className="optics-explanation">{complete ? `Every ion now has a complete outer shell. The oppositely charged ions are held by strong electrostatic forces of attraction; ${pair.name.toLowerCase()} is an aggregate of ions, not molecules.` : `${pair.metal} loses ${M.electronsToTransfer(pair.metal)} electron${M.electronsToTransfer(pair.metal) > 1 ? 's' : ''} to reach an octet; ${pair.nonmetal} gains ${need}. Compounds formed by this transfer are ionic (electrovalent) compounds.`}</p>
-  </>;
-}
-
-/* ------------------------------------------------------------------ */
-/* Mode 7: properties of ionic compounds                                */
-/* ------------------------------------------------------------------ */
-
-function IonicPropsMode({ paused }) {
-  const [compound, setCompound] = useState('NaCl');
-  const [medium, setMedium] = useState('none');
-  const [temperature, setTemperature] = useState(300);
-  const [switchOn, setSwitchOn] = useState(true);
-  const [crushKey, setCrushKey] = useState(0);
-  const data = M.IONIC_COMPOUNDS[compound];
-  const maxT = Math.min(data.mp + 300, data.bp - 20);
-  const temp = medium === 'none' ? Math.min(temperature, maxT) : 300;
-  const state = M.ionicState(compound, temp, medium);
-  const conducts = M.ionicConducts(compound, temp, medium, switchOn);
-  const t = useClock(!paused, 2);
-  const crush = useTween(crushKey, 900);
-  const crushed = crushKey > 0 && state.phase === 'solid';
-  const liquidColour = medium === 'water' ? '#dcecf2' : medium === 'kerosene' ? '#f3e9c4' : state.phase === 'molten' ? '#f3c98b' : 'none';
-
-  const ions = [];
-  for (let r = 0; r < 4; r += 1) {
-    for (let c = 0; c < 6; c += 1) {
-      const positive = (r + c) % 2 === 0;
-      const i = r * 6 + c;
-      const latticeX = 314 + c * 22;
-      const latticeY = 318 - r * 22;
-      let x = latticeX;
-      let y = latticeY;
-      if (state.ionsFree) {
-        const left = 262;
-        const width = 196;
-        const wanderX = Math.sin(t * 0.9 + i * 1.7) * 18;
-        const drift = switchOn ? (positive ? -1 : 1) * t * 22 : 0;
-        x = left + ((((c * 34 + i * 7 + drift + wanderX) % width) + width) % width);
-        y = (medium === 'water' ? 190 : 250) + ((i * 37) % (medium === 'water' ? 140 : 80)) + Math.cos(t * 1.1 + i) * 8;
-      } else {
-        const amp = medium === 'none' ? 0.6 + 3 * (temp / data.mp) : 0.6;
-        x += Math.sin(t * 25 + i) * amp;
-        y += Math.cos(t * 23 + i * 2) * amp;
-        if (crushed) { const chunk = c < 2 ? -1 : c < 4 ? 0 : 1; x += chunk * 26 * crush; y += (chunk === 0 ? 10 : -4) * crush; }
-      }
-      ions.push(<g key={i}><circle cx={x} cy={y} r={positive ? 7 : 9.5} fill={positive ? '#cfe5e6' : '#f2d9c6'} stroke={positive ? TEAL : WARM} /><text x={x} y={y + 4} textAnchor="middle" className="ml-ion">{positive ? '+' : '−'}</text></g>);
-    }
-  }
-  const barScale = 240 / 3200;
-  return <>
-    <Heading title="Properties of ionic compounds" hint="Heat a salt until it melts, or dissolve it. Close the switch and watch the bulb." formula="Ions must be free to move to conduct" />
-    <ChoiceRow label="Compound" value={compound} onChange={(c) => { setCompound(c); setCrushKey(0); }} options={Object.keys(M.IONIC_COMPOUNDS).map((c) => ({ value: c, label: P(c) }))} />
-    <ChoiceRow label="Sample is" value={medium} onChange={(m) => { setMedium(m); setCrushKey(0); }} options={[{ value: 'none', label: 'Heated alone' }, { value: 'water', label: 'In water' }, { value: 'kerosene', label: 'In kerosene' }]} />
-    <div className="optics-controls">
-      <RangeControl label="Temperature" value={temp} display={`${Math.round(temp)} K`} min={300} max={maxT} step={10} onChange={setTemperature} disabled={medium !== 'none'} />
-      <label>Circuit<button type="button" className={`ml-action ${switchOn ? 'active' : ''}`} aria-pressed={switchOn} onClick={() => setSwitchOn((v) => !v)}>{switchOn ? 'Switch closed' : 'Switch open'}</button></label>
-      <label>Brittleness<button type="button" className="ml-action" disabled={state.phase !== 'solid'} onClick={() => setCrushKey((k) => k + 1)}>Press the crystal</button></label>
-    </div>
-    <Stage label={`${compound} ${state.phase} at ${Math.round(temp)} kelvin. Bulb ${conducts ? 'glows' : 'is off'}.`}>
-      {medium === 'none' && [300, 360, 420].map((fx, k) => { const size = 0.3 + 0.7 * ((temp - 300) / (maxT - 300)); return <path key={k} d={`M${fx - 12} 398 Q${fx + Math.sin(t * 15 + k) * 3} ${398 - 44 * size} ${fx + 12} 398 Z`} fill="#6c8fd6" opacity=".85" />; })}
-      <path d="M250 150 V350 H470 V150" fill="#eef4f5" stroke="#8c9aa0" strokeWidth="2.5" />
-      {liquidColour !== 'none' && <rect x="252" y={medium === 'water' ? 180 : medium === 'kerosene' ? 200 : 240} width="216" height={medium === 'water' ? 168 : medium === 'kerosene' ? 148 : 108} fill={liquidColour} />}
-      {ions}
-      <rect x="276" y="110" width="10" height="210" fill="#4f565c" /><rect x="434" y="110" width="10" height="210" fill="#4f565c" />
-      <text x="281" y="104" textAnchor="middle" className="ml-text">−</text><text x="439" y="104" textAnchor="middle" className="ml-text">+</text>
-      <path d="M281 110 V60 H298 M322 60 H340 M380 60 H402 M416 60 H439 V110" fill="none" stroke="#6a7379" strokeWidth="3" />
-      <circle cx="298" cy="60" r="3" fill={INK} /><circle cx="322" cy="60" r="3" fill={INK} />
-      <line x1="298" y1="60" x2={switchOn ? 322 : 318} y2={switchOn ? 60 : 44} stroke={INK} strokeWidth="3" />
-      <line x1="402" y1="46" x2="402" y2="74" stroke={INK} strokeWidth="4" /><line x1="416" y1="52" x2="416" y2="68" stroke={INK} strokeWidth="4" />
-      <text x="310" y="30" textAnchor="middle" className="ml-small">switch</text><text x="409" y="30" textAnchor="middle" className="ml-small">cells</text>
-      <circle cx="360" cy="60" r={conducts ? 44 : 0} fill="#ffd45a" opacity=".45" />
-      <circle cx="360" cy="60" r="20" fill={conducts ? '#ffe27a' : '#f3f1e8'} stroke="#8c9aa0" strokeWidth="2" />
-      <text x="40" y="40" className="ml-text">{P(compound)} · {state.phase}</text>
-      <text x="40" y="64" className="ml-muted">{conducts ? 'ions move to opposite electrodes' : state.ionsFree ? 'switch is open' : 'ions are locked in place'}</text>
-      <g>
-        <text x="540" y="140" className="ml-small">Melting points (Table 3.4)</text>
-        {Object.entries(M.IONIC_COMPOUNDS).map(([name, d], i) => <g key={name}>
-          <text x="540" y={168 + i * 34} className="ml-small" fontWeight={name === compound ? 700 : 400}>{P(name)}</text>
-          <rect x="590" y={156 + i * 34} width={d.mp * barScale} height="14" rx="3" fill={name === compound ? WARM : '#d8c6ad'} />
-          <text x={596 + d.mp * barScale} y={168 + i * 34} className="ml-small">{d.mp} K</text>
-        </g>)}
-        {medium === 'none' && <><line x1={590 + temp * barScale} y1="148" x2={590 + temp * barScale} y2="330" stroke="#c8443b" strokeWidth="2" /><text x={590 + temp * barScale} y="346" textAnchor="middle" className="ml-small" fill="#c8443b">{Math.round(temp)} K</text></>}
-      </g>
-    </Stage>
-    <div className="optics-results">
-      <Result label="State" value={state.phase} />
-      <Result label="Bulb" value={conducts ? 'Glows: conducts' : 'Off: no conduction'} />
-      <Result label="Melting / boiling point" value={`${data.mp} K / ${data.bp} K`} />
-    </div>
-    <p className="optics-explanation">{medium === 'kerosene' ? 'Ionic compounds are generally insoluble in kerosene and petrol, so the crystal stays whole and no ions are free.' : state.phase === 'solid' ? (crushed ? 'Ionic solids are hard but brittle: pressure breaks the crystal into pieces. Ions cannot move in the rigid solid, so it does not conduct.' : 'In the solid, ions are held in a rigid structure. A lot of energy is needed to break the strong attraction, so the melting point is high.') : state.phase === 'molten' ? 'In the molten state the heat overcomes the attraction between ions, so they move freely and carry the current.' : 'In water the ionic compound dissolves; the ions move to the opposite electrodes and the solution conducts.'}</p>
-  </>;
-}
-
-/* ------------------------------------------------------------------ */
-/* Mode 8: extraction flowchart                                         */
-/* ------------------------------------------------------------------ */
-
-const FLOW_NODES = {
-  ore: { x: 515, y: 34, w: 210, label: 'Ore' },
-  enrich: { x: 515, y: 86, w: 210, label: 'Enrichment of ore' },
-  convert: { x: 515, y: 142, w: 210, label: 'Roasting or calcination' },
-  oxide: { x: 515, y: 194, w: 210, label: 'Metal oxide' },
-  reduce: { x: 515, y: 246, w: 210, label: 'Reduction to metal' },
-  electrolysis: { x: 300, y: 194, w: 176, label: 'Electrolysis of', label2: 'molten compound' },
-  heat: { x: 728, y: 194, w: 160, label: 'Sulphide heated', label2: 'in air alone' },
-  refine: { x: 515, y: 302, w: 210, label: 'Refining' },
-  pure: { x: 515, y: 362, w: 210, label: 'Pure metal' },
-};
-const FLOW_EDGES = [
-  ['ore', 'enrich', 'M515 51 V69'],
-  ['enrich', 'convert', 'M515 103 V125'],
-  ['convert', 'oxide', 'M515 159 V177'],
-  ['enrich', 'oxide', 'M410 92 H392 V180 H410'],
-  ['oxide', 'reduce', 'M515 211 V229'],
-  ['reduce', 'refine', 'M515 263 V285'],
-  ['refine', 'pure', 'M515 319 V345'],
-  ['enrich', 'electrolysis', 'M410 80 H300 V172'],
-  ['electrolysis', 'pure', 'M300 216 V362 H410'],
-  ['enrich', 'heat', 'M620 86 H728 V172'],
-  ['heat', 'refine', 'M728 216 V302 H620'],
-  ['enrich', 'refine', 'M620 96 H822 V310 H620'],
-];
-const BAND_INFO = { high: { colour: '#e8dcef', label: 'Electrolysis' }, middle: { colour: '#f5e6d3', label: 'Carbon' }, low: { colour: '#dcebe0', label: 'Heat' }, native: { colour: '#f3edc9', label: 'Free' } };
-
-function ExtractionMode({ topicId }) {
-  const initial = { 'occurrence-metals': 'Au', 'extraction-low-activity-metals': 'Hg', 'extraction-middle-activity-metals': 'Zn', 'extraction-high-activity-metals': 'Na' }[topicId] || 'Zn';
-  const [metal, setMetal] = useState(initial);
-  const [option, setOption] = useState('sulphide');
-  const [ironOption, setIronOption] = useState('carbon');
-  const [step, setStep] = useState(0);
-  const [stepKey, setStepKey] = useState(0);
-  const pulse = useTween(stepKey, 700);
-  const route = M.extractionRoute(metal, metal === 'Fe' ? ironOption : option);
-  const current = route.steps[step];
-  const visited = new Set(route.steps.slice(0, step + 1).map((s) => s.node));
-  const onRoute = new Set(route.steps.map((s) => s.node));
-  const edgeOn = (a, b) => route.steps.some((s, i) => i > 0 && route.steps[i - 1].node === a && s.node === b);
-  function choose(m) { setMetal(m); setStep(0); setStepKey((k) => k + 1); }
-  function next() { setStep((s) => Math.min(route.steps.length - 1, s + 1)); setStepKey((k) => k + 1); }
-  const title = { 'occurrence-metals': 'Where metals come from', 'extraction-low-activity-metals': 'Metals low in the activity series', 'extraction-middle-activity-metals': 'Metals in the middle of the series', 'extraction-high-activity-metals': 'Metals at the top of the series' }[topicId] || 'Extraction of metals';
-  return <>
-    <Heading title={title} hint="Pick a metal on the activity series. Its reactivity decides the route; step through it." formula="Reactivity decides the method of extraction" />
-    <div className="circuit-parts ml-row">
-      <button type="button" onClick={next} disabled={step >= route.steps.length - 1}>Next step</button>
-      <button type="button" onClick={() => { setStep(0); setStepKey((k) => k + 1); }} disabled={step === 0}>Back to ore</button>
-      {metal === 'Zn' && <><button type="button" className={option === 'sulphide' ? 'active' : ''} aria-pressed={option === 'sulphide'} onClick={() => { setOption('sulphide'); setStep(0); }}>Sulphide ore (ZnS)</button><button type="button" className={option === 'carbonate' ? 'active' : ''} aria-pressed={option === 'carbonate'} onClick={() => { setOption('carbonate'); setStep(0); }}>Carbonate ore (ZnCO₃)</button></>}
-      {metal === 'Fe' && <><button type="button" className={ironOption === 'carbon' ? 'active' : ''} aria-pressed={ironOption === 'carbon'} onClick={() => { setIronOption('carbon'); setStep(0); }}>Reduce with carbon</button><button type="button" className={ironOption === 'aluminium' ? 'active' : ''} aria-pressed={ironOption === 'aluminium'} onClick={() => { setIronOption('aluminium'); setStep(0); }}>Thermit (aluminium)</button></>}
-    </div>
-    <Stage label={`${M.metalName(metal)}: found ${route.found}. Step ${step + 1} of ${route.steps.length}: ${current.title}.`}>
-      {M.EXTRACTION_METALS.map((s, i) => {
-        const y = 26 + i * 29;
-        const band = M.extractionBand(s);
-        const selected = s === metal;
-        return <g key={s} {...hitProps(() => choose(s), `${M.metalName(s)}, ${BAND_INFO[band].label}`, selected)}>
-          <rect x="22" y={y} width="150" height="26" rx="4" fill={selected ? '#ffffff' : BAND_INFO[band].colour} stroke={selected ? DGREEN : 'none'} strokeWidth="2.5" />
-          <text x="32" y={y + 18} className="ml-small" fontWeight="700">{s}</text>
-          <text x="64" y={y + 18} className="ml-small">{M.metalName(s)}</text>
-        </g>;
-      })}
-      {Object.entries({ high: ['K', 'Al'], middle: ['Zn', 'Pb'], low: ['Cu', 'Hg'], native: ['Ag', 'Au'] }).map(([band, [a, b]]) => {
-        const y1 = 26 + M.EXTRACTION_METALS.indexOf(a) * 29;
-        const y2 = 26 + M.EXTRACTION_METALS.indexOf(b) * 29 + 26;
-        return <g key={band}><path d={`M178 ${y1 + 2} h6 V${y2 - 2} h-6`} fill="none" stroke={MUTED} /><text x="196" y={(y1 + y2) / 2} transform={`rotate(-90 196 ${(y1 + y2) / 2})`} textAnchor="middle" className="ml-small">{BAND_INFO[band].label}</text></g>;
-      })}
-      {FLOW_EDGES.map(([a, b, d]) => {
-        const on = edgeOn(a, b);
-        if (!on && ((a === 'enrich' && b === 'oxide') || (a === 'enrich' && b === 'refine'))) return null;
-        return <path key={`${a}-${b}`} d={d} fill="none" stroke={on ? DGREEN : '#c7c3b8'} strokeWidth={on ? 3 : 1.5} strokeDasharray={on && !(visited.has(a) && visited.has(b)) ? '6 5' : undefined} />;
-      })}
-      {Object.entries(FLOW_NODES).map(([id, node]) => {
-        const isCurrent = current.node === id;
-        const done = visited.has(id);
-        const h = node.label2 ? 44 : 34;
-        const label = id === 'ore' ? `${M.metalName(metal)} ore` : id === 'pure' ? `Pure ${M.metalName(metal).toLowerCase()}` : node.label;
-        return <g key={id} opacity={onRoute.has(id) ? 1 : 0.32}>
-          <rect x={node.x - node.w / 2} y={node.y - h / 2} width={node.w} height={h} rx="8" fill={isCurrent ? '#dcebe0' : done ? '#f1f6f1' : PAPER} stroke={onRoute.has(id) ? DGREEN : '#c7c3b8'} strokeWidth={isCurrent ? 2 + (1 - pulse) * 3 : 1.5} />
-          <text x={node.x} y={node.y + (node.label2 ? -3 : 5)} textAnchor="middle" className="ml-small" fontWeight={isCurrent ? 700 : 500}>{label}</text>
-          {node.label2 && <text x={node.x} y={node.y + 14} textAnchor="middle" className="ml-small" fontWeight={isCurrent ? 700 : 500}>{node.label2}</text>}
-        </g>;
-      })}
-      {route.band === 'native' && <text x="815" y="330" textAnchor="end" className="ml-small">found free: no reduction</text>}
-    </Stage>
-    <div className="optics-results">
-      <Result label="Found in nature" value={route.found} />
-      <Result label={`Step ${step + 1} of ${route.steps.length}`} value={P(current.title)} />
-      <Result label="Reaction" value={current.equations.length ? current.equations.map((e) => P(e)).join(' ;  ') : '—'} />
-    </div>
-    <p className="optics-explanation">{route.band === 'high' ? 'Metals at the top are so reactive that carbon cannot reduce their oxides: they have more affinity for oxygen than carbon. They are obtained by electrolytic reduction; the metal is deposited at the cathode.' : route.band === 'middle' ? (metal === 'Fe' && ironOption === 'aluminium' ? 'Aluminium is more reactive than iron, so it displaces iron from its oxide. So much heat is given out that iron is produced molten: this thermit reaction joins railway tracks.' : 'Sulphide and carbonate ores are first converted to oxides (roasting in excess air, calcination in limited air), because it is easier to get a metal from its oxide. The oxide is then reduced, for example with carbon.') : route.band === 'low' ? 'Metals low in the activity series are very unreactive, so heating alone reduces their compounds to the metal.' : 'Gold and silver are the least reactive and are often found in the free state.'}</p>
-  </>;
-}
-
-/* ------------------------------------------------------------------ */
-/* Mode 9: enrichment of ores                                           */
-/* ------------------------------------------------------------------ */
-
-function EnrichmentMode({ paused }) {
-  const [bed, setBed] = useState(() => M.makeOreBed(60));
-  const [previous, setPrevious] = useState(null);
-  const [flow, setFlow] = useState(50);
-  const [washKey, setWashKey] = useState(0);
-  const p = useTween(washKey, 1600);
-  const t = useClock(!paused, 0);
-  const purity = M.orePurity(bed);
-  const start = M.orePurity(M.makeOreBed(60));
-  function wash() { setPrevious(bed); setBed((b) => M.washOre(b, flow / 100)); setWashKey((k) => k + 1); }
-  function fresh() { setBed(M.makeOreBed(60)); setPrevious(null); setWashKey(0); }
-  const slope = (x) => 230 + (x - 100) * 0.12;
-  let tankCount = 0;
-  return <>
-    <Heading title="Enrichment of ores" hint="Set the water flow and wash the mined ore. Light gangue is carried away; heavy ore stays." formula="Ore − gangue (soil, sand) → enriched ore" />
-    <div className="optics-controls">
-      <RangeControl label="Water flow" value={flow} display={`${flow}%`} min={0} max={100} step={5} onChange={setFlow} />
-      <label>Wash the ore<button type="button" className="ml-action" onClick={wash}>Wash with water</button></label>
-      <label>Start again<button type="button" className="ml-action" onClick={fresh}>Fresh mined ore</button></label>
-    </div>
-    <Stage label={`Ore bed with water flow ${flow} percent. Ore is ${(purity.purity * 100).toFixed(0)} percent of what remains; ${(purity.oreKept * 100).toFixed(0)} percent of the ore kept.`}>
-      <path d={`M100 ${slope(100)} L680 ${slope(680)} L680 ${slope(680) + 24} L100 ${slope(100) + 24} Z`} fill="#b9b1a1" stroke="#8d8576" />
-      <path d={`M100 ${slope(100) - 6 - flow * 0.35} L680 ${slope(680) - 6 - flow * 0.35} L680 ${slope(680)} L100 ${slope(100)} Z`} fill="#8fc3d6" opacity={0.15 + flow / 250} />
-      {flow > 0 && Array.from({ length: 8 }, (_, i) => { const x = 110 + ((t * (40 + flow * 2) + i * 72) % 560); return <line key={i} x1={x} y1={slope(x) - 4 - flow * 0.2} x2={x + 22} y2={slope(x + 22) - 4 - flow * 0.2} stroke="#ffffff" strokeWidth="2" opacity=".8" />; })}
-      <rect x="700" y="300" width="120" height="70" fill="none" stroke="#8c9aa0" strokeWidth="2.5" />
-      <text x="760" y="390" textAnchor="middle" className="ml-small">washed away</text>
-      {bed.map((particle) => {
-        const wasWashed = previous && !previous[particle.id].washed && particle.washed;
-        const r = particle.ore ? 7 : 4.5;
-        const fill = particle.ore ? '#5b4a3f' : particle.id % 2 ? '#e0c68e' : '#b08a5a';
-        const baseX = 150 + particle.x * 470;
-        const baseY = slope(baseX) - 4 - particle.y * 16;
-        if (particle.washed && !(wasWashed && p < 1)) {
-          const n = tankCount; tankCount += 1;
-          return <circle key={particle.id} cx={712 + (n % 16) * 6.5} cy={362 - Math.floor(n / 16) * 7} r={particle.ore ? 4 : 2.6} fill={fill} />;
-        }
-        const x = wasWashed ? baseX + (760 - baseX) * p : baseX;
-        const y = wasWashed ? baseY + (330 - baseY) * p * p : baseY;
-        return <circle key={particle.id} cx={x} cy={y} r={r} fill={fill} stroke="#3e352e" strokeWidth=".6" />;
-      })}
-      <g>
-        <text x="40" y="44" className="ml-text">Ore in what remains</text>
-        <rect x="40" y="56" width="300" height="18" rx="4" fill="#e4e1d7" />
-        <rect x="40" y="56" width={300 * purity.purity} height="18" rx="4" fill={GREEN} />
-        <text x="350" y="70" className="ml-text">{(purity.purity * 100).toFixed(0)}%</text>
-        <text x="40" y="100" className="ml-text">Ore kept</text>
-        <rect x="40" y="110" width="300" height="18" rx="4" fill="#e4e1d7" />
-        <rect x="40" y="110" width={300 * purity.oreKept} height="18" rx="4" fill={purity.oreKept < 1 ? WARM : GREEN} />
-        <text x="350" y="124" className="ml-text">{(purity.oreKept * 100).toFixed(0)}%</text>
-      </g>
-      <circle cx="560" cy="44" r="7" fill="#5b4a3f" /><text x="574" y="49" className="ml-small">ore (heavy)</text>
-      <circle cx="560" cy="70" r="4.5" fill="#e0c68e" /><text x="574" y="75" className="ml-small">sand (gangue)</text>
-      <circle cx="560" cy="94" r="4.5" fill="#b08a5a" /><text x="574" y="99" className="ml-small">soil (gangue)</text>
-    </Stage>
-    <div className="optics-results">
-      <Result label="Ore in sample" value={`${(start.purity * 100).toFixed(0)}% → ${(purity.purity * 100).toFixed(0)}%`} />
-      <Result label="Ore kept" value={`${(purity.oreKept * 100).toFixed(0)}%`} />
-      <Result label="Water flow" value={flow >= 85 ? 'Too strong: ore is lost' : flow < 30 ? 'Gentle: little gangue moves' : 'Good for separating'} />
-    </div>
-    <p className="optics-explanation">Ores mined from the earth carry impurities such as soil and sand, called gangue. Separation uses a difference between gangue and ore; here the ore is heavier, so a stream of water carries the lighter gangue away. A flow that is too strong washes ore away too.</p>
-  </>;
-}
-
-/* ------------------------------------------------------------------ */
-/* Mode 10: electrolytic refining                                       */
-/* ------------------------------------------------------------------ */
-
-const REFINE_METALS = {
-  Cu: { name: 'copper', ion: 'Cu²⁺', electrolyte: 'acidified copper sulphate solution', colour: '#8fbfe0', metal: '#b86a3e' },
-  Zn: { name: 'zinc', ion: 'Zn²⁺', electrolyte: 'zinc sulphate solution', colour: '#e3ecee', metal: '#a9b0b5' },
-  Ag: { name: 'silver', ion: 'Ag⁺', electrolyte: 'silver nitrate solution', colour: '#e6ebee', metal: '#d4d7da' },
-};
-
-function RefiningMode({ paused }) {
-  const [metal, setMetal] = useState('Cu');
-  const [minutes, setMinutes] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  usePlayback(playing && !paused, minutes, setMinutes, 60, 6, () => setPlaying(false));
-  const t = useClock(playing && !paused, 0);
-  const info = REFINE_METALS[metal];
-  const s = M.refiningState(minutes / 60);
-  const anodeW = 16 + 44 * (s.anode / 100);
-  const cathodeW = 6 + 40 * ((s.cathode - 10) / 72);
-  const mudH = 4 + s.anodeMud * 3;
-  return <>
-    <Heading title="Electrolytic refining" hint="Pass the current. Watch the impure anode thin, the pure cathode grow and anode mud collect." formula={`Anode: impure ${info.name} · Cathode: pure ${info.name}`} />
-    <ChoiceRow label="Metal" value={metal} onChange={(m) => { setMetal(m); setMinutes(0); setPlaying(false); }} options={Object.entries(REFINE_METALS).map(([value, m]) => ({ value, label: m.name[0].toUpperCase() + m.name.slice(1) }))} />
-    <div className="optics-controls">
-      <RangeControl label="Time current has passed" value={Math.round(minutes)} display={`${Math.round(minutes)} min`} min={0} max={60} onChange={(v) => { setMinutes(v); setPlaying(false); }} />
-      <label>Current<button type="button" className={`ml-action ${playing ? 'active' : ''}`} aria-pressed={playing} onClick={() => { if (minutes >= 60) setMinutes(0); setPlaying((v) => !v); }}>{playing ? 'Switch off current' : 'Pass current'}</button></label>
-    </div>
-    <Stage label={`Refining ${info.name}, ${Math.round(minutes)} minutes. Anode ${s.anode.toFixed(0)} grams, cathode ${s.cathode.toFixed(0)} grams, anode mud ${s.anodeMud.toFixed(1)} grams.`}>
-      <path d="M220 150 V370 H640 V150" fill="#eef4f5" stroke="#8c9aa0" strokeWidth="2.5" />
-      <rect x="222" y="175" width="416" height="193" fill={info.colour} opacity=".8" />
-      <rect x={300 - anodeW / 2} y="110" width={anodeW} height="200" rx="3" fill={info.metal} stroke="#5e656b" />
-      {Array.from({ length: 10 }, (_, i) => <circle key={i} cx={300 - anodeW / 2 + 5 + ((i * 13) % Math.max(6, anodeW - 8))} cy={130 + i * 17} r="2.6" fill="#4b4f55" />)}
-      <rect x={560 - cathodeW / 2} y="110" width={cathodeW} height="200" rx="2" fill={info.metal} stroke="#5e656b" />
-      <path d={`M${300 - 40} 366 Q300 ${366 - mudH * 2} ${300 + 40} 366 Z`} fill="#5d5650" />
-      {Array.from({ length: Math.round(s.solubleImpurity * 3) }, (_, i) => <circle key={i} cx={240 + ((i * 53) % 380)} cy={200 + ((i * 29) % 150)} r="3" fill="#7f9a5a" />)}
-      {playing && Array.from({ length: 9 }, (_, i) => { const f = (t * 0.35 + i / 9) % 1; const x = 300 + anodeW / 2 + f * (560 - cathodeW / 2 - 300 - anodeW / 2); return <g key={i}><circle cx={x} cy={170 + ((i * 23) % 120)} r="7" fill="#fff" stroke={TEAL} /><text x={x} y={174 + ((i * 23) % 120)} textAnchor="middle" className="ml-ion">+</text></g>; })}
-      <path d="M300 110 V70 H400 M460 70 H560 V110" fill="none" stroke="#6a7379" strokeWidth="3" />
-      <line x1="415" y1="52" x2="415" y2="88" stroke={INK} strokeWidth="4" /><line x1="430" y1="60" x2="430" y2="80" stroke={INK} strokeWidth="4" />
-      <line x1="400" y1="70" x2="415" y2="70" stroke="#6a7379" strokeWidth="3" /><line x1="430" y1="70" x2="460" y2="70" stroke="#6a7379" strokeWidth="3" />
-      <text x="405" y="44" textAnchor="middle" className="ml-text">+</text><text x="440" y="44" textAnchor="middle" className="ml-text">−</text>
-      <text x="300" y="100" textAnchor="middle" className="ml-small">Anode (+): impure</text>
-      <text x="560" y="100" textAnchor="middle" className="ml-small">Cathode (−): pure</text>
-      <text x="300" y="392" textAnchor="middle" className="ml-small">anode mud</text>
-      <text x="430" y="345" textAnchor="middle" className="ml-small">{info.electrolyte}</text>
-      {playing && <text x="430" y="160" textAnchor="middle" className="ml-small">{info.ion} ions → cathode</text>}
-      <g>
-        <text x="670" y="180" className="ml-small">Anode</text><rect x="730" y="168" width={s.anode * 0.9} height="14" fill={info.metal} /><text x="736" y="198" className="ml-small">{s.anode.toFixed(0)} g</text>
-        <text x="670" y="230" className="ml-small">Cathode</text><rect x="730" y="218" width={s.cathode * 0.9} height="14" fill={info.metal} /><text x="736" y="248" className="ml-small">{s.cathode.toFixed(0)} g</text>
-        <text x="670" y="280" className="ml-small">Mud</text><rect x="730" y="268" width={s.anodeMud * 9} height="14" fill="#5d5650" /><text x="736" y="298" className="ml-small">{s.anodeMud.toFixed(1)} g</text>
-      </g>
-    </Stage>
-    <div className="optics-results">
-      <Result label="Anode (impure)" value={`${s.anode.toFixed(1)} g`} />
-      <Result label="Cathode (pure)" value={`${s.cathode.toFixed(1)} g`} />
-      <Result label="Anode mud · in solution" value={`${s.anodeMud.toFixed(1)} g · ${s.solubleImpurity.toFixed(1)} g`} />
-    </div>
-    <p className="optics-explanation">Pure {info.name} from the anode dissolves into the electrolyte, and an equivalent amount of pure {info.name} is deposited on the cathode. Soluble impurities go into the solution; insoluble impurities settle below the anode as anode mud.</p>
-  </>;
-}
-
-/* ------------------------------------------------------------------ */
-/* Mode 11: corrosion                                                   */
-/* ------------------------------------------------------------------ */
-
-function Nail({ x, top, bottom, rust }) {
-  return <g>
-    <rect x={x - 14} y={top} width="28" height="7" rx="2" fill="#7d8389" />
-    <path d={`M${x - 5} ${top + 7} V${bottom - 12} L${x} ${bottom} L${x + 5} ${bottom - 12} V${top + 7} Z`} fill="#7d8389" stroke="#5e656b" />
-    {rust > 0 && Array.from({ length: 9 }, (_, i) => <ellipse key={i} cx={x + (i % 2 ? 3 : -3)} cy={top + 20 + i * ((bottom - top - 30) / 9)} rx={2 + rust * 5} ry={2 + rust * 6} fill="#9c4f22" opacity={Math.min(1, rust * 1.4)} />)}
+  const x = pos ? pos.x - size / 2 : item.x; const y = pos ? pos.y - size / 2 : item.y;
+  const fs = Math.round(size * 0.24);
+  return <g {...dragProps} role="button" tabIndex={0} aria-label={`Drag ${item.label}`} aria-pressed={selected}
+    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } }} opacity={dragging ? 0.9 : 1}>
+    <rect x={x - 6} y={y - 6} width={size + 12} height={size + fs * 1.5 + 12} rx="10" fill="#fff" stroke={selected ? '#1f2a37' : '#c9ced6'} strokeWidth={selected ? 5 : 3} />
+    {item.icon ? item.icon(x, y, size) : item.crop ? <svg x={x} y={y} width={size} height={size} viewBox={`${item.crop.x} ${item.crop.y} ${item.crop.w} ${item.crop.h}`} preserveAspectRatio="xMidYMid slice"><image href={item.crop.src} width={item.crop.iw} height={item.crop.ih} /></svg> : item.img ? <image href={item.img.src} x={x} y={y} width={size} height={size} preserveAspectRatio="xMidYMid slice" />
+      : <rect x={x} y={y} width={size} height={size} rx="8" fill={item.color || '#9aa3ad'} />}
+    <text x={x + size / 2} y={y + size + fs * 1.15} textAnchor="middle" style={{ font: `700 ${fs}px Inter, system-ui, sans-serif`, fill: '#1f2933' }}>{item.short || item.label}</text>
   </g>;
 }
 
-function CorrosionMode({ paused }) {
-  const [scene, setScene] = useState('rust');
-  const [days, setDays] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [cleanedAt, setCleanedAt] = useState(0);
-  usePlayback(playing && !paused, days, setDays, 10, 1.6, () => setPlaying(false));
-  const tubes = Object.entries(M.RUST_TUBES);
-  const silver = clamp01(days / 10);
-  const copper = clamp01((days - cleanedAt) / 10);
-  return <>
-    <Heading title={scene === 'rust' ? 'When does iron rust?' : 'Tarnishing of silver and copper'} hint="Let time pass and compare the samples." formula={scene === 'rust' ? 'Iron + air + water → rust' : 'Silver → silver sulphide · Copper → basic copper carbonate'} />
-    <ChoiceRow label="Experiment" value={scene} onChange={(s) => { setScene(s); setDays(0); setCleanedAt(0); setPlaying(false); }} options={[{ value: 'rust', label: 'Iron nails (Activity 3.14)' }, { value: 'tarnish', label: 'Silver and copper' }]} />
-    <div className="optics-controls">
-      <RangeControl label={scene === 'rust' ? 'Days left' : 'Time in air (months)'} value={Math.round(days * 10) / 10} display={`${days.toFixed(0)}`} min={0} max={10} step={0.5} onChange={(v) => { setDays(v); setPlaying(false); }} />
-      <label>Time<button type="button" className={`ml-action ${playing ? 'active' : ''}`} aria-pressed={playing} onClick={() => { if (days >= 10) { setDays(0); setCleanedAt(0); } setPlaying((v) => !v); }}>{playing ? 'Pause' : 'Let time pass'}</button></label>
-      {scene === 'tarnish' && <label>Copper vessel<button type="button" className="ml-action" onClick={() => setCleanedAt(days)}>Clean with lemon juice</button></label>}
-    </div>
-    {scene === 'rust' ? <Stage label={`After ${days.toFixed(0)} days: ${tubes.map(([k, tube]) => `tube ${k} ${M.rustAmount(tube, days) > 0 ? 'rusted' : 'no rust'}`).join(', ')}.`}>
-      {tubes.map(([key, tube], i) => {
-        const x = 180 + i * 240;
-        const rust = M.rustAmount(tube, days);
-        const level = key === 'A' ? 250 : key === 'B' ? 130 : 400;
-        return <g key={key}>
-          <rect x={x - 26} y="62" width="52" height="22" rx="4" fill="#a7825a" />
-          <TestTube x={x} top={80} bottom={345} width={60} fill={key === 'C' ? null : '#dcecf2'} level={level}>
-            {key === 'B' && <rect x={x - 29} y="118" width="58" height="12" fill="#e7c95a" opacity=".9" />}
-            {key === 'C' && Array.from({ length: 18 }, (_, k) => <circle key={k} cx={x - 20 + (k % 6) * 8} cy={330 - Math.floor(k / 6) * 9} r="4.5" fill="#f4f2ec" stroke="#bdb8aa" />)}
-            <Nail x={x} top={key === 'C' ? 110 : 115} bottom={key === 'C' ? 300 : 325} rust={rust} />
-          </TestTube>
-          <text x={x} y="40" textAnchor="middle" className="ml-text">{key}</text>
-          <text x={x} y="372" textAnchor="middle" className="ml-small">{tube.contents}</text>
-          <text x={x} y="394" textAnchor="middle" className="ml-small" fontWeight="700" fill={rust > 0 ? '#9c4f22' : DGREEN}>{rust > 0 ? 'rusts' : 'no rust'}</text>
-        </g>;
-      })}
-      <text x="40" y="40" className="ml-text">Day {days.toFixed(0)}</text>
-    </Stage> : <Stage label={`After ${days.toFixed(0)} months: silver spoon ${silver > 0.3 ? 'black' : 'shiny'}, copper vessel ${copper > 0.3 ? 'green' : 'shiny brown'}.`}>
-      <g>
-        <ellipse cx="250" cy="180" rx="60" ry="80" fill={mix('#d6d9dc', '#2c2c30', silver)} stroke="#8a8f94" strokeWidth="2" />
-        <rect x="240" y="255" width="20" height="120" rx="8" fill={mix('#d6d9dc', '#2c2c30', silver)} stroke="#8a8f94" strokeWidth="2" />
-        <path d="M220 140 q10 -30 30 -40" stroke="#fff" strokeWidth="5" fill="none" opacity={1 - silver} strokeLinecap="round" />
-        <text x="250" y="60" textAnchor="middle" className="ml-text">Silver spoon</text>
-        <text x="250" y="398" textAnchor="middle" className="ml-small">{silver > 0.3 ? 'black coat: silver sulphide' : 'shiny'}</text>
-      </g>
-      <g>
-        <path d="M480 130 H700 L680 330 Q590 360 500 330 Z" fill="#c46a3a" stroke="#8a4a24" strokeWidth="2" />
-        {Array.from({ length: 22 }, (_, i) => <circle key={i} cx={500 + ((i * 41) % 180)} cy={150 + ((i * 67) % 170)} r={4 + copper * 14} fill="#5e9e83" opacity={clamp01(copper * 1.3 - (i % 5) * 0.08)} />)}
-        <ellipse cx="590" cy="130" rx="110" ry="14" fill="#a65a30" stroke="#8a4a24" />
-        <text x="590" y="60" textAnchor="middle" className="ml-text">Copper vessel</text>
-        <text x="590" y="398" textAnchor="middle" className="ml-small">{copper > 0.3 ? 'green coat: basic copper carbonate' : 'shiny brown'}</text>
-      </g>
-      <text x="40" y="40" className="ml-text">Month {days.toFixed(0)}</text>
-    </Stage>}
-    <div className="optics-results">
-      {scene === 'rust' ? <>
-        <Result label="Tube A: air + water" value={M.rustAmount(M.RUST_TUBES.A, days) > 0 ? 'Rust forms' : 'No rust yet'} />
-        <Result label="Tube B: no air" value="No rust" />
-        <Result label="Tube C: no water" value="No rust" />
-      </> : <>
-        <Result label="Silver reacts with" value="sulphur in the air" />
-        <Result label="Copper reacts with" value="moist carbon dioxide in the air" />
-        <Result label="Copper surface" value={copper > 0.3 ? 'Green' : 'Shiny brown'} />
-      </>}
-    </div>
-    <p className="optics-explanation">{scene === 'rust' ? 'Iron rusts only in tube A, where both air and water reach the nail. Oil keeps air out of the boiled water in B, and anhydrous calcium chloride keeps the air in C dry.' : 'Lemon juice is acidic: it dissolves the basic copper carbonate layer, so the vessel shines again.'}</p>
-  </>;
-}
+/* Custom step: the topic supplies its own component (used for electron sharing, micelles). */
+function CustomStep({ spec }) { const C = spec.render; return <C spec={spec} />; }
 
-/* ------------------------------------------------------------------ */
-/* Mode 12: prevention of corrosion                                     */
-/* ------------------------------------------------------------------ */
-
-function PreventionMode({ paused }) {
-  const [method, setMethod] = useState('paint');
-  const [scratched, setScratched] = useState(false);
-  const [days, setDays] = useState(4);
-  const t = useClock(!paused, 1.3);
-  const m = M.PROTECTION_METHODS[method];
-  const rust = M.protectedRust(method, scratched, days);
-  const baseColour = m.base === 'iron' ? '#7d8389' : m.base === 'aluminium' ? '#c9ced3' : '#b3bcc3';
-  const layerH = method === 'anodise' ? 18 : method === 'oil' ? 8 : 11;
-  const surface = 250;
-  const hasLayer = Boolean(m.layer);
-  const sx = 400;
-  const sw = 44;
-  const inScratch = (x) => scratched && x > sx && x < sx + sw;
-  const blocked = (x) => hasLayer && !inScratch(x);
-  return <>
-    <Heading title="Preventing corrosion" hint="Choose a protection, then scratch it. Watch where air and water reach the metal." formula="Rusting needs both air and water: block either one" />
-    <ChoiceRow label="Protection" value={method} onChange={setMethod} options={Object.entries(M.PROTECTION_METHODS).map(([value, p]) => ({ value, label: p.label }))} />
-    <div className="optics-controls">
-      <RangeControl label="Days in moist air" value={days} display={`${days} days`} min={0} max={10} onChange={setDays} />
-      <label>Surface<button type="button" className={`ml-action ${scratched ? 'active' : ''}`} aria-pressed={scratched} onClick={() => setScratched((v) => !v)}>{scratched ? 'Scratched' : 'Scratch the surface'}</button></label>
-    </div>
-    <Stage label={`${m.label}, ${scratched ? 'scratched' : 'unscratched'}, ${days} days. ${rust.surface || rust.scratch ? 'Rust forms' : 'No rust'}${rust.zincCorrodes ? '; zinc corrodes instead of iron' : ''}.`}>
-      {Array.from({ length: 16 }, (_, i) => {
-        const x = 170 + i * 33 + (i % 2) * 6;
-        const water = i % 2 === 0;
-        const travel = (t * 55 + i * 47) % 220;
-        const stopY = blocked(x) ? surface - layerH - 8 : inScratch(x) ? surface + 14 : surface - 8;
-        const y = Math.min(40 + travel, stopY);
-        const fade = y >= stopY ? 0.35 : 1;
-        return <g key={i} opacity={fade}>{water
-          ? <g><circle cx={x} cy={y} r="6" fill="#5f9fd6" /><circle cx={x - 6} cy={y - 5} r="3" fill="#fff" stroke="#5f9fd6" /><circle cx={x + 6} cy={y - 5} r="3" fill="#fff" stroke="#5f9fd6" /></g>
-          : <g><circle cx={x - 4} cy={y} r="5" fill="#d1625a" /><circle cx={x + 4} cy={y} r="5" fill="#d1625a" /></g>}</g>;
-      })}
-      <circle cx="60" cy="50" r="6" fill="#5f9fd6" /><text x="74" y="55" className="ml-small">water</text>
-      <circle cx="56" cy="78" r="5" fill="#d1625a" /><circle cx="64" cy="78" r="5" fill="#d1625a" /><text x="74" y="83" className="ml-small">oxygen (air)</text>
-      <path d={`M150 ${surface} H${scratched ? sx : 690} ${scratched ? `L${sx + sw / 2} ${surface + 18} L${sx + sw} ${surface} H690` : ''} V340 H150 Z`} fill={baseColour} stroke="#5e656b" />
-      {hasLayer && <>
-        <rect x="150" y={surface - layerH} width={scratched ? sx - 150 : 540} height={layerH} fill={m.layerColour} />
-        {scratched && <rect x={sx + sw} y={surface - layerH} width={690 - sx - sw} height={layerH} fill={m.layerColour} />}
-        <text x="700" y={surface - layerH / 2 + 4} className="ml-small">{m.layer}</text>
-      </>}
-      <text x="700" y="300" className="ml-small">{m.base}</text>
-      {rust.surface > 0 && Array.from({ length: 20 }, (_, i) => <ellipse key={i} cx={160 + i * 27} cy={surface} rx={6 + rust.surface * 8} ry={3 + rust.surface * 5} fill="#9c4f22" opacity={Math.min(1, rust.surface * 1.4)} />)}
-      {rust.scratch > 0 && <ellipse cx={sx + sw / 2} cy={surface + 10} rx={10 + rust.scratch * 14} ry={4 + rust.scratch * 8} fill="#9c4f22" opacity={Math.min(1, rust.scratch * 1.4)} />}
-      {rust.zincCorrodes > 0 && <><ellipse cx={sx - 8} cy={surface - layerH / 2} rx={6 + rust.zincCorrodes * 8} ry="6" fill="#f1f0ea" stroke="#bdb8aa" /><ellipse cx={sx + sw + 8} cy={surface - layerH / 2} rx={6 + rust.zincCorrodes * 8} ry="6" fill="#f1f0ea" stroke="#bdb8aa" /></>}
-      <text x="420" y="384" textAnchor="middle" className="ml-text" fill={rust.surface || rust.scratch ? '#9c4f22' : DGREEN}>{rust.surface ? 'The whole surface rusts' : rust.scratch ? 'Rust forms at the scratch' : rust.zincCorrodes ? 'Zinc reacts first: the iron stays protected' : m.rustFree ? (method === 'alloy' ? 'Stainless steel does not rust' : 'Thick oxide layer resists corrosion') : 'Coating blocks air and water: no rust'}</text>
-    </Stage>
-    <div className="optics-results">
-      <Result label="What it blocks" value={hasLayer ? 'Air and water from the metal' : m.rustFree ? 'Nothing: the metal itself resists' : 'Nothing'} />
-      <Result label="Rust on iron" value={rust.surface ? 'Everywhere' : rust.scratch ? 'At the scratch' : 'None'} />
-      <Result label="Base metal" value={m.base} />
-    </div>
-    <p className="optics-explanation">{method === 'galvanise' ? 'Galvanising coats iron with zinc. The article stays protected even if the coating breaks: zinc is more reactive than iron, so zinc reacts instead.' : method === 'alloy' ? 'Iron mixed with nickel and chromium gives stainless steel, which is hard and does not rust.' : method === 'anodise' ? 'Anodising makes the natural oxide layer of aluminium thicker by electrolysis with dilute sulphuric acid, so it resists further corrosion.' : method === 'none' ? 'Bare iron in moist air gets a brown, flaky coat of rust.' : `${m.label} keeps air and water away from the iron. Once the layer is scratched, the exposed iron can rust.`}</p>
-  </>;
-}
-
-/* ------------------------------------------------------------------ */
-/* Checks and root component                                            */
-/* ------------------------------------------------------------------ */
+const KINDS = { zoom: ZoomStep, tap: TapStep, order: OrderStep, fade: FadeStep, choice: ChoiceStep, count: CountStep, drag: DragStep, custom: CustomStep };
 
 const CHECKS = {
   properties: { question: 'Which non-metal lights the bulb in the circuit test?', choices: [{ value: 'graphite', label: 'Graphite' }, { value: 'sulphur', label: 'Sulphur' }, { value: 'iodine', label: 'Iodine' }], answer: 'graphite', explanation: 'Graphite, an allotrope of carbon, conducts electricity even though carbon is a non-metal.' },
@@ -1372,28 +261,796 @@ const CHECKS = {
   prevention: { question: 'A galvanised iron sheet is scratched. Why does the iron still not rust?', choices: [{ value: 'zinc', label: 'Zinc is more reactive and reacts first' }, { value: 'paint', label: 'Zinc is a kind of paint' }, { value: 'dry', label: 'Galvanised iron never gets wet' }], answer: 'zinc', explanation: 'Zinc is above iron in the activity series, so the zinc corrodes and the iron is protected even where the coating is broken.' },
 };
 
-const MODES = {
-  properties: PropertiesMode,
-  oxygen: OxygenMode,
-  water: WaterMode,
-  acid: AcidMode,
-  displacement: DisplacementMode,
-  ionic: IonicMode,
-  ionicProps: IonicPropsMode,
-  extraction: ExtractionMode,
-  enrichment: EnrichmentMode,
-  refining: RefiningMode,
-  corrosion: CorrosionMode,
-  prevention: PreventionMode,
+/* ------------------------------------------------------------------ */
+/* Photos with the overlay coordinates measured on each image           */
+
+const PIC = (src, w, h, alt, more = {}) => ({ src, w, h, alt, ...more });
+
+const PHOTOS = {
+  allotropes: PIC(allotropesSrc, 961, 562, 'Photo of a piece of graphite (left) and a diamond crystal (right)', {
+    graphiteZoom: { x: 30, y: 40, w: 520, h: 490 }, graphiteRing: { cx: 290, cy: 290, rx: 270, ry: 250 },
+    diamondZoom: { x: 560, y: 290, w: 300, h: 240 }, diamondRing: { cx: 718, cy: 410, rx: 115, ry: 105 },
+    graphiteAt: { x: 290, y: 550 }, diamondAt: { x: 718, y: 270 },
+  }),
+  sodium: PIC(sodiumSrc, 1000, 750, 'Photo of freshly cut pieces of sodium metal'),
+  sulphur: PIC(sulphurSrc, 1000, 750, 'Photo of yellow lumps of sulphur'),
+  iron: PIC(ironSrc, 960, 668, 'Photo of iron nails'),
+  alBlock: PIC(alBlockSrc, 706, 706, 'Photo of a block of aluminium'),
+  galvanised: PIC(galvanisedSrc, 900, 600, 'Photo of a galvanised steel sheet with zinc crystals', { zoom: { x: 380, y: 230, w: 300, h: 200 }, ring: { cx: 530, cy: 330, rx: 120, ry: 85 } }),
+  lattice: PIC(latticeSrc, 1000, 948, 'Model of a sodium chloride crystal: purple sodium ions and green chloride ions'),
+  copperWire: PIC(copperWireSrc, 661, 664, 'Photo of stranded copper wire', { wire: [{ x: 175, y: 150 }, { x: 330, y: 124 }, { x: 498, y: 94 }] }),
+  alFoil: PIC(alFoilSrc, 960, 720, 'Photo of a roll of thin aluminium foil'),
+  mgBurn: PIC(mgBurnSrc, 1000, 666, 'Photo of a magnesium ribbon burning with a dazzling white flame', { options: [
+    { label: 'Whole photo', term: 'Burning magnesium', text: 'A coil of magnesium ribbon, cleaned with sandpaper, burns in air.' },
+    { label: 'Ribbon', zoom: { x: 140, y: 270, w: 300, h: 260 }, ring: { cx: 270, cy: 400, rx: 120, ry: 100 }, term: 'Magnesium ribbon', text: 'A shiny metal before it burns.' },
+    { label: 'Flame', zoom: { x: 300, y: 260, w: 300, h: 300 }, ring: { cx: 440, cy: 430, rx: 110, ry: 120 }, term: 'Dazzling white flame', text: 'Magnesium combines with oxygen of the air, giving out heat and light.' },
+    { label: 'White ash', zoom: { x: 180, y: 380, w: 440, h: 220 }, ring: { cx: 390, cy: 520, rx: 170, ry: 60 }, term: 'Magnesium oxide', text: 'The white powder left behind is magnesium oxide, MgO.' },
+  ] }),
+  naWater: PIC(naWaterSrc, 960, 904, 'Photo of sodium reacting with water in a dish: it catches fire with an orange flame'),
+  acidTube: PIC(acidTubeSrc, 960, 764, 'Photo of two clean test tubes in a rack', { itemX: 670, liquid: { x: 300, y: 440, w: 170, h: 320 } }),
+  silver1: PIC(silver1Src, 1000, 666, 'Photo of silver crystals grown on a copper coil in silver nitrate solution, which has turned blue'),
+  rack: PIC(rackSrc, 988, 550, 'Four clean test tubes in a rack (the same photo twice)', { tintTop: 0.45, itemX: [22, 22, 22], itemY: [30, 165, 300], tubes: [135, 250, 621, 736].map((x) => ({ x, y: 140, w: 115, h: 330 })) }),
+  samples: PIC(samplesSrc, 960, 900, 'Photo of test tubes of coloured salt solutions in a rack'),
+  halite: PIC(haliteSrc, 960, 900, 'Photo of clear cube-shaped crystals of rock salt (halite)', { edgeZoom: { x: 110, y: 30, w: 560, h: 470 }, edgeRing: { cx: 380, cy: 260, rx: 260, ry: 210 } }),
+  panning: PIC(panningSrc, 960, 774, 'Photo of people washing crushed earth in pans of water in a stream', { pan: { cx: 360, cy: 640, rx: 150, ry: 70 } }),
+  cinnabar: PIC(cinnabarSrc, 960, 796, 'Photo of red cinnabar (HgS), the ore of mercury'),
+  mercury: PIC(mercurySrc, 960, 1042, 'Photo of liquid mercury metal poured into a dish'),
+  nativeCopper: PIC(nativeCopperSrc, 1000, 946, 'Photo of native copper'),
+  furnace: PIC(furnaceSrc, 994, 390, 'Zinc blende (ZnS), calamine (ZnCO₃) and coke (carbon)', { tiles: true }),
+  thermiteMix: PIC(thermiteMixSrc, 960, 640, 'Photo of thermite mixture: iron(III) oxide and aluminium powder'),
+  thermite: PIC(thermiteSrc, 960, 720, 'Photo of thermite welding of a railway track: molten iron flows into the joint'),
+  refining: PIC(refiningSrc, 994, 390, 'Impure copper, copper sulphate crystals and pure copper wire', { labels: { anode: { x: 165, y: 40 }, cathode: { x: 829, y: 40 }, mud: { x: 165, y: 300 }, ions: { y: 150 } } }),
+  rust: PIC(rustSrc, 760, 600, 'Photo of a rusted iron surface'),
+  brass: PIC(brassSrc, 960, 612, 'Photo of a brass block beside pieces of zinc and copper'),
 };
 
-export { TOPIC_MODE };
+/* ------------------------------------------------------------------ */
+/* Images                                                               */
 
-export default function MetalsLab({ topicId, onSimulationActivity, paused }) {
-  const mode = TOPIC_MODE[topicId] || 'properties';
-  const Mode = MODES[mode];
-  return <section className="optics-lab ml-lab" aria-label="Metals and non-metals lab">
-    <Mode topicId={topicId} paused={Boolean(paused)} />
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} {...CHECKS[mode]} />
+
+// Sample trays are composites of real photos (see credits). Tile layout must match compose.py.
+const GAP = 16; const LAB = 56;
+function trayParts(items, cols, tile) {
+  return items.map((it, i) => {
+    const r = Math.floor(i / cols); const c = i % cols;
+    const x = GAP + c * (tile + GAP); const y = GAP + r * (tile + LAB + GAP);
+    return { ...it, x, y, w: tile, h: tile, ring: { cx: x + tile / 2, cy: y + tile / 2, rx: tile * 0.56, ry: tile * 0.56 }, tx: x + tile / 2, ty: y + tile + 42, at: { x: x + tile / 2, y: y + tile / 2 } };
+  });
+}
+const traySize = (n, cols, tile) => ({ w: GAP + cols * (tile + GAP), h: GAP + Math.ceil(n / cols) * (tile + LAB + GAP) - GAP + 8 });
+const trayLabels = (parts) => (img) => parts.map((p) => <Tag key={p.id} x={p.tx} y={p.ty} text={p.name || p.label} w={img.w} size={Math.max(24, Math.min(34, p.w * 0.15))} />);
+const tileZoom = (p) => ({ x: p.x - 10, y: p.y - 10, w: p.w + 20, h: p.h + LAB + 10 });
+
+const MIXED = trayParts([
+  { id: 'cu', label: 'Copper', text: 'A metal. Its surface shines with a reddish-brown lustre.' },
+  { id: 'al', label: 'Aluminium', text: 'A metal. Freshly cut, it is silvery and shiny.' },
+  { id: 'au', label: 'Gold', text: 'A metal. Shiny yellow crystals; it never loses its lustre.' },
+  { id: 's', label: 'Sulphur', text: 'A non-metal. Yellow, dull and brittle: it crumbles.' },
+  { id: 'i', label: 'Iodine', text: 'A non-metal, yet it is lustrous. An exception!' },
+  { id: 'c', label: 'Graphite', text: 'A non-metal form of carbon. It conducts electricity: another exception.' },
+], 3, 310);
+const METALS = trayParts([
+  { id: 'cu', label: 'Copper', name: 'Copper' }, { id: 'al', label: 'Aluminium', name: 'Aluminium' }, { id: 'fe', label: 'Iron', name: 'Iron' },
+  { id: 'au', label: 'Gold', name: 'Gold' }, { id: 'na', label: 'Sodium', name: 'Sodium' },
+], 3, 310);
+const NONMETALS = trayParts([
+  { id: 's', label: 'Sulphur', text: 'Yellow and dull. Struck with a hammer it breaks into powder: brittle.' },
+  { id: 'i', label: 'Iodine', text: 'Violet-black crystals with a shine. Iodine is a non-metal but it is lustrous.' },
+  { id: 'gr', label: 'Graphite', text: 'Soft and slippery. It is the only non-metal here that conducts electricity.' },
+  { id: 'd', label: 'Diamond', text: 'The hardest natural substance known, with a very high melting point.' },
+], 4, 230);
+const BURN = trayParts([
+  { id: 'Na', label: 'Sodium' }, { id: 'Mg', label: 'Magnesium' }, { id: 'Fe', label: 'Iron' }, { id: 'Cu', label: 'Copper' }, { id: 'Au', label: 'Gold' },
+], 3, 310);
+const WATERS = trayParts([
+  { id: 'Na', label: 'Sodium' }, { id: 'Mg', label: 'Magnesium' }, { id: 'Al', label: 'Aluminium' }, { id: 'Fe', label: 'Iron' }, { id: 'Cu', label: 'Copper' },
+], 3, 310);
+const ORES = trayParts([
+  { id: 'Au', label: 'Gold', text: 'Found free in nature as nuggets: gold is at the bottom of the activity series.' },
+  { id: 'Cu', label: 'Native copper', text: 'Copper is sometimes found free, but mostly as its sulphide (Cu₂S) or oxide.' },
+  { id: 'Hg', label: 'Cinnabar', text: 'Cinnabar, HgS, is the ore of mercury: a sulphide ore.' },
+  { id: 'Fe', label: 'Haematite', text: 'Haematite, Fe₂O₃, is the main ore of iron: an oxide ore.' },
+  { id: 'Al', label: 'Bauxite', text: 'Bauxite, Al₂O₃·2H₂O, is the ore of aluminium. Aluminium is never found free.' },
+], 3, 310);
+const RUSTS = trayParts([
+  { id: 'fe', label: 'Iron', text: 'Iron left in moist air gets a coat of a brown flaky substance: rust.' },
+  { id: 'ag', label: 'Silver', text: 'Silver turns black in air. It reacts with sulphur in the air to form silver sulphide.' },
+  { id: 'cu', label: 'Copper', text: 'Copper gains a green coat. It reacts with moist carbon dioxide to form basic copper carbonate.' },
+], 3, 310);
+
+const ZINC = trayParts([{ id: 'zns', label: 'Zinc blende, ZnS' }, { id: 'znco3', label: 'Calamine, ZnCO₃' }, { id: 'c', label: 'Coke, C' }], 3, 310);
+const REFINE = trayParts([
+  { id: 'anode', label: 'Anode', name: 'Anode', tag: false, term: 'Anode: impure copper', text: 'A thick block of impure copper is joined to the positive terminal.' },
+  { id: 'electrolyte', label: 'Electrolyte', name: 'Electrolyte', tag: false, term: 'Electrolyte: acidified copper sulphate', text: 'A solution of a salt of the metal. Its copper ions carry the current.' },
+  { id: 'cathode', label: 'Cathode', name: 'Cathode', tag: false, term: 'Cathode: pure copper', text: 'A thin strip of pure copper is joined to the negative terminal.' },
+], 3, 310);
+
+const STRIPS = trayParts(['Mg', 'Al', 'Zn', 'Fe', 'Cu', 'Ag'].map((id) => ({ id, label: id })), 6, 150);
+const STRIPS_SIZE = traySize(6, 6, 150);
+// A metal sample cut from the strips tray, used as a draggable thumbnail.
+const thumb = (id) => { const p = STRIPS.find((s) => s.id === id); return { src: stripsSrc, iw: STRIPS_SIZE.w, ih: STRIPS_SIZE.h, x: p.x, y: p.y, w: p.w, h: p.h }; };
+
+const IMG = {
+  oreRing: { cx: ORES[4].x + ORES[4].w * 0.5, cy: ORES[4].y + ORES[4].h * 0.5, rx: ORES[4].w * 0.3, ry: ORES[4].h * 0.3 },
+  mixed: PIC(mixedSrc, traySize(6, 3, 310).w, traySize(6, 3, 310).h, 'Real samples: copper, aluminium, gold, sulphur, iodine and graphite'),
+  metals: PIC(metalsTraySrc, traySize(5, 3, 310).w, traySize(5, 3, 310).h, 'Real samples of copper, aluminium, iron, gold and sodium'),
+  nonmetals: PIC(nonmetalsSrc, traySize(4, 4, 230).w, traySize(4, 4, 230).h, 'Real samples of sulphur, iodine, graphite and diamond'),
+  burn: PIC(burnTraySrc, traySize(5, 3, 310).w, traySize(5, 3, 310).h, 'Real samples of sodium, magnesium, iron, copper and gold'),
+  water: PIC(waterTraySrc, traySize(5, 3, 310).w, traySize(5, 3, 310).h, 'Real samples of sodium, magnesium, aluminium, iron and copper'),
+  ores: PIC(oresSrc, traySize(5, 3, 310).w, traySize(5, 3, 310).h, 'Gold nugget, native copper, cinnabar, haematite and bauxite'),
+  naCl2: PIC(naCl2Src, traySize(2, 2, 470).w, traySize(2, 2, 470).h, 'Photos of sodium metal (left) and chlorine gas (right)'),
+  rusts: PIC(rustsSrc, traySize(3, 3, 310).w, traySize(3, 3, 310).h, 'Rusted iron, tarnished silver and green copper'),
+  ...PHOTOS,
+};
+
+/* ------------------------------------------------------------------ */
+/* Steps that need their own picture logic                              */
+
+// Displacement game: drag metal strips into salt solutions (Activity 3.12, Table 3.2).
+function displacementStep(title, prompt) {
+  const r = IMG.rack;
+  return {
+    type: 'drag', title, kicker: 'Try', prompt,
+    img: r, tint: true, tintTop: r.tintTop,
+    items: [
+      { id: 'Zn', label: 'Zinc', short: 'Zn', crop: thumb('Zn'), x: r.itemX[0], y: r.itemY[0] },
+      { id: 'Fe', label: 'Iron', short: 'Fe', crop: thumb('Fe'), x: r.itemX[1], y: r.itemY[1] },
+      { id: 'Cu', label: 'Copper', short: 'Cu', crop: thumb('Cu'), x: r.itemX[2], y: r.itemY[2] },
+    ],
+    targets: r.tubes.map((t, i) => ({ ...t, id: ['Cu', 'Fe', 'Zn', 'Ag'][i], label: ['CuSO₄', 'FeSO₄', 'ZnSO₄', 'AgNO₃'][i], ly: i % 2 ? r.h - 22 : t.y - 14, my: t.y + t.h * (i % 2 ? 0.78 : 0.45) })),
+    judge: (metal, salt) => {
+      const anion = salt === 'Ag' ? 'NO3' : 'SO4';
+      if (metal === salt) return { ok: true, mark: 'same metal', term: 'No change', text: `${M.metalName(metal)} in its own salt solution: nothing to displace.` };
+      const eq = M.displacementEquation(metal, salt, anion);
+      if (!eq) return { ok: false, mark: 'no change', term: `${M.metalName(metal)} is less reactive`, text: `${M.metalName(metal)} is below ${M.metalName(salt).toLowerCase()} in the reactivity series, so it cannot displace it. No reaction.` };
+      const deposit = { Cu: 'a reddish-brown coat of copper', Fe: 'a dark grey coat of iron', Zn: 'a grey coat of zinc', Ag: 'shiny crystals of silver' }[salt];
+      const colour = salt === 'Cu' ? ' The blue colour fades.' : salt === 'Fe' ? ' The pale green colour fades.' : salt === 'Ag' && metal === 'Cu' ? ' The solution turns blue.' : '';
+      return { ok: true, mark: `${M.metalName(metal).toLowerCase()} wins`, tint: metal === 'Cu' ? '#5f9fd6' : '#eef2f3', term: M.pretty(eq.equation), text: `The strip gets ${deposit}.${colour} ${M.metalName(metal)} is more reactive than ${M.metalName(salt).toLowerCase()}.` };
+    },
+    countLabel: (n) => `${n} of 4 solutions tried`,
+    intro: { term: 'Displacement', text: 'A more reactive metal pushes a less reactive metal out of its salt solution.' },
+  };
+}
+
+// Electron transfer Na → Cl drawn over photos of the two elements (Fig. 3.5).
+const NA_AT = { x: 251, y: 251 }; const CL_AT = { x: 737, y: 251 };
+function shellsAt(c, counts, r0, colour, w, lostIndex) {
+  return [<circle key="bg" cx={c.x} cy={c.y} r={r0 * 2.9} fill="#fff" opacity="0.82" pointerEvents="none" />, <circle key="n" cx={c.x} cy={c.y} r={r0 * 0.45} fill={colour} pointerEvents="none" />, ...counts.map((n, k) => {
+    const r = r0 + k * r0 * 0.75;
+    return <g key={k} pointerEvents="none"><circle cx={c.x} cy={c.y} r={r} fill="none" stroke="#1f2933" strokeWidth={w * 0.0028} opacity="0.75" />
+      {Array.from({ length: n }, (_, j) => { const a = (2 * Math.PI * j) / n - Math.PI / 2; return <circle key={j} cx={c.x + r * Math.cos(a)} cy={c.y + r * Math.sin(a)} r={w * 0.011} fill={lostIndex === k && j === n - 1 ? '#d0342c' : colour} stroke="#fff" strokeWidth="3" />; })}</g>;
+  })];
+}
+const electronStep = {
+  type: 'drag', title: 'Sodium gives, chlorine takes', kicker: 'Try', prompt: <>Drag sodium's <b>outer electron</b> to chlorine. You can also tap chlorine.</>,
+  img: null, // set below once IMG exists
+  items: [{ id: 'e', label: 'Outer electron', short: 'e⁻', icon: (x, y, s) => <circle cx={x + s / 2} cy={y + s * 0.42} r={s * 0.2} fill="#d0342c" stroke="#fff" strokeWidth="4" />, x: 440, y: 40, size: 100 }],
+  targets: [{ id: 'cl', x: 520, y: 30, w: 440, h: 440, label: '', hidden: true }, { id: 'na', x: 30, y: 30, w: 440, h: 440, label: '', hidden: true }],
+  judge: (_, t) => (t === 'cl'
+    ? { ok: true, term: 'Na⁺ and Cl⁻ form', text: `Na (${M.shells(11).join(',')}) loses one electron to become Na⁺ (${M.ionConfiguration('Na', -1)}). Cl (${M.shells(17).join(',')}) gains it to become Cl⁻ (${M.ionConfiguration('Cl', 1)}). Both now have full outer shells.` }
+    : { ok: false, term: 'Give it away', text: 'Sodium has one electron in its outer shell. It is easier for sodium to lose it than to gain seven more.' }),
+  draw: () => null,
+  extra: (res, w) => {
+    const moved = res.cl?.ok;
+    return <g pointerEvents="none">
+      {shellsAt(NA_AT, moved ? [2, 8] : [2, 8, 1], 46, '#2f5fd0', w, moved ? -1 : 2)}
+      {shellsAt(CL_AT, moved ? [2, 8, 8] : [2, 8, 7], 46, '#2f8a5b', w, moved ? 2 : -1)}
+      <Tag x={NA_AT.x} y={NA_AT.y + 180} text={moved ? `Na⁺ (${M.ionConfiguration('Na', -1)})` : `Na (${M.shells(11).join(', ')})`} w={w} />
+      <Tag x={CL_AT.x} y={CL_AT.y + 180} text={moved ? `Cl⁻ (${M.ionConfiguration('Cl', 1)})` : `Cl (${M.shells(17).join(', ')})`} w={w} />
+      {moved && <Arrow x1={NA_AT.x + 140} y1={NA_AT.y} x2={CL_AT.x - 140} y2={CL_AT.y} color="#d0342c" width={6} head={22} />}
+    </g>;
+  },
+  countLabel: (n) => (n ? 'Try again with Reset' : 'One electron to move'),
+  intro: { term: 'Sodium and chlorine', text: 'Sodium is a soft metal; chlorine is a greenish-yellow gas.' },
+};
+
+// Ionic compounds conduct only when ions can move (Activity 3.13).
+const conductOptions = [
+  { label: 'Solid', key: ['NaCl', 298, 'none'], term: 'Solid: no current', text: 'The ions are held in a rigid structure and cannot move, so the bulb stays off.' },
+  { label: 'Molten', key: ['NaCl', 1100, 'none'], term: 'Molten: bulb glows', text: 'Strong heat overcomes the attraction between ions. The free ions move and carry current.' },
+  { label: 'In water', key: ['NaCl', 298, 'water'], term: 'In water: bulb glows', text: 'In solution the ions separate and move, so the solution conducts.' },
+  { label: 'In kerosene', key: ['NaCl', 298, 'kerosene'], term: 'In kerosene: no current', text: 'Ionic compounds do not dissolve in kerosene or petrol, so no ions are free.' },
+];
+
+/* ------------------------------------------------------------------ */
+/* Lessons, one per topic                                               */
+
+const bubbles = (x, y, n, w, spread = 60) => <g pointerEvents="none">{Array.from({ length: n }, (_, k) => <circle key={k} cx={x + ((k * 37) % spread) - spread / 2} cy={y - k * (w * 0.03)} r={w * (0.008 + (k % 3) * 0.004)} fill="none" stroke="#287fd1" strokeWidth={w * 0.0035} />)}</g>;
+
+function buildTopics() {
+  const P = IMG;
+  electronStep.img = P.naCl2;
+  return {
+    'physical-properties-metals-nonmetals': {
+      section: '3.1 Physical Properties', title: 'Physical properties',
+      steps: [
+        {
+          type: 'tap', title: 'Metal or non-metal?', kicker: 'Explore', prompt: 'Tap each real sample to see whether it is a metal or a non-metal.',
+          img: P.mixed, parts: MIXED, overlay: trayLabels(MIXED),
+          intro: { term: 'Look at the surfaces', text: 'Metals in their pure state have a shining surface. This property is metallic lustre.' },
+          done: { term: 'Exceptions exist', text: 'Most non-metals are dull, but iodine shines and graphite conducts. We cannot sort elements by physical properties alone.' },
+        },
+        {
+          type: 'choice', title: 'Which one lights the bulb?', kicker: 'Predict', prompt: 'Activity 3.6: each sample is placed in a circuit with a bulb.',
+          img: P.allotropes, question: 'Diamond and graphite are both carbon, a non-metal. Which one makes the bulb glow?',
+          choices: [{ value: 'g', label: 'Graphite' }, { value: 'd', label: 'Diamond' }, { value: 'none', label: 'Neither' }],
+          answer: 'g', reveal: { term: 'Graphite conducts', text: 'Graphite, an allotrope of carbon, conducts electricity. Diamond does not, and it is the hardest natural substance known.' },
+          overlay: (img) => <><Tag x={img.graphiteAt.x} y={img.graphiteAt.y} text="graphite" w={img.w} /><Tag x={img.diamondAt.x} y={img.diamondAt.y} text="diamond" w={img.w} /></>,
+          before: (img) => <><Tag x={img.graphiteAt.x} y={img.graphiteAt.y} text="graphite" w={img.w} /><Tag x={img.diamondAt.x} y={img.diamondAt.y} text="diamond" w={img.w} /></>,
+        },
+        {
+          type: 'zoom', title: 'Hard and soft', kicker: 'Explore', prompt: 'Tap a sample. Metals are generally hard, but not all.',
+          options: [
+            { label: 'Iron', img: P.metals, zoom: tileZoom(METALS[2]), ring: METALS[2].ring, term: 'Iron: hard', text: 'Most metals are hard, and the hardness varies from metal to metal.' },
+            { label: 'Sodium', img: P.metals, zoom: tileZoom(METALS[4]), ring: METALS[4].ring, term: 'Sodium: soft', text: 'Alkali metals such as sodium are so soft that they can be cut with a knife.' },
+            { label: 'Diamond', img: P.nonmetals, zoom: tileZoom(NONMETALS[3]), ring: NONMETALS[3].ring, term: 'Diamond: hardest', text: 'A non-metal that is the hardest natural substance known.' },
+          ],
+        },
+      ],
+      check: CHECKS.properties,
+    },
+
+    'metals-physical-properties': {
+      section: '3.1.1 Metals', title: 'Physical properties of metals',
+      steps: [
+        {
+          type: 'zoom', title: 'Metallic lustre', kicker: 'Explore', prompt: 'Tap a metal to zoom in on its surface.',
+          options: [{ label: 'All', img: P.metals, overlay: trayLabels(METALS), term: 'Five metals', text: 'Copper, aluminium, iron, gold and sodium. All have a shining surface when fresh.' },
+            ...METALS.slice(0, 4).map((p) => ({ label: p.label, img: P.metals, zoom: tileZoom(p), ring: p.ring, term: `${p.label}: lustrous`, text: { cu: 'Clean copper has a reddish-brown shine.', al: 'Aluminium is silvery white and shiny.', fe: 'Pure iron is grey and shiny.', au: 'Gold keeps its yellow shine; it does not react with air.' }[p.id] }))],
+        },
+        {
+          type: 'fade', title: 'Malleability', kicker: 'Try', prompt: 'Activity 3.3: move the slider to strike the metal with a hammer.',
+          img: P.alBlock, img2: P.alFoil, label: 'Hammer strikes', format: (t) => `${Math.round(t * 5)} strikes`, left: 'Block', right: 'Thin sheet',
+          stages: [
+            { at: 0, term: 'A block of aluminium', text: 'Place the metal on an iron block and strike it.' },
+            { at: 40, term: 'It flattens', text: 'The metal spreads out and does not break.' },
+            { at: 85, term: 'Malleability', text: 'Metals can be beaten into thin sheets, like aluminium foil. Gold and silver are the most malleable metals.' },
+          ],
+        },
+        {
+          type: 'choice', title: 'Ductility', kicker: 'Predict', prompt: 'Activity 3.4: wires are made of copper and aluminium.',
+          img: P.copperWire, question: 'How long a wire can be drawn from just one gram of gold?',
+          choices: [{ value: '2cm', label: 'About 2 cm' }, { value: '2m', label: 'About 2 m' }, { value: '2km', label: 'About 2 km' }],
+          answer: '2km', reveal: { term: 'Ductility', text: 'The ability to be drawn into thin wires is ductility. Gold is the most ductile metal: about 2 km of wire from 1 g.' },
+        },
+        {
+          type: 'fade', title: 'Metals conduct heat', kicker: 'Try', prompt: 'Activity 3.5: a pin is fixed with wax to the end of a copper wire. Heat the other end.',
+          img: P.copperWire, label: 'Heating time',
+          overlay: (t, img) => <HeatOverlay t={t} img={img} />,
+          stages: [
+            { at: 0, term: 'Start heating', text: 'The flame heats the wire near the clamp.' },
+            { at: 40, term: 'Heat travels along the wire', text: 'The far end gets hot although only one end is heated.' },
+            { at: 85, term: 'The wax melts; the pin drops', text: 'Metals are good conductors of heat and have high melting points: the wire does not melt. Silver and copper conduct heat best.' },
+          ],
+        },
+      ],
+      check: { question: 'Why are school bells made of metal?', choices: [{ value: 'son', label: 'Metals are sonorous: they ring when struck' }, { value: 'shine', label: 'Metals are shiny' }, { value: 'heat', label: 'Metals conduct heat' }], answer: 'son', explanation: 'Metals that produce a sound on striking a hard surface are sonorous. That is why bells are made of metal.' },
+    },
+
+    'nonmetals-physical-properties': {
+      section: '3.1.2 Non-metals', title: 'Physical properties of non-metals',
+      steps: [
+        {
+          type: 'tap', title: 'Four non-metals', kicker: 'Explore', prompt: 'Activity 3.7: tap each sample.',
+          img: P.nonmetals, parts: NONMETALS, overlay: trayLabels(NONMETALS),
+          intro: { term: 'Non-metals', text: 'Non-metals are solids or gases, except bromine, which is a liquid.' },
+          done: { term: 'Mostly dull and brittle', text: 'Non-metals are generally dull, brittle and poor conductors, but iodine is lustrous and graphite conducts.' },
+        },
+        {
+          type: 'choice', title: 'Strike sulphur', kicker: 'Predict', prompt: 'Place a piece of sulphur on an iron block and strike it with a hammer.',
+          img: P.sulphur, question: 'What happens to the sulphur?',
+          choices: [{ value: 'brittle', label: 'It breaks into powder' }, { value: 'sheet', label: 'It flattens into a sheet' }, { value: 'wire', label: 'It stretches into a wire' }],
+          answer: 'brittle', reveal: { term: 'Brittle', text: 'Non-metals are not malleable or ductile. Solid non-metals such as sulphur break into pieces.' },
+        },
+        {
+          type: 'zoom', title: 'Carbon: two forms', kicker: 'Explore', prompt: 'Carbon exists in different forms called allotropes. Tap one.',
+          options: [
+            { label: 'Graphite', img: P.allotropes, zoom: P.allotropes.graphiteZoom, ring: P.allotropes.graphiteRing, term: 'Graphite', text: 'Soft, slippery and a conductor of electricity.' },
+            { label: 'Diamond', img: P.allotropes, zoom: P.allotropes.diamondZoom, ring: P.allotropes.diamondRing, term: 'Diamond', text: 'The hardest natural substance, with a very high melting and boiling point.' },
+          ],
+        },
+      ],
+      check: { question: 'Which non-metal is a liquid at room temperature?', choices: [{ value: 'br', label: 'Bromine' }, { value: 'i', label: 'Iodine' }, { value: 's', label: 'Sulphur' }], answer: 'br', explanation: 'Non-metals are either solids or gases, except bromine, which is a liquid.' },
+    },
+
+    'chemical-properties-metals': {
+      section: '3.2 Chemical Properties of Metals', title: 'Chemical properties of metals',
+      steps: [
+        {
+          type: 'zoom', title: 'Burn a magnesium ribbon', kicker: 'Observe', prompt: 'Activity 3.8: tap a part of the photo.',
+          options: P.mgBurn.options.map((o) => ({ ...o, img: P.mgBurn })),
+        },
+        {
+          type: 'choice', title: 'Test the ash', kicker: 'Predict', prompt: 'The white ash (magnesium oxide) is dissolved in water and tested with litmus.',
+          img: P.mgBurn, question: 'What happens to red litmus paper?',
+          choices: [{ value: 'blue', label: 'It turns blue' }, { value: 'red', label: 'It stays red' }],
+          answer: 'blue', reveal: { term: 'Metal oxides are basic', text: `${M.pretty(M.BURN_SAMPLES.Mg.equation)}, then ${M.pretty(M.BURN_SAMPLES.Mg.waterEquation)}. Sulphur dioxide, a non-metal oxide, is acidic instead.` },
+        },
+        {
+          type: 'choice', title: 'Amphoteric oxides', kicker: 'Think', prompt: `Aluminium oxide reacts with acids (${M.pretty(M.BURN_SAMPLES.Al.acidEquation)}) and with bases too.`,
+          img: P.metals, question: 'What are oxides that react with both acids and bases called?',
+          choices: [{ value: 'amph', label: 'Amphoteric oxides' }, { value: 'basic', label: 'Basic oxides' }, { value: 'acidic', label: 'Acidic oxides' }],
+          answer: 'amph', reveal: { term: 'Amphoteric', text: `${M.pretty(M.BURN_SAMPLES.Al.baseEquation)}. Aluminium oxide and zinc oxide give salt and water with both acids and bases.` },
+        },
+      ],
+      check: CHECKS.oxygen,
+    },
+
+    'metals-burning-air': {
+      section: '3.2.1 Metals Burnt in Air', title: 'What happens when metals are burnt in air?',
+      steps: [
+        {
+          type: 'order', title: 'Most to least reactive with oxygen', kicker: 'Try', prompt: 'Activity 3.9: tap the metals from the one that burns most vigorously to the one that does not react.',
+          img: P.burn, parts: BURN.map((p) => ({ ...p, text: `${p.label} ${M.BURN_SAMPLES[p.id].flameText}.`, early: `${p.label} ${M.BURN_SAMPLES[p.id].flameText}: it comes later.` })), overlay: trayLabels(BURN), arrows: true,
+          intro: { term: 'Different reactivities', text: 'All metals do not react with oxygen at the same rate.' },
+          done: { term: 'Sodium > magnesium > iron > copper > gold', text: 'Sodium and potassium catch fire in open air. Gold and silver do not react with oxygen even at high temperatures.' },
+        },
+        {
+          type: 'choice', title: 'Stored under kerosene', kicker: 'Think', prompt: 'Sodium is kept immersed in kerosene oil in the laboratory.',
+          img: P.sodium, question: 'Why?',
+          choices: [{ value: 'fire', label: 'In air it reacts so fast that it catches fire' }, { value: 'soft', label: 'It is too soft to hold' }, { value: 'shine', label: 'To keep it shiny for display' }],
+          answer: 'fire', reveal: { term: 'Very reactive', text: `${M.pretty(M.BURN_SAMPLES.Na.equation)}. Kerosene keeps air and moisture away and prevents accidental fires.` },
+        },
+        {
+          type: 'choice', title: 'Why aluminium does not rust away', kicker: 'Think', prompt: 'Aluminium, zinc and lead are covered with a thin oxide layer.',
+          img: P.alBlock, question: 'What does the oxide layer do?',
+          choices: [{ value: 'protect', label: 'It protects the metal from further oxidation' }, { value: 'shine', label: 'It makes the metal shine more' }, { value: 'burn', label: 'It makes the metal burn faster' }],
+          answer: 'protect', reveal: { term: 'Anodising', text: 'Aluminium is made the anode in dilute sulphuric acid so a thicker oxide layer forms. The layer gives better protection and can be dyed.' },
+        },
+      ],
+      check: CHECKS.oxygen,
+    },
+
+    'metals-water': {
+      section: '3.2.2 Metals and Water', title: 'What happens when metals react with water?',
+      steps: [
+        {
+          type: 'choice', title: 'Sodium in water', kicker: 'Predict', prompt: 'A small piece of sodium is put into cold water.',
+          img: P.sodium, img2: P.naWater, question: 'What happens?',
+          choices: [{ value: 'violent', label: 'It reacts violently and the hydrogen may catch fire' }, { value: 'slow', label: 'It reacts slowly over days' }, { value: 'none', label: 'Nothing' }],
+          answer: 'violent', reveal: { term: M.pretty(M.WATER_METALS.Na.equation) + ' + heat', text: 'The reaction is so fast and gives so much heat that the hydrogen catches fire.' },
+        },
+        {
+          type: 'zoom', title: 'Cold water, hot water, steam', kicker: 'Try', prompt: 'Activity 3.10: choose the water. Which metals react?',
+          options: ['cold', 'hot', 'steam'].map((cond) => ({
+            label: { cold: 'Cold water', hot: 'Hot water', steam: 'Steam' }[cond], img: P.water,
+            overlay: (img) => WATERS.map((p) => { const r = M.waterReaction(p.id, cond); return <g key={p.id}><Tag x={p.tx} y={p.ty} text={p.label} w={img.w} size={30} />{r.reacts ? <>{bubbles(p.x + p.w * 0.5, p.y + p.h * 0.8, 3 + r.vigour * 2, img.w, 90)}<Tag x={p.x + p.w / 2} y={p.y + 36} text={r.fire ? 'catches fire' : r.floats ? 'floats, fizzes' : 'reacts'} w={img.w} size={26} color="#2f8a5b" /></> : <Tag x={p.x + p.w / 2} y={p.y + 36} text="no reaction" w={img.w} size={26} color="#b5561c" />}</g>; }),
+            term: { cold: 'Cold water', hot: 'Hot water', steam: 'Steam' }[cond],
+            text: { cold: `Only sodium (and potassium, calcium) react. ${M.pretty(M.WATER_METALS.Na.equation)}.`, hot: `Magnesium reacts with hot water and floats: hydrogen bubbles stick to it. ${M.pretty(M.WATER_METALS.Mg.equation)}.`, steam: `Aluminium and iron react only with steam to give a metal oxide and hydrogen. ${M.pretty(M.WATER_METALS.Fe.equation)}. Copper does not react at all.` }[cond],
+          })),
+        },
+        {
+          type: 'choice', title: 'Why does magnesium float?', kicker: 'Think', prompt: 'Calcium and magnesium start floating as they react.',
+          img: P.water, question: 'Why do they float?',
+          choices: [{ value: 'h2', label: 'Bubbles of hydrogen gas stick to the surface' }, { value: 'light', label: 'They are lighter than water' }, { value: 'oil', label: 'An oily layer forms' }],
+          answer: 'h2', reveal: { term: 'Hydrogen bubbles', text: 'The bubbles of hydrogen formed stick to the metal and lift it.' },
+        },
+      ],
+      check: CHECKS.water,
+    },
+
+    'metals-acids': {
+      section: '3.2.3 Metals and Acids', title: 'What happens when metals react with acids?',
+      steps: [
+        {
+          type: 'drag', title: 'Metals in dilute acid', kicker: 'Try', prompt: 'Activity 3.11: drag each metal into the dilute hydrochloric acid. You can also pick a metal, then tap the acid.',
+          img: P.acidTube,
+          items: ['Mg', 'Al', 'Zn', 'Fe', 'Cu'].map((id, i) => ({ id, label: M.metalName(id), short: id, crop: thumb(id), x: P.acidTube.itemX + (i % 2) * 150, y: 40 + Math.floor(i / 2) * 200, size: 110 })),
+          targets: [{ id: 'acid', ...P.acidTube.liquid, label: 'dil. HCl' }],
+          judge: (metal) => { const a = M.ACID_METALS[metal]; return a.vigour ? { ok: true, vigour: a.vigour, mark: ['', 'slow bubbles', 'steady bubbles', 'fast bubbles', 'very fast bubbles'][a.vigour], term: M.pretty(a.equation), text: `${M.metalName(metal)} is above hydrogen in the activity series, so it displaces hydrogen.${a.vigour >= 3 ? ' The test tube gets warm.' : ''}` } : { ok: false, vigour: 0, mark: 'no bubbles', term: 'Copper does not react', text: 'Copper is below hydrogen in the activity series, so it cannot displace hydrogen from the acid.' }; },
+          draw: (t, r, w) => r?.vigour > 0 && bubbles(t.x + t.w / 2, t.y + t.h * 0.9, r.vigour * 4, w, t.w * 0.6),
+          countLabel: (n) => (n ? 'Try another metal' : 'No metal added yet'),
+          intro: { term: 'Dilute hydrochloric acid', text: 'Metal + dilute acid → salt + hydrogen, for metals above hydrogen.' },
+        },
+        {
+          type: 'order', title: 'Fastest to slowest', kicker: 'Try', prompt: 'Tap the metals from the fastest to the slowest bubbles.',
+          img: P.water, parts: WATERS.filter((p) => p.id !== 'Na').map((p) => ({ ...p, text: M.ACID_METALS[p.id].vigour ? `${p.label}: ${['', 'slow', 'steady', 'fast', 'very fast'][M.ACID_METALS[p.id].vigour]} bubbles.` : 'Copper: no bubbles at all.' })).sort((a, b) => M.ACID_METALS[b.id].vigour - M.ACID_METALS[a.id].vigour),
+          overlay: trayLabels(WATERS.filter((p) => p.id !== 'Na')), hint: 'Think of which gave the most bubbles.',
+          intro: { term: 'Rate of bubbles', text: 'The faster the bubbles, the more reactive the metal.' },
+          done: { term: 'Mg > Al > Zn > Fe', text: 'Magnesium reacts fastest and gets hottest. Copper does not react.' },
+        },
+        {
+          type: 'choice', title: 'Nitric acid is different', kicker: 'Think', prompt: 'Hydrogen gas is not given off when metals react with nitric acid.',
+          img: P.acidTube, question: 'Why not?',
+          choices: [{ value: 'ox', label: 'Nitric acid is a strong oxidising agent' }, { value: 'weak', label: 'Nitric acid is too weak' }, { value: 'cold', label: 'The acid is too cold' }],
+          answer: 'ox', reveal: { term: 'Oxidising agent', text: 'Nitric acid oxidises the hydrogen produced to water and is itself reduced to nitrogen oxides. Only magnesium and manganese give hydrogen with very dilute nitric acid.' },
+        },
+      ],
+      check: CHECKS.acid,
+    },
+
+    'metal-salt-solutions': {
+      section: '3.2.4 Metals and Salt Solutions', title: 'How do metals react with solutions of other metal salts?',
+      steps: [
+        {
+          type: 'zoom', title: 'Copper in silver nitrate', kicker: 'Observe', prompt: 'A copper coil was left in colourless silver nitrate solution. Tap a part of the photo.',
+          options: [
+            { label: 'Whole photo', img: P.silver1, term: 'After some hours', text: 'The coil is covered with grey crystals and the solution has turned blue.' },
+            { label: 'Copper coil', img: P.silver1, zoom: { x: 230, y: 0, w: 440, h: 330 }, ring: { cx: 445, cy: 150, rx: 210, ry: 160 }, term: 'Copper', text: 'The reddish-brown copper coil is slowly used up.' },
+            { label: 'Grey crystals', img: P.silver1, zoom: { x: 160, y: 300, w: 600, h: 360 }, ring: { cx: 450, cy: 470, rx: 270, ry: 170 }, term: 'Silver', text: 'Copper has displaced silver from the solution. The crystals are silver metal.' },
+            { label: 'Blue solution', img: P.silver1, zoom: { x: 720, y: 60, w: 280, h: 400 }, ring: { cx: 860, cy: 260, rx: 120, ry: 170 }, term: M.pretty(M.displacementEquation('Cu', 'Ag', 'NO3').equation), text: 'Copper nitrate formed in the solution gives the blue colour.' },
+          ],
+        },
+        displacementStep('Which metal wins?', 'Drag a metal strip into a salt solution. You can also pick a strip, then tap a tube.'),
+        {
+          type: 'choice', title: 'An iron nail in copper sulphate', kicker: 'Predict', prompt: 'Activity 3.12: a clean iron nail is dipped in blue copper sulphate solution for 20 minutes.',
+          img: P.iron, question: 'What do you see?',
+          choices: [{ value: 'coat', label: 'A brown coat on the nail; the blue colour fades' }, { value: 'none', label: 'No change' }, { value: 'silver', label: 'The nail turns silvery' }],
+          answer: 'coat', reveal: { term: M.pretty(M.displacementEquation('Fe', 'Cu', 'SO4').equation), text: 'Iron is more reactive than copper, so it displaces copper. Copper coats the nail and pale green iron sulphate forms.' },
+        },
+      ],
+      check: CHECKS.displacement,
+    },
+
+    'reactivity-series': {
+      section: '3.2.5 The Reactivity Series', title: 'The reactivity series',
+      steps: [
+        {
+          type: 'order', title: 'Build the series', kicker: 'Try', prompt: 'Tap the metals from the most reactive to the least reactive.',
+          img: P.water, parts: WATERS.map((p) => ({ ...p, text: { Na: 'Sodium reacts violently even with cold water.', Mg: 'Magnesium reacts with hot water.', Al: 'Aluminium reacts with steam.', Fe: 'Iron reacts with steam, slowly.', Cu: 'Copper does not react with water or dilute acids.' }[p.id] })).sort((a, b) => M.reactivityRank(a.id) - M.reactivityRank(b.id)),
+          overlay: trayLabels(WATERS),
+          intro: { term: 'Reactivity series', text: 'A list of metals arranged in order of decreasing activity.' },
+          done: { term: 'Na > Mg > Al > Fe > Cu', text: `The full series: ${M.REACTIVITY_SERIES.map((m) => m.symbol).join(' > ')}. Metals above hydrogen displace it from dilute acids.` },
+        },
+        displacementStep('Test the series', 'A metal displaces any metal below it. Drag strips into the solutions to check.'),
+        {
+          type: 'choice', title: 'Place a mystery metal', kicker: 'Think', prompt: 'Metal A displaces copper from copper sulphate but cannot displace iron from iron sulphate.',
+          img: P.samples, question: 'Where does A belong in the series?',
+          choices: [{ value: 'between', label: 'Between iron and copper' }, { value: 'above', label: 'Above iron' }, { value: 'below', label: 'Below copper' }],
+          answer: 'between', reveal: { term: 'Between iron and copper', text: 'It is more reactive than copper but less reactive than iron, like lead.' },
+        },
+      ],
+      check: CHECKS.displacement,
+    },
+
+    'metal-nonmetal-reactions': {
+      section: '3.3 Metals and Non-metals', title: 'How do metals and non-metals react?',
+      steps: [
+        electronStep,
+        {
+          type: 'zoom', title: 'A crystal of ions', kicker: 'Explore', prompt: 'Tap to zoom into sodium chloride.',
+          options: [
+            { label: 'Crystal', img: P.halite, term: 'Sodium chloride crystal', text: 'Common salt forms hard, cube-shaped crystals.' },
+            { label: 'Ions inside', img: P.lattice, term: 'Na⁺ and Cl⁻ ions', text: 'Purple spheres are sodium ions; green spheres are chloride ions. Opposite charges hold them together: an ionic bond.' },
+            { label: 'Close up', img: P.lattice, zoom: { x: 330, y: 300, w: 340, h: 340 }, ring: { cx: 500, cy: 470, rx: 120, ry: 120 }, term: 'Each ion is surrounded', text: 'Every sodium ion is surrounded by chloride ions, and every chloride ion by sodium ions.' },
+          ],
+        },
+        {
+          type: 'choice', title: 'Magnesium chloride', kicker: 'Predict', prompt: `Magnesium is ${M.shells(12).join(', ')}. Chlorine is ${M.shells(17).join(', ')}.`,
+          img: P.lattice, question: 'How many electrons does each magnesium atom give away?',
+          choices: [{ value: '2', label: 'Two, one to each of two chlorine atoms' }, { value: '1', label: 'One' }, { value: '0', label: 'None; they are shared' }],
+          answer: '2', reveal: { term: `Mg²⁺ (${M.ionConfiguration('Mg', -2)}) and 2Cl⁻`, text: `The formula is ${M.pretty(M.ionicFormula('Mg', 'Cl').formula)}. Compounds formed by transfer of electrons are ionic compounds.` },
+        },
+      ],
+      check: CHECKS.ionic,
+    },
+
+    'ionic-compounds': {
+      section: '3.3.1 Properties of Ionic Compounds', title: 'Properties of ionic compounds',
+      steps: [
+        {
+          type: 'zoom', title: 'Hard and brittle', kicker: 'Explore', prompt: 'Tap to look closely at a salt crystal.',
+          options: [
+            { label: 'Crystal', img: P.halite, term: 'Solid and hard', text: 'Ionic compounds are solids and somewhat hard because the ions attract each other strongly.' },
+            { label: 'Edges', img: P.halite, zoom: P.halite.edgeZoom, ring: P.halite.edgeRing, term: 'Brittle', text: 'They break into pieces when pressure is applied.' },
+          ],
+        },
+        {
+          type: 'zoom', title: 'When does it conduct?', kicker: 'Try', prompt: 'Activity 3.13: choose the state of sodium chloride in the circuit.',
+          options: conductOptions.map((o) => ({ ...o, img: P.lattice, overlay: (img) => <Bulb on={M.ionicConducts(...o.key)} img={img} />, term: o.term })),
+        },
+        {
+          type: 'choice', title: 'High melting points', kicker: 'Think', prompt: `Sodium chloride melts at ${M.IONIC_COMPOUNDS.NaCl.mp} K and boils at ${M.IONIC_COMPOUNDS.NaCl.bp} K.`,
+          img: P.halite, question: 'Why is the melting point so high?',
+          choices: [{ value: 'force', label: 'A lot of energy is needed to overcome the strong attraction between ions' }, { value: 'metal', label: 'Sodium is a metal' }, { value: 'water', label: 'The crystal contains water' }],
+          answer: 'force', reveal: { term: 'Strong inter-ionic attraction', text: `Calcium oxide melts at ${M.IONIC_COMPOUNDS.CaO.mp} K. Ionic compounds dissolve in water but not in kerosene or petrol.` },
+        },
+      ],
+      check: CHECKS.ionicProps,
+    },
+
+    'occurrence-metals': {
+      section: '3.4 Occurrence of Metals', title: 'Occurrence of metals',
+      steps: [
+        {
+          type: 'tap', title: 'Minerals and ores', kicker: 'Explore', prompt: 'Tap each real sample.',
+          img: P.ores, parts: ORES, overlay: trayLabels(ORES),
+          intro: { term: 'The earth\'s crust', text: 'Elements or compounds that occur naturally in the crust are minerals. A mineral from which a metal can be extracted profitably is an ore.' },
+          done: { term: 'Free or combined', text: 'Unreactive metals are found free. Reactive metals occur only as compounds: oxides, sulphides or carbonates.' },
+        },
+        {
+          type: 'choice', title: 'Found free?', kicker: 'Predict', prompt: 'Think about the reactivity series.',
+          img: P.ores, question: 'Which metal is found in the free state in nature?',
+          choices: [{ value: 'au', label: 'Gold' }, { value: 'na', label: 'Sodium' }, { value: 'al', label: 'Aluminium' }],
+          answer: 'au', reveal: { term: 'Gold', text: 'Gold, silver, platinum and copper are at the bottom of the series and can be found free. Sodium and aluminium never are.' },
+        },
+      ],
+      check: { question: 'Most metal ores are oxides. Why?', choices: [{ value: 'o2', label: 'Oxygen is very reactive and abundant on the earth' }, { value: 'water', label: 'Oxides dissolve in sea water' }, { value: 'free', label: 'Oxides are found free' }], answer: 'o2', explanation: 'Oxygen is a very reactive element and is very abundant, so many metals are found as their oxides.' },
+    },
+
+    'extraction-metals': {
+      section: '3.4.1 Extraction of Metals', title: 'Extraction of metals',
+      steps: [
+        {
+          type: 'tap', title: 'Three groups of metals', kicker: 'Explore', prompt: 'Tap each ore. Its place in the activity series decides how the metal is extracted.',
+          img: P.ores, parts: ORES.map((p) => ({ ...p, text: { native: 'Low reactivity: found free and just needs refining.', low: 'Low reactivity: the ore is heated in air.', middle: 'Middle reactivity: the oxide is reduced with carbon.', high: 'High reactivity: electrolysis of the molten ore.' }[M.extractionBand(p.id)] })), overlay: trayLabels(ORES),
+          intro: { term: 'Fig. 3.9', text: 'Metals of low, medium and high reactivity are extracted in different ways.' },
+          done: { term: 'Reactivity decides the method', text: 'High: electrolysis. Middle: reduction using carbon. Low: heating alone.' },
+        },
+        {
+          type: 'order', title: 'Most reactive metal first', kicker: 'Try', prompt: 'Tap the ores from the most reactive metal to the least reactive one.',
+          img: P.ores, arrows: true, overlay: trayLabels(ORES),
+          parts: ['Al', 'Fe', 'Cu', 'Hg', 'Au'].map((id) => { const p = ORES.find((o) => o.id === id); return { ...p, text: `${M.metalName(id)}: ${{ high: 'electrolysis', middle: 'reduction with carbon', low: 'heating in air', native: 'found free' }[M.extractionBand(id)]}.`, early: `${M.metalName(id)} is lower in the series.` }; }),
+          intro: { term: 'Reactivity series', text: 'Aluminium, iron, copper, mercury, gold.' },
+          done: { term: 'Metallurgy', text: 'After the ore is enriched, the metal is extracted by the method that suits its reactivity and then refined. These steps are called metallurgy.' },
+        },
+      ],
+      check: CHECKS.extraction,
+    },
+
+    'enrichment-ores': {
+      section: '3.4.2 Enrichment of Ores', title: 'Enrichment of ores',
+      steps: [
+        {
+          type: 'zoom', title: 'Ore and gangue', kicker: 'Explore', prompt: 'Tap to look at a lump of bauxite.',
+          options: [
+            { label: 'Whole lump', img: P.ores, zoom: tileZoom(ORES[4]), term: 'Bauxite', text: 'Mined ore is mixed with soil, sand and rock.' },
+            { label: 'Ore', img: P.ores, zoom: tileZoom(ORES[4]), ring: P.oreRing, term: 'Ore', text: 'The part that contains the metal compound.' },
+          ],
+        },
+        {
+          type: 'custom', title: 'Wash away the gangue', kicker: 'Try', prompt: 'Increase the water flow. Light gangue washes away; heavy ore stays.',
+          render: WashStep,
+        },
+        {
+          type: 'choice', title: 'What is gangue?', kicker: 'Think', prompt: 'Ores are enriched before the metal is extracted.',
+          img: P.panning, question: 'Which part is removed?',
+          choices: [{ value: 'g', label: 'Gangue: soil, sand and other impurities' }, { value: 'metal', label: 'The metal compound' }],
+          answer: 'g', reveal: { term: 'Gangue', text: 'Methods to remove gangue use differences in physical or chemical properties, such as density.' },
+        },
+      ],
+      check: CHECKS.enrichment,
+    },
+
+    'extraction-low-activity-metals': {
+      section: '3.4.3 Metals Low in the Activity Series', title: 'Extracting metals low in the activity series',
+      steps: [
+        {
+          type: 'fade', title: 'Heat cinnabar', kicker: 'Try', prompt: 'Heat cinnabar (HgS) in air. Move the slider.',
+          img: P.cinnabar, img2: P.mercury, label: 'Heating', left: 'Cinnabar, HgS', right: 'Mercury, Hg',
+          stages: M.extractionRoute('Hg').steps.find((s) => s.node === 'heat').equations.map((e, i) => ({ at: i * 55, term: M.pretty(e), text: i === 0 ? 'Roasting: the sulphide is changed into mercuric oxide.' : 'On further heating, mercuric oxide is reduced to mercury.' })),
+        },
+        {
+          type: 'choice', title: 'Copper from its sulphide', kicker: 'Predict', prompt: 'Copper is found as Cu₂S.',
+          img: P.nativeCopper, question: 'How is copper obtained from Cu₂S?',
+          choices: [{ value: 'heat', label: 'By heating it in air alone' }, { value: 'elec', label: 'By electrolysis of the molten ore' }, { value: 'al', label: 'By heating with aluminium' }],
+          answer: 'heat', reveal: { term: 'Heating alone', text: M.extractionRoute('Cu').steps.find((s) => s.node === 'heat').equations.map(M.pretty).join('; ') + '.' },
+        },
+      ],
+      check: CHECKS.extraction,
+    },
+
+    'extraction-middle-activity-metals': {
+      section: '3.4.4 Metals in the Middle of the Series', title: 'Extracting metals in the middle of the series',
+      steps: [
+        {
+          type: 'zoom', title: 'Roasting and calcination', kicker: 'Explore', prompt: 'Zinc ores are changed to zinc oxide first, then reduced with carbon. Tap a step.',
+          options: [
+            { label: 'Roasting', img: P.furnace, zoom: tileZoom(ZINC[0]), ring: ZINC[0].ring, overlay: trayLabels(ZINC), term: M.pretty(M.extractionRoute('Zn', 'sulphide').steps.find((s) => s.node === 'convert').equations[0]), text: 'Sulphide ores are heated strongly in excess air.' },
+            { label: 'Calcination', img: P.furnace, zoom: tileZoom(ZINC[1]), ring: ZINC[1].ring, overlay: trayLabels(ZINC), term: M.pretty(M.extractionRoute('Zn', 'carbonate').steps.find((s) => s.node === 'convert').equations[0]), text: 'Carbonate ores are heated strongly in limited air.' },
+            { label: 'Reduction', img: P.furnace, zoom: tileZoom(ZINC[2]), ring: ZINC[2].ring, overlay: trayLabels(ZINC), term: M.pretty(M.extractionRoute('Zn').steps.find((s) => s.node === 'reduce').equations[0]), text: 'The oxide is then reduced to the metal with carbon.' },
+          ],
+        },
+        {
+          type: 'fade', title: 'The thermit reaction', kicker: 'Observe', prompt: 'Iron(III) oxide and aluminium powder are ignited. Move the slider.',
+          img: P.thermiteMix, img2: P.thermite, label: 'Reaction', left: 'Mixture', right: 'Molten iron',
+          stages: [
+            { at: 0, term: 'Iron oxide + aluminium powder', text: 'Aluminium is more reactive than iron.' },
+            { at: 50, term: M.pretty(M.extractionRoute('Fe', 'aluminium').steps.find((s) => s.node === 'reduce').equations[0]), text: 'The reaction gives so much heat that the iron formed is molten. It is used to join railway tracks and broken machine parts.' },
+          ],
+        },
+        {
+          type: 'choice', title: 'Why aluminium?', kicker: 'Think', prompt: 'Highly reactive metals such as aluminium can be used as reducing agents.',
+          img: P.thermite, question: 'Why can aluminium take oxygen from iron oxide?',
+          choices: [{ value: 'react', label: 'It is more reactive than iron' }, { value: 'heavy', label: 'It is heavier than iron' }, { value: 'cheap', label: 'It is cheaper than carbon' }],
+          answer: 'react', reveal: { term: 'Displacement', text: 'Aluminium displaces iron from its oxide because it is higher in the reactivity series.' },
+        },
+      ],
+      check: { question: 'Zinc carbonate is heated strongly in limited air. What is this called?', choices: [{ value: 'calc', label: 'Calcination' }, { value: 'roast', label: 'Roasting' }, { value: 'refine', label: 'Refining' }], answer: 'calc', explanation: 'ZnCO₃ → ZnO + CO₂. Carbonate ores are calcined; sulphide ores are roasted in excess air.' },
+    },
+
+    'extraction-high-activity-metals': {
+      section: '3.4.5 Metals towards the Top of the Series', title: 'Extracting metals at the top of the series',
+      steps: [
+        {
+          type: 'choice', title: 'Why not carbon?', kicker: 'Predict', prompt: 'Sodium, magnesium, calcium and aluminium are very reactive.',
+          img: P.sodium, question: 'Why can carbon not reduce sodium oxide to sodium?',
+          choices: [{ value: 'aff', label: 'Sodium holds oxygen more strongly than carbon does' }, { value: 'free', label: 'Sodium is found free' }, { value: 'cost', label: 'Carbon is too costly' }],
+          answer: 'aff', reveal: { term: 'Electrolytic reduction', text: 'These metals have more affinity for oxygen than carbon. They are obtained by electrolysis of their molten chlorides.' },
+        },
+        {
+          type: 'drag', title: 'Electrolysis of molten sodium chloride', kicker: 'Try', prompt: 'Drag each ion to the electrode that attracts it. You can also pick an ion, then tap an electrode.',
+          img: P.naCl2,
+          items: [
+            { id: 'na', label: 'Na⁺ ion', short: 'Na⁺', icon: (x, y, s) => <g><circle cx={x + s / 2} cy={y + s * 0.42} r={s * 0.3} fill="#8a5cc8" /><text x={x + s / 2} y={y + s * 0.52} textAnchor="middle" fill="#fff" style={{ font: `700 ${s * 0.26}px Inter, sans-serif` }}>Na⁺</text></g>, x: 444, y: 60, size: 100 },
+            { id: 'cl', label: 'Cl⁻ ion', short: 'Cl⁻', icon: (x, y, s) => <g><circle cx={x + s / 2} cy={y + s * 0.42} r={s * 0.36} fill="#34b84a" /><text x={x + s / 2} y={y + s * 0.52} textAnchor="middle" fill="#fff" style={{ font: `700 ${s * 0.26}px Inter, sans-serif` }}>Cl⁻</text></g>, x: 444, y: 250, size: 100 },
+          ],
+          targets: [{ id: 'cathode', x: 30, y: 30, w: 400, h: 440, label: 'cathode (–)', ly: 80 }, { id: 'anode', x: 558, y: 30, w: 400, h: 440, label: 'anode (+)', ly: 80 }],
+          judge: (ion, el) => (ion === 'na' && el === 'cathode' ? { ok: true, mark: 'sodium metal', term: 'At the cathode: Na⁺ + e⁻ → Na', text: 'Positive sodium ions move to the negative electrode and gain electrons. Sodium metal forms.' }
+            : ion === 'cl' && el === 'anode' ? { ok: true, mark: 'chlorine gas', term: 'At the anode: 2Cl⁻ → Cl₂ + 2e⁻', text: 'Negative chloride ions move to the positive electrode and lose electrons. Chlorine gas forms.' }
+              : { ok: false, mark: 'repelled', term: 'Opposite charges attract', text: 'An ion moves to the electrode with the opposite charge.' }),
+          intro: { term: 'Molten NaCl', text: 'In the molten state the ions are free to move. The photos show the two products: sodium metal and chlorine gas.' },
+          done: { term: 'Metal at the cathode', text: 'Metals are deposited at the cathode. Aluminium is obtained in the same way from aluminium oxide.' },
+        },
+      ],
+      check: CHECKS.extraction,
+    },
+
+    'refining-metals': {
+      section: '3.4.6 Refining of Metals', title: 'Electrolytic refining of copper',
+      steps: [
+        {
+          type: 'tap', title: 'The refining cell', kicker: 'Explore', prompt: 'Fig. 3.12: the cell is made from these three things. Tap each one.',
+          img: P.refining, parts: REFINE, overlay: trayLabels(REFINE),
+          intro: { term: 'Electrolytic refining', text: 'The most widely used method for refining impure copper, zinc, tin, nickel, silver and gold.' },
+          done: { term: 'Impure anode, pure cathode', text: 'The electrolyte is a solution of a salt of the metal: acidified copper sulphate.' },
+        },
+        {
+          type: 'fade', title: 'Pass the current', kicker: 'Try', prompt: 'Move the slider to pass current for longer.',
+          img: P.refining, label: 'Time',
+          overlay: (t, img) => <>{trayLabels(REFINE)(img)}<RefineOverlay t={t} img={img} /></>,
+          stages: [
+            { at: 0, term: 'Start', text: 'Copper dissolves from the impure anode into the electrolyte.' },
+            { at: 30, term: 'Copper moves across', text: 'An equal amount of pure copper is deposited on the cathode. Soluble impurities stay in the solution.' },
+            { at: 70, term: 'Anode mud', text: 'Insoluble impurities settle at the bottom of the anode as anode mud.' },
+          ],
+        },
+        {
+          type: 'choice', title: 'Which is pure?', kicker: 'Think', prompt: 'After refining, copper is 99.9% pure.',
+          img: P.refining, question: 'Where is the pure copper collected?',
+          choices: [{ value: 'cat', label: 'On the cathode' }, { value: 'an', label: 'On the anode' }, { value: 'mud', label: 'In the anode mud' }],
+          answer: 'cat', reveal: { term: 'Cathode', text: 'The thin strip of pure copper grows thicker as pure copper is deposited on it.' },
+        },
+      ],
+      check: CHECKS.refining,
+    },
+
+    'corrosion-metals': {
+      section: '3.5 Corrosion', title: 'Corrosion',
+      steps: [
+        {
+          type: 'tap', title: 'Corroded metals', kicker: 'Explore', prompt: 'Tap each corroded metal.',
+          img: P.rusts, parts: RUSTS, overlay: trayLabels(RUSTS),
+          intro: { term: 'Corrosion', text: 'Metals are attacked by substances around them such as moisture and acids.' },
+          done: { term: 'Rust costs money', text: 'Corrosion causes damage to car bodies, bridges, iron railings, ships and all objects made of iron and steel.' },
+        },
+        {
+          type: 'zoom', title: 'Activity 3.14: three test tubes', kicker: 'Try', prompt: 'Iron nails are kept in three test tubes for a few days. Choose a tube.',
+          options: Object.entries(M.RUST_TUBES).map(([k, t]) => {
+            const rust = M.rustAmount(t, 7) > 0;
+            return { label: `Tube ${k}`, img: rust ? P.rust : P.iron, term: `Tube ${k}: ${t.contents}`, text: rust ? 'Air and water both reach the nail. After a few days it is covered with rust.' : k === 'B' ? 'Boiling removes dissolved air and the oil stops air dissolving again. No rust.' : 'Anhydrous calcium chloride absorbs moisture from the air. No rust.' };
+          }),
+        },
+        {
+          type: 'choice', title: 'What does rusting need?', kicker: 'Think', prompt: 'Compare tubes A, B and C.',
+          img: P.rust, question: 'Rusting needs…',
+          choices: [{ value: 'both', label: 'Both air and water' }, { value: 'air', label: 'Only air' }, { value: 'water', label: 'Only water' }],
+          answer: 'both', reveal: { term: 'Air and water', text: 'Only the nail in tube A rusted, where both air (oxygen) and water were present.' },
+        },
+      ],
+      check: CHECKS.corrosion,
+    },
+
+    'prevention-corrosion': {
+      section: '3.5.1 Prevention of Corrosion', title: 'Prevention of corrosion',
+      steps: [
+        {
+          type: 'zoom', title: 'Galvanised iron', kicker: 'Explore', prompt: 'Tap to zoom into a galvanised sheet.',
+          options: [
+            { label: 'Sheet', img: P.galvanised, term: 'Galvanisation', text: 'Steel and iron are protected by a thin coat of zinc.' },
+            { label: 'Zinc crystals', img: P.galvanised, zoom: P.galvanised.zoom, ring: P.galvanised.ring, term: 'Zinc coat', text: 'The spangled pattern is crystals of zinc on the surface.' },
+          ],
+        },
+        {
+          type: 'choice', title: 'A scratched coating', kicker: 'Predict', prompt: 'The zinc coat on a galvanised sheet is scratched.',
+          img: P.galvanised, question: 'Does the iron under the scratch rust?',
+          choices: [{ value: 'no', label: 'No; the zinc reacts first and protects it' }, { value: 'yes', label: 'Yes, like painted iron' }],
+          answer: 'no', reveal: { term: 'Zinc is more reactive', text: `Zinc is above iron in the reactivity series, so zinc corrodes instead. A scratched painted sheet, by contrast, rusts at the scratch.` },
+        },
+        {
+          type: 'zoom', title: 'Alloys', kicker: 'Explore', prompt: 'An alloy is a mixture of two or more metals, or a metal and a non-metal. Tap one.',
+          options: [
+            { label: 'Brass', img: P.brass, term: 'Brass: copper + zinc', text: 'Alloys have lower electrical conductivity and melting point than the pure metals.' },
+            { label: 'Steel', img: P.iron, term: 'Steel: iron + carbon', text: 'These nails are steel: iron with a little carbon, which is harder and stronger than pure iron. Mixed with nickel and chromium, it becomes stainless steel, which does not rust.' },
+            { label: '22 carat gold', img: P.metals, zoom: tileZoom(METALS[3]), ring: METALS[3].ring, term: '22 carat gold', text: 'Pure gold (24 carat) is very soft. Jewellery gold is alloyed with silver or copper: 22 parts gold and 2 parts copper or silver.' },
+          ],
+        },
+      ],
+      check: CHECKS.prevention,
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Overlays that change with a control (drawn thin over real photos)    */
+
+// Activity 3.5: heat creeps along the wire from the flame end; the wax melts and the pin drops.
+function HeatOverlay({ t, img }) {
+  const pts = img.wire; // points along the wire, flame end first
+  const total = pts.slice(1).reduce((s, p, i) => s + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
+  const reach = Math.min(1, t / 0.85) * total;
+  let acc = 0; const hot = [pts[0]];
+  for (let i = 1; i < pts.length; i += 1) {
+    const seg = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    if (acc + seg <= reach) { hot.push(pts[i]); acc += seg; } else { const f = (reach - acc) / seg; hot.push({ x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * f }); break; }
+  }
+  const end = pts[pts.length - 1]; const dropped = t >= 0.85;
+  return <g pointerEvents="none">
+    <polyline points={hot.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#e8541c" strokeWidth={img.w * 0.012} strokeLinecap="round" opacity="0.55" />
+    <Tag x={pts[0].x} y={pts[0].y + img.w * 0.07} text="flame here" w={img.w} color="#b5561c" />
+    <g transform={`translate(${end.x} ${end.y + (dropped ? img.w * 0.12 : 0)})`}>
+      <circle r={img.w * 0.012} fill={dropped ? '#fff' : '#f0d27a'} stroke="#8a6a1c" strokeWidth="3" />
+      <line x1="0" y1={img.w * 0.012} x2="0" y2={img.w * 0.07} stroke="#5f6b76" strokeWidth={img.w * 0.004} />
+    </g>
+    <Tag x={end.x} y={end.y - img.w * 0.03} text={dropped ? 'wax melted: pin drops' : 'pin fixed with wax'} w={img.w} />
+  </g>;
+}
+
+// Activity 3.13: ions move (arrows) when the compound conducts.
+function Bulb({ on, img }) {
+  return <g pointerEvents="none">
+    {on ? [[250, 300], [600, 220], [420, 560], [720, 640]].map(([x, y], k) => <Arrow key={k} x1={x} y1={y} x2={x + (k % 2 ? -110 : 110)} y2={y + 20} color={k % 2 ? '#2f8a5b' : '#7b4fd0'} width={10} head={30} />) : null}
+    <rect x={img.w / 2 - 230} y={img.h - 96} width="460" height="70" rx="12" fill="#fff" stroke={on ? '#2f8a5b' : '#c9732c'} strokeWidth="5" />
+    <Tag x={img.w / 2} y={img.h - 48} text={on ? 'ions move: bulb glows' : 'ions fixed: bulb off'} w={img.w} color={on ? '#2f8a5b' : '#b5561c'} />
+  </g>;
+}
+
+// Enrichment: water washes light gangue particles out of the pan.
+function WashStep() {
+  const [flow, setFlow] = useState(0);
+  const img = IMG.panning; const pan = img.pan;
+  const bed = useMemo(() => M.makeOreBed(70, 11), []);
+  const washed = M.washOre(bed, flow / 100);
+  const { purity, oreKept } = M.orePurity(washed);
+  return <>
+    <Picture src={img.src} w={img.w} h={img.h} alt={img.alt} maxHeight={420}>
+      {washed.map((p) => {
+        const a = p.x * Math.PI * 2; const r = Math.sqrt(p.y) * 0.85;
+        const x = pan.cx + Math.cos(a) * pan.rx * r + (p.washed ? pan.rx * 1.3 : 0); const y = pan.cy + Math.sin(a) * pan.ry * r + (p.washed ? pan.ry * 0.4 : 0);
+        return <circle key={p.id} cx={x} cy={y} r={p.ore ? img.w * 0.011 : img.w * 0.008} fill={p.ore ? '#3b3f45' : '#d9b77a'} stroke="#fff" strokeWidth="2" opacity={p.washed ? 0.25 : 0.95} pointerEvents="none" />;
+      })}
+      <Tag x={pan.cx} y={pan.cy - pan.ry - 20} text={`ore ${Math.round(purity * 100)}% of what is left`} w={img.w} />
+    </Picture>
+    <Slider label="Water flow" value={flow} min={0} max={100} onChange={setFlow} left="Still" right="Strong" format={(v) => `${v}%`} />
+    <Caption term={flow < 10 ? 'Crushed ore' : oreKept < 1 ? 'Too strong!' : purity > 0.9 ? 'Enriched ore' : 'Gangue washes away'} tone={oreKept < 1 ? 'warn' : 'good'}>
+      {flow < 10 ? 'Dark grains are ore; light grains are gangue.' : oreKept < 1 ? 'The flow is so strong that some heavy ore is lost too. Turn it down a little.' : purity > 0.9 ? 'Nearly all the light gangue is gone and all the heavy ore stays. This uses the difference in density.' : 'Light sand and soil are carried away first.'}
+    </Caption>
+  </>;
+}
+
+// Electrolytic refining: masses from the model at the anode, cathode and anode mud.
+function RefineOverlay({ t, img }) {
+  const s = M.refiningState(t);
+  const L = img.labels;
+  return <g pointerEvents="none">
+    <Tag x={L.anode.x} y={L.anode.y} text={`${s.anode.toFixed(0)} g`} w={img.w} color="#b5561c" />
+    <Tag x={L.cathode.x} y={L.cathode.y} text={`${s.cathode.toFixed(0)} g`} w={img.w} color="#2f8a5b" />
+    {s.anodeMud > 0.5 && <Tag x={L.mud.x} y={L.mud.y} text={`mud ${s.anodeMud.toFixed(1)} g`} w={img.w} />}
+    {t > 0.05 && [0, 1, 2].map((k) => { const f = (t * 3 + k / 3) % 1; const x = L.anode.x + (L.cathode.x - L.anode.x) * f; return <circle key={k} cx={x} cy={L.ions.y + k * 30} r={img.w * 0.012} fill="#287fd1" stroke="#fff" strokeWidth="3" />; })}
+    {t > 0.05 && <Tag x={(L.anode.x + L.cathode.x) / 2} y={L.ions.y - 30} text="Cu²⁺ →" w={img.w} color="#287fd1" />}
+  </g>;
+}
+
+
+/* ------------------------------------------------------------------ */
+
+const TOPICS = buildTopics();
+
+export default function MetalsLab({ topicId, onSimulationActivity }) {
+  const id = TOPICS[topicId] ? topicId : 'physical-properties-metals-nonmetals';
+  return <section className="mt-lab" aria-label="Metals and non-metals">
+    <TopicLesson topic={TOPICS[id]} credits={credits} topicId={id} onActivity={onSimulationActivity} />
   </section>;
 }
+
+export { TOPICS };

@@ -88,3 +88,20 @@ test('more CFCs leave less ozone and more UV at the ground', () => {
   assert.ok(uvAtGround(ozoneFraction(80)) > uvAtGround(ozoneFraction(0)));
   assert.equal(uvAtGround(ozoneFraction(0, false)), 100);
 });
+
+test('grassland web: removing the frog leaves the snake with mice; removing grass starves everyone', async () => {
+  const { GRASSLAND_WEB, trophicLevels, isBiotic } = await import('../src/components/class10_science/environment/environmentModel.js');
+  const noFrog = webAfterRemoval(['frog'], GRASSLAND_WEB);
+  assert.deepEqual(noFrog.starving, []);
+  assert.ok(noFrog.mayIncrease.includes('grasshopper'));
+  const noGrass = webAfterRemoval(['grass'], GRASSLAND_WEB);
+  assert.equal(noGrass.starving.length, 5);
+  const noMouseFrog = webAfterRemoval(['mouse', 'frog'], GRASSLAND_WEB);
+  assert.deepEqual(noMouseFrog.starving, ['snake', 'eagle'], 'starving cascades up the web');
+  for (const [id, sp] of Object.entries(GRASSLAND_WEB)) for (const food of sp.eats) assert.ok(GRASSLAND_WEB[food], `${id} eats ${food}`);
+  const levels = trophicLevels(NCERT_CHAINS.grassland);
+  assert.equal(levels[0].level, 1);
+  assert.match(levels[1].name, /herbivore/);
+  assert.equal(isBiotic('fish'), true);
+  assert.equal(isBiotic('sunlight'), false);
+});

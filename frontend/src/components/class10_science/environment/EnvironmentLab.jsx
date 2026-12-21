@@ -1,741 +1,616 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import '../physics/OpticsLabs.css';
-import './EnvironmentLab.css';
+import React, { useState } from 'react';
+import { Lesson, Prompt, Segments, Caption, Slider, Button, Row, Picture, Arrow, useDrag } from '../lesson/LessonKit.jsx';
 import SimulationCheck from '../../physics-studio/SimulationCheck.jsx';
+import './EnvironmentLab.css';
 import {
-  ORGANISMS, NCERT_CHAINS, validateChain, energyAtLevels, fractionOfProducerEnergy,
-  WEB, webAfterRemoval, MAGNIFICATION_CHAIN, magnification, ECOSYSTEMS, simulateEcosystem,
-  WASTE_ITEMS, remainingFraction, isCorrectBin, wasteToDump, ozoneFraction, uvAtGround,
+  validateChain, NCERT_CHAINS, TROPHIC_NAMES, energyAtLevels, GRASSLAND_WEB, webAfterRemoval,
+  MAGNIFICATION_CHAIN, magnification, simulateEcosystem, isBiotic, isCorrectBin, WASTE_ITEMS, remainingFraction,
+  wasteToDump, OZONE_REACTIONS, countAtoms, ozoneFraction, uvAtGround,
 } from './environmentModel.js';
+import pondImg from '../assets/environment/pond.webp';
+import aquaticImg from '../assets/environment/aquatic-plants.webp';
+import grasslandImg from '../assets/environment/grassland.webp';
+import gardenImg from '../assets/environment/garden.webp';
+import aquariumImg from '../assets/environment/aquarium.webp';
+import grasshopperImg from '../assets/environment/grasshopper.webp';
+import frogImg from '../assets/environment/frog.webp';
+import snakeImg from '../assets/environment/snake.webp';
+import eagleImg from '../assets/environment/eagle.webp';
+import mouseImg from '../assets/environment/mouse.webp';
+import mushroomImg from '../assets/environment/mushroom.webp';
+import smallFishImg from '../assets/environment/small-fish.webp';
+import bigFishImg from '../assets/environment/big-fish.webp';
+import mealImg from '../assets/environment/meal.webp';
+import atmosphereImg from '../assets/environment/atmosphere.webp';
+import ozoneHoleImg from '../assets/environment/ozone-hole.webp';
+import peelImg from '../assets/environment/peel.webp';
+import paperImg from '../assets/environment/paper.webp';
+import compostImg from '../assets/environment/compost.webp';
+import canImg from '../assets/environment/can.webp';
+import stripImg from '../assets/environment/strip.webp';
+import kulhadImg from '../assets/environment/kulhad.webp';
+import paperCupImg from '../assets/environment/paper-cup.webp';
+import plasticCupImg from '../assets/environment/plastic-cup.webp';
+import landfillImg from '../assets/environment/landfill.webp';
+import credits from '../assets/environment/credits.json';
 
-const TOPIC_MODE = {
-  'ecosystem-components': 'ecosystem',
-  'food-chains-webs': 'chain',
-  'human-activities-environment': 'magnify',
-  'ozone-layer-depletion': 'ozone',
-  'managing-garbage': 'garbage',
+// NCERT Class 10 Science, Chapter 13: Our Environment. One realistic lesson per topic.
+
+const IMG = {
+  pond: { src: pondImg, w: 1000, h: 666 },
+  grassland: { src: grasslandImg, w: 1000, h: 666 },
+  garden: { src: gardenImg, w: 1000, h: 664 },
+  aquarium: { src: aquariumImg, w: 1000, h: 750 },
+  atmosphere: { src: atmosphereImg, w: 1000, h: 664 },
+  ozoneHole: { src: ozoneHoleImg, w: 1000, h: 914 },
+  compost: { src: compostImg, w: 1000, h: 750 },
+  landfill: { src: landfillImg, w: 1000, h: 666 },
+  kulhad: { src: kulhadImg, w: 1000, h: 750 },
+  paperCup: { src: paperCupImg, w: 1000, h: 878 },
+  plasticCup: { src: plasticCupImg, w: 1000, h: 710 },
 };
 
-const EYEBROW = 'CLASS 10 · OUR ENVIRONMENT';
-
-function prefersReducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
-
-/** Seconds since start, driven by requestAnimationFrame. Stays at 0 when reduced motion or paused. */
-function useClock(active = true) {
-  const [t, setT] = useState(0);
-  useEffect(() => {
-    if (!active || prefersReducedMotion()) return undefined;
-    let id;
-    const start = performance.now();
-    const loop = (now) => { setT((now - start) / 1000); id = requestAnimationFrame(loop); };
-    id = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(id);
-  }, [active]);
-  return t;
-}
-
-/** Plays a value from its current position to `max` over `seconds`; jumps when reduced motion. */
-function usePlayer(value, setValue, max, seconds) {
-  const [playing, setPlaying] = useState(false);
-  const valueRef = useRef(value);
-  valueRef.current = value;
-  useEffect(() => {
-    if (!playing) return undefined;
-    if (prefersReducedMotion()) { setValue(max); setPlaying(false); return undefined; }
-    let id;
-    let last = performance.now();
-    const loop = (now) => {
-      const next = Math.min(max, valueRef.current + ((now - last) / 1000) * (max / seconds));
-      last = now;
-      setValue(next);
-      if (next >= max) { setPlaying(false); return; }
-      id = requestAnimationFrame(loop);
-    };
-    id = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(id);
-  }, [playing, max, seconds, setValue]);
-  const play = () => { if (valueRef.current >= max) setValue(0); setPlaying(true); };
-  return { playing, play, stop: () => setPlaying(false) };
-}
-
-export default function EnvironmentLab({ topicId, onSimulationActivity, paused }) {
-  const mode = TOPIC_MODE[topicId] || 'ecosystem';
-  const common = { topicId, onSimulationActivity, paused };
-  if (mode === 'chain') return <FoodChainLab {...common} />;
-  if (mode === 'magnify') return <MagnifyLab {...common} standalone />;
-  if (mode === 'ozone') return <OzoneLab {...common} />;
-  if (mode === 'garbage') return <GarbageLab {...common} />;
-  return <EcosystemLab {...common} />;
-}
-
-function Heading({ title, hint, formula }) {
-  return <div className="optics-lab-heading">
-    <div><span className="optics-eyebrow">{EYEBROW}</span><h2>{title}</h2><p>{hint}</p></div>
-    <span className="optics-formula">{formula}</span>
-  </div>;
-}
-
-function RangeControl({ label, value, display, min, max, step = 1, onChange }) {
-  return <label>{label}<output>{display ?? value}</output><input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} /></label>;
-}
-function Result({ label, value }) { return <div><span>{label}</span><strong>{value}</strong></div>; }
-function Toggle({ on, onClick, children }) { return <button type="button" className={on ? 'active' : ''} aria-pressed={on} onClick={onClick}>{children}</button>; }
-
-function wrapText(text, max) {
-  const lines = [''];
-  for (const word of text.split(' ')) {
-    if ((lines[lines.length - 1] + ' ' + word).trim().length > max) lines.push(word);
-    else lines[lines.length - 1] = (lines[lines.length - 1] + ' ' + word).trim();
-  }
-  return lines;
-}
-function seeded(i, salt = 1) { const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); }
-function fmtKJ(v) {
-  if (v >= 100) return `${Math.round(v).toLocaleString('en-IN')} kJ`;
-  if (v >= 1) return `${v.toFixed(1)} kJ`;
-  if (v >= 0.01) return `${v.toFixed(2)} kJ`;
-  return `${v.toPrecision(1)} kJ`;
-}
-function fmtPpm(v) { return v >= 10 ? `${Math.round(v)} ppm` : v >= 1 ? `${v.toFixed(1)} ppm` : `${v.toFixed(2)} ppm`; }
-
-/* ======================= 13.1 Ecosystem ======================= */
-
-const ECO_EMOJI = {
-  pond: { producers: ['🌿', '🌱', '🌿'], consumers: ['🐟', '🐸', '🐌'] },
-  garden: { producers: ['🌻', '🌹', '🌿'], consumers: ['🐸', '🐛', '🐦'] },
-  aquarium: { producers: ['🌿', '🌱', '🌿'], consumers: ['🐟', '🐠', '🐌'] },
+// Photo tiles for organisms and waste (square crops of real photos). crop = region of the photo to show.
+const TILE = {
+  grass: { name: 'Grass', src: grasslandImg, w: 1000, h: 666, crop: { x: 300, y: 420, w: 240, h: 240 } },
+  plants: { name: 'Aquatic plants', src: aquaticImg, w: 1000, h: 750, crop: { x: 520, y: 340, w: 380, h: 380 } },
+  water: { name: 'Water', src: pondImg, w: 1000, h: 666, crop: { x: 120, y: 420, w: 240, h: 240 } },
+  tree: { name: 'Tree', src: pondImg, w: 1000, h: 666, crop: { x: 370, y: 100, w: 280, h: 280 } },
+  grasshopper: { name: 'Grasshopper', src: grasshopperImg, w: 1000, h: 680, crop: { x: 280, y: 190, w: 420, h: 420 } },
+  frog: { name: 'Frog', src: frogImg, w: 1000, h: 750, crop: { x: 270, y: 150, w: 380, h: 380 } },
+  snake: { name: 'Snake', src: snakeImg, w: 1000, h: 602, crop: { x: 430, y: 100, w: 380, h: 380 } },
+  eagle: { name: 'Eagle', src: eagleImg, w: 1000, h: 666, crop: { x: 300, y: 40, w: 560, h: 560 } },
+  mouse: { name: 'Mouse', src: mouseImg, w: 1000, h: 558, crop: { x: 100, y: 40, w: 480, h: 480 } },
+  mushroom: { name: 'Mushroom', src: mushroomImg, w: 1000, h: 750, crop: { x: 260, y: 20, w: 420, h: 420 } },
+  smallFish: { name: 'Small fish', src: smallFishImg, w: 1000, h: 730, crop: { x: 180, y: 180, w: 480, h: 480 } },
+  bigFish: { name: 'Big fish', src: bigFishImg, w: 1000, h: 750, crop: { x: 180, y: 120, w: 620, h: 620 } },
+  human: { name: 'Humans', src: mealImg, w: 1000, h: 690, crop: { x: 20, y: 70, w: 640, h: 620 } },
+  peel: { name: 'Fruit peel', src: peelImg, w: 1000, h: 674, crop: { x: 40, y: 40, w: 600, h: 600 } },
+  paper: { name: 'Waste paper', src: paperImg, w: 1000, h: 562, crop: { x: 250, y: 60, w: 480, h: 480 } },
+  can: { name: 'Metal can', src: canImg, w: 1000, h: 1500, crop: { x: 280, y: 300, w: 560, h: 560 } },
+  strip: { name: 'Medicine strip', src: stripImg, w: 1000, h: 666, crop: { x: 300, y: 10, w: 420, h: 420 } },
+  cup: { name: 'Plastic cup', src: plasticCupImg, w: 1000, h: 710, crop: { x: 330, y: 160, w: 450, h: 450 } },
 };
 
-function EcosystemLab({ topicId, onSimulationActivity, paused }) {
+function Pic({ img, ...rest }) {
+  const i = IMG[img];
+  return <Picture src={i.src} w={i.w} h={i.h} {...rest} />;
+}
+
+function T({ x, y, children, size = 26, anchor = 'start', fill }) {
+  return <text x={x} y={y} textAnchor={anchor} className="env-small" style={{ fontSize: size, strokeWidth: size / 4.5, fill }} pointerEvents="none">{children}</text>;
+}
+
+// A round photo of a real organism or object, drawn inside a Picture's SVG overlay.
+function PhotoDisc({ id, x, y, r = 70, label = true, ring = '#fff', dim = false, children }) {
+  const t = TILE[id];
+  const crop = t.crop || (() => { const s = Math.min(t.w, t.h); return { x: (t.w - s) / 2, y: (t.h - s) / 2, w: s, h: s }; })();
+  const clip = `env-clip-${id}-${Math.round(x)}-${Math.round(y)}`;
+  return <g className={dim ? 'env-gone' : undefined}>
+    <defs><clipPath id={clip}><circle cx={x} cy={y} r={r} /></clipPath></defs>
+    <g clipPath={`url(#${clip})`}>
+      <circle cx={x} cy={y} r={r} fill="#e9ecef" />
+      <svg x={x - r} y={y - r} width={2 * r} height={2 * r} viewBox={`${crop.x} ${crop.y} ${crop.w} ${crop.h}`} preserveAspectRatio="xMidYMid slice">
+        <image href={t.src} width={t.w} height={t.h} />
+      </svg>
+    </g>
+    <circle cx={x} cy={y} r={r} fill="none" stroke={ring} strokeWidth="6" className="env-tile-ring" />
+    {label && <T x={x} y={y + r + 34} anchor="middle" size={26}>{t.name}</T>}
+    {children}
+  </g>;
+}
+
+// A photo disc that can be dragged (pointer) or picked with a click / Enter and then dropped on a target.
+function DragTile({ id, x, y, r, selected, onSelect, onDrop, onMove }) {
+  const [pos, setPos] = useState(null);
+  const { dragProps } = useDrag({
+    onMove: (p) => { setPos(p); onMove?.(p); },
+    onEnd: (p, dist) => { setPos(null); onMove?.(null); if (dist < 8) onSelect(id); else onDrop(id, p); },
+  });
+  const at = pos || { x, y };
+  return <g className="env-tile" role="button" tabIndex={0} aria-pressed={selected} aria-label={`${TILE[id].name}. Press Enter to pick it up, then choose a place.`}
+    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(id); } }} {...dragProps}>
+    <PhotoDisc id={id} x={at.x} y={at.y} r={r} ring={selected ? '#287fd1' : '#fff'} />
+  </g>;
+}
+
+// Drop target (slot or bin) that also accepts a click / Enter for the currently picked tile.
+function Target({ label, x, y, w, h, rx = 18, className, onChoose, children }) {
+  return <g role="button" tabIndex={0} aria-label={label} className="env-tap" onClick={onChoose}
+    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChoose(); } }}>
+    <rect x={x} y={y} width={w} height={h} rx={rx} className={className} />
+    {children}
+  </g>;
+}
+const inside = (p, t) => p && p.x >= t.x && p.x <= t.x + t.w && p.y >= t.y && p.y <= t.y + t.h;
+
+const shuffle = (ids, seed) => ids.map((id, i) => ({ id, k: (i * 7 + seed * 3) % ids.length })).sort((a, b) => a.k - b.k).map((o) => o.id);
+
+/* =============================== 13.1 Ecosystem =============================== */
+const ECOS = {
+  pond: { label: 'Pond', term: 'Pond: a natural ecosystem', text: 'Water plants, insects, fish and frogs live with the water, mud, sunlight and air of the pond.' },
+  grassland: { label: 'Grassland', term: 'Grassland: a natural ecosystem', text: 'Grasses, insects, frogs, snakes and birds interact with the soil, rain, wind and temperature.' },
+  garden: { label: 'Garden', term: 'Garden: a human-made ecosystem', text: 'People plant grasses, trees and flowering plants; frogs, insects and birds live there too.' },
+  aquarium: { label: 'Aquarium', term: 'Aquarium: a human-made ecosystem', text: 'Fish need water, oxygen and food. With water plants added, it can become self-sustaining.' },
+};
+
+function EcosystemsStep() {
   const [eco, setEco] = useState('pond');
-  const [decomposers, setDecomposers] = useState(true);
-  const [day, setDay] = useState(0);
-  const [highlight, setHighlight] = useState(null);
-  const [cleanedOnDay, setCleanedOnDay] = useState(null);
-  const player = usePlayer(day, setDay, 60, 8);
-  const t = useClock(!paused);
-  const days = Math.round(day);
-  const sim = useMemo(() => simulateEcosystem({ ecosystem: eco, days, decomposers, cleanedOnDay: cleanedOnDay !== null && cleanedOnDay < days ? cleanedOnDay : null }), [eco, days, decomposers, cleanedOnDay]);
-  const info = ECOSYSTEMS[eco];
-  const pileCount = Math.min(64, Math.round(sim.dead));
-  const nutrientCount = Math.min(36, Math.round(sim.nutrients));
-  const isGarden = eco === 'garden';
-  const isTank = eco === 'aquarium';
-  const medium = isGarden ? { x: 60, y: 268, w: 720, h: 128 } : isTank ? { x: 220, y: 118, w: 400, h: 232 } : { x: 170, y: 178, w: 500, h: 172 };
-  const base = isGarden ? 266 : 344;
-  const plantScale = 0.55 + 0.45 * sim.plantHealth;
-  const plantFill = sim.plantHealth > 0.5 ? '#4f8a5b' : sim.plantHealth > 0.2 ? '#9a9a4a' : '#a07a4a';
-  const dim = (group) => (highlight && highlight !== group ? 0.25 : 1);
-  const emoji = ECO_EMOJI[eco];
-  const producerXs = isGarden ? [150, 260, 560] : isTank ? [270, 330, 560] : [220, 300, 610];
-  const consumerSpots = isGarden ? [[380, 240], [470, 220], [650, 120]] : isTank ? [[360, 210 + 8 * Math.sin(t)], [480, 250 - 6 * Math.sin(t * 1.3)], [590, 330]] : [[390 + 20 * Math.sin(t * 0.7), 250], [520, 172], [600, 330]];
-  const describe = `${info.name}, a ${info.type} ecosystem, day ${days}. Decomposers ${decomposers ? 'present' : 'removed'}. Dead remains ${sim.dead.toFixed(0)} units, nutrients ${sim.nutrients.toFixed(0)} units, plants ${sim.plantHealth > 0.5 ? 'healthy' : 'wilting'}.`;
-
-  const switchEco = (id) => { setEco(id); setDay(0); setCleanedOnDay(null); player.stop(); };
-
-  return <section className="optics-lab env-lab" aria-label="Ecosystem components">
-    <Heading title="What is in an ecosystem?" hint="Remove the decomposers and run 60 days. Watch dead remains and nutrients." formula="Ecosystem = biotic + abiotic components" />
-    <div className="circuit-parts" role="group" aria-label="Choose an ecosystem">
-      {Object.entries(ECOSYSTEMS).map(([id, e]) => <Toggle key={id} on={eco === id} onClick={() => switchEco(id)}>{e.name} · {e.type}</Toggle>)}
-    </div>
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={describe}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <g opacity={dim('abiotic')}>
-          <circle cx="70" cy="62" r="30" fill="#f2c65c" />
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <line key={i} x1={70 + 38 * Math.cos(i * Math.PI / 4)} y1={62 + 38 * Math.sin(i * Math.PI / 4)} x2={70 + 50 * Math.cos(i * Math.PI / 4)} y2={62 + 50 * Math.sin(i * Math.PI / 4)} stroke="#e0a93a" strokeWidth="3" />)}
-          <EcoTag x={110} y={40} kind="abiotic">Sunlight · temperature</EcoTag>
-          <g transform="translate(700 36)"><ellipse cx="40" cy="20" rx="44" ry="18" fill="#dfe3e2" /><ellipse cx="12" cy="26" rx="24" ry="14" fill="#dfe3e2" />
-            {[0, 1, 2, 3].map((i) => <line key={i} x1={10 + i * 18} y1={44 + ((t * 40 + i * 9) % 18)} x2={6 + i * 18} y2={52 + ((t * 40 + i * 9) % 18)} stroke="#5a9bb0" strokeWidth="2" />)}
-          </g>
-          <EcoTag x={636} y={98} kind="abiotic">Rainfall · wind</EcoTag>
-        </g>
-
-        {/* medium: soil, pond water or aquarium water */}
-        {isGarden && <rect x="0" y="262" width="840" height="148" fill="#cdb892" />}
-        {!isGarden && !isTank && <><rect x="0" y="160" width="840" height="250" fill="#d6c9a6" /><path d="M160 178 Q420 150 680 178 L670 350 Q420 372 180 350Z" fill="#b9d8d4" /></>}
-        {isTank && <><rect x="0" y="360" width="840" height="50" fill="#d9d2c0" /><rect x="220" y="110" width="400" height="250" rx="6" fill="#c7e1df" stroke="#7d9698" strokeWidth="4" /><rect x="224" y="335" width="392" height="22" fill="#b5a689" />
-          <rect x="586" y="300" width="22" height="36" rx="3" fill="#7d8b8e" />
-          {[0, 1, 2, 3, 4, 5].map((i) => <circle key={i} cx={597 + 5 * Math.sin(t * 3 + i)} cy={300 - ((t * 60 + i * 30) % 180)} r="4" fill="none" stroke="#6e9aa0" strokeWidth="1.5" />)}
-          <text x="632" y="306" className="env-small">Aerator (oxygen pump)</text></>}
-        <g opacity={dim('abiotic')}>
-          <EcoTag x={isGarden ? 60 : isTank ? 236 : 186} y={isGarden ? 380 : isTank ? 128 : 200} kind="abiotic">{isGarden ? 'Soil · minerals' : 'Water · oxygen · minerals'}</EcoTag>
-        </g>
-
-        {/* nutrients released by decomposers */}
-        <g opacity={dim('abiotic')}>
-          {Array.from({ length: nutrientCount }, (_, i) => <circle key={i} cx={medium.x + 20 + seeded(i, 3) * (medium.w - 40)} cy={medium.y + 24 + seeded(i, 7) * (medium.h - 60)} r="4" fill="#3d9a6a" opacity=".8" />)}
-        </g>
-
-        {/* producers */}
-        <g opacity={dim('biotic')}>
-          {producerXs.map((x, i) => <g key={x} transform={`translate(${x} ${base}) scale(${plantScale})`}>
-            <path d="M0 0 C-6 -40 -18 -60 -8 -90 M0 0 C4 -40 16 -70 10 -100 M0 0 C-2 -30 -30 -40 -36 -66" fill="none" stroke={plantFill} strokeWidth="5" strokeLinecap="round" />
-            {isGarden && i < 2 && <text x="-4" y="-104" fontSize="30" textAnchor="middle">{emoji.producers[i]}</text>}
-          </g>)}
-          {/* consumers */}
-          {consumerSpots.map(([x, y], i) => <text key={i} x={x} y={y} fontSize="30" textAnchor="middle">{emoji.consumers[i]}</text>)}
-          <EcoTag x={producerXs[0] - 40} y={base - 150} kind="biotic">Producers</EcoTag>
-          <EcoTag x={consumerSpots[0][0] - 30} y={consumerSpots[0][1] - 52} kind="biotic">Consumers</EcoTag>
-        </g>
-
-        {/* dead remains pile */}
-        {Array.from({ length: pileCount }, (_, i) => {
-          const col = i % 16; const row = Math.floor(i / 16);
-          return <ellipse key={i} cx={300 + col * 16 + (row % 2) * 8} cy={base - 4 - row * 7} rx="8" ry="4" fill={i % 3 ? '#8b6a43' : '#6f5638'} transform={`rotate(${(seeded(i) - 0.5) * 50} ${300 + col * 16} ${base - 4 - row * 7})`} />;
-        })}
-        {pileCount > 0 && <text x="420" y={base - 18 - Math.floor((pileCount - 1) / 16) * 7} textAnchor="middle" className="env-small">Dead remains and waste</text>}
-
-        {/* decomposers */}
-        <g opacity={dim('biotic')}>
-          {decomposers ? <>
-            {Array.from({ length: 10 }, (_, i) => <rect key={i} x={290 + i * 26 + 3 * Math.sin(t * 4 + i)} y={base + 6 + (i % 2) * 6} width="9" height="4" rx="2" fill="#7c5a9b" />)}
-            <EcoTag x={isGarden ? 560 : 480} y={base + (isGarden ? 34 : 30)} kind="biotic">Decomposers: bacteria, fungi</EcoTag>
-            <path d={`M560 ${base - 10} C 640 ${base - 60} 640 ${base - 120} ${producerXs[2] + 10} ${base - 110}`} fill="none" stroke="#3d9a6a" strokeWidth="2.5" strokeDasharray="7 5" markerEnd="url(#env-eco-arrow)" />
-            <text x="650" y={base - 60} className="env-small" fill="#2f6f4d">nutrients back to plants</text>
-          </> : <text x="420" y={base + 30} textAnchor="middle" className="env-warn">No decomposers: nothing breaks down the dead remains</text>}
-        </g>
-        <defs><marker id="env-eco-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#3d9a6a" /></marker></defs>
-        <text x="20" y="398" className="env-small">Day {days}</text>
-      </svg>
-    </div>
-    <div className="circuit-parts env-controls-row">
-      <Toggle on={decomposers} onClick={() => setDecomposers((v) => !v)}>{decomposers ? 'Decomposers present' : 'Decomposers removed'}</Toggle>
-      <Toggle on={highlight === 'biotic'} onClick={() => setHighlight((h) => (h === 'biotic' ? null : 'biotic'))}>Show biotic</Toggle>
-      <Toggle on={highlight === 'abiotic'} onClick={() => setHighlight((h) => (h === 'abiotic' ? null : 'abiotic'))}>Show abiotic</Toggle>
-      <button type="button" onClick={player.playing ? player.stop : player.play}>{player.playing ? 'Pause' : 'Run 60 days'}</button>
-      {isTank && <button type="button" onClick={() => setCleanedOnDay(days)} disabled={days === 0}>Clean the aquarium</button>}
-    </div>
-    <div className="optics-controls">
-      <RangeControl label="Days passed" value={days} display={`${days} days`} min={0} max={60} onChange={(v) => { player.stop(); setDay(v); }} />
-    </div>
-    <div className="optics-results">
-      <Result label="Ecosystem" value={`${info.name} · ${info.type}`} />
-      <Result label="Dead remains" value={`${sim.dead.toFixed(0)} units`} />
-      <Result label="Nutrients in soil/water" value={`${sim.nutrients.toFixed(0)} units`} />
-      <Result label="Plants" value={sim.plantHealth > 0.5 ? 'Healthy' : sim.plantHealth > 0.2 ? 'Short of nutrients' : 'Wilting'} />
-    </div>
-    <p className="optics-explanation">{!decomposers
-      ? 'Without bacteria and fungi the dead remains are not broken down. The soil is not replenished, so plants run short of nutrients.'
-      : isTank ? 'An aquarium is a human-made ecosystem. Fish food and waste collect faster than they break down here, so it needs cleaning once in a while.'
-        : 'Decomposers break down complex organic substances into simple inorganic substances. Plants use these again, so the pile stays small.'} <span className="env-note">Amounts are illustrative.</span></p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity}
-      question="Remove the decomposers and run 60 days. What happens?"
-      choices={[{ value: 'pile', label: 'Dead remains pile up and the soil is not replenished' }, { value: 'same', label: 'Nothing changes; plants recycle the remains' }, { value: 'faster', label: 'Consumers break the remains down faster' }]}
-      answer="pile" explanation="Bacteria and fungi break down dead remains into simple substances that go back to the soil. Without them, the remains pile up and nutrients are not returned." />
-  </section>;
-}
-
-function EcoTag({ x, y, kind, children }) {
-  const w = String(children).length * 7.4 + 18;
-  return <g className={`env-tag env-tag-${kind}`}><rect x={x} y={y - 15} width={w} height="22" rx="5" /><text x={x + 9} y={y + 1}>{children}</text></g>;
-}
-
-/* ======================= 13.1.1 Food chains and webs ======================= */
-
-const ORG_EMOJI = { grass: '🌾', trees: '🌳', 'aquatic-plants': '🌿', grasshopper: '🦗', deer: '🦌', goat: '🐐', 'aquatic-insect': '🪲', frog: '🐸', fish: '🐟', snake: '🐍', tiger: '🐅', crane: '🐦', eagle: '🦅', human: '🧑' };
-const LEVEL_SHORT = ['Producer', 'Primary consumer', 'Secondary consumer', 'Tertiary consumer', 'Level 5'];
-const SLOT_X = [110, 265, 420, 575, 730];
-
-function FoodChainLab({ topicId, onSimulationActivity, paused }) {
-  const [view, setView] = useState('chain');
-  return <section className="optics-lab env-lab" aria-label="Food chains and webs">
-    <div className="circuit-parts env-view-row" role="group" aria-label="Choose a view">
-      <Toggle on={view === 'chain'} onClick={() => setView('chain')}>Food chain · energy</Toggle>
-      <Toggle on={view === 'web'} onClick={() => setView('web')}>Food web</Toggle>
-      <Toggle on={view === 'magnify'} onClick={() => setView('magnify')}>Pesticides in the chain</Toggle>
-    </div>
-    {view === 'chain' && <ChainEnergy topicId={topicId} onSimulationActivity={onSimulationActivity} paused={paused} />}
-    {view === 'web' && <FoodWeb topicId={topicId} onSimulationActivity={onSimulationActivity} />}
-    {view === 'magnify' && <MagnifyBody topicId={topicId} onSimulationActivity={onSimulationActivity} paused={paused} />}
-  </section>;
-}
-
-function ChainEnergy({ topicId, onSimulationActivity, paused }) {
-  const [chain, setChain] = useState(NCERT_CHAINS.grassland.slice(0, 3));
-  const [sunlight, setSunlight] = useState(100000);
-  const [capture, setCapture] = useState(1);
-  const [transfer, setTransfer] = useState(10);
-  const [dropHover, setDropHover] = useState(false);
-  const t = useClock(!paused);
-  const check = validateChain(chain);
-  const energies = energyAtLevels({ sunlightKJ: sunlight, capturePercent: capture, transferPercent: transfer, levels: Math.max(1, check.validLength) });
-  const producerE = energies[0];
-  const add = (id) => setChain((c) => (c.length >= 5 ? c : [...c, id]));
-  const topLevel = check.validLength;
-  const topE = topLevel ? energies[topLevel - 1] : 0;
-  const describe = `Food chain ${chain.map((id) => ORGANISMS[id].name).join(' to ') || 'empty'}. ${check.valid ? '' : check.error} Producers get ${fmtKJ(producerE)}${topLevel > 1 ? `, level ${topLevel} gets ${fmtKJ(topE)}` : ''}.`;
-
   return <>
-    <Heading title="Energy along a food chain" hint="Drag or tap organisms to build a chain. Change the sunlight and see the energy left at each trophic level." formula="≈1 % of sunlight captured · ≈10 % passed on" />
-    <div className="circuit-parts env-palette" role="group" aria-label="Organisms: tap to add to the chain">
-      {Object.entries(ORGANISMS).map(([id, o]) => <button key={id} type="button" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', id)} onClick={() => add(id)} disabled={chain.length >= 5}>
-        <span aria-hidden="true">{ORG_EMOJI[id]}</span> {o.name}</button>)}
-    </div>
-    <div className={`optics-diagram-wrap ${dropHover ? 'env-drop-hover' : ''}`} onDragOver={(e) => { e.preventDefault(); setDropHover(true); }} onDragLeave={() => setDropHover(false)} onDrop={(e) => { e.preventDefault(); setDropHover(false); const id = e.dataTransfer.getData('text/plain'); if (ORGANISMS[id]) add(id); }}>
-      <svg viewBox="0 0 840 410" role="img" aria-label={describe}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <defs><marker id="env-chain-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#56856b" /></marker>
-          <marker id="env-heat-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#bd752b" /></marker></defs>
-        <circle cx="34" cy="44" r="18" fill="#f2c65c" /><text x="58" y="30" className="env-small">Sunlight {sunlight.toLocaleString('en-IN')} kJ · {capture} % captured</text>
-        {chain.length > 0 && <path d="M44 58 L80 74" stroke="#e0a93a" strokeWidth="3" markerEnd="url(#env-heat-arrow)" />}
-        {SLOT_X.map((x, i) => {
-          const id = chain[i];
-          const bad = id && i >= check.validLength;
-          return <g key={x}>
-            {i > 0 && i < chain.length && <path d={`M${SLOT_X[i - 1] + 38} 84 L${x - 40} 84`} stroke={bad ? '#b65d53' : '#56856b'} strokeWidth="3" markerEnd="url(#env-chain-arrow)" />}
-            {id ? <>
-              <circle cx={x} cy="84" r="34" fill={bad ? '#f4e1dc' : '#fffefa'} stroke={bad ? '#b65d53' : '#8aa894'} strokeWidth="2.5" />
-              <text x={x} y="96" fontSize="32" textAnchor="middle">{ORG_EMOJI[id]}</text>
-              <text x={x} y="136" textAnchor="middle" className="lab-label">{ORGANISMS[id].name}</text>
-            </> : <><circle cx={x} cy="84" r="34" fill="none" stroke="#b9b5aa" strokeWidth="2" strokeDasharray="6 5" /><text x={x} y="89" textAnchor="middle" className="env-small">{i === chain.length ? 'add' : ''}</text></>}
-          </g>;
-        })}
-        {/* energy particles moving along valid links */}
-        {Array.from({ length: Math.max(0, check.validLength - 1) }, (_, link) => {
-          const n = Math.max(1, 5 - 2 * link);
-          return Array.from({ length: n }, (_, k) => {
-            const p = (t * 0.45 + k / n) % 1;
-            return <circle key={`${link}-${k}`} cx={SLOT_X[link] + 40 + p * (SLOT_X[link + 1] - SLOT_X[link] - 80)} cy={84} r={4} fill="#e0a93a" opacity={0.9 - 0.25 * link} />;
-          });
-        })}
-        {!check.valid && chain.length > 0 && <text x="420" y="166" textAnchor="middle" className="env-warn">{check.error}</text>}
-        {/* energy bars, linear scale relative to producers */}
-        <line x1="40" y1="360" x2="810" y2="360" stroke="#b9b5aa" />
-        {energies.slice(0, check.validLength).map((e, i) => {
-          const h = Math.max(2, 170 * (e / producerE));
-          return <g key={i}>
-            <rect x={SLOT_X[i] - 34} y={360 - h} width="68" height={h} rx="3" fill={i === 0 ? '#7fb08a' : i === 1 ? '#a8c47a' : i === 2 ? '#c9a27a' : '#b88a8a'} />
-            <text x={SLOT_X[i]} y={352 - h} textAnchor="middle" className="lab-label">{fmtKJ(e)}</text>
-            <text x={SLOT_X[i]} y="380" textAnchor="middle" className="env-small">{LEVEL_SHORT[i]}</text>
-            <text x={SLOT_X[i]} y="398" textAnchor="middle" className="env-small">{Math.round(fractionOfProducerEnergy(i + 1, transfer) * 100000) / 1000} % of level 1</text>
-            {i < check.validLength - 1 && <path d={`M${SLOT_X[i] + 36} ${Math.max(205, 352 - h)} q 14 -12 0 -24 q -14 -12 0 -24`} fill="none" stroke="#bd752b" strokeWidth="2" markerEnd="url(#env-heat-arrow)" transform={`translate(${6 + 2 * Math.sin(t * 3 + i)} 0)`} />}
-          </g>;
-        })}
-        {check.validLength > 1 && <text x={SLOT_X[0] + 52} y="196" className="env-small" fill="#96581f">{100 - transfer} % lost as heat, digestion, work</text>}
-      </svg>
-    </div>
-    <div className="circuit-parts env-controls-row" role="group" aria-label="Chain presets">
-      <button type="button" onClick={() => setChain(NCERT_CHAINS.forest)}>Forest</button>
-      <button type="button" onClick={() => setChain(NCERT_CHAINS.grassland)}>Grassland</button>
-      <button type="button" onClick={() => setChain(NCERT_CHAINS.pond)}>Pond</button>
-      <button type="button" onClick={() => setChain(NCERT_CHAINS.exercise)}>Grass → goat → human</button>
-      <button type="button" onClick={() => setChain((c) => c.slice(0, -1))} disabled={!chain.length}>Remove last</button>
-      <button type="button" onClick={() => setChain([])} disabled={!chain.length}>Clear</button>
-    </div>
-    <div className="optics-controls">
-      <RangeControl label="Sunlight falling on leaves" value={sunlight} display={`${sunlight.toLocaleString('en-IN')} kJ`} min={10000} max={1000000} step={10000} onChange={setSunlight} />
-      <RangeControl label="Share captured by plants (NCERT ≈ 1 %)" value={capture} display={`${capture} %`} min={0.5} max={3} step={0.5} onChange={setCapture} />
-      <RangeControl label="Share passed to next level (NCERT ≈ 10 %)" value={transfer} display={`${transfer} %`} min={5} max={20} onChange={setTransfer} />
-    </div>
-    <div className="optics-results">
-      <Result label="Trophic levels" value={`${check.validLength}`} />
-      <Result label="Producers" value={fmtKJ(producerE)} />
-      <Result label={`Level ${Math.max(1, topLevel)}`} value={fmtKJ(topE)} />
-      <Result label="Energy flow" value="One way: Sun → producers → consumers" />
-    </div>
-    <p className="optics-explanation">{check.validLength >= 4
-      ? `By level ${check.validLength} only ${fmtKJ(topE)} is left, so very little usable energy remains. This is why food chains generally have only three or four steps.`
-      : 'At each step most of the food energy is lost as heat or used in digestion and work. Only about 10 % becomes body mass for the next level.'}</p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity}
-      question="Build a four-level chain with 10 % passed on. What share of the producers’ energy reaches the fourth level?"
-      choices={[{ value: '10', label: '10 %' }, { value: '1', label: '1 %' }, { value: '0.1', label: '0.1 %' }]}
-      answer="0.1" explanation="Each step keeps about 10 %: 10 % × 10 % × 10 % = 0.1 % of the producers’ energy reaches the fourth level." />
+    <Prompt kicker="Explore">An ecosystem is all the living things in an area together with the non-living surroundings. Look at four.</Prompt>
+    <Segments value={eco} onChange={setEco} label="Ecosystem" options={Object.entries(ECOS).map(([value, o]) => ({ value, label: o.label }))} />
+    <Pic img={eco} alt={`Photograph of a ${ECOS[eco].label.toLowerCase()} ecosystem`} />
+    <Caption term={ECOS[eco].term}>{ECOS[eco].text}</Caption>
+  </>;
+}
+
+const POND_PARTS = [
+  { id: 'sunlight', label: 'Sunlight', x: 20, y: 10, w: 330, h: 150 },
+  { id: 'air', label: 'Air', x: 690, y: 40, w: 300, h: 150 },
+  { id: 'plants', label: 'Tree and grass', x: 380, y: 110, w: 270, h: 230 },
+  { id: 'water', label: 'Water', x: 60, y: 430, w: 300, h: 180 },
+  { id: 'soil', label: 'Soil of the bank', x: 660, y: 290, w: 320, h: 60 },
+];
+function BioticStep() {
+  const [found, setFound] = useState([]);
+  const [last, setLast] = useState(null);
+  const tap = (id) => { setLast(id); if (!found.includes(id)) setFound([...found, id]); };
+  const p = POND_PARTS.find((x) => x.id === last);
+  return <>
+    <Prompt kicker="Count">Tap five parts of this pond. Each one is either living (biotic) or non-living (abiotic).</Prompt>
+    <Pic img="pond" alt="Photograph of a pond ecosystem; tap its parts" parts={POND_PARTS} onPart={tap} activePart={last}>
+      {found.map((id) => { const q = POND_PARTS.find((x) => x.id === id); const bio = isBiotic(id); return <g key={id} pointerEvents="none">
+        <rect x={q.x + q.w / 2 - 95} y={q.y + q.h / 2 - 26} width="190" height="52" rx="10" fill={bio ? '#2f8a5b' : '#4a6b8a'} stroke="#fff" strokeWidth="3" />
+        <text x={q.x + q.w / 2} y={q.y + q.h / 2 + 9} textAnchor="middle" fill="#fff" style={{ font: '700 24px Inter, system-ui, sans-serif' }}>{bio ? 'Biotic' : 'Abiotic'}</text>
+      </g>; })}
+    </Pic>
+    <Row><span className="lk-count">{found.length} of {POND_PARTS.length} parts</span><Button ghost onClick={() => { setFound([]); setLast(null); }}>Reset</Button></Row>
+    {p ? <Caption term={`${p.label}: ${isBiotic(p.id) ? 'biotic (living)' : 'abiotic (non-living)'}`}>{isBiotic(p.id) ? 'Living organisms are the biotic components.' : 'Physical factors such as temperature, rainfall, wind, soil and minerals are abiotic components.'}</Caption>
+      : <Caption term="Biotic and abiotic">An ecosystem has biotic components (living organisms) and abiotic components (physical factors).</Caption>}
+  </>;
+}
+
+const ROLE_BINS = [
+  { id: 'producer', label: 'Producers', x: 30, y: 430, w: 300, h: 220 },
+  { id: 'consumer', label: 'Consumers', x: 350, y: 430, w: 300, h: 220 },
+  { id: 'decomposer', label: 'Decomposers', x: 670, y: 430, w: 300, h: 220 },
+];
+const ROLE_OF = { grass: 'producer', plants: 'producer', grasshopper: 'consumer', frog: 'consumer', mushroom: 'decomposer', snake: 'consumer' };
+const ROLE_TEXT = {
+  producer: 'Green plants make food (sugar and starch) from simple substances using sunlight and chlorophyll.',
+  consumer: 'Consumers eat the food made by producers, directly or by eating other consumers.',
+  decomposer: 'Bacteria and fungi break down dead remains into simple substances that go back to the soil.',
+};
+function RolesStep() {
+  return <DragSort bg="pond" bins={ROLE_BINS} items={Object.keys(ROLE_OF)} correct={(id, bin) => ROLE_OF[id] === bin}
+    prompt="Drag each organism into its group. You can also tap an organism, then tap a group."
+    done={<Caption term="All sorted">Producers make food, consumers eat it, and decomposers return the nutrients to the soil. Each group depends on the others.</Caption>}
+    hint={(id, bin, ok) => ok ? <Caption term={`${TILE[id].name}: ${bin}`}>{ROLE_TEXT[bin]}</Caption> : <Caption tone="warn" term="Not this group">{TILE[id].name} {ROLE_OF[id] === 'producer' ? 'makes its own food using sunlight.' : ROLE_OF[id] === 'decomposer' ? 'grows on dead wood and breaks it down.' : 'eats other organisms for food.'}</Caption>}
+    start={<Caption term="Who does what?">Organisms are grouped by how they get their food.</Caption>} />;
+}
+
+function AquariumStep() {
+  const [days, setDays] = useState(30);
+  const [decomposers, setDecomposers] = useState(true);
+  const [cleaned, setCleaned] = useState(false);
+  const r = simulateEcosystem({ ecosystem: 'aquarium', days, decomposers, cleanedOnDay: cleaned ? Math.max(0, days - 1) : null });
+  const pond = simulateEcosystem({ ecosystem: 'pond', days, decomposers });
+  const sludge = Math.min(150, r.dead * 6);
+  return <>
+    <Prompt kicker="Try">Activity 13.1. Let days pass in the aquarium. Then switch off the decomposers.</Prompt>
+    <Pic img="aquarium" alt="Photograph of an aquarium with fish and water plants">
+      <rect x={AQ.x} y={AQ.bottom - sludge} width={AQ.w} height={sludge} fill="#5b4a2e" opacity=".72" pointerEvents="none" />
+      <rect x={AQ.x} y={AQ.top} width={AQ.w} height={AQ.bottom - AQ.top} fill="#6b6b2a" opacity={Math.min(0.45, r.dead / 60)} pointerEvents="none" />
+      <T x={AQ.x + 16} y={AQ.bottom - sludge - 12} size={26} fill="#fff">{sludge > 30 ? 'dead remains and waste' : ''}</T>
+    </Pic>
+    <Slider label="Days since setting up" value={days} min={0} max={60} onChange={(v) => { setDays(v); setCleaned(false); }} format={(x) => `${x} days`} />
+    <Row>
+      <Button active={decomposers} onClick={() => setDecomposers(!decomposers)}>{decomposers ? 'Decomposers: on' : 'Decomposers: off'}</Button>
+      <Button ghost onClick={() => setCleaned(true)}>Clean the aquarium</Button>
+    </Row>
+    <div className="env-stats"><span>Dead matter <b>{r.dead.toFixed(1)}</b></span><span>Nutrients for plants <b>{r.nutrients.toFixed(1)}</b></span><span>A pond after {days} days <b>{pond.dead.toFixed(1)}</b> dead matter</span></div>
+    {!decomposers ? <Caption tone="bad" term="No decomposers">Dead remains pile up and are not broken down, so the soil and water are not replenished with nutrients.</Caption>
+      : cleaned ? <Caption term="Cleaned">An aquarium collects extra waste and food, so it must be cleaned now and then. A pond is cleaned by its own decomposers.</Caption>
+        : <Caption term="Decomposers at work">Bacteria and fungi break down dead remains into simple substances that plants use again.</Caption>}
+  </>;
+}
+const AQ = { x: 0, top: 60, w: 1000, bottom: 740 };
+
+/* Generic sorting board used for roles and for waste. */
+function DragSort({ bg, bins, items, correct, prompt, hint, done, start, veil = 0.45 }) {
+  const [placed, setPlaced] = useState({});
+  const [picked, setPicked] = useState(null);
+  const [last, setLast] = useState(null);
+  const [hot, setHot] = useState(null);
+  const left = items.filter((id) => !placed[id]);
+  const homes = {};
+  left.forEach((id, i) => { const perRow = Math.min(left.length, 4); const row = Math.floor(i / perRow); const col = i % perRow; const n = Math.min(perRow, left.length - row * perRow); homes[id] = { x: 500 + (col - (n - 1) / 2) * 235, y: 95 + row * 175 }; });
+  const tryPlace = (id, bin) => {
+    const ok = correct(id, bin);
+    setLast({ id, bin, ok });
+    setPicked(null);
+    if (ok) setPlaced({ ...placed, [id]: bin });
+  };
+  const binsAt = (p) => bins.find((b) => inside(p, b));
+  const i = IMG[bg];
+  return <>
+    <Prompt kicker="Try">{prompt}</Prompt>
+    <Picture src={i.src} w={i.w} h={i.h} alt="Sorting board on a photograph">
+      <rect x="0" y="0" width={i.w} height={i.h} fill="#fff" opacity={veil} pointerEvents="none" />
+      {bins.map((b) => {
+        const inBin = items.filter((id) => placed[id] === b.id);
+        return <Target key={b.id} label={`${b.label}${picked ? `: place ${TILE[picked].name}` : ''}`} x={b.x} y={b.y} w={b.w} h={b.h} className={`env-bin ${b.tone || (b.id === 'non' ? 'non' : 'bio')} ${hot === b.id ? 'hot' : ''}`} onChoose={() => picked && tryPlace(picked, b.id)}>
+          <T x={b.x + b.w / 2} y={b.y + 40} anchor="middle" size={28}>{b.label}</T>
+          {inBin.map((id, k) => <PhotoDisc key={id} id={id} x={b.x + 60 + (k % 3) * ((b.w - 120) / 2)} y={b.y + 110 + Math.floor(k / 3) * 100} r={40} label={false} />)}
+        </Target>;
+      })}
+      {left.map((id) => <DragTile key={id} id={id} x={homes[id].x} y={homes[id].y} r={62} selected={picked === id}
+        onSelect={(tid) => setPicked(picked === tid ? null : tid)}
+        onMove={(p) => setHot(binsAt(p)?.id || null)}
+        onDrop={(tid, p) => { setHot(null); const b = binsAt(p); if (b) tryPlace(tid, b.id); }} />)}
+    </Picture>
+    <Row><span className="lk-count">{items.length - left.length} of {items.length} sorted</span>{picked && <span className="lk-count">Picked: {TILE[picked].name}. Now tap a group.</span>}<Button ghost onClick={() => { setPlaced({}); setPicked(null); setLast(null); }}>Reset</Button></Row>
+    {left.length === 0 ? done : last ? hint(last.id, last.bin, last.ok) : start}
+  </>;
+}
+
+/* =============================== 13.1.1 Food chains and webs =============================== */
+const CHAIN = NCERT_CHAINS.grassland; // grass → grasshopper → frog → snake → eagle
+const SLOT_Y = 520;
+const slotX = (k) => 110 + k * 195;
+
+function BuildChainStep() {
+  const [slots, setSlots] = useState([null, null, null, null, null]);
+  const [picked, setPicked] = useState(null);
+  const [hot, setHot] = useState(null);
+  const pool = shuffle(CHAIN, 2).filter((id) => !slots.includes(id));
+  const full = slots.every(Boolean);
+  const result = full ? validateChain(slots) : null;
+  const put = (id, k) => { const next = slots.map((s) => (s === id ? null : s)); next[k] = id; setSlots(next); setPicked(null); };
+  const slotAt = (p) => { if (!p) return -1; return slots.findIndex((_, k) => Math.hypot(p.x - slotX(k), p.y - SLOT_Y) < 95); };
+  return <>
+    <Prompt kicker="Try">Build the grassland food chain from NCERT Fig. 13.1. Drag each organism into a circle, starting with the producer. You can also tap an organism, then a circle.</Prompt>
+    <Picture src={grasslandImg} w={1000} h={667} alt="Grassland photograph with organisms to arrange into a food chain">
+      <rect x="0" y="0" width="1000" height="667" fill="#fff" opacity=".42" pointerEvents="none" />
+      {CHAIN.map((_, k) => k > 0 && <Arrow key={k} x1={slotX(k - 1) + 76} y1={SLOT_Y} x2={slotX(k) - 76} y2={SLOT_Y} color={result && k < result.validLength ? '#2f8a5b' : result && k === result.validLength ? '#c2412d' : '#1f2933'} width={6} head={18} />)}
+      {slots.map((id, k) => <Target key={k} label={`Place ${k + 1}${picked ? `: put ${TILE[picked].name} here` : ''}`} x={slotX(k) - 72} y={SLOT_Y - 72} w={144} h={144} rx={72} className={`env-slot ${hot === k ? 'hot' : ''}`} onChoose={() => picked && put(picked, k)}>
+        {id ? <PhotoDisc id={id} x={slotX(k)} y={SLOT_Y} r={68} ring={result ? (k < result.validLength ? '#2f8a5b' : '#c2412d') : '#fff'} /> : <T x={slotX(k)} y={SLOT_Y + 10} anchor="middle" size={30} fill="#5f6b76">{k + 1}</T>}
+      </Target>)}
+      {pool.map((id, k) => <DragTile key={id} id={id} x={slotX(k + (5 - pool.length) / 2)} y={170} r={66} selected={picked === id}
+        onSelect={(tid) => setPicked(picked === tid ? null : tid)} onMove={(p) => setHot(slotAt(p) >= 0 ? slotAt(p) : null)}
+        onDrop={(tid, p) => { setHot(null); const k = slotAt(p); if (k >= 0) put(tid, k); }} />)}
+    </Picture>
+    <Row><span className="lk-count">{slots.filter(Boolean).length} of 5 placed</span><Button ghost onClick={() => { setSlots([null, null, null, null, null]); setPicked(null); }}>Reset</Button></Row>
+    {result ? (result.valid ? <Caption term="A food chain">Grass → grasshopper → frog → snake → eagle. Each organism is eaten by the next one.</Caption>
+      : <Caption tone="warn" term="Check the red link">{result.error}</Caption>)
+      : <Caption term="Who eats whom?">A food chain is a series of organisms, each feeding on the one before it.</Caption>}
+  </>;
+}
+
+function TrophicStep() {
+  const [pick, setPick] = useState(null);
+  const levels = CHAIN.map((id, k) => ({ id, level: k + 1, x: 500, y: 600 - k * 118 }));
+  const sel = levels.find((l) => l.id === pick);
+  return <>
+    <Prompt kicker="Explore">Each step of a food chain is a trophic level. Tap an organism to see its level.</Prompt>
+    <Picture src={grasslandImg} w={1000} h={667} alt="Food chain arranged by trophic level on a grassland photograph" zoom={{ x: 0, y: 0, w: 1000, h: 667 }}>
+      <rect x="0" y="0" width="1000" height="667" fill="#fff" opacity=".5" pointerEvents="none" />
+      {levels.map((l, k) => k > 0 && <Arrow key={l.id} x1={500} y1={levels[k - 1].y - 52} x2={500} y2={l.y + 52} color="#1f2933" width={5} head={16} />)}
+      {levels.map((l) => <g key={l.id} role="button" tabIndex={0} className="env-tap" aria-label={`${TILE[l.id].name}, trophic level ${l.level}`} onClick={() => setPick(l.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setPick(l.id); } }}>
+        <PhotoDisc id={l.id} x={l.x} y={l.y} r={50} label={false} ring={pick === l.id ? '#287fd1' : '#fff'} />
+        <T x={l.x + 72} y={l.y + 10} size={28}>{TILE[l.id].name}</T>
+        <T x={l.x - 72} y={l.y + 10} size={26} anchor="end" fill={pick === l.id ? '#1f2933' : '#5f6b76'}>Level {l.level}</T>
+      </g>)}
+    </Picture>
+    {sel ? <Caption term={`Level ${sel.level}: ${TROPHIC_NAMES[sel.level - 1]}`}>{sel.level === 1 ? 'Producers fix the Sun’s energy and make it available to consumers.' : sel.level === 2 ? 'Herbivores eat the producers.' : sel.level === 3 ? 'Small carnivores eat the herbivores.' : sel.level === 4 ? 'Larger carnivores eat the small carnivores.' : 'Very little energy is left this high up, so chains rarely go further.'}</Caption>
+      : <Caption term="Trophic levels">Producers are at the first level, herbivores at the second, small carnivores at the third and larger carnivores at the fourth.</Caption>}
+  </>;
+}
+
+function EnergyStep() {
+  const [shown, setShown] = useState(1);
+  const e = energyAtLevels({ sunlightKJ: 100000, levels: 5 });
+  const fmt = (v) => (v >= 1 ? v.toLocaleString('en-IN') : v.toFixed(1));
+  return <>
+    <Prompt kicker="Count">Plants capture about 1% of 100,000 kJ of sunlight. Pass the energy up the chain, one level at a time.</Prompt>
+    <Picture src={grasslandImg} w={1000} h={667} alt="Energy at each level of the grassland food chain">
+      <rect x="0" y="0" width="1000" height="667" fill="#fff" opacity=".55" pointerEvents="none" />
+      {CHAIN.map((id, k) => {
+        const y = 600 - k * 125;
+        const on = k < shown;
+        const bar = on ? Math.max(8, 520 * Math.log10(e[k] * 10) / 4) : 0;
+        return <g key={id}>
+          <PhotoDisc id={id} x={90} y={y} r={48} label={false} dim={!on} />
+          <rect x={160} y={y - 26} width={bar} height={52} rx={8} fill="#e0a526" opacity=".9" />
+          {on && <T x={170 + bar} y={y + 10} size={28}>{fmt(e[k])} kJ</T>}
+          {on && k > 0 && <T x={980} y={y + 10} size={24} anchor="end" fill="#a0402d">{fmt(e[k - 1] - e[k])} kJ used or lost as heat</T>}
+        </g>;
+      })}
+      <T x={160} y={40} size={24} fill="#5f6b76">bar length on a log scale</T>
+    </Picture>
+    <Row><Button onClick={() => setShown(Math.min(5, shown + 1))} disabled={shown === 5}>Pass energy to next level</Button><Button ghost onClick={() => setShown(1)}>Reset</Button></Row>
+    {shown === 5 ? <Caption term="The 10 per cent law">Only about 10% of the energy reaches the next level; the rest is lost as heat or used in life processes. So food chains usually have only three or four steps, and energy flows one way.</Caption>
+      : <Caption term={`Level ${shown}: ${fmt(e[shown - 1])} kJ`}>{shown === 1 ? 'Green plants capture about 1% of the sunlight that falls on their leaves: 1,000 kJ.' : 'Each level keeps only about one tenth of the energy of the level below.'}</Caption>}
   </>;
 }
 
 const WEB_POS = {
-  plants: [420, 360], grasshopper: [130, 268], mouse: [330, 268], rabbit: [520, 268], deer: [710, 268],
-  frog: [130, 168], snake: [330, 168], fox: [560, 168], peacock: [160, 66], eagle: [420, 66], tiger: [710, 66],
+  grass: { x: 500, y: 550 }, grasshopper: { x: 290, y: 415 }, mouse: { x: 720, y: 415 },
+  frog: { x: 230, y: 250 }, snake: { x: 560, y: 240 }, eagle: { x: 770, y: 85 },
 };
-const WEB_EMOJI = { plants: '🌿', grasshopper: '🦗', mouse: '🐁', rabbit: '🐇', deer: '🦌', frog: '🐸', snake: '🐍', fox: '🦊', peacock: '🦚', eagle: '🦅', tiger: '🐅' };
-
-function FoodWeb({ topicId, onSimulationActivity }) {
+function WebStep() {
   const [removed, setRemoved] = useState([]);
-  const effects = useMemo(() => webAfterRemoval(removed), [removed]);
-  const toggle = (id) => setRemoved((r) => (r.includes(id) ? r.filter((x) => x !== id) : [...r, id]));
-  const statusOf = (id) => (removed.includes(id) ? 'removed' : effects.starving.includes(id) ? 'starving' : effects.fewerFoods.includes(id) ? 'fewer' : effects.mayIncrease.includes(id) ? 'increase' : 'ok');
-  const names = (ids) => ids.map((id) => WEB[id].name).join(', ') || 'none';
-  const describe = removed.length ? `Removed ${names(removed)}. Lose all food: ${names(effects.starving)}. Fewer foods: ${names(effects.fewerFoods)}. May increase: ${names(effects.mayIncrease)}.` : 'Food web of eleven species. Arrows point from the food to the eater.';
-
+  const toggle = (id) => setRemoved(removed.includes(id) ? removed.filter((x) => x !== id) : [...removed, id]);
+  const res = webAfterRemoval(removed, GRASSLAND_WEB);
+  const gone = new Set([...removed, ...res.starving]);
+  const links = Object.entries(GRASSLAND_WEB).flatMap(([id, sp]) => sp.eats.map((food) => [food, id]));
   return <>
-    <Heading title="A food web" hint="Tap a species to remove it. See who loses food and who may increase." formula="Food web = branching food chains" />
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={describe}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <defs><marker id="env-web-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6d7b74" /></marker></defs>
-        {Object.entries(WEB).flatMap(([id, sp]) => sp.eats.map((food) => {
-          const [x1, y1] = WEB_POS[food]; const [x2, y2] = WEB_POS[id];
-          const len = Math.hypot(x2 - x1, y2 - y1); const ux = (x2 - x1) / len; const uy = (y2 - y1) / len;
-          const broken = removed.includes(food) || removed.includes(id) || effects.starving.includes(food) || effects.starving.includes(id);
-          return <line key={`${food}-${id}`} x1={x1 + ux * 30} y1={y1 + uy * 30} x2={x2 - ux * 32} y2={y2 - uy * 32} stroke={broken ? '#c9c4b8' : '#6d7b74'} strokeWidth="2" strokeDasharray={broken ? '5 5' : undefined} markerEnd={broken ? undefined : 'url(#env-web-arrow)'} />;
-        }))}
-        {Object.keys(WEB).map((id) => {
-          const [x, y] = WEB_POS[id]; const st = statusOf(id);
-          return <g key={id} className={`env-web-node env-web-${st}`} role="button" tabIndex={0} aria-pressed={removed.includes(id)} aria-label={`${WEB[id].name}: ${st === 'ok' ? 'present' : st}. Press to ${removed.includes(id) ? 'restore' : 'remove'}.`}
-            onClick={() => toggle(id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(id); } }}>
-            <circle cx={x} cy={y} r="28" />
-            <text x={x} y={y + 10} fontSize="28" textAnchor="middle" opacity={st === 'removed' ? 0.25 : 1}>{WEB_EMOJI[id]}</text>
-            {st === 'removed' && <path d={`M${x - 18} ${y - 18}L${x + 18} ${y + 18}M${x + 18} ${y - 18}L${x - 18} ${y + 18}`} stroke="#b65d53" strokeWidth="4" />}
-            <text x={x} y={y + 46} textAnchor="middle" className="lab-label">{WEB[id].name}{st === 'increase' ? ' ↑' : st === 'starving' ? ' ✗ food' : ''}</text>
-          </g>;
-        })}
-      </svg>
-    </div>
-    <div className="circuit-parts env-controls-row" role="group" aria-label="Remove or restore species">
-      {Object.keys(WEB).map((id) => <Toggle key={id} on={removed.includes(id)} onClick={() => toggle(id)}>{removed.includes(id) ? `Restore ${WEB[id].name}` : `Remove ${WEB[id].name}`}</Toggle>)}
-    </div>
-    <div className="optics-results env-legend">
-      <Result label="Lose all their food" value={names(effects.starving)} />
-      <Result label="Have fewer foods" value={names(effects.fewerFoods)} />
-      <Result label="May increase (fewer eaters)" value={names(effects.mayIncrease)} />
-    </div>
-    <p className="optics-explanation">{removed.length ? 'An eater with other foods survives on them; an eater that loses all its food dies out. Removing one species changes the numbers of others.' : 'Each organism is generally eaten by two or more kinds of organisms. Branching links make a food web.'}</p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity}
-      question="Remove the frog. Does the snake lose all its food?"
-      choices={[{ value: 'no', label: 'No, it can still eat mice' }, { value: 'yes', label: 'Yes, it dies out' }, { value: 'more', label: 'It gets more food' }]}
-      answer="no" explanation="In a food web the snake has more than one food. It loses the frog but can still eat mice." />
+    <Prompt kicker="Predict">In a food web, arrows point from the food to the eater. Tap an organism to remove it. Who is affected?</Prompt>
+    <Picture src={grasslandImg} w={1000} h={667} alt="Grassland food web; tap an organism to remove it">
+      <rect x="0" y="0" width="1000" height="667" fill="#fff" opacity=".45" pointerEvents="none" />
+      {links.map(([a, b]) => { const p = WEB_POS[a]; const q = WEB_POS[b]; const L = Math.hypot(q.x - p.x, q.y - p.y); const ux = (q.x - p.x) / L; const uy = (q.y - p.y) / L;
+        return <Arrow key={`${a}-${b}`} x1={p.x + ux * 62} y1={p.y + uy * 62} x2={q.x - ux * 62} y2={q.y - uy * 62} color={gone.has(a) || gone.has(b) ? '#b8bec6' : '#1f2933'} width={5} head={18} dashed={gone.has(a) || gone.has(b)} />; })}
+      {Object.keys(WEB_POS).map((id) => { const p = WEB_POS[id]; const isGone = gone.has(id); return <g key={id} role="button" tabIndex={0} className="env-tap" aria-pressed={removed.includes(id)} aria-label={`${TILE[id].name}${removed.includes(id) ? ', removed' : ''}`} onClick={() => toggle(id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(id); } }}>
+        <PhotoDisc id={id} x={p.x} y={p.y} r={56} label={false} dim={isGone} ring={removed.includes(id) ? '#c2412d' : res.mayIncrease.includes(id) ? '#2f8a5b' : '#fff'} />
+        <T x={p.x} y={p.y + 88} anchor="middle" size={26}>{TILE[id].name}{removed.includes(id) ? ' (removed)' : res.starving.includes(id) ? ' (starves)' : res.mayIncrease.includes(id) ? ' ↑' : ''}</T>
+      </g>; })}
+    </Picture>
+    <Row><Button ghost onClick={() => setRemoved([])}>Reset</Button></Row>
+    {removed.length === 0 ? <Caption term="Food web">Each organism is eaten by two or more kinds of organisms, so food chains branch into a food web.</Caption>
+      : res.starving.length ? <Caption tone="bad" term={`${res.starving.map((id) => GRASSLAND_WEB[id].name).join(', ')} starve`}>They have lost every food they eat. Removing a whole trophic level, such as all producers, would harm the whole ecosystem.</Caption>
+        : <Caption tone="warn" term="The web holds">{res.fewerFoods.length ? `${res.fewerFoods.map((id) => GRASSLAND_WEB[id].name).join(' and ')} still ${res.fewerFoods.length > 1 ? 'have' : 'has'} other food. ` : ''}{res.mayIncrease.length ? `${res.mayIncrease.map((id) => GRASSLAND_WEB[id].name).join(', ')} may increase in number, as fewer are eaten.` : ''}</Caption>}
   </>;
 }
 
-/* ======================= Biological magnification ======================= */
-
-const MAG_X = [100, 260, 420, 580, 740];
-const MAG_EMOJI = ['💧', '🌿', '🐟', '🐠', '🧑'];
-
-function MagnifyLab({ topicId, onSimulationActivity, paused }) {
-  return <section className="optics-lab env-lab" aria-label="Pesticides in the food chain">
-    <MagnifyBody topicId={topicId} onSimulationActivity={onSimulationActivity} paused={paused} human />
-  </section>;
-}
-
-function MagnifyBody({ topicId, onSimulationActivity, paused, human = false }) {
-  const [water, setWater] = useState(0.02);
-  const [multiplier, setMultiplier] = useState(10);
-  const [degradable, setDegradable] = useState(false);
-  const [sprayed, setSprayed] = useState(true);
-  const t = useClock(!paused);
-  const conc = magnification({ waterPpm: sprayed ? water : 0, multiplierPerLevel: multiplier, degradable });
-  const describe = sprayed ? `Pesticide ${fmtPpm(conc[0])} in water rises to ${fmtPpm(conc[4])} in humans with an illustrative ×${multiplier} per level.${degradable ? ' Degradable chemical: broken down, no build-up.' : ''}` : 'No pesticide sprayed.';
-  const barH = (c) => (c <= 0 ? 0 : Math.max(6, 34 + 42 * Math.log10(c / Math.max(water, 1e-6))));
-
+/* =============================== 13.2 Our activities and biological magnification =============================== */
+function SprayStep() {
+  const [sprayed, setSprayed] = useState(0);
+  const drops = Array.from({ length: sprayed * 14 }, (_, k) => ({ x: 40 + (k * 97) % 920, y: 292 + (k * 23) % 44 }));
+  const inWater = Array.from({ length: Math.max(0, sprayed - 1) * 10 }, (_, k) => ({ x: 60 + (k * 89) % 880, y: 420 + (k * 41) % 220 }));
   return <>
-    <Heading title={human ? 'Our activities reach the food chain' : 'Biological magnification'} hint="Spray pesticide on the crop field. Follow the chemical up the food chain to us." formula="Non-degradable chemical: concentration rises at each level" />
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={describe}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <defs><marker id="env-mag-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#56856b" /></marker></defs>
-        {/* crop field with spray washing into the water */}
-        <rect x="24" y="22" width="150" height="54" rx="6" fill="#d8c98f" />
-        {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${34 + i * 16} 76 v-26 m0 10 l-6 -8 m6 4 l6 -8`} stroke="#6c8f3f" strokeWidth="2" fill="none" />)}
-        <text x="186" y="40" className="env-small">Crop field</text>
-        {sprayed && Array.from({ length: 8 }, (_, i) => { const p = (t * 0.35 + i / 8) % 1; return <circle key={i} cx={60 + i * 12 + p * 20} cy={80 + p * 90} r="3.5" fill="#c0508a" opacity={1 - p * 0.5} />; })}
-        {sprayed && <text x="186" y="64" className="env-small">Pesticide washed into water</text>}
-        {MAGNIFICATION_CHAIN.map((name, i) => {
-          const c = conc[i]; const dots = !sprayed ? 0 : degradable ? (i === 0 ? 5 : 0) : Math.min(36, 4 + i * 8);
-          const h = barH(c);
-          return <g key={name}>
-            {i > 0 && <path d={`M${MAG_X[i - 1] + 44} 200 L${MAG_X[i] - 46} 200`} stroke="#56856b" strokeWidth="3" markerEnd="url(#env-mag-arrow)" />}
-            <circle cx={MAG_X[i]} cy="200" r="42" fill="#fffefa" stroke="#8aa894" strokeWidth="2" />
-            <text x={MAG_X[i]} y="212" fontSize="32" textAnchor="middle" opacity=".55">{MAG_EMOJI[i]}</text>
-            {Array.from({ length: dots }, (_, k) => <circle key={k} cx={MAG_X[i] + (seeded(k, i + 2) - 0.5) * 56} cy={200 + (seeded(k, i + 9) - 0.5) * 56} r="3" fill="#c0508a" />)}
-            <text x={MAG_X[i]} y="262" textAnchor="middle" className="lab-label">{name}</text>
-            <rect x={MAG_X[i] - 26} y={390 - h} width="52" height={h} rx="3" fill="#d58ab0" />
-            <text x={MAG_X[i]} y={382 - h} textAnchor="middle" className="lab-label">{c > 0 ? fmtPpm(c) : i > 0 && sprayed ? 'broken down' : '0'}</text>
-          </g>;
-        })}
-        {sprayed && !degradable && MAG_X.slice(0, -1).map((x, i) => { const p = (t * 0.4 + i * 0.2) % 1; return <circle key={i} cx={x + 44 + p * 72} cy={200} r="4" fill="#c0508a" />; })}
-        <text x="820" y="300" textAnchor="end" className="env-small">Concentration (log scale) · illustrative ×{multiplier} per level</text>
-      </svg>
-    </div>
-    <div className="circuit-parts env-controls-row">
-      <Toggle on={sprayed} onClick={() => setSprayed((v) => !v)}>{sprayed ? 'Pesticide sprayed' : 'No pesticide'}</Toggle>
-      <Toggle on={degradable} onClick={() => setDegradable((v) => !v)}>{degradable ? 'Chemical breaks down (what if?)' : 'Chemical not degradable'}</Toggle>
-    </div>
-    <div className="optics-controls">
-      <RangeControl label="Pesticide in water" value={water} display={fmtPpm(water)} min={0.01} max={0.1} step={0.01} onChange={setWater} />
-      <RangeControl label="Build-up per level (illustrative)" value={multiplier} display={`× ${multiplier}`} min={2} max={10} onChange={setMultiplier} />
-    </div>
-    <div className="optics-results">
-      <Result label="In water" value={fmtPpm(conc[0])} />
-      <Result label="In big fish" value={conc[3] > 0 ? fmtPpm(conc[3]) : '0'} />
-      <Result label="In humans (top level)" value={conc[4] > 0 ? fmtPpm(conc[4]) : '0'} />
-      <Result label="Times the water level" value={conc[0] > 0 ? `× ${Math.round(conc[4] / conc[0]).toLocaleString('en-IN')}` : '—'} />
-    </div>
-    <p className="optics-explanation">{!sprayed ? 'No chemical enters the water, so nothing enters the food chain.' : degradable ? 'If a chemical were broken down, it would not build up. Real pesticides like these are not degradable.' : 'The chemical is not degradable, so it accumulates at each trophic level. Humans are at the top, so the most collects in our bodies. This is biological magnification.'}</p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity}
-      question="Which level of this chain collects the highest pesticide concentration?"
-      choices={[{ value: 'plants', label: 'Aquatic plants' }, { value: 'fish', label: 'Small fish' }, { value: 'human', label: 'Humans at the top' }]}
-      answer="human" explanation="A non-degradable chemical accumulates progressively at each trophic level, so the top level, humans, gets the maximum concentration." />
+    <Prompt kicker="Try">Farmers spray pesticides on this rice field beside a pond. Spray the field and see where the chemical goes.</Prompt>
+    <Pic img="pond" alt="Photograph of a rice field beside a pond, with pesticide drops drawn on the field and in the water">
+      {drops.map((d, k) => <circle key={k} cx={d.x} cy={d.y} r="7" fill="#c2412d" stroke="#fff" strokeWidth="2" pointerEvents="none" />)}
+      {inWater.map((d, k) => <circle key={`w${k}`} cx={d.x} cy={d.y} r="6" fill="#c2412d" opacity=".8" pointerEvents="none" />)}
+      {sprayed > 0 && <T x={40} y={270} size={26}>field</T>}
+      {sprayed >= 2 && <><Arrow x1={720} y1={345} x2={720} y2={440} color="#c2412d" width={6} head={18} /><T x={740} y={420} size={26}>washed into the pond</T></>}
+    </Pic>
+    <Row><Button onClick={() => setSprayed(Math.min(4, sprayed + 1))} disabled={sprayed === 4}>Spray</Button><Button ghost onClick={() => setSprayed(0)}>Reset</Button></Row>
+    {sprayed ? <Caption term="Into the food chain">The chemicals are washed into the soil and water bodies. Plants absorb them with water and minerals, and aquatic plants and animals take them up from the water.</Caption>
+      : <Caption term="Pesticides">These chemicals protect crops from pests and diseases, but they are not degradable.</Caption>}
   </>;
 }
 
-/* ======================= 13.2.1 Ozone ======================= */
-
-const FREEZE_LEVEL = 60;
-
-function OzoneLab({ topicId, onSimulationActivity, paused }) {
-  const [cfc, setCfc] = useState(0);
-  const [layer, setLayer] = useState(true);
-  const [freeze, setFreeze] = useState(false);
-  const t = useClock(!paused);
-  const ozone = ozoneFraction(cfc, layer);
-  const uv = uvAtGround(ozone);
-  const rays = 10;
-  const passing = Math.round(rays * uv / 100);
-  const o3Count = Math.round(30 * ozone);
-  const cfcCount = Math.round(cfc / 8);
-  const setCfcClamped = (v) => setCfc(freeze ? Math.min(v, FREEZE_LEVEL) : v);
-  const phase = (t / 1.4) % 3;
-  const describe = `${layer ? `Ozone layer at ${Math.round(ozone * 100)} percent` : 'No ozone layer'}. CFC release ${cfc} on a 0 to 100 scale. ${passing} of ${rays} UV rays reach the ground; UV at ground ${uv} percent.`;
-
-  return <section className="optics-lab env-lab" aria-label="Ozone layer">
-    <Heading title="The ozone layer and CFCs" hint="Release CFCs or remove the layer. Watch how much UV reaches the ground." formula="O₂ —UV→ O + O ;  O + O₂ → O₃" />
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={describe}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <rect x="0" y="0" width="840" height="110" fill="#e4e7ee" />
-        <circle cx="56" cy="50" r="32" fill="#f2c65c" /><text x="100" y="40" className="env-small">Sun: UV radiation</text>
-        {/* ozone layer */}
-        <rect x="0" y="112" width="840" height="56" fill="#8fb7c9" opacity={0.12 + 0.45 * ozone} />
-        {Array.from({ length: o3Count }, (_, i) => { const x = 20 + seeded(i, 4) * 800; const y = 124 + seeded(i, 5) * 32; return <g key={i} fill="#2f7c89"><circle cx={x} cy={y} r="4" /><circle cx={x + 7} cy={y - 3} r="4" /><circle cx={x + 14} cy={y} r="4" /></g>; })}
-        <text x="826" y="104" textAnchor="end" className="lab-label">{layer ? `Ozone layer · ${Math.round(ozone * 100)} %` : 'Ozone layer removed'}</text>
-        {/* UV rays */}
-        {Array.from({ length: rays }, (_, i) => {
-          const x = 170 + i * 46; const through = i < passing; const yEnd = through ? 330 : 140;
-          const p = (t * 0.8 + i * 0.13) % 1; const py = 70 + p * (yEnd - 70);
-          return <g key={i}>
-            <line x1={x} y1="70" x2={x} y2={yEnd} stroke="#8a5fb8" strokeWidth="2" strokeDasharray="4 4" opacity=".7" />
-            <circle cx={x} cy={py} r="4" fill="#8a5fb8" />
-            {!through && <path d={`M${x - 8} 140h16M${x} 132v16`} stroke="#2f7c89" strokeWidth="2.5" />}
-            {through && <circle cx={x} cy="334" r={6 + 2 * Math.sin(t * 6 + i)} fill="#c77dff" opacity=".55" />}
-          </g>;
-        })}
-        {/* ground */}
-        <rect x="0" y="338" width="840" height="72" fill="#cdb892" />
-        <text x="190" y="330" fontSize="30">🧍</text><text x="290" y="330" fontSize="28">🌱</text><text x="390" y="330" fontSize="28">🐄</text>
-        <text x="186" y="372" className="lab-label">UV reaching the ground: {uv} %</text>
-        {/* refrigerator releasing CFCs */}
-        <rect x="600" y="262" width="46" height="76" rx="4" fill="#fffefa" stroke="#7d8b8e" strokeWidth="2" /><line x1="600" y1="288" x2="646" y2="288" stroke="#7d8b8e" strokeWidth="2" />
-        <text x="520" y="394" className="env-small">Refrigerators, fire extinguishers</text>
-        {Array.from({ length: cfcCount }, (_, i) => { const p = (t * 0.25 + i / Math.max(1, cfcCount)) % 1; return <g key={i}><circle cx={623 + 18 * Math.sin(i * 2.1 + p * 4)} cy={255 - p * 100} r="7" fill="#c9a03a" opacity={1 - p * 0.4} /><text x={623 + 18 * Math.sin(i * 2.1 + p * 4)} y={259 - p * 100} textAnchor="middle" className="env-tiny">CFC</text></g>; })}
-        {/* ozone formation inset */}
-        <g transform="translate(664 192)">
-          <rect width="160" height="112" rx="8" fill="#fffefa" stroke="#d6d2c8" />
-          <text x="10" y="20" className="env-small">How ozone forms</text>
-          {phase < 1 && <><Atom x={60} y={62} /><Atom x={76} y={62} /><path d={`M20 ${34 + 20 * phase} l8 6 l-8 6 l8 6`} stroke="#8a5fb8" strokeWidth="2" fill="none" /><text x="10" y="100" className="env-small">UV hits O₂</text></>}
-          {phase >= 1 && phase < 2 && <><Atom x={60 - 20 * (phase - 1)} y={62} /><Atom x={76 + 20 * (phase - 1)} y={62} /><text x="10" y="100" className="env-small">O₂ → O + O</text></>}
-          {phase >= 2 && <><Atom x={40 + 32 * (phase - 2)} y={62} /><Atom x={92} y={62} /><Atom x={108} y={62} /><text x="10" y="100" className="env-small">O + O₂ → O₃</text></>}
+const MAG_TILES = ['water', 'plants', 'smallFish', 'bigFish', 'human'];
+function PredictMagnifyStep() {
+  const [guess, setGuess] = useState(null);
+  return <>
+    <Prompt kicker="Predict">A pond has a little pesticide in its water. Where in this food chain will the chemical be most concentrated?</Prompt>
+    <Picture src={pondImg} w={1000} h={750} alt="Pond food chain from water to humans">
+      <rect x="0" y="0" width="1000" height="750" fill="#fff" opacity=".55" pointerEvents="none" />
+      {MAG_TILES.map((id, k) => <g key={id}>
+        {k > 0 && <Arrow x1={110 + (k - 1) * 195 + 66} y1={360} x2={110 + k * 195 - 66} y2={360} color="#1f2933" width={5} head={16} />}
+        <g role="button" tabIndex={0} className="env-tap" aria-pressed={guess === id} aria-label={`Guess: ${TILE[id].name}`} onClick={() => setGuess(id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setGuess(id); } }}>
+          <PhotoDisc id={id} x={110 + k * 195} y={360} r={62} ring={guess === id ? '#287fd1' : '#fff'} />
         </g>
-        {freeze && <text x="826" y="40" textAnchor="end" className="env-small" fill="#355646">UNEP 1987: CFC production frozen at 1986 levels</text>}
-      </svg>
-    </div>
-    <div className="circuit-parts env-controls-row">
-      <Toggle on={layer} onClick={() => setLayer((v) => !v)}>{layer ? 'Ozone layer present' : 'Ozone layer removed'}</Toggle>
-      <Toggle on={freeze} onClick={() => { setFreeze((v) => !v); if (!freeze) setCfc((c) => Math.min(c, FREEZE_LEVEL)); }}>Apply 1987 UNEP agreement</Toggle>
-    </div>
-    <div className="optics-controls">
-      <RangeControl label={`CFCs released (relative${freeze ? ', frozen at 1986 level' : ''})`} value={cfc} display={`${cfc} / 100`} min={0} max={100} step={5} onChange={setCfcClamped} />
-    </div>
-    <div className="optics-results">
-      <Result label="Ozone left" value={layer ? `${Math.round(ozone * 100)} %` : 'none'} />
-      <Result label="UV rays reaching ground" value={`${passing} of ${rays}`} />
-      <Result label="Risk to living things" value={uv < 15 ? 'Low' : uv < 50 ? 'Raised' : 'High (e.g. skin cancer)'} />
-    </div>
-    <p className="optics-explanation">{!layer ? 'Without ozone, the UV radiation reaches the surface. UV is highly damaging to organisms; it causes skin cancer in humans.' : cfc > 0 ? 'CFCs, used as refrigerants and in fire extinguishers, have been linked to the drop in ozone since the 1980s. Less ozone lets more UV through.' : 'High in the atmosphere, UV splits O₂ into O atoms, which join O₂ to form ozone. The layer shields the Earth from UV.'} <span className="env-note">Amounts are illustrative.</span></p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity}
-      question="Raise the CFC release. What happens at the ground?"
-      choices={[{ value: 'more-uv', label: 'More UV radiation reaches the ground' }, { value: 'less-uv', label: 'Less UV reaches the ground' }, { value: 'more-o2', label: 'More oxygen for breathing' }]}
-      answer="more-uv" explanation="CFCs deplete the ozone layer. With less ozone, more of the Sun’s UV radiation reaches living things." />
-  </section>;
-}
-
-function Atom({ x, y }) { return <g><circle cx={x} cy={y} r="10" fill="#d4544a" /><text x={x} y={y + 4} textAnchor="middle" className="env-tiny" fill="#fff">O</text></g>; }
-
-/* ======================= 13.2.2 Garbage ======================= */
-
-const WASTE_EMOJI = { peel: '🍌', tea: '🍵', food: '🍞', leaves: '🍂', paper: '📰', cloth: '👕', milk: '🥛', cup: '🥤', strip: '💊', bottle: '🍾', can: '🥫' };
-const WASTE_SHORT = { peel: 'Peels', tea: 'Tea leaves', food: 'Spoilt food', leaves: 'Dry leaves', paper: 'Paper', cloth: 'Cotton cloth', milk: 'Milk packet', cup: 'Plastic cup', strip: 'Medicine strip', bottle: 'Glass bottle', can: 'Metal can' };
-const TRAY = WASTE_ITEMS.map((w, i) => ({ ...w, x: 70 + (i % 6) * 140, y: i < 6 ? 60 : 150 }));
-const BINS = { bio: { x: 110, y: 250, w: 290, h: 146, label: 'Biodegradable' }, non: { x: 440, y: 250, w: 290, h: 146, label: 'Non-biodegradable' } };
-
-function GarbageLab({ topicId, onSimulationActivity, paused }) {
-  const [view, setView] = useState('sort');
-  return <section className="optics-lab env-lab" aria-label="Managing garbage">
-    <Heading title="Managing the garbage we produce" hint={view === 'sort' ? 'Drag each waste item into a bin, or pick it and press a bin button.' : view === 'bury' ? 'Bury the waste and observe it every 15 days.' : 'Make choices at home and see what goes to the dump.'} formula="Biodegradable: broken down by bacteria and saprophytes" />
-    <div className="circuit-parts env-view-row" role="group" aria-label="Choose a view">
-      <Toggle on={view === 'sort'} onClick={() => setView('sort')}>1 · Sort the waste</Toggle>
-      <Toggle on={view === 'bury'} onClick={() => setView('bury')}>2 · Bury and observe</Toggle>
-      <Toggle on={view === 'choices'} onClick={() => setView('choices')}>3 · Reduce, reuse, recycle</Toggle>
-    </div>
-    {view === 'sort' && <SortGame />}
-    {view === 'bury' && <BuryPit paused={paused} />}
-    {view === 'choices' && <Choices />}
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity}
-      question="After burying the waste for 180 days, which items are still unchanged?"
-      choices={[{ value: 'non', label: 'Plastic cup, glass bottle, metal can' }, { value: 'bio', label: 'Peels, tea leaves, paper' }, { value: 'all', label: 'Every item has gone' }]}
-      answer="non" explanation="Bacteria and saprophytes have enzymes that break down only certain substances. Plastics, glass and metal are not broken down, so they persist for a long time." />
-  </section>;
-}
-
-function svgPoint(svg, clientX, clientY) {
-  const pt = svg.createSVGPoint(); pt.x = clientX; pt.y = clientY;
-  return pt.matrixTransform(svg.getScreenCTM().inverse());
-}
-
-function SortGame() {
-  const [placed, setPlaced] = useState({});
-  const [selected, setSelected] = useState(TRAY[0].id);
-  const [drag, setDrag] = useState(null);
-  const svgRef = useRef(null);
-  const place = (id, bin) => { setPlaced((p) => ({ ...p, [id]: bin })); const next = TRAY.find((w) => w.id !== id && !placed[w.id]); if (next) setSelected(next.id); };
-  const binAt = (x, y) => Object.entries(BINS).find(([, b]) => x >= b.x && x <= b.x + b.w && y >= b.y - 20 && y <= b.y + b.h)?.[0];
-  const correct = Object.entries(placed).filter(([id, bin]) => isCorrectBin(id, bin)).length;
-  const total = Object.keys(placed).length;
-  const onDown = (e, id) => { const p = svgPoint(svgRef.current, e.clientX, e.clientY); e.currentTarget.setPointerCapture?.(e.pointerId); setSelected(id); setDrag({ id, x: p.x, y: p.y }); };
-  const onMove = (e) => { if (!drag) return; const p = svgPoint(svgRef.current, e.clientX, e.clientY); setDrag((d) => ({ ...d, x: p.x, y: p.y })); };
-  const onUp = () => { if (!drag) return; const bin = binAt(drag.x, drag.y); if (bin) place(drag.id, bin); setDrag(null); };
-  const slotIndex = (id) => Object.keys(placed).filter((k) => placed[k] === placed[id]).indexOf(id);
-  const wrong = Object.entries(placed).filter(([id, bin]) => !isCorrectBin(id, bin)).map(([id]) => WASTE_SHORT[id]);
-
-  return <>
-    <div className="optics-diagram-wrap">
-      <svg ref={svgRef} viewBox="0 0 840 410" role="img" aria-label={`Sorting game: ${total} of ${TRAY.length} items placed, ${correct} correct.`} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => setDrag(null)} className="env-sort-svg">
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        {Object.entries(BINS).map(([key, b]) => <g key={key} onClick={() => selected && !placed[selected] && place(selected, key)} className="env-bin">
-          <path d={`M${b.x} ${b.y} h${b.w} l-14 ${b.h} h${-(b.w - 28)} z`} fill={key === 'bio' ? '#d7e7d6' : '#dcdedf'} stroke={key === 'bio' ? '#56856b' : '#6c7479'} strokeWidth="3" />
-          <rect x={b.x - 6} y={b.y - 14} width={b.w + 12} height="16" rx="5" fill={key === 'bio' ? '#56856b' : '#6c7479'} />
-          <text x={b.x + b.w / 2} y={b.y - 22} textAnchor="middle" className="lab-label">{b.label}</text>
-        </g>)}
-        {TRAY.map((w) => {
-          const bin = placed[w.id];
-          let x = w.x; let y = w.y;
-          if (bin) { const k = slotIndex(w.id); x = BINS[bin].x + 36 + (k % 5) * 54; y = BINS[bin].y + 36 + Math.floor(k / 5) * 50; }
-          if (drag?.id === w.id) { x = drag.x; y = drag.y; }
-          const ok = bin && isCorrectBin(w.id, bin);
-          return <g key={w.id} className={`env-waste ${selected === w.id ? 'is-selected' : ''}`} onPointerDown={(e) => !bin && onDown(e, w.id)} style={{ cursor: bin ? 'default' : 'grab' }}>
-            {!bin && <rect x={x - 30} y={y - 30} width="60" height="52" rx="8" fill="#fffefa" stroke={selected === w.id ? '#bd752b' : '#d6d2c8'} strokeWidth={selected === w.id ? 3 : 1.5} />}
-            <text x={x} y={y + 8} fontSize={bin ? 26 : 30} textAnchor="middle">{WASTE_EMOJI[w.id]}</text>
-            {!bin && drag?.id !== w.id && <text x={x} y={y + 40} textAnchor="middle" className="env-small">{WASTE_SHORT[w.id]}</text>}
-            {bin && <text x={x + 16} y={y - 10} className={ok ? 'env-ok' : 'env-bad'}>{ok ? '✓' : '✗'}</text>}
-          </g>;
-        })}
-      </svg>
-    </div>
-    <div className="optics-controls">
-      <label>Waste item<select value={selected} onChange={(e) => setSelected(e.target.value)}>{TRAY.map((w) => <option key={w.id} value={w.id}>{w.name}{placed[w.id] ? ' (placed)' : ''}</option>)}</select></label>
-    </div>
-    <div className="circuit-parts env-controls-row">
-      <button type="button" onClick={() => place(selected, 'bio')}>Put in biodegradable bin</button>
-      <button type="button" onClick={() => place(selected, 'non')}>Put in non-biodegradable bin</button>
-      <button type="button" onClick={() => setPlaced({})} disabled={!total}>Empty the bins</button>
-    </div>
-    <div className="optics-results">
-      <Result label="Placed" value={`${total} of ${TRAY.length}`} />
-      <Result label="Correct" value={`${correct}`} />
-      <Result label="Check again" value={wrong.join(', ') || 'none'} />
-    </div>
-    <p className="optics-explanation">{wrong.length ? `${wrong[0]}: think whether bacteria or saprophytes can break it down.` : total === TRAY.length ? 'All sorted. Kitchen waste, paper, leaves and cotton are biodegradable; plastic, glass and metal are not.' : 'Substances broken down by biological processes are biodegradable. Others are non-biodegradable.'}</p>
+      </g>)}
+    </Picture>
+    {guess ? <Caption tone={guess === 'human' ? 'good' : 'warn'} term={guess === 'human' ? 'Right: humans' : 'Not quite: humans'}>The chemical is not broken down, so it builds up at every trophic level. Humans are at the top of the chain, so the most collects in our bodies.</Caption>
+      : <Caption term="Tap your guess">Think about who eats whom.</Caption>}
   </>;
 }
 
-function BuryPit({ paused }) {
-  const [day, setDay] = useState(0);
-  const player = usePlayer(day, setDay, 180, 9);
-  const t = useClock(!paused);
-  const days = Math.round(day / 15) * 15;
-  const unchanged = WASTE_ITEMS.filter((w) => remainingFraction(w, days) === 1).map((w) => WASTE_SHORT[w.id]);
-  const gone = WASTE_ITEMS.filter((w) => remainingFraction(w, days) === 0).map((w) => WASTE_SHORT[w.id]);
-  const fastest = [...WASTE_ITEMS].filter((w) => w.bio).sort((a, b) => a.daysToBreak - b.daysToBreak)[0];
-
+function MagnifyStep() {
+  const [level, setLevel] = useState(1);
+  const [degradable, setDegradable] = useState(false);
+  const ppm = magnification({ waterPpm: 0.02, multiplierPerLevel: 10, degradable });
+  const dots = (k) => (ppm[k] <= 0 ? 0 : Math.min(40, Math.round(3 * 2 ** k)));
   return <>
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={`Buried waste on day ${days}. Broken down: ${gone.join(', ') || 'none'}. Unchanged: ${unchanged.join(', ')}.`}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <rect x="0" y="120" width="840" height="290" fill="#cdb892" />
-        <rect x="90" y="150" width="660" height="240" rx="10" fill="#b79f74" />
-        <rect x="90" y="150" width="660" height="34" fill="#a68c60" />
-        <text x="420" y="172" textAnchor="middle" className="env-small" fill="#fffefa">15 cm of soil, kept moist</text>
-        {[0, 1, 2, 3, 4].map((i) => <text key={i} x={140 + i * 140} y="112" fontSize="24" textAnchor="middle">{i % 2 ? '🌱' : '🌿'}</text>)}
-        <text x="20" y="40" className="lab-label">Day {days}</text>
-        {WASTE_ITEMS.map((w, i) => {
-          const col = i % 6; const row = Math.floor(i / 6);
-          const x = 150 + col * 108; const y = 236 + row * 92;
-          const left = remainingFraction(w, days);
-          const active = w.bio && left > 0 && left < 1;
-          return <g key={w.id}>
-            {left === 0 && <ellipse cx={x} cy={y} rx="30" ry="12" fill="#6f5638" opacity=".6" />}
-            <text x={x} y={y + 10} fontSize={30 * (0.4 + 0.6 * left)} textAnchor="middle" opacity={0.1 + 0.9 * left}>{WASTE_EMOJI[w.id]}</text>
-            {active && Array.from({ length: 5 }, (_, k) => <rect key={k} x={x - 24 + k * 11 + 2 * Math.sin(t * 4 + k)} y={y + 16 + (k % 2) * 5} width="7" height="3" rx="1.5" fill="#7c5a9b" />)}
-            <text x={x} y={y + 44} textAnchor="middle" className="env-small" fill="#29343b">{left === 0 ? 'mixed into soil' : WASTE_SHORT[w.id]}</text>
-          </g>;
-        })}
-      </svg>
-    </div>
-    <div className="circuit-parts env-controls-row">
-      <button type="button" onClick={player.playing ? player.stop : player.play}>{player.playing ? 'Pause' : 'Observe for 180 days'}</button>
-    </div>
-    <div className="optics-controls">
-      <RangeControl label="Days buried (observe every 15 days)" value={days} display={`${days} days`} min={0} max={180} step={15} onChange={(v) => { player.stop(); setDay(v); }} />
-    </div>
-    <div className="optics-results">
-      <Result label="Broken down" value={gone.join(', ') || 'none yet'} />
-      <Result label="Unchanged" value={unchanged.join(', ')} />
-      <Result label="Changes fastest" value={WASTE_SHORT[fastest.id]} />
-    </div>
-    <p className="optics-explanation">Enzymes are specific, so decomposers break down only some substances. Plastics, glass and metal persist for a long time. <span className="env-note">Times are illustrative.</span></p>
+    <Prompt kicker="Count">Count the pesticide up the chain, one level at a time.</Prompt>
+    <Picture src={pondImg} w={1000} h={750} alt="Pesticide dots growing at each level of a pond food chain">
+      <rect x="0" y="0" width="1000" height="750" fill="#fff" opacity=".55" pointerEvents="none" />
+      {MAG_TILES.map((id, k) => { const x = 110 + k * 195; const on = k < level; return <g key={id}>
+        {k > 0 && <Arrow x1={x - 195 + 66} y1={300} x2={x - 66} y2={300} color="#1f2933" width={5} head={16} />}
+        <PhotoDisc id={id} x={x} y={300} r={62} label dim={!on} />
+        {on && Array.from({ length: dots(k) }, (_, d) => <circle key={d} cx={x - 60 + (d % 6) * 24} cy={470 + Math.floor(d / 6) * 24} r="8" fill="#c2412d" stroke="#fff" strokeWidth="2" />)}
+        {on && <T x={x} y={455} anchor="middle" size={24}>{ppm[k] >= 1 ? ppm[k].toFixed(0) : ppm[k] === 0 ? '0' : ppm[k].toFixed(2)} ppm</T>}
+      </g>; })}
+      <T x={20} y={735} size={24} fill="#5f6b76">Illustrative: ×10 at each level</T>
+    </Picture>
+    <Row>
+      <Button onClick={() => setLevel(Math.min(5, level + 1))} disabled={level === 5}>Count next level</Button>
+      <Button ghost onClick={() => setLevel(1)}>Reset</Button>
+      <Button active={degradable} onClick={() => setDegradable(!degradable)}>{degradable ? 'Chemical breaks down' : 'Chemical does not break down'}</Button>
+    </Row>
+    {degradable ? <Caption term="A degradable chemical">If the chemical broke down, it would not build up along the chain.</Caption>
+      : level === 5 ? <Caption term="Biological magnification">The chemical accumulates progressively at each trophic level, so humans at the top get the highest concentration. Washing food cannot always remove it.</Caption>
+        : <Caption term={`${MAGNIFICATION_CHAIN[level - 1]}: ${ppm[level - 1]} ppm`}>Each level eats many of the level below, and keeps their pesticide.</Caption>}
+  </>;
+}
+
+/* =============================== 13.2.1 Ozone layer =============================== */
+function AtmosphereStep() {
+  const [part, setPart] = useState('whole');
+  const P = ATMOS[part];
+  return <>
+    <Prompt kicker="Explore">Earth's atmosphere seen edge-on from the International Space Station. Tap a layer to zoom in.</Prompt>
+    <Segments value={part} onChange={setPart} options={Object.entries(ATMOS).map(([value, o]) => ({ value, label: o.label }))} />
+    <Pic img="atmosphere" alt="Photograph from the Space Station of Earth's atmosphere seen edge-on, clouds below and space above" zoom={P.zoom} ring={P.ring} maxHeight={460} />
+    <Caption term={P.term}>{P.text}</Caption>
+  </>;
+}
+const ATMOS = {
+  whole: { label: 'Atmosphere', zoom: null, ring: null, term: 'A thin blanket of air', text: 'The air around the Earth has layers. Clouds and weather are in the lowest layer; above it the air gets thinner until it fades into black space.' },
+  low: { label: 'Where we live', zoom: { x: 0, y: 330, w: 1000, h: 334 }, ring: { cx: 500, cy: 490, rx: 470, ry: 140 }, term: 'The lowest layer', text: 'We live and breathe here. O₂, which we call oxygen, is needed by all aerobic life. Ozone at ground level is a deadly poison.' },
+  ozone: { label: 'Ozone layer', zoom: { x: 0, y: 150, w: 1000, h: 220 }, ring: { cx: 500, cy: 262, rx: 470, ry: 52 }, term: 'Ozone layer (higher up)', text: 'Higher in the atmosphere, above the clouds, ozone (O₃) shields the surface of the Earth from the Sun’s ultraviolet (UV) radiation. The ozone itself cannot be seen in the photo.' },
+};
+
+function OzoneFormStep() {
+  const [phase, setPhase] = useState(0);
+  const atoms = OZONE_SCENE[phase];
+  const reaction = OZONE_REACTIONS[Math.max(0, phase - 1)];
+  const balanced = JSON.stringify(countAtoms(reaction.reactants)) === JSON.stringify(countAtoms(reaction.products));
+  return <>
+    <Prompt kicker="Try">Shine UV light on oxygen high in the atmosphere and watch ozone form.</Prompt>
+    <Pic img="atmosphere" alt="Oxygen atoms forming ozone high in the atmosphere, drawn on a Space Station photograph" zoom={{ x: 0, y: 20, w: 1000, h: 330 }}>
+      {phase >= 1 && [200, 420, 640].map((x) => <Arrow key={x} x1={x} y1={40} x2={x + 50} y2={170} color="#c9a7ff" width={6} head={18} />)}
+      {phase >= 1 && <T x={140} y={70} size={28}>UV</T>}
+      {atoms.map((m, k) => <g key={k}>{m.atoms.map((a, j) => <g key={j}><circle cx={a.x} cy={a.y} r="26" fill="#d0342c" stroke="#fff" strokeWidth="4" /><text x={a.x} y={a.y + 9} textAnchor="middle" fill="#fff" style={{ font: '700 24px Inter, system-ui, sans-serif' }} pointerEvents="none">O</text></g>)}
+        <T x={m.atoms[0].x} y={m.atoms[0].y + 70} size={26} anchor="start">{m.label}</T></g>)}
+    </Pic>
+    <Row><Button onClick={() => setPhase(Math.min(2, phase + 1))} disabled={phase === 2}>{phase === 0 ? 'Shine UV' : 'Join O to O₂'}</Button><Button ghost onClick={() => setPhase(0)}>Reset</Button></Row>
+    <div className="env-stats"><span>{phase === 0 ? 'O₂ molecules' : reaction.text}</span>{phase > 0 && <span>Atoms balanced: <b>{balanced ? 'yes' : 'no'}</b></span>}</div>
+    {phase === 0 ? <Caption term="Oxygen (O₂)">Two oxygen atoms joined together.</Caption>
+      : phase === 1 ? <Caption term="UV splits O₂">High-energy UV radiation splits some O₂ molecules into free oxygen atoms (O).</Caption>
+        : <Caption term="Ozone (O₃)">Each free oxygen atom joins an O₂ molecule to form ozone, a molecule of three oxygen atoms.</Caption>}
+  </>;
+}
+const mol = (x, y, n, label) => ({ label, atoms: Array.from({ length: n }, (_, k) => ({ x: x + k * 46, y })) });
+const OZONE_SCENE = [
+  [mol(180, 210, 2, 'O₂'), mol(450, 250, 2, 'O₂'), mol(720, 210, 2, 'O₂')],
+  [mol(160, 210, 1, 'O'), mol(290, 210, 1, 'O'), mol(450, 250, 2, 'O₂'), mol(720, 210, 2, 'O₂')],
+  [mol(380, 250, 3, 'O₃'), mol(660, 210, 3, 'O₃')],
+];
+
+function CfcStep() {
+  const [cfc, setCfc] = useState(0);
+  const oz = ozoneFraction(cfc);
+  const uv = uvAtGround(oz);
+  const arrows = 8;
+  const through = Math.round(arrows * uv / 100);
+  return <>
+    <Prompt kicker="Try">CFCs from old refrigerators and fire extinguishers reach the ozone layer. Add more CFCs.</Prompt>
+    <Pic img="atmosphere" alt="UV rays passing through a thinning ozone layer, drawn on a Space Station photograph of the atmosphere">
+      <rect x="0" y={ATM.ozoneY - 40} width="1000" height="80" fill="#5aa0d8" opacity={0.15 + 0.5 * oz} pointerEvents="none" />
+      {Array.from({ length: arrows }, (_, k) => { const x = 80 + k * 118; const pass = k < through; return <Arrow key={k} x1={x} y1={20} x2={x + 40} y2={pass ? 640 : ATM.ozoneY - 20} color="#7b4fd0" width={5} head={16} />; })}
+      <T x={20} y={ATM.ozoneY - 50} size={26}>ozone layer</T>
+    </Pic>
+    <Slider label="CFCs released" value={cfc} min={0} max={100} onChange={setCfc} left="None" right="A lot" />
+    <div className="env-stats"><span>Ozone left <b>{Math.round(oz * 100)}%</b></span><span>UV reaching the ground <b>{uv}</b> (relative)</span></div>
+    <Caption tone={cfc > 30 ? 'bad' : 'good'} term={cfc > 30 ? 'More UV reaches us' : 'The layer absorbs UV'}>{cfc > 30 ? 'UV radiation is highly damaging; for example, it can cause skin cancer. In 1987 UNEP got countries to freeze CFC production at 1986 levels, and refrigerators are now made CFC-free.' : 'The ozone layer absorbs most of the harmful UV radiation from the Sun.'} (Illustrative model.)</Caption>
+  </>;
+}
+const ATM = { ozoneY: 262 };
+
+function OzoneHoleStep() {
+  const [part, setPart] = useState('whole');
+  const P = OZH[part];
+  return <>
+    <Prompt kicker="Observe">A satellite map of ozone over Antarctica in 1998. Tap to look closer.</Prompt>
+    <Segments value={part} onChange={setPart} label="Region" options={Object.entries(OZH).map(([value, o]) => ({ value, label: o.label }))} />
+    <Pic img="ozoneHole" alt="NASA satellite map of the ozone hole over Antarctica, 1 October 1998" zoom={P.zoom} ring={P.ring} maxHeight={440} />
+    <Caption tone={part === 'hole' ? 'bad' : 'good'} term={P.term}>{P.text}</Caption>
+  </>;
+}
+const OZH = {
+  whole: { label: 'Whole map', zoom: null, ring: null, term: 'Ozone over the South Pole', text: 'Colours show how much ozone is above each place, from purple (little) to red (a lot).' },
+  hole: { label: 'Ozone hole', zoom: { x: 330, y: 300, w: 520, h: 520 }, ring: { cx: 590, cy: 560, rx: 230, ry: 240 }, term: 'The ozone hole', text: 'Over Antarctica the ozone is very thin. The amount of ozone began to drop sharply in the 1980s, linked to CFCs.' },
+  scale: { label: 'Colour scale', zoom: { x: 0, y: 780, w: 300, h: 134 }, ring: null, term: 'Dobson units', text: 'The scale measures the amount of ozone. Purple, about 100–200, is the hole; green to red, 300–500, is normal or thick.' },
+};
+
+/* =============================== 13.2.2 Garbage =============================== */
+const WASTE_TILES = ['peel', 'paper', 'can', 'strip', 'cup'];
+const WASTE_MODEL = { peel: 'peel', paper: 'paper', can: 'can', strip: 'strip', cup: 'cup' };
+const WASTE_BINS = [
+  { id: 'bio', label: 'Biodegradable', x: 40, y: 430, w: 440, h: 220 },
+  { id: 'non', label: 'Non-biodegradable', x: 520, y: 430, w: 440, h: 220 },
+];
+function SortWasteStep() {
+  return <DragSort bg="landfill" bins={WASTE_BINS} items={WASTE_TILES} correct={(id, bin) => isCorrectBin(WASTE_MODEL[id], bin)} veil={0.55}
+    prompt="Sort the waste. Drag each item into a bin, or tap an item and then a bin."
+    done={<Caption term="Sorted">Biodegradable waste is broken down by bacteria and other saprophytes. Plastics, metal and medicine strips are not, so they persist for a long time.</Caption>}
+    hint={(id, bin, ok) => ok ? <Caption term={TILE[id].name}>{bin === 'bio' ? 'Broken down by biological processes.' : 'Not broken down by bacteria; it stays for a long time.'}</Caption>
+      : <Caption tone="warn" term="Other bin">{isCorrectBin(WASTE_MODEL[id], 'bio') ? `${TILE[id].name} is broken down by microorganisms.` : `Bacteria have no enzymes to break down ${TILE[id].name.toLowerCase()}.`}</Caption>}
+    start={<Caption term="Activity 13.5">Collect the waste from a day at home. Which items will change over time?</Caption>} />;
+}
+
+function BuryStep() {
+  const [days, setDays] = useState(0);
+  const items = WASTE_TILES.map((id) => ({ id, item: WASTE_ITEMS.find((w) => w.id === WASTE_MODEL[id]) }));
+  const fastest = items.filter((x) => x.item.bio).sort((a, b) => a.item.daysToBreak - b.item.daysToBreak)[0];
+  return <>
+    <Prompt kicker="Observe">Activity 13.5. The waste is buried in moist soil. Move time forward and observe every 15 days.</Prompt>
+    <Pic img="compost" alt="Photograph of grass cuttings and kitchen waste in a compost bin">
+      <rect x="0" y="0" width={IMG.compost.w} height={IMG.compost.h} fill="#3a2a17" opacity=".25" pointerEvents="none" />
+      {items.map(({ id, item }, k) => { const f = remainingFraction(item, days); const x = 170 + (k % 3) * 330; const y = 170 + Math.floor(k / 3) * 330;
+        return <g key={id}><g opacity={0.15 + 0.85 * f}><PhotoDisc id={id} x={x} y={y} r={30 + 62 * f} label={false} /></g>
+          <T x={x} y={y + 125} anchor="middle" size={26}>{TILE[id].name}</T>
+          <T x={x} y={y + 157} anchor="middle" size={24}>{item.bio ? `${Math.round(f * 100)}% left` : 'unchanged'}</T></g>; })}
+    </Pic>
+    <Slider label="Days buried" value={days} min={0} max={180} step={15} onChange={setDays} format={(x) => `${x} days`} left="Day 0" right="180 days" />
+    {days === 0 ? <Caption term="Day 0">Keep the pit moist and look every 15 days.</Caption>
+      : <Caption term={days >= 75 ? 'Biodegradable items are gone' : `Fastest: ${TILE[fastest.id].name.toLowerCase()}`}>Kitchen waste and paper change form and break down. The plastic cup, metal can and medicine strip remain unchanged. (Times are illustrative.)</Caption>}
   </>;
 }
 
 const CUPS = {
-  plastic: { label: 'Plastic cup', emoji: '🥤', note: 'Hygienic, but millions are thrown away daily and do not break down.' },
-  kulhad: { label: 'Kulhad (clay)', emoji: '🏺', note: 'Made on a large scale, kulhads cause loss of fertile top-soil.' },
-  paper: { label: 'Paper cup', emoji: '☕', note: 'Disposable and biodegradable.' },
+  plasticCup: { label: 'Plastic cup', term: 'Disposable plastic cups', text: 'Hailed as hygienic, but millions are thrown away every day and they are non-biodegradable.' },
+  kulhad: { label: 'Kulhad', term: 'Kulhads (clay cups)', text: 'Suggested as an alternative, but making kulhads on a large scale would mean losing fertile top-soil.' },
+  paperCup: { label: 'Paper cup', term: 'Disposable paper cups', text: 'Now used in trains. Paper is biodegradable, so these cups break down far more easily than plastic.' },
+};
+function CupsStep() {
+  const [cup, setCup] = useState('plasticCup');
+  return <>
+    <Prompt kicker="Think">Disposable cups in trains. Compare the three choices from the NCERT box.</Prompt>
+    <Segments value={cup} onChange={setCup} label="Cup" options={Object.entries(CUPS).map(([value, o]) => ({ value, label: o.label }))} />
+    <Pic img={cup} maxHeight={420} alt={`Photograph of a ${CUPS[cup].label.toLowerCase()}`} />
+    <Caption tone={cup === 'paperCup' ? 'good' : 'warn'} term={CUPS[cup].term}>{CUPS[cup].text}</Caption>
+  </>;
+}
+
+function ReduceStep() {
+  const [clothBag, setClothBag] = useState(false);
+  const [compost, setCompost] = useState(false);
+  const [recycle, setRecycle] = useState(false);
+  const w = wasteToDump({ clothBag, compost, recycle });
+  const full = wasteToDump().total;
+  const h = 520 * (w.total / full);
+  return <>
+    <Prompt kicker="Try">This heap is one home's daily waste on its way to the dump. Make changes and watch the heap.</Prompt>
+    <Pic img="landfill" alt="Photograph of a garbage dump with a meter for the waste sent there">
+      <rect x="840" y="80" width="110" height="540" rx="12" fill="#fff" fillOpacity=".85" stroke="#1f2933" strokeWidth="3" />
+      <rect x="850" y={610 - h} width="90" height={h} rx="8" fill="#a0402d" />
+      <T x={895} y={60} anchor="middle" size={24} fill="#fff">to dump</T>
+      <T x={895} y={600 - h} anchor="middle" size={28}>{w.total}</T>
+    </Pic>
+    <Row>
+      <Button active={clothBag} onClick={() => setClothBag(!clothBag)}>Carry a cloth bag</Button>
+      <Button active={compost} onClick={() => setCompost(!compost)}>Compost kitchen waste</Button>
+      <Button active={recycle} onClick={() => setRecycle(!recycle)}>Send paper, bottles, cans to recycle</Button>
+    </Row>
+    <div className="env-stats"><span>Waste to dump <b>{w.total}</b> of {full} units</span><span>Non-biodegradable <b>{w.nonBio}</b></span></div>
+    <Caption term={w.total === 0 ? 'Nothing to the dump' : 'Reduce, reuse, recycle'}>{w.total === 0 ? 'Every change helped. Local bodies can also treat biodegradable and non-biodegradable waste separately.' : 'Separate biodegradable and non-biodegradable waste, and choose things that make less waste. (Illustrative units.)'}</Caption>
+  </>;
+}
+
+/* =============================== Lessons per topic =============================== */
+const LESSONS = {
+  'ecosystem-components': { section: '13.1 Ecosystem — what are its components?', title: 'Ecosystem', steps: [['types', 'Ecosystems around us', EcosystemsStep], ['parts', 'Living and non-living parts', BioticStep], ['roles', 'Producers, consumers and decomposers', RolesStep], ['aquarium', 'An aquarium and its decomposers', AquariumStep]] },
+  'food-chains-webs': { section: '13.1.1 Food chains and webs', title: 'Food chains and webs', steps: [['build', 'Build a food chain', BuildChainStep], ['levels', 'Trophic levels', TrophicStep], ['energy', 'Energy passed up the chain', EnergyStep], ['web', 'A food web', WebStep]] },
+  'human-activities-environment': { section: '13.2 How do our activities affect the environment?', title: 'Our activities and the environment', steps: [['spray', 'Pesticides on crops', SprayStep], ['predict', 'Where does it collect?', PredictMagnifyStep], ['magnify', 'Biological magnification', MagnifyStep]] },
+  'ozone-layer-depletion': { section: '13.2.1 Ozone layer and how it is getting depleted', title: 'The ozone layer', steps: [['layer', 'Where is the ozone layer?', AtmosphereStep], ['form', 'How ozone forms', OzoneFormStep], ['cfc', 'CFCs thin the layer', CfcStep], ['hole', 'The ozone hole', OzoneHoleStep]] },
+  'managing-garbage': { section: '13.2.2 Managing the garbage we produce', title: 'Managing garbage', steps: [['sort', 'Biodegradable or not?', SortWasteStep], ['bury', 'Bury and wait', BuryStep], ['cups', 'Disposable cups in trains', CupsStep], ['reduce', 'Less waste to the dump', ReduceStep]] },
 };
 
-function Choices() {
-  const [opts, setOpts] = useState({ clothBag: false, compost: false, recycle: false });
-  const [cup, setCup] = useState('plastic');
-  const res = wasteToDump(opts);
-  const base = wasteToDump();
-  const flip = (k) => setOpts((o) => ({ ...o, [k]: !o[k] }));
-  const colors = { kitchen: '#8b6a43', paper: '#c9b27a', plasticBags: '#6c9fb3', bottlesCans: '#7d8b8e' };
-  const labels = { kitchen: 'Kitchen waste', paper: 'Paper', plasticBags: 'Plastic bags', bottlesCans: 'Bottles, cans' };
-  let yTop = 360;
-  return <>
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={`Daily waste sent to the dump: ${res.total} of ${base.total} units. Tea served in a ${CUPS[cup].label}.`}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <text x="60" y="40" className="lab-label">Daily waste sent to the dump</text>
-        <line x1="60" y1="360" x2="400" y2="360" stroke="#8b8577" strokeWidth="2" />
-        {Object.entries(res.parts).map(([k, v]) => {
-          if (!v) return null; const h = v * 24; yTop -= h;
-          return <g key={k}><rect x="110" y={yTop} width="180" height={h - 2} rx="4" fill={colors[k]} /><text x="300" y={yTop + h / 2 + 5} className="env-small">{labels[k]}</text></g>;
-        })}
-        <rect x="110" y={360 - base.total * 24} width="180" height={base.total * 24} fill="none" stroke="#b9b5aa" strokeDasharray="6 5" />
-        <text x="110" y={352 - base.total * 24} className="env-small">without the choices: {base.total} units</text>
-        <text x="200" y="384" textAnchor="middle" className="lab-label">{res.total} units</text>
-        <line x1="470" y1="40" x2="470" y2="380" stroke="#d6d2c8" />
-        <text x="500" y="60" className="lab-label">Tea in trains: which cup?</text>
-        <text x="620" y="190" fontSize="80" textAnchor="middle">{CUPS[cup].emoji}</text>
-        <text x="620" y="232" textAnchor="middle" className="lab-label">{CUPS[cup].label}</text>
-        {wrapText(CUPS[cup].note, 34).map((line, i) => <text key={i} x="620" y={266 + i * 20} textAnchor="middle" className="env-small">{line}</text>)}
-      </svg>
-    </div>
-    <div className="circuit-parts env-controls-row">
-      <Toggle on={opts.clothBag} onClick={() => flip('clothBag')}>Carry a cloth bag (reuse)</Toggle>
-      <Toggle on={opts.compost} onClick={() => flip('compost')}>Compost kitchen waste</Toggle>
-      <Toggle on={opts.recycle} onClick={() => flip('recycle')}>Recycle paper, bottles, cans</Toggle>
-    </div>
-    <div className="circuit-parts env-controls-row" role="group" aria-label="Cup for tea">
-      {Object.entries(CUPS).map(([id, c]) => <Toggle key={id} on={cup === id} onClick={() => setCup(id)}>{c.label}</Toggle>)}
-    </div>
-    <div className="optics-results">
-      <Result label="To the dump" value={`${res.total} of ${base.total} units`} />
-      <Result label="Non-biodegradable part" value={`${res.nonBio} units`} />
-    </div>
-    <p className="optics-explanation">Disposable things and new packaging make much of our waste non-biodegradable. Reducing, reusing and recycling keeps it out of the dump. <span className="env-note">Amounts are illustrative.</span></p>
-  </>;
+const CHECKS = {
+  'ecosystem-components': { question: 'What is the role of decomposers in an ecosystem?', choices: [{ value: 'break', label: 'They break down dead remains into simple substances that plants use again' }, { value: 'make', label: 'They make food from sunlight' }, { value: 'eat', label: 'They eat living herbivores' }], answer: 'break', explanation: 'Bacteria and fungi break complex organic substances into simple inorganic substances that go into the soil.' },
+  'food-chains-webs': { question: 'Which of these is a food chain? (NCERT Exercise 2)', choices: [{ value: 'a', label: 'Grass, wheat and mango' }, { value: 'b', label: 'Grass, goat and human' }, { value: 'c', label: 'Goat, cow and elephant' }, { value: 'd', label: 'Grass, fish and goat' }], answer: 'b', explanation: 'Grass is eaten by the goat, and the goat is eaten by humans. Each link is an eater and its food.' },
+  'human-activities-environment': { question: 'Where is the concentration of a non-degradable pesticide highest?', choices: [{ value: 'producers', label: 'In the producers' }, { value: 'top', label: 'At the top of the food chain, in humans' }, { value: 'same', label: 'It is the same at every level' }], answer: 'top', explanation: 'The chemical accumulates at each trophic level; this is biological magnification.' },
+  'ozone-layer-depletion': { question: 'Why is damage to the ozone layer a cause for concern?', choices: [{ value: 'uv', label: 'More harmful UV radiation reaches the Earth' }, { value: 'oxygen', label: 'We will run out of oxygen to breathe' }, { value: 'rain', label: 'It stops rainfall' }], answer: 'uv', explanation: 'The ozone layer shields the Earth from UV radiation, which can cause skin cancer.' },
+  'managing-garbage': { question: 'Which of these are environment-friendly practices? (NCERT Exercise 3)', choices: [{ value: 'a', label: 'Carrying cloth bags when shopping' }, { value: 'b', label: 'Switching off unnecessary lights and fans' }, { value: 'c', label: 'Walking to school instead of being dropped on a scooter' }, { value: 'all', label: 'All of the above' }], answer: 'all', explanation: 'Each one cuts waste or saves energy, so all three are environment-friendly.' },
+};
+
+export default function EnvironmentLab({ topicId, onSimulationActivity }) {
+  const id = LESSONS[topicId] ? topicId : 'ecosystem-components';
+  const lesson = LESSONS[id];
+  const steps = lesson.steps.map(([sid, title]) => ({ id: sid, title }));
+  const [step, setStep] = useState(steps[0].id);
+  const current = lesson.steps.find(([sid]) => sid === step) || lesson.steps[0];
+  const StepView = current[2];
+  return <div className="env-lab">
+    <Lesson section={lesson.section} title={lesson.title} steps={steps} step={step} onStep={setStep} credits={credits}>
+      <StepView key={`${id}-${step}`} />
+    </Lesson>
+    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} {...CHECKS[id]} />
+  </div>;
 }

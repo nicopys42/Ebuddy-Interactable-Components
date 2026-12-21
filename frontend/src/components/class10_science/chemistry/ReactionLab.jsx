@@ -1,632 +1,1192 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import '../physics/OpticsLabs.css';
-import './ReactionLab.css';
+import React, { useState } from 'react';
+import { Lesson, Prompt, Segments, Caption, Slider, Button, Row, Split, Picture, Arrow, Label, useTicker, useDrag } from '../lesson/LessonKit.jsx';
 import SimulationCheck from '../../physics-studio/SimulationCheck.jsx';
+import './ReactionLab.css';
 import {
-  BAG_GASES, BALANCE_EQUATIONS, ELEMENTS, REDOX_REACTIONS, RUST_TUBES, SPECIES, TYPE_REACTIONS, TYPE_START,
-  atomPosition, atomTally, balanceStatus, bondsFor, buildParticleMap, describeType, energyLabel, movingOxygen,
-  phaseAt, placeSide, progressForTravel, rancidity, reactionCounts, redoxRoles, rustFraction,
+  ACTIVITY_SIGNS, BAG_GASES, BALANCE_EQUATIONS, PRECIPITATES, REACTION_SIGNS, REACTION_TYPES, REDOX_REACTIONS, RUST_TUBES, SPECIES,
+  STATE_SYMBOLS, TYPE_REACTIONS, atomTally, balanceStatus, classifyReaction, displaces, electrolysisVolumes, energyKind,
+  equationText, exchangeIons, isBalanced, rancidity, redoxRoles, rustFraction, saltFormula,
 } from './reactionModel.js';
+import credits from '../assets/reactions/credits.json';
+import mgBurnSrc from '../assets/reactions/mg-burning.webp';
+import mgoSrc from '../assets/reactions/mgo.webp';
+import pbi2Src from '../assets/reactions/pbi2.webp';
+import znAcidSrc from '../assets/reactions/zn-acid.webp';
+import caoSrc from '../assets/reactions/cao.webp';
+import lime1Src from '../assets/reactions/lime1.webp';
+import lime2Src from '../assets/reactions/lime2.webp';
+import lime3Src from '../assets/reactions/lime3.webp';
+import feso4Src from '../assets/reactions/feso4.webp';
+import fe2o3Src from '../assets/reactions/fe2o3.webp';
+import no2Src from '../assets/reactions/no2.webp';
+import electrolysisSrc from '../assets/reactions/electrolysis.webp';
+import agclSrc from '../assets/reactions/agcl.webp';
+import znPlateSrc from '../assets/reactions/zn-plate.webp';
+import znAfterSrc from '../assets/reactions/zn-after.webp';
+import cuso4Src from '../assets/reactions/cuso4.webp';
+import baso4Src from '../assets/reactions/baso4.webp';
+import copperSrc from '../assets/reactions/copper.webp';
+import cuoSrc from '../assets/reactions/cuo.webp';
+import rustNailSrc from '../assets/reactions/rust-nail.webp';
+import rustShipSrc from '../assets/reactions/rust-ship.webp';
+import patinaSrc from '../assets/reactions/patina.webp';
+import silverSrc from '../assets/reactions/silver.webp';
+import chipsSrc from '../assets/reactions/chips.webp';
+import nailsSrc from '../assets/reactions/nails.webp';
+import coalSrc from '../assets/reactions/coal.webp';
 
-const TOPIC_MODE = {
-  'chemical-equations': 'balance',
-  'writing-a-chemical-equation': 'balance',
-  'balanced-chemical-equations': 'balance',
-  'types-of-chemical-reactions': 'types',
-  'combination-reaction': 'types',
-  'decomposition-reaction': 'types',
-  'displacement-reaction': 'types',
-  'double-displacement-reaction': 'types',
-  'oxidation-and-reduction': 'redox',
-  'oxidation-in-everyday-life': 'corrosion',
-  corrosion: 'corrosion',
-  rancidity: 'rancidity',
+// NCERT Class 10 Science, Chapter 1 "Chemical Reactions and Equations", rebuilt as realistic
+// step-by-step lessons on real photos (Activities 1.1-1.11). Overlays are in each photo's pixel units.
+
+const IMG = {
+  mgBurn: { src: mgBurnSrc, w: 1000, h: 666, spots: [
+    { id: 'mg', label: 'the ribbon', x: 150, y: 300, w: 230, h: 110 },
+    { id: 'o2', label: 'the air', x: 620, y: 60, w: 330, h: 110 },
+    { id: 'mgo', label: 'the white powder', x: 390, y: 505, w: 300, h: 90 },
+  ] },
+  mgo: { src: mgoSrc, w: 637, h: 616 },
+  pbi2: { src: pbi2Src, w: 1000, h: 1234 },
+  znAcid: { src: znAcidSrc, w: 560, h: 740, bubbles: { x: 430, y: 650, spread: 50, rise: 330, n: 14, r: 7, speed: 0.4, tilt: -0.42 } },
+  cao: { src: caoSrc, w: 960, h: 926 },
+  lime1: { src: lime1Src, w: 800, h: 474 },
+  lime2: { src: lime2Src, w: 800, h: 474 },
+  lime3: { src: lime3Src, w: 800, h: 474 },
+  feso4: { src: feso4Src, w: 1000, h: 750 },
+  fe2o3: { src: fe2o3Src, w: 1000, h: 750 },
+  no2: { src: no2Src, w: 960, h: 1308, mouth: { x: 478, y: 660 } },
+  electrolysis: { src: electrolysisSrc, w: 400, h: 510, tubes: [
+    { id: 'h2', side: 'Left', x: 122, w: 40, top: 232, bottom: 505 },
+    { id: 'o2', side: 'Right', x: 284, w: 40, top: 232, bottom: 505 },
+  ] },
+  agcl: { src: agclSrc, w: 612, h: 612, panels: [{ x: 5, w: 147 }, { x: 158, w: 145 }, { x: 309, w: 145 }, { x: 460, w: 147 }] },
+  znPlate: { src: znPlateSrc, w: 1000, h: 750, parts: [
+    { id: 'plate', label: 'Zinc plate', x: 300, y: 90, w: 460, h: 540, ring: { cx: 540, cy: 360, rx: 270, ry: 300 }, text: 'The zinc plate is covered with a dark brown-black coat of copper metal. Zinc has pushed copper out of the solution.' },
+    { id: 'solution', label: 'Copper sulphate solution', x: 790, y: 190, w: 200, h: 440, ring: { cx: 890, cy: 410, rx: 110, ry: 240 }, text: 'Blue copper sulphate solution. As zinc displaces copper, colourless zinc sulphate forms and the blue colour fades.' },
+  ] },
+  znAfter: { src: znAfterSrc, w: 1000, h: 750, beaker: { cx: 470, cy: 375, r: 178 } },
+  cuso4: { src: cuso4Src, w: 1000, h: 1500 },
+  baso4: { src: baso4Src, w: 1000, h: 750, tubes: [{ x: 175, cy: 420, rx: 140, ry: 240 }, { x: 497, cy: 420, rx: 140, ry: 240 }, { x: 820, cy: 420, rx: 140, ry: 240 }] },
+  copper: { src: copperSrc, w: 500, h: 668 },
+  cuo: { src: cuoSrc, w: 500, h: 668 },
+  rustNail: { src: rustNailSrc, w: 960, h: 694 },
+  rustShip: { src: rustShipSrc, w: 960, h: 628, spots: [
+    { id: 'bow', x: 60, y: 255, w: 190, h: 100 },
+    { id: 'hull', x: 300, y: 285, w: 250, h: 75 },
+    { id: 'frame', x: 60, y: 135, w: 340, h: 110 },
+    { id: 'wreck', x: 640, y: 165, w: 200, h: 175 },
+    { id: 'tank', x: 690, y: 535, w: 150, h: 60 },
+  ] },
+  patina: { src: patinaSrc, w: 520, h: 640 },
+  silver: { src: silverSrc, w: 960, h: 614 },
+  chips: { src: chipsSrc, w: 960, h: 720 },
+  nails: { src: nailsSrc, w: 480, h: 300 },
+  coal: { src: coalSrc, w: 960, h: 840 },
 };
+// Aliases used by the lessons.
+IMG.quicklime = IMG.cao; IMG.slaked = IMG.lime3; IMG.feso4 = IMG.feso4;
 
-const SUBSCRIPT = '₀₁₂₃₄₅₆₇₈₉';
-const fmt = (formula) => formula.replace(/\d/g, (d) => SUBSCRIPT[d]);
-const formulaOf = (key) => SPECIES[key].formula;
-const termText = ([key, count, state], withState = true) => `${count > 1 ? count : ''}${fmt(formulaOf(key))}${withState && state ? `(${state})` : ''}`;
-const equationText = (reaction, withState = true) => `${reaction.reactants.map((t) => termText(t, withState)).join(' + ')} → ${reaction.products.map((t) => termText(t, withState)).join(' + ')}`;
+/* ---------------- Shared pieces for these lessons ---------------- */
 
-function lerpColor(a, b, p) {
-  const pa = a.match(/\w\w/g).map((h) => parseInt(h, 16));
-  const pb = b.match(/\w\w/g).map((h) => parseInt(h, 16));
-  return `#${pa.slice(0, 3).map((v, i) => Math.round(v + (pb[i] - v) * Math.max(0, Math.min(1, p))).toString(16).padStart(2, '0')).join('')}`;
+const SUB = '₀₁₂₃₄₅₆₇₈₉';
+const fm = (f) => f.replace(/\d/g, (d) => SUB[d]);
+
+// A real photo; `fade` is a second photo cross-faded on top with opacity `t` (cropped to fill).
+function Photo({ img, fade, t = 0, fades = [], children, ...rest }) {
+  const layers = fade ? [{ img: fade, t }, ...fades] : fades;
+  return <Picture src={img.src} w={img.w} h={img.h} {...rest}>
+    {layers.map((f, i) => f.t > 0 && <image key={i} href={f.img.src} x="0" y="0" width={img.w} height={img.h} preserveAspectRatio="xMidYMid slice" opacity={Math.min(1, f.t)} pointerEvents="none" />)}
+    {children}
+  </Picture>;
 }
 
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    const query = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (!query) return undefined;
-    const change = () => setReduced(query.matches);
-    query.addEventListener?.('change', change);
-    return () => query.removeEventListener?.('change', change);
-  }, []);
-  return reduced;
+// Text drawn on a photo, in image units, with a white halo.
+function T({ x, y, children, size = 30, anchor = 'middle', tone = 'dark', fill }) {
+  return <text x={x} y={y} textAnchor={anchor} className={`rl-svgtext ${tone}`} style={{ fontSize: size, strokeWidth: size / 5, fill }} pointerEvents="none">{children}</text>;
 }
 
-function useTimeline(duration, initial = 0) {
-  const reduced = usePrefersReducedMotion();
-  const [t, setT] = useState(initial);
-  const [playing, setPlaying] = useState(false);
-  const frame = useRef(0);
-  const play = useCallback((from = 0) => {
-    cancelAnimationFrame(frame.current);
-    if (reduced) { setT(1); setPlaying(false); return; }
-    const start = performance.now() - from * duration;
-    setPlaying(true);
-    const step = (now) => {
-      const value = Math.min(1, (now - start) / duration);
-      setT(value);
-      if (value < 1) frame.current = requestAnimationFrame(step); else setPlaying(false);
-    };
-    frame.current = requestAnimationFrame(step);
-  }, [duration, reduced]);
-  const scrub = useCallback((value) => { cancelAnimationFrame(frame.current); setPlaying(false); setT(value); }, []);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
-  return { t, play, scrub, playing, reduced };
+// Pill label on a photo.
+function Tag({ x, y, children, size = 28, fill = '#1f2a37', color = '#fff' }) {
+  const w = String(children).length * size * 0.56 + size;
+  return <g pointerEvents="none">
+    <rect x={x - w / 2} y={y - size * 0.85} width={w} height={size * 1.5} rx={size * 0.35} fill={fill} opacity="0.92" />
+    <text x={x} y={y + size * 0.12} textAnchor="middle" style={{ font: `700 ${size}px Inter, system-ui, sans-serif`, fill: color }}>{children}</text>
+  </g>;
 }
 
-function useTween(target, reduced) {
-  const [value, setValue] = useState(target);
-  const current = useRef(target);
-  useEffect(() => {
-    if (reduced) { current.current = target; setValue(target); return undefined; }
-    let id = 0;
-    const step = () => {
-      const diff = target - current.current;
-      if (Math.abs(diff) < 0.05) { current.current = target; setValue(target); return; }
-      current.current += diff * 0.16;
-      setValue(current.current);
-      id = requestAnimationFrame(step);
-    };
-    id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
-  }, [target, reduced]);
-  return value;
+// Bubbles rising from a source, driven by a ticker time t (seconds).
+function Bubbles({ t, x, y, spread = 40, rise = 200, n = 12, r = 7, speed = 0.35, tilt = 0, color = '#ffffff', stroke = '#5b7d99' }) {
+  return <g pointerEvents="none">{Array.from({ length: n }, (_, i) => {
+    const p = (t * speed + i / n) % 1;
+    const dx = Math.sin(i * 2.3 + p * 6) * spread * 0.5 + ((i * 37) % spread) - spread / 2;
+    return <circle key={i} cx={x + dx + tilt * p * rise} cy={y - p * rise} r={r * (0.7 + 0.5 * ((i * 13) % 5) / 5)} fill={color} fillOpacity={0.55} stroke={stroke} strokeWidth={r / 3} opacity={p < 0.9 ? 1 : (1 - p) * 10} />;
+  })}</g>;
 }
 
-function Heading({ title, line, formula }) {
-  return <div className="optics-lab-heading">
-    <div><span className="optics-eyebrow">CLASS 10 · CHEMICAL REACTIONS</span><h2>{title}</h2><p>{line}</p></div>
-    <span className="optics-formula">{formula}</span>
+// Drifting fumes (brown NO2, white smoke) from a point.
+function Fumes({ t, x, y, color = '#9b4a1d', n = 10, rise = 260, spread = 120, size = 40, amount = 1 }) {
+  if (amount <= 0) return null;
+  return <g pointerEvents="none">{Array.from({ length: n }, (_, i) => {
+    const p = (t * 0.18 + i / n) % 1;
+    return <circle key={i} cx={x + Math.sin(i * 1.7 + p * 3) * spread * p} cy={y - p * rise} r={size * (0.5 + p)} fill={color} opacity={amount * 0.45 * (1 - p)} />;
+  })}</g>;
+}
+
+// Vertical meter (thermometer, gas level) on a photo.
+function Meter({ x, y, h, w = 26, value, color = '#d0342c', label }) {
+  return <g pointerEvents="none">
+    <rect x={x} y={y} width={w} height={h} rx={w / 2} className="rl-meter-track" />
+    <rect x={x + 5} y={y + 5 + (h - 10) * (1 - value)} width={w - 10} height={(h - 10) * value} rx={(w - 10) / 2} fill={color} />
+    {label && <T x={x + w / 2} y={y + h + 34} size={26}>{label}</T>}
+  </g>;
+}
+
+// Predict-then-reveal or "which one?" buttons. `answer` may be one value or a list.
+function Choice({ options, answer, picked, onPick, label = 'Choose an answer', lockOnRight = true }) {
+  const ok = (v) => (Array.isArray(answer) ? answer.includes(v) : v === answer);
+  const done = lockOnRight && picked != null && ok(picked);
+  return <div className="rl-choices" role="group" aria-label={label}>
+    {options.map((o) => <button key={o.value} type="button" disabled={done && o.value !== picked}
+      className={`rl-choice ${picked === o.value ? (ok(o.value) ? 'right' : 'wrong') : ''}`} aria-pressed={picked === o.value} onClick={() => onPick(o.value)}>{o.label}</button>)}
   </div>;
 }
 
-function Result({ label, value }) { return <div><span>{label}</span><strong>{value}</strong></div>; }
+// Drag labels onto spots on a photo. Click a label, then click a spot, also works (keyboard too).
+// items: [{ id, text }]; spots: [{ id, x, y, w, h, accepts? }]; placed: { spotId: itemId }.
+function DropLabels({ img, items, spots, placed, onPlace, onMiss, children, maxHeight, homeY, size = 30 }) {
+  const [held, setHeld] = useState(null);
+  const [picked, setPicked] = useState(null);
+  const used = Object.values(placed);
+  const free = items.filter((it) => !used.includes(it.id));
+  const gap = img.w / (free.length + 1);
+  const home = (id) => items.find((i) => i.id === id).home || ({ x: gap * (free.findIndex((f) => f.id === id) + 1), y: homeY ?? img.h - size * 1.4 });
+  const fits = (spot, id) => (spot.accepts || [spot.id]).includes(id);
+  const dropOn = (spot, id) => { if (!spot || placed[spot.id]) return; if (fits(spot, id)) onPlace(spot.id, id); else onMiss?.(id, spot.id); };
+  const at = (p) => spots.find((s) => p.x >= s.x && p.x <= s.x + s.w && p.y >= s.y && p.y <= s.y + s.h);
+  const tapSpot = (spotId) => { if (!picked) return; dropOn(spots.find((x) => x.id === spotId), picked); setPicked(null); };
+  return <Photo img={img} maxHeight={maxHeight} parts={picked ? spots.filter((s) => !placed[s.id]).map((s) => ({ ...s, label: `Put ${items.find((i) => i.id === picked)?.text} on ${s.label || 'this spot'}` })) : []} onPart={tapSpot}>
+    {children}
+    {spots.map((s) => <rect key={s.id} x={s.x} y={s.y} width={s.w} height={s.h} rx="14" className={`rl-drop ${placed[s.id] ? 'ok' : ''}`} pointerEvents="none" fillOpacity={placed[s.id] ? 0.92 : picked ? 0.35 : 0.1} />)}
+    {spots.filter((s) => placed[s.id]).map((s) => <T key={s.id} x={s.x + s.w / 2} y={s.y + s.h / 2 + size * 0.35} size={size}>{items.find((i) => i.id === placed[s.id])?.text}</T>)}
+    {free.map((it) => <DragChip key={it.id} item={it} size={size} pos={held?.id === it.id ? held : home(it.id)} picked={picked === it.id}
+      onPick={() => setPicked(picked === it.id ? null : it.id)}
+      onMove={(p) => setHeld({ id: it.id, ...p })}
+      onDrop={(p, dist) => { setHeld(null); if (dist < 8) setPicked(picked === it.id ? null : it.id); else { dropOn(at(p), it.id); setPicked(null); } }} />)}
+  </Photo>;
+}
 
-function Atom({ label, x, y, scale = 1, ring = false }) {
-  const el = ELEMENTS[label];
-  const r = el.r * scale;
-  const text = el.label || label;
-  return <g>
-    {ring && <circle cx={x} cy={y} r={r + 6} fill="none" stroke="#bd752b" strokeWidth="3" />}
-    <circle cx={x} cy={y} r={r} fill={el.color} stroke="#29343b" strokeOpacity=".45" strokeWidth="1.4" />
-    <circle cx={x - r * 0.35} cy={y - r * 0.38} r={r * 0.32} fill="#ffffff" opacity=".35" />
-    <text x={x} y={y + 4.5 * Math.min(1, scale + 0.2)} textAnchor="middle" className="rl-atom-text" style={{ fill: el.ink, fontSize: `${Math.max(12, Math.min(14, r))}px` }}>{text}</text>
+function DragChip({ item, pos, size, picked, onPick, onMove, onDrop }) {
+  const { dragProps } = useDrag({ onMove, onEnd: onDrop });
+  const w = item.text.length * size * 0.58 + size * 1.2;
+  return <g className="rl-drag" transform={`translate(${pos.x} ${pos.y})`} role="button" tabIndex={0} aria-label={`Label ${item.text}`} aria-pressed={picked}
+    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(); } }} {...dragProps}>
+    <rect x={-w / 2} y={-size * 0.95} width={w} height={size * 1.7} rx={size * 0.4} fill={picked ? '#287fd1' : '#1f2a37'} stroke="#fff" strokeWidth="3" />
+    <text y={size * 0.2} textAnchor="middle" style={{ font: `700 ${size}px Inter, system-ui, sans-serif`, fill: '#fff' }}>{item.text}</text>
   </g>;
 }
 
-function Molecule({ speciesKey, cx, cy, scale = 1 }) {
-  const layout = SPECIES[speciesKey].layout;
-  return <g>
-    {bondsFor(layout).map(([a, b]) => <line key={`${a}-${b}`} x1={cx + layout[a][1] * scale} y1={cy + layout[a][2] * scale} x2={cx + layout[b][1] * scale} y2={cy + layout[b][2] * scale} className="rl-bond" />)}
-    {layout.map(([label, dx, dy], i) => <Atom key={i} label={label} x={cx + dx * scale} y={cy + dy * scale} scale={scale} />)}
-  </g>;
+// HTML drag for coefficient tiles: drag a tile onto a slot, or tap a tile then tap a slot.
+function useTileDrag(onDrop) {
+  const [ghost, setGhost] = useState(null);
+  const start = (value) => (e) => {
+    if (e.button > 0) return;
+    const sx = e.clientX; const sy = e.clientY; let moved = false;
+    const move = (ev) => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) moved = true; if (moved) setGhost({ value, x: ev.clientX, y: ev.clientY }); };
+    const up = (ev) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+      setGhost(null);
+      if (!moved) return;
+      const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-slot]');
+      if (el) onDrop(Number(el.dataset.slot), value);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
+  return { ghost, start };
 }
 
-// ---------------- Balancing equations ----------------
-
-function Scale({ element, lhs, rhs, cx, width, reduced }) {
-  const target = Math.max(-20, Math.min(20, (rhs - lhs) * 6));
-  const angle = useTween(target, reduced);
-  const a = (angle * Math.PI) / 180;
-  const half = Math.min(78, width / 2 - 18);
-  const py = 318;
-  const left = { x: cx - half * Math.cos(a), y: py - half * Math.sin(a) };
-  const right = { x: cx + half * Math.cos(a), y: py + half * Math.sin(a) };
-  const balanced = lhs === rhs;
-  const pan = (p, n, side) => <g>
-    <line x1={p.x} y1={p.y} x2={p.x} y2={p.y + 24} className="rl-string" />
-    <path d={`M${p.x - 30} ${p.y + 24} Q${p.x} ${p.y + 44} ${p.x + 30} ${p.y + 24}Z`} fill="#fffefa" stroke="#8b8e86" strokeWidth="1.5" />
-    {Array.from({ length: Math.min(n, 10) }, (_, i) => <circle key={i} cx={p.x - 22 + (i % 5) * 11} cy={p.y + 18 - Math.floor(i / 5) * 10} r="5" fill={ELEMENTS[element].color} stroke="#29343b" strokeOpacity=".4" />)}
-    <text x={p.x} y={p.y + 62} textAnchor="middle" className="lab-label">{side} {n}</text>
-  </g>;
-  return <g aria-hidden="true">
-    <path d={`M${cx} ${py} L${cx - 16} 392 L${cx + 16} 392 Z`} fill={balanced ? '#56856b' : '#a8a497'} />
-    <line x1={left.x} y1={left.y} x2={right.x} y2={right.y} stroke={balanced ? '#385f4b' : '#bd752b'} strokeWidth="6" strokeLinecap="round" />
-    <circle cx={cx} cy={py} r="5" fill="#29343b" />
-    {pan(left, lhs, 'L')}{pan(right, rhs, 'R')}
-    <Atom label={element} x={cx} y={py - 30} />
-  </g>;
-}
-
-function BalanceMode({ topicId, onSimulationActivity }) {
-  const reduced = usePrefersReducedMotion();
-  const [eqId, setEqId] = useState('mg');
-  const [coeffs, setCoeffs] = useState([1, 1, 1]);
-  const [showStates, setShowStates] = useState(topicId === 'balanced-chemical-equations');
-  const [showWords, setShowWords] = useState(topicId !== 'balanced-chemical-equations');
-  const equation = BALANCE_EQUATIONS.find((e) => e.id === eqId);
-  const keys = [...equation.reactants, ...equation.products];
-  const tally = atomTally(equation, coeffs);
-  const status = balanceStatus(equation, coeffs);
-  const firstOff = tally.find((row) => row.lhs !== row.rhs);
-
-  const choose = (id) => { const next = BALANCE_EQUATIONS.find((e) => e.id === id); setEqId(id); setCoeffs(new Array(next.reactants.length + next.products.length).fill(1)); };
-  const bump = (index, delta) => setCoeffs((list) => list.map((c, i) => (i === index ? Math.max(1, Math.min(8, c + delta)) : c)));
-
-  const crowd = Math.max(...coeffs) > 4 ? 1.05 : 1.45;
-  const sideMolecules = (start, list, box) => placeSide(list.map((key, i) => [key, coeffs[start + i], '']), box, 'r', false, crowd);
-  const lhsMolecules = sideMolecules(0, equation.reactants, { x: 20, y: 48, w: 380, h: 180 });
-  const rhsMolecules = sideMolecules(equation.reactants.length, equation.products, { x: 440, y: 48, w: 380, h: 180 });
-  const colW = 840 / tally.length;
-  const statusText = status === 'balanced' ? 'Balanced: same atoms on both sides' : status === 'not-simplest' ? 'Balanced, but use the smallest whole numbers' : 'Not balanced yet';
-  const word = (i) => equation.words[i];
-
+// Equation with coefficient slots and a tray of number tiles.
+function Balancer({ eq, coeffs, setCoeffs, showStates = false, locked = [], max = 4 }) {
+  const [picked, setPicked] = useState(null);
+  const set = (i, v) => { if (locked.includes(i)) return; const c = [...coeffs]; c[i] = v; setCoeffs(c); };
+  const { ghost, start } = useTileDrag(set);
+  const species = [...eq.reactants, ...eq.products];
+  const tapSlot = (i) => { if (picked != null) { set(i, picked); setPicked(null); } else set(i, coeffs[i] >= max ? 1 : coeffs[i] + 1); };
   return <>
-    <Heading title="Balance a chemical equation" line="Change only the numbers in front of each formula until every scale is level." formula="Atoms on LHS = atoms on RHS" />
-    <div className="circuit-parts rl-eq-picker" role="group" aria-label="Choose an NCERT equation">
-      {BALANCE_EQUATIONS.map((e) => <button key={e.id} type="button" className={e.id === eqId ? 'active' : ''} aria-pressed={e.id === eqId} onClick={() => choose(e.id)}>{e.reactants.map(fmt).join(' + ')} → {e.products.map(fmt).join(' + ')}</button>)}
-    </div>
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={`${keys.map((k, i) => `${coeffs[i]} ${SPECIES[k].formula}`).join(', ')}. ${statusText}. ${tally.map((r) => `${r.element}: ${r.lhs} left, ${r.rhs} right`).join('; ')}.`}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <rect x="14" y="12" width="392" height="226" rx="10" className="rl-side" />
-        <rect x="434" y="12" width="392" height="226" rx="10" className="rl-side" />
-        <text x="30" y="34" className="lab-label muted">Reactants (LHS)</text>
-        <text x="450" y="34" className="lab-label muted">Products (RHS)</text>
-        <path d="M410 125 H428 M422 117 L431 125 L422 133" fill="none" stroke="#29343b" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        {lhsMolecules.map((m) => <Molecule key={m.id} speciesKey={m.key} cx={m.cx} cy={m.cy} scale={crowd} />)}
-        {rhsMolecules.map((m) => <Molecule key={m.id} speciesKey={m.key} cx={m.cx} cy={m.cy} scale={crowd} />)}
-        <text x="420" y="262" textAnchor="middle" className={`rl-status ${status}`}>{statusText}</text>
-        {tally.map((row, i) => <Scale key={`${eqId}-${row.element}`} element={row.element} lhs={row.lhs} rhs={row.rhs} cx={colW * (i + 0.5)} width={colW} reduced={reduced} />)}
-      </svg>
-    </div>
-    <div className="optics-controls rl-equation" role="group" aria-label="Coefficients">
-      {keys.map((key, i) => <React.Fragment key={`${eqId}-${key}`}>
-        {i > 0 && <span className="rl-op" aria-hidden="true">{i === equation.reactants.length ? '→' : '+'}</span>}
-        <div className="rl-term">
-          <div className="rl-stepper">
-            <button type="button" aria-label={`Fewer ${SPECIES[key].formula}`} disabled={coeffs[i] <= 1} onClick={() => bump(i, -1)}>−</button>
-            <output aria-live="polite" aria-label={`Coefficient of ${SPECIES[key].formula}`}>{coeffs[i]}</output>
-            <button type="button" aria-label={`More ${SPECIES[key].formula}`} disabled={coeffs[i] >= 8} onClick={() => bump(i, 1)}>+</button>
-          </div>
-          <strong className="rl-formula">{coeffs[i] > 1 ? coeffs[i] : ''}{fmt(SPECIES[key].formula)}{showStates && <sub className="rl-state">({equation.states[i]})</sub>}</strong>
-          {showWords && <small>{word(i)}</small>}
-        </div>
+    <div className="rl-eq" aria-label="Equation">
+      {species.map((key, i) => <React.Fragment key={i}>
+        {i > 0 && <span className="rl-op">{i === eq.reactants.length ? '→' : '+'}</span>}
+        <span className="rl-term">
+          <button type="button" data-slot={i} className={`rl-slot-box ${coeffs[i] > 1 ? 'filled' : ''} ${picked != null ? 'hot' : ''}`} disabled={locked.includes(i)}
+            aria-label={`Number in front of ${SPECIES[key].formula}: ${coeffs[i]}. Tap to change.`} onClick={() => tapSlot(i)}>{coeffs[i] > 1 ? coeffs[i] : ''}</button>
+          <span className="rl-formula">{fm(SPECIES[key].formula)}</span>
+          {showStates && <span className="rl-state">({eq.states[i]})</span>}
+        </span>
       </React.Fragment>)}
     </div>
-    <div className="circuit-parts rl-toggles">
-      <button type="button" className={showWords ? 'active' : ''} aria-pressed={showWords} onClick={() => setShowWords((v) => !v)}>Word equation</button>
-      <button type="button" className={showStates ? 'active' : ''} aria-pressed={showStates} onClick={() => setShowStates((v) => !v)}>State symbols (s) (l) (g) (aq)</button>
-      <button type="button" onClick={() => setCoeffs(keys.map(() => 1))}>Back to skeletal equation</button>
+    <div className="rl-tray" aria-label="Number tiles">
+      <span className="rl-tray-label">Drag a number in front of a formula:</span>
+      {Array.from({ length: max }, (_, k) => k + 1).map((v) => <button key={v} type="button" className={`rl-tile ${picked === v ? 'picked' : ''}`} aria-pressed={picked === v}
+        onPointerDown={start(v)} onClick={() => setPicked(picked === v ? null : v)}>{v}</button>)}
     </div>
-    <div className="optics-results">
-      {tally.map((row) => <Result key={row.element} label={ELEMENTS[row.element].name} value={`${row.lhs} | ${row.rhs}${row.lhs === row.rhs ? ' ✓' : ''}`} />)}
-      <Result label="Equation" value={status === 'unbalanced' ? 'Skeletal (unbalanced)' : status === 'balanced' ? 'Balanced' : 'Balanced · not simplest'} />
-    </div>
-    <p className="optics-explanation">{status === 'unbalanced'
-      ? `${ELEMENTS[firstOff.element].name}: ${firstOff.lhs} atom${firstOff.lhs === 1 ? '' : 's'} on the left, ${firstOff.rhs} on the right. Change a coefficient, never the formula: write 4H₂O, not H₂O₄.`
-      : status === 'balanced' ? `Each element has the same number of atoms before and after, so mass is conserved. ${equation.source}.` : 'All the numbers share a common factor. Divide them to get the smallest whole-number coefficients.'}</p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} question="Balance Fe + H₂O → Fe₃O₄ + H₂. How many hydrogen atoms are on each side?" choices={[{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }]} answer="8" explanation="3Fe + 4H₂O → Fe₃O₄ + 4H₂. Four H₂O give 8 H atoms on the left and four H₂ give 8 on the right." />
+    {ghost && <span className="rl-tile ghost" style={{ left: ghost.x, top: ghost.y }}>{ghost.value}</span>}
   </>;
 }
 
-// ---------------- Particle view shared by reaction types and redox ----------------
-
-function ParticleScene({ map, t, ring = [], onAtomPointerDown, playing }) {
-  const phase = phaseAt(t);
-  const positions = map.atoms.map((atom) => {
-    const p = atomPosition(atom, t);
-    const jitter = playing && t < 0.4 ? Math.sin(t * 90 + atom.id * 1.7) * 1.6 : 0;
-    return { x: p.x + jitter, y: p.y - jitter };
-  });
-  const startIndex = new Map(map.atoms.map((a, i) => [`${a.from.mol}:${a.from.index}`, i]));
-  const endIndex = new Map(map.atoms.map((a, i) => [`${a.to.mol}:${a.to.index}`, i]));
-  const bonds = (molecules, index, opacity, prefix) => (opacity <= 0 ? null : molecules.flatMap((m) => bondsFor(SPECIES[m.key].layout).map(([a, b]) => {
-    const p = positions[index.get(`${m.id}:${a}`)];
-    const q = positions[index.get(`${m.id}:${b}`)];
-    return <line key={`${prefix}${m.id}-${a}-${b}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="rl-bond" opacity={opacity} />;
-  })));
-  return <g>
-    {ring.map((id) => { const a = map.atoms[id]; return <line key={`trail-${id}`} x1={a.from.x} y1={a.from.y} x2={a.to.x} y2={a.to.y} className="rl-trail" />; })}
-    {bonds(map.startMolecules, startIndex, phase.oldBonds, 's')}
-    {bonds(map.endMolecules, endIndex, phase.newBonds, 'e')}
-    {map.atoms.map((atom, i) => <g key={atom.id} className={onAtomPointerDown && ring.includes(atom.id) ? 'rl-draggable' : undefined} onPointerDown={onAtomPointerDown && ring.includes(atom.id) ? (event) => onAtomPointerDown(event, atom) : undefined}>
-      <Atom label={atom.label} x={positions[i].x} y={positions[i].y} scale={map.scale} ring={ring.includes(atom.id)} />
-    </g>)}
-  </g>;
+// Atom counter: one row per element with dots for each side.
+function AtomCounter({ tally }) {
+  return <div className="rl-atoms" aria-label="Atom counter">
+    <span className="rl-atoms-head">Atom</span><span className="rl-atoms-head" style={{ textAlign: 'right' }}>Reactants</span><span />
+    <span /><span /><span className="rl-atoms-head">Products</span>
+    {tally.map((r) => <React.Fragment key={r.element}>
+      <span className="rl-atoms-el">{r.element}</span>
+      <span className="rl-dots left">{Array.from({ length: r.lhs }, (_, i) => <i key={i} className="rl-dot" style={{ background: atomColor(r.element) }} />)}</span>
+      <span className="rl-num">{r.lhs}</span>
+      <span className={`rl-eqmark ${r.lhs === r.rhs ? 'ok' : 'no'}`}>{r.lhs === r.rhs ? '=' : '≠'}</span>
+      <span className="rl-num">{r.rhs}</span>
+      <span className="rl-dots right">{Array.from({ length: r.rhs }, (_, i) => <i key={i} className="rl-dot" style={{ background: atomColor(r.element) }} />)}</span>
+    </React.Fragment>)}
+  </div>;
 }
 
-function columnCentres(entries, box) { return entries.map((_, i) => box.x + (box.w / entries.length) * (i + 0.5)); }
+const ATOM_COLOURS = { H: '#9aa5b1', O: '#d0342c', Mg: '#4f8a3a', Fe: '#a0602a', Zn: '#5f7487', S: '#d1a514', C: '#333', Cl: '#3d9a4c', Na: '#7a52b3', N: '#2f5fd0' };
+const atomColor = (el) => ATOM_COLOURS[el] || '#8b95a3';
 
-const LEFT_BOX = { x: 24, y: 78, w: 236, h: 222 };
-const RIGHT_BOX = { x: 330, y: 78, w: 246, h: 222 };
-const PARTICLE_SCALE = 1.3;
+/* ---------------- Lessons ---------------- */
 
-function SideLabels({ reaction, t, tags }) {
-  const show = t >= 0.85;
-  return <g>
-    {columnCentres(reaction.reactants, LEFT_BOX).map((x, i) => <g key={`r${i}`}>
-      <text x={x} y="330" textAnchor="middle" className="lab-label">{termText(reaction.reactants[i])}</text>
-      {tags?.[i] && show && <text x={x} y="352" textAnchor="middle" className={`rl-tag ${tags[i].kind}`}>{tags[i].text}</text>}
-    </g>)}
-    {columnCentres(reaction.products, RIGHT_BOX).map((x, i) => <text key={`p${i}`} x={x} y="330" textAnchor="middle" className="lab-label" opacity={show ? 1 : 0.35}>{termText(reaction.products[i])}</text>)}
-  </g>;
-}
+// Fraction helpers: overlay coordinates are written as fractions of the image size.
+const X = (img, f) => img.w * f;
+const Y = (img, f) => img.h * f;
+const R = (img, fx, fy, fw, fh) => ({ x: img.w * fx, y: img.h * fy, w: img.w * fw, h: img.h * fh });
 
-function Arrow({ condition }) {
-  return <g>
-    <line x1="268" y1="190" x2="318" y2="190" stroke="#29343b" strokeWidth="3" />
-    <path d="M318 182 L330 190 L318 198 Z" fill="#29343b" />
-    {condition && <text x="296" y="174" textAnchor="middle" className="lab-label muted">{condition}</text>}
-  </g>;
-}
+/* ===== 1.1 Chemical Equations ===== */
 
-// ---- Observation panel drawings (what the NCERT activity shows) ----
-
-function Flame({ x, y, on = true, scale = 1 }) {
-  if (!on) return null;
-  return <g className="rl-flicker" transform={`translate(${x} ${y}) scale(${scale})`}>
-    <path d="M0 -34 C14 -18 12 -4 0 0 C-12 -4 -14 -18 0 -34Z" fill="#f0a23a" />
-    <path d="M0 -20 C7 -11 6 -3 0 0 C-6 -3 -7 -11 0 -20Z" fill="#fbe39a" />
-  </g>;
-}
-
-function Thermometer({ x, y, level }) {
-  return <g>
-    <rect x={x - 6} y={y} width="12" height="110" rx="6" fill="#fffefa" stroke="#8b8e86" />
-    <circle cx={x} cy={y + 116} r="11" fill="#c94a3c" stroke="#8b8e86" />
-    <rect x={x - 3} y={y + 104 - 96 * level} width="6" height={96 * level + 8} fill="#c94a3c" />
-  </g>;
-}
-
-function Observation({ reaction, p }) {
-  const s = reaction.scene;
-  const X = 700;
-  if (s.kind === 'beaker') {
-    const liquid = lerpColor('#cfe3ea', '#efefe9', p);
-    return <g>
-      <path d="M640 150 V320 Q640 334 654 334 H746 Q760 334 760 320 V150" fill="none" stroke="#6f7a7f" strokeWidth="3" />
-      <rect x="642" y="220" width="116" height="112" rx="6" fill={liquid} />
-      {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={660 + i * 16} cy={320 - (i % 2) * 6} r={7 * (1 - p)} fill="#fbfaf6" stroke="#b9b7ac" />)}
-      <Thermometer x={790} y={150} level={0.25 + 0.65 * p} />
-      {p > 0.5 && [0, 1, 2].map((i) => <path key={i} d={`M${672 + i * 26} 210 q8 -12 0 -24 q-8 -12 0 -24`} className="rl-heat" opacity={(p - 0.5) * 2} />)}
-      <text x={X} y="370" textAnchor="middle" className="lab-label">{p > 0.5 ? 'Beaker feels hot' : 'Quick lime + water'}</text>
-    </g>;
-  }
-  if (s.kind === 'ribbon') {
-    const glow = Math.sin(Math.min(1, p) * Math.PI);
-    return <g>
-      <line x1="650" y1="150" x2="700" y2="230" stroke="#6f7a7f" strokeWidth="4" />
-      <line x1="700" y1="230" x2={700 + 60 * (1 - p)} y2={230 + 40 * (1 - p)} stroke="#a7b0b5" strokeWidth="6" />
-      <circle cx={700 + 60 * (1 - p)} cy={230 + 40 * (1 - p)} r={36 * glow} fill="#fffdf2" opacity={glow} className="rl-glow" />
-      <path d="M660 330 Q710 350 760 330" fill="#e6e1d3" stroke="#8b8e86" />
-      <ellipse cx="710" cy="331" rx={36 * p} ry={6 * p} fill="#ffffff" stroke="#c9c6bb" />
-      <text x={X} y="370" textAnchor="middle" className="lab-label">{p < 0.15 ? 'Magnesium ribbon' : p < 0.9 ? 'Dazzling white flame' : 'White powder: MgO'}</text>
-    </g>;
-  }
-  if (s.kind === 'tube') {
-    const solid = lerpColor(s.solidBefore, s.solidAfter, p);
-    return <g>
-      <g transform="rotate(-28 700 250)">
-        <rect x="680" y="120" width="40" height="190" rx="20" fill="#f8f8f4" fillOpacity=".5" stroke="#6f7a7f" strokeWidth="3" />
-        <rect x="683" y="262" width="34" height="45" rx="16" fill={solid} stroke="#b9b7ac" />
-      </g>
-      {s.gas !== '#ffffff00' && Array.from({ length: 5 }, (_, i) => <circle key={i} cx={620 + i * 9} cy={150 - i * 14 * p} r={9 + i * 2} fill={s.gas} opacity={p * (0.55 - i * 0.08)} />)}
-      {s.gas === '#ffffff00' && p > 0.3 && <text x="616" y="140" className="lab-label muted">CO₂ ↑</text>}
-      <rect x="718" y="338" width="40" height="22" rx="4" fill="#8a7f6c" />
-      <Flame x={738} y={338} on={p > 0 && p < 1} />
-      <text x={X} y="380" textAnchor="middle" className="lab-label">{s.gas === '#ffffff00' ? 'Limestone → quick lime' : p > 0.4 ? 'Brown fumes of NO₂' : 'Lead nitrate, heated'}</text>
-    </g>;
-  }
-  if (s.kind === 'dish') {
-    return <g>
-      <circle cx="770" cy="110" r="24" fill="#f2c14e" />
-      {Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return <line key={i} x1={770 + Math.cos(a) * 30} y1={110 + Math.sin(a) * 30} x2={770 + Math.cos(a) * 40} y2={110 + Math.sin(a) * 40} stroke="#e4a92b" strokeWidth="3" />; })}
-      {[0, 1, 2].map((i) => <line key={`ray${i}`} x1={748 - i * 8} y1={135 + i * 6} x2={712 - i * 12} y2={260} stroke="#f2c14e" strokeWidth="2" strokeDasharray="6 6" opacity={0.4 + 0.5 * (p > 0 && p < 1)} />)}
-      <path d="M635 270 Q700 330 765 270 Z" fill="#fffefa" stroke="#8b8e86" strokeWidth="2" />
-      <ellipse cx="700" cy="276" rx="52" ry="9" fill={lerpColor(s.solidBefore, s.solidAfter, p)} stroke="#b9b7ac" />
-      <text x={X} y="370" textAnchor="middle" className="lab-label">{p > 0.5 ? 'Turns grey: silver' : 'White silver chloride'}</text>
-    </g>;
-  }
-  if (s.kind === 'electrolysis') {
-    const h = 90 * p;
-    return <g>
-      <rect x="630" y="230" width="140" height="100" rx="6" fill="#d8eaf0" stroke="#6f7a7f" strokeWidth="2" />
-      {[[665, 'Hydrogen', h], [735, 'Oxygen', h / 2]].map(([x, name, gas]) => <g key={name}>
-        <rect x={x - 15} y="140" width="30" height="150" rx="4" fill="#d8eaf0" stroke="#6f7a7f" strokeWidth="2" />
-        <rect x={x - 13} y="142" width="26" height={gas} fill="#fffefa" />
-        <line x1={x} y1="290" x2={x} y2="330" stroke="#3c4247" strokeWidth="5" />
-        {p > 0 && p < 1 && [0, 1, 2].map((i) => <circle key={i} cx={x + (i - 1) * 5} cy={285 - ((p * 400 + i * 40) % 130)} r="3" fill="#fffefa" stroke="#9fb5bd" />)}
-        <text x={x} y="128" textAnchor="middle" className="lab-label">{name === 'Hydrogen' ? 'H₂' : 'O₂'}</text>
-      </g>)}
-      <rect x="680" y="350" width="40" height="20" rx="3" fill="#3c4247" /><text x="700" y="365" textAnchor="middle" className="rl-small-light">6 V</text>
-      <path d="M665 330 V360 H680 M720 360 H735 V330" fill="none" stroke="#3c4247" strokeWidth="2" />
-      <text x={X} y="395" textAnchor="middle" className="lab-label">{p > 0.3 ? 'Gas volumes 2 : 1' : 'Switch on the current'}</text>
-    </g>;
-  }
-  if (s.kind === 'nail' || s.kind === 'granule') {
-    const liquid = lerpColor(s.before, s.after, p);
-    return <g>
-      <path d="M670 110 V320 Q670 345 700 345 Q730 345 730 320 V110" fill="none" stroke="#6f7a7f" strokeWidth="3" />
-      <path d={`M672 190 V320 Q672 343 700 343 Q728 343 728 320 V190 Z`} fill={liquid} opacity=".85" />
-      {s.kind === 'nail'
-        ? <g><rect x="694" y="96" width="12" height="230" rx="3" fill="#8f979d" /><rect x="686" y="92" width="28" height="8" rx="3" fill="#8f979d" /><rect x="694" y="190" width="12" height="136" rx="3" fill="#a5582c" opacity={0.85 * p} /></g>
-        : <g><ellipse cx="700" cy="326" rx="20" ry="12" fill="#8c9aa6" /><ellipse cx="700" cy="326" rx="20" ry="12" fill="#a5582c" opacity={0.8 * p} /></g>}
-      <text x={X} y="380" textAnchor="middle" className="lab-label">{p > 0.5 ? 'Blue colour fades' : 'Copper sulphate (blue)'}</text>
-    </g>;
-  }
-  // precipitate
-  return <g>
-    <path d="M670 110 V320 Q670 345 700 345 Q730 345 730 320 V110" fill="none" stroke="#6f7a7f" strokeWidth="3" />
-    <path d="M672 170 V320 Q672 343 700 343 Q728 343 728 320 V170 Z" fill={lerpColor(s.before, '#e6eaea', p)} />
-    {Array.from({ length: 22 }, (_, i) => { const settle = Math.min(1, p * 1.4); const y0 = 180 + (i * 37) % 120; return <circle key={i} cx={678 + (i * 13) % 44} cy={y0 + (334 - (i % 4) * 5 - y0) * settle} r="3.4" fill={s.precipitate} stroke="#9a9b92" strokeWidth=".7" opacity={Math.min(1, p * 3)} />; })}
-    <text x={X} y="380" textAnchor="middle" className="lab-label">{p > 0.3 ? (s.precipitate === '#ffffff' ? 'White precipitate' : 'Yellow precipitate') : 'Two clear solutions'}</text>
-  </g>;
-}
-
-function TypesMode({ topicId, onSimulationActivity }) {
-  const [reactionId, setReactionId] = useState(TYPE_START[topicId] || 'cao');
-  const { t, play, scrub, playing, reduced } = useTimeline(4200);
-  const reaction = TYPE_REACTIONS.find((r) => r.id === reactionId);
-  const map = useMemo(() => buildParticleMap(reaction, { left: LEFT_BOX, right: RIGHT_BOX, sinkSolids: reaction.type === 'Double displacement', scale: PARTICLE_SCALE }), [reaction]);
-  const { tally } = reactionCounts(reaction);
-  const done = t >= 0.999;
-  const travel = phaseAt(t).travel;
-  const choose = (id) => { setReactionId(id); scrub(0); };
-  const atomsTotal = tally.reduce((sum, row) => sum + row.lhs, 0);
-
+function BurnStep() {
+  const [v, setV] = useState(0);
+  const img = IMG.mgBurn; const t = Math.max(0, (v - 55) / 45);
   return <>
-    <Heading title="Watch bonds break and form" line="Pick an NCERT reaction, run it, then name its type from what the particles did." formula="Reactants → Products" />
-    <div className="circuit-parts" role="group" aria-label="Choose a reaction">
-      {TYPE_REACTIONS.map((r) => <button key={r.id} type="button" className={r.id === reactionId ? 'active' : ''} aria-pressed={r.id === reactionId} onClick={() => choose(r.id)}>{r.label}</button>)}
-    </div>
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={`${equationText(reaction)}. ${done ? `${describeType(reaction)} reaction. ${energyLabel(reaction)}.` : `Reaction ${Math.round(t * 100)} percent complete.`}`}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <text x="300" y="40" textAnchor="middle" className="rl-equation-text">{equationText(reaction)}</text>
-        <rect x="592" y="60" width="236" height="336" rx="10" className="rl-side" />
-        <text x="604" y="82" className="lab-label muted">In the test tube</text>
-        <Arrow condition={reaction.condition} />
-        <ParticleScene map={map} t={t} playing={playing} />
-        <SideLabels reaction={reaction} t={t} />
-        <text x="300" y="384" textAnchor="middle" className={`rl-type ${done ? 'shown' : ''}`}>{done ? `${describeType(reaction)} reaction` : t > 0 ? 'Watching…' : 'Run the reaction to name its type'}</text>
-        <Observation reaction={reaction} p={travel} />
-      </svg>
-    </div>
-    <div className="circuit-parts rl-run-row">
-      <button type="button" className="rl-primary" onClick={() => play(t >= 1 ? 0 : t)} disabled={playing}>{done ? 'Run again' : t > 0 ? 'Continue' : 'Run reaction'}</button>
-    </div>
-    <div className="optics-controls">
-      <label>Reaction progress<output>{Math.round(t * 100)}%</output><input type="range" min="0" max="100" value={Math.round(t * 100)} onChange={(e) => scrub(Number(e.target.value) / 100)} /></label>
-    </div>
-    <div className="optics-results">
-      <Result label="Particles" value={`${reaction.reactants.length} reactant${reaction.reactants.length > 1 ? 's' : ''} → ${reaction.products.length} product${reaction.products.length > 1 ? 's' : ''}`} />
-      <Result label="Atoms" value={`${atomsTotal} before = ${atomsTotal} after`} />
-      <Result label="Type" value={done ? describeType(reaction) : '?'} />
-      <Result label="Energy" value={done ? energyLabel(reaction) : '?'} />
-    </div>
-    <p className="optics-explanation">{done || reduced ? `${reaction.note} (${reaction.source})` : 'Atoms are not created or destroyed; old bonds break and new bonds form.'}</p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} question="Which reaction here takes its energy from sunlight?" choices={[{ value: 'agcl', label: '2AgCl → 2Ag + Cl₂' }, { value: 'cao', label: 'CaO + H₂O → Ca(OH)₂' }, { value: 'bacl2', label: 'Na₂SO₄ + BaCl₂ → BaSO₄ + 2NaCl' }]} answer="agcl" explanation="Silver chloride decomposes in sunlight into silver and chlorine. Light supplies the energy, so it is an endothermic decomposition." />
+    <Prompt kicker="Observe">Activity 1.1: move the slider to burn a clean magnesium ribbon in air.</Prompt>
+    <Photo img={img} fade={IMG.mgo} t={t} alt="A magnesium ribbon burns with a dazzling white flame and leaves white powder">
+      {v > 5 && v < 70 && <circle cx={X(img, 0.44)} cy={Y(img, 0.68)} r={X(img, 0.05 + v / 900)} fill="#fff" opacity={0.25 * Math.min(1, v / 30) * (1 - t)} pointerEvents="none" />}
+      {t > 0.6 && <Tag x={X(img, 0.5)} y={Y(img, 0.12)} size={34}>White powder: magnesium oxide</Tag>}
+    </Photo>
+    <Slider label="Burning" value={v} min={0} max={100} onChange={setV} left="Ribbon lit" right="Ash collected" />
+    <Caption term={t > 0.6 ? 'A new substance' : 'Dazzling white flame'}>{t > 0.6 ? 'The shiny ribbon has changed into a white powder, magnesium oxide. It formed from magnesium and the oxygen in air.' : 'Magnesium burns with a dazzling white flame. Do not look straight at it.'}</Caption>
   </>;
 }
 
-// ---------------- Oxidation and reduction ----------------
+const SIGN_ACTS = {
+  'act-1.1': { label: 'Activity 1.1', img: 'mgBurn', text: 'Burning magnesium ribbon' },
+  'act-1.2': { label: 'Activity 1.2', img: 'pbi2', text: 'Lead nitrate + potassium iodide' },
+  'act-1.3': { label: 'Activity 1.3', img: 'znAcid', text: 'Zinc + dilute sulphuric acid' },
+};
+const SIGN_TEXT = {
+  colour: 'The colour changes.', state: 'A solid forms from liquids, or a solid ribbon becomes powder.',
+  gas: 'Bubbles of hydrogen gas rise from the zinc.', temperature: 'Heat is given out, so the temperature rises.',
+};
 
-function RedoxMode({ topicId, onSimulationActivity }) {
-  const [reactionId, setReactionId] = useState('cuo');
-  const { t, play, scrub, playing } = useTimeline(4200);
-  const svgRef = useRef(null);
-  const drag = useRef(null);
-  const reaction = REDOX_REACTIONS.find((r) => r.id === reactionId);
-  const map = useMemo(() => buildParticleMap(reaction, { left: LEFT_BOX, right: RIGHT_BOX, scale: PARTICLE_SCALE }), [reaction]);
-  const moving = useMemo(() => movingOxygen(map), [map]);
-  const roles = redoxRoles(reaction);
-  const done = t >= 0.85;
-  const tags = reaction.reactants.map(([key]) => (roles.oxidised.includes(key) ? { kind: 'oxidised', text: 'gains O · oxidised' } : roles.reduced.includes(key) ? { kind: 'reduced', text: 'loses O · reduced' } : key === 'O2' ? { kind: 'neutral', text: 'gives oxygen' } : null));
-  const travel = phaseAt(t).travel;
-  const nameOf = (k) => fmt(SPECIES[k].formula);
+function SignsStep() {
+  const [act, setAct] = useState('act-1.1');
+  const [picked, setPicked] = useState({});
+  const a = SIGN_ACTS[act]; const img = IMG[a.img]; const p = picked[act];
+  const right = p && ACTIVITY_SIGNS[act].includes(p);
+  const tick = useTicker(act === 'act-1.3');
+  return <>
+    <Prompt kicker="Think">Pick an activity. Which sign tells you that a chemical reaction happened?</Prompt>
+    <Segments value={act} onChange={setAct} options={Object.entries(SIGN_ACTS).map(([value, o]) => ({ value, label: o.label }))} label="Activity" />
+    <Photo img={img} alt={a.text}>
+      {act === 'act-1.3' && <Bubbles t={tick} {...IMG.znAcid.bubbles} />}
+    </Photo>
+    <Choice options={Object.entries(REACTION_SIGNS).map(([value, label]) => ({ value, label }))} answer={ACTIVITY_SIGNS[act]} picked={p} onPick={(v) => setPicked({ ...picked, [act]: v })} label="Sign of a reaction" />
+    {!p ? <Caption term={a.text}>Look for a change in state, colour, temperature, or a gas.</Caption>
+      : right ? <Caption term={REACTION_SIGNS[p]}>{SIGN_TEXT[p]} Other signs here: {ACTIVITY_SIGNS[act].filter((s) => s !== p).map((s) => REACTION_SIGNS[s].toLowerCase()).join(', ') || 'none'}.</Caption>
+      : <Caption tone="warn" term="Look again">This activity does not show a {REACTION_SIGNS[p].toLowerCase()}. Try another sign.</Caption>}
+  </>;
+}
 
-  const toSvg = (event) => {
-    const pt = svgRef.current.createSVGPoint();
-    pt.x = event.clientX; pt.y = event.clientY;
-    return pt.matrixTransform(svgRef.current.getScreenCTM().inverse());
+function ReactantStep() {
+  const img = IMG.mgBurn;
+  const [placed, setPlaced] = useState({});
+  const [miss, setMiss] = useState(null);
+  const items = [{ id: 'mg', text: 'Magnesium' }, { id: 'o2', text: 'Oxygen' }, { id: 'mgo', text: 'Magnesium oxide' }];
+  const spots = img.spots;
+  const done = Object.keys(placed).length === 3;
+  return <>
+    <Prompt kicker="Try">Drag each name onto the photo. Which are the <b>reactants</b> and which is the <b>product</b>?</Prompt>
+    <DropLabels img={img} items={items} spots={spots} placed={placed} size={28}
+      onPlace={(spot, id) => { setPlaced({ ...placed, [spot]: id }); setMiss(null); }} onMiss={(id) => setMiss(id)} />
+    {done ? <Caption term="Magnesium + Oxygen → Magnesium oxide">Magnesium and oxygen are the reactants. Magnesium oxide is the product. This is a word-equation.</Caption>
+      : miss ? <Caption tone="warn" term="Not there">{items.find((i) => i.id === miss).text} belongs somewhere else on the photo.</Caption>
+      : <Caption term="Reactants and products">Reactants are the substances that change. The new substance formed is the product. Tap a name, then tap a box, if you prefer.</Caption>}
+  </>;
+}
+
+function WordEquationStep() {
+  const img = IMG.mgo;
+  const [placed, setPlaced] = useState({});
+  const [miss, setMiss] = useState(false);
+  const items = [
+    { id: 'mg', text: 'Magnesium', home: { x: 130, y: 470 } },
+    { id: 'o2', text: 'Oxygen', home: { x: 400, y: 470 } },
+    { id: 'mgo', text: 'Magnesium oxide', home: { x: 318, y: 560 } },
+  ];
+  const W = img.w;
+  const spots = [
+    { id: 'r1', accepts: ['mg', 'o2'], label: 'first reactant', x: 10, y: 22, w: 170, h: 60 },
+    { id: 'r2', accepts: ['mg', 'o2'], label: 'second reactant', x: 214, y: 22, w: 150, h: 60 },
+    { id: 'p', accepts: ['mgo'], label: 'product', x: 404, y: 22, w: 226, h: 60 },
+  ];
+  const done = Object.keys(placed).length === 3;
+  return <>
+    <Prompt kicker="Try">Build the word-equation. Reactants go on the left of the arrow, the product on the right.</Prompt>
+    <DropLabels img={img} items={items} spots={spots} placed={placed} size={22}
+      onPlace={(spot, id) => { setPlaced({ ...placed, [spot]: id }); setMiss(false); }} onMiss={() => setMiss(true)}>
+      <rect x="0" y="0" width={W} height="104" fill="#fff" opacity="0.92" pointerEvents="none" />
+      <T x={197} y={62} size={30}>+</T>
+      <T x={384} y={62} size={30}>→</T>
+      <T x={180} y={100} size={18} fill="#5f6b76">Reactants (LHS)</T>
+      <T x={517} y={100} size={18} fill="#5f6b76">Product (RHS)</T>
+    </DropLabels>
+    {done ? <Caption term="Magnesium + Oxygen → Magnesium oxide">The arrow points from the reactants to the product. This is a word-equation (NCERT Eq. 1.1).</Caption>
+      : miss ? <Caption tone="warn" term="Check the side">The product is the new substance. It goes after the arrow.</Caption>
+      : <Caption term="Left-hand side and right-hand side">Reactants are written on the left-hand side (LHS) with a plus sign. The product is on the right-hand side (RHS).</Caption>}
+  </>;
+}
+
+/* ===== 1.1.1 Writing a Chemical Equation ===== */
+
+const WORD_TO_FORMULA = [
+  { id: 'mg', word: 'Magnesium', formula: 'Mg', note: 'Magnesium is an element. Its symbol is Mg.' },
+  { id: 'o2', word: 'Oxygen', formula: 'O2', note: 'Oxygen in air exists as molecules of two atoms: O₂.' },
+  { id: 'mgo', word: 'Magnesium oxide', formula: 'MgO', note: 'Magnesium oxide has one Mg and one O: MgO.' },
+];
+
+function FormulaStep() {
+  const img = IMG.mgBurn;
+  const [flipped, setFlipped] = useState([]);
+  const [last, setLast] = useState(null);
+  const parts = img.spots.map((s) => ({ ...s, label: `${WORD_TO_FORMULA.find((w) => w.id === s.id).word}: show formula` }));
+  const tap = (id) => { setLast(id); if (!flipped.includes(id)) setFlipped([...flipped, id]); };
+  const all = flipped.length === 3; const l = WORD_TO_FORMULA.find((w) => w.id === last);
+  return <>
+    <Prompt kicker="Try">Tap each name on the photo to change the word into a chemical formula.</Prompt>
+    <Photo img={img} parts={parts} onPart={tap} activePart={last} alt="Burning magnesium; tap the names to show formulae">
+      {img.spots.map((s) => { const w = WORD_TO_FORMULA.find((x) => x.id === s.id); const on = flipped.includes(s.id);
+        return <Tag key={s.id} x={s.x + s.w / 2} y={s.y + s.h / 2 + 8} size={on ? 40 : 28} fill={on ? '#2f8a5b' : '#1f2a37'}>{on ? fm(w.formula) : w.word}</Tag>; })}
+    </Photo>
+    {all ? <Caption term="Mg + O₂ → MgO">Formulae make the equation short and show the atoms in each substance. This is a chemical equation.</Caption>
+      : l ? <Caption term={`${l.word} = ${fm(l.formula)}`}>{l.note}</Caption>
+      : <Caption term="Words → formulae">A chemical equation uses formulae instead of words.</Caption>}
+  </>;
+}
+
+// Atoms drawn on the burning-magnesium photo as they are counted (image units).
+const MG_COUNT = [
+  { side: 'LHS', el: 'Mg', n: 1, from: 'Mg', at: [[265, 270]] },
+  { side: 'LHS', el: 'O', n: 2, from: 'O₂', at: [[752, 115], [818, 115]] },
+  { side: 'RHS', el: 'Mg', n: 1, from: 'MgO', at: [[508, 462]] },
+  { side: 'RHS', el: 'O', n: 1, from: 'MgO', at: [[574, 462]] },
+];
+
+function CountAtomsStep() {
+  const img = IMG.mgBurn;
+  const [k, setK] = useState(0);
+  const shown = MG_COUNT.slice(0, k);
+  const spot = (id) => img.spots.find((s) => s.id === id);
+  const pos = [spot('mg'), spot('o2'), spot('mgo'), spot('mgo')];
+  return <>
+    <Prompt kicker="Count">Count the atoms of each element on both sides of Mg + O₂ → MgO.</Prompt>
+    <Photo img={img} alt="Burning magnesium with atoms counted on each side">
+      {k >= 2 && <line x1={752} y1={115} x2={818} y2={115} stroke="#fff" strokeWidth="10" pointerEvents="none" />}
+      {k >= 4 && <line x1={508} y1={462} x2={574} y2={462} stroke="#fff" strokeWidth="10" pointerEvents="none" />}
+      {shown.flatMap((c, i) => c.at.map(([x, y], j) => <g key={`${i}-${j}`} pointerEvents="none">
+        <circle cx={x} cy={y} r="31" fill={atomColor(c.el)} stroke="#fff" strokeWidth="5" />
+        <text x={x} y={y + 10} textAnchor="middle" style={{ font: '700 28px Inter, system-ui, sans-serif', fill: '#fff' }}>{c.el}</text>
+      </g>))}
+      {k > 0 && <Tag x={250} y={600} size={26}>{`LHS: Mg + O₂`}</Tag>}
+      {k > 2 && <Tag x={760} y={600} size={26}>{`RHS: MgO`}</Tag>}
+    </Photo>
+    <Row><Button onClick={() => setK(Math.min(MG_COUNT.length, k + 1))} disabled={k === MG_COUNT.length}>Count next</Button><Button ghost onClick={() => setK(0)}>Reset</Button><span className="rl-count">{k} of {MG_COUNT.length}</span></Row>
+    <table className="rl-table"><thead><tr><th>Element</th><th>Atoms in reactants (LHS)</th><th>Atoms in products (RHS)</th></tr></thead><tbody>
+      {['Mg', 'O'].map((el) => <tr key={el}><td>{el}</td><td>{shown.find((c) => c.side === 'LHS' && c.el === el)?.n ?? '–'}</td><td>{shown.find((c) => c.side === 'RHS' && c.el === el)?.n ?? '–'}</td></tr>)}
+    </tbody></table>
+    {k < MG_COUNT.length ? <Caption term={k ? `${shown[k - 1].el} in ${shown[k - 1].from}` : 'Count and compare'}>{k ? `${shown[k - 1].n} atom${shown[k - 1].n > 1 ? 's' : ''} of ${shown[k - 1].el} on the ${shown[k - 1].side}.` : 'Press Count next to count one formula at a time.'}</Caption>
+      : <Caption tone="warn" term="Skeletal chemical equation">Oxygen: 2 atoms on the left, 1 on the right. The equation is not balanced, so it is a skeletal equation.</Caption>}
+  </>;
+}
+
+const SKELETAL = {
+  mg: { label: 'Mg + O₂ → MgO', img: 'mgBurn', eq: 'mg', coeffs: [1, 1, 1] },
+  zn: { label: 'Zn + H₂SO₄ → ZnSO₄ + H₂', img: 'znAcid', eq: 'zn', coeffs: [1, 1, 1, 1] },
+};
+
+function SkeletalStep() {
+  const [which, setWhich] = useState('zn');
+  const [picked, setPicked] = useState({});
+  const s = SKELETAL[which]; const eq = BALANCE_EQUATIONS.find((e) => e.id === s.eq);
+  const balanced = isBalanced(eq, s.coeffs); const p = picked[which];
+  const t = useTicker(which === 'zn');
+  return <>
+    <Prompt kicker="Predict">Is this equation balanced or skeletal? Decide, then check the atom counter.</Prompt>
+    <Segments value={which} onChange={setWhich} options={Object.entries(SKELETAL).map(([value, o]) => ({ value, label: o.label }))} label="Equation" />
+    <Photo img={IMG[s.img]} alt={s.label}>{which === 'zn' && <Bubbles t={t} {...IMG.znAcid.bubbles} />}</Photo>
+    <Choice options={[{ value: 'yes', label: 'Balanced' }, { value: 'no', label: 'Skeletal (not balanced)' }]} answer={balanced ? 'yes' : 'no'} picked={p} onPick={(v) => setPicked({ ...picked, [which]: v })} />
+    {p && <AtomCounter tally={atomTally(eq, s.coeffs)} />}
+    {!p ? <Caption term={s.label}>Count each element on both sides before you decide.</Caption>
+      : (p === 'yes') === balanced ? <Caption term={balanced ? 'Balanced' : 'Skeletal'}>{balanced ? 'Every element has the same number of atoms on both sides (NCERT Eq. 1.3).' : 'Oxygen does not match, so Mg + O₂ → MgO is a skeletal chemical equation.'}</Caption>
+      : <Caption tone="warn" term="Check the counter">{balanced ? 'Look: Zn, H, S and O are all equal on both sides.' : 'Look at oxygen: 2 on the left but 1 on the right.'}</Caption>}
+  </>;
+}
+
+/* ===== 1.1.2 Balanced Chemical Equations ===== */
+
+const ZN_ROWS = ['Zn', 'H', 'S', 'O'];
+function ConserveStep() {
+  const img = IMG.znAcid; const eq = BALANCE_EQUATIONS.find((e) => e.id === 'zn');
+  const [k, setK] = useState(0); const t = useTicker(true);
+  const rows = atomTally(eq, [1, 1, 1, 1]);
+  return <>
+    <Prompt kicker="Count">Mass is neither created nor destroyed. Count each element in Zn + H₂SO₄ → ZnSO₄ + H₂.</Prompt>
+    <Photo img={img} alt="Zinc granules in dilute sulphuric acid giving hydrogen bubbles"><Bubbles t={t} {...img.bubbles} /></Photo>
+    <Row><Button onClick={() => setK(Math.min(4, k + 1))} disabled={k === 4}>Count next element</Button><Button ghost onClick={() => setK(0)}>Reset</Button></Row>
+    <table className="rl-table"><thead><tr><th>Element</th><th>Atoms in reactants (LHS)</th><th>Atoms in products (RHS)</th></tr></thead><tbody>
+      {ZN_ROWS.slice(0, k).map((el, i) => { const r = rows.find((x) => x.element === el); return <tr key={el} className={i === k - 1 ? 'rl-new' : ''}><td>{el}</td><td>{r.lhs}</td><td>{r.rhs}</td></tr>; })}
+    </tbody></table>
+    {k === 4 ? <Caption term="Balanced chemical equation">Every element has the same number of atoms on both sides. The total mass of reactants equals the total mass of products.</Caption>
+      : <Caption term="Law of conservation of mass">The number of atoms of each element stays the same before and after a reaction.</Caption>}
+  </>;
+}
+
+function feHint(c) {
+  const tally = atomTally(BALANCE_EQUATIONS.find((e) => e.id === 'fe'), c);
+  const row = (el) => tally.find((r) => r.element === el);
+  if (row('O').lhs !== row('O').rhs) return ['Step III: oxygen', 'Fe₃O₄ has the most atoms. It has 4 O; H₂O has 1. Put 4 in front of H₂O. Do not change H₂O into H₂O₄.'];
+  if (row('H').lhs !== row('H').rhs) return ['Step IV: hydrogen', `There are ${row('H').lhs} H atoms on the left. How many H₂ molecules give the same number?`];
+  if (row('Fe').lhs !== row('Fe').rhs) return ['Step V: iron', 'Fe₃O₄ has 3 Fe atoms. Put a number in front of Fe.'];
+  return null;
+}
+
+function BalanceFeStep() {
+  const eq = BALANCE_EQUATIONS.find((e) => e.id === 'fe');
+  const [c, setC] = useState([1, 1, 1, 1]);
+  const status = balanceStatus(eq, c); const hint = feHint(c);
+  return <>
+    <Prompt kicker="Try">Balance Fe + H₂O → Fe₃O₄ + H₂ by the hit-and-trial method. Change only the numbers in front.</Prompt>
+    <Photo img={IMG.nails} alt="Iron nails" maxHeight={300}>
+      <Tag x={X(IMG.nails, 0.5)} y={Y(IMG.nails, 0.9)} size={32}>Iron (Fe)</Tag>
+    </Photo>
+    <Balancer eq={eq} coeffs={c} setCoeffs={setC} max={4} />
+    <AtomCounter tally={atomTally(eq, c)} />
+    {status === 'balanced' ? <Caption term="3Fe + 4H₂O → Fe₃O₄ + 4H₂">Each element now has equal atoms on both sides: Fe 3, H 8, O 4.</Caption>
+      : status === 'not-simplest' ? <Caption tone="warn" term="Balanced, but not simplest">Use the smallest whole numbers.</Caption>
+      : <Caption tone="warn" term={hint[0]}>{hint[1]}</Caption>}
+  </>;
+}
+
+function BalanceMgStep() {
+  const eq = BALANCE_EQUATIONS.find((e) => e.id === 'mg');
+  const [c, setC] = useState([1, 1, 1]);
+  const status = balanceStatus(eq, c); const tally = atomTally(eq, c);
+  const o = tally.find((r) => r.element === 'O'); const mg = tally.find((r) => r.element === 'Mg');
+  return <>
+    <Prompt kicker="Try">Now balance the burning of magnesium, Eq. 1.2.</Prompt>
+    <Photo img={IMG.mgBurn} alt="Magnesium ribbon burning" maxHeight={300} />
+    <Balancer eq={eq} coeffs={c} setCoeffs={setC} max={4} />
+    <AtomCounter tally={tally} />
+    {status === 'balanced' ? <Caption term="2Mg + O₂ → 2MgO">Two Mg and two O atoms on each side. Mass is conserved.</Caption>
+      : status === 'not-simplest' ? <Caption tone="warn" term="Balanced, but not simplest">Divide all the numbers by the same factor to get the smallest set.</Caption>
+      : <Caption tone="warn" term={o.lhs !== o.rhs ? 'Balance oxygen' : 'Balance magnesium'}>{o.lhs !== o.rhs ? `Oxygen: ${o.lhs} on the left, ${o.rhs} on the right. Put a number in front of MgO.` : `Magnesium: ${mg.lhs} on the left, ${mg.rhs} on the right.`}</Caption>}
+  </>;
+}
+
+const FE_STATES = [
+  { i: 0, formula: 'Fe', answer: 's', why: 'Iron is a solid.' },
+  { i: 1, formula: 'H₂O', answer: 'g', why: 'Water is used as steam, so it is a gas: H₂O(g).' },
+  { i: 2, formula: 'Fe₃O₄', answer: 's', why: 'Iron oxide is a solid.' },
+  { i: 3, formula: 'H₂', answer: 'g', why: 'Hydrogen is a gas.' },
+];
+const COEF = [3, 4, 1, 4];
+
+function StatesStep() {
+  const [sel, setSel] = useState(0);
+  const [got, setGot] = useState({});
+  const [miss, setMiss] = useState(null);
+  const s = FE_STATES[sel];
+  const pick = (v) => { if (v === s.answer) { setGot({ ...got, [sel]: v }); setMiss(null); if (sel < 3) setSel(sel + 1); } else setMiss(v); };
+  const done = Object.keys(got).length === 4;
+  return <>
+    <Prompt kicker="Try">Step VII: add the physical state to each formula. Pick a formula, then its state.</Prompt>
+    <Photo img={IMG.nails} alt="Iron nails" maxHeight={260} />
+    <div className="rl-eq" aria-label="Equation with state symbols">
+      {FE_STATES.map((f, k) => <React.Fragment key={k}>
+        {k > 0 && <span className="rl-op">{k === 2 ? '→' : '+'}</span>}
+        <button type="button" className={`rl-slot-box ${got[k] ? 'filled' : ''} ${sel === k ? 'hot' : ''}`} style={{ padding: '0 8px', width: 'auto' }} onClick={() => { setSel(k); setMiss(null); }} aria-pressed={sel === k}>
+          {COEF[k] > 1 ? COEF[k] : ''}{f.formula}{got[k] && <span className="rl-state">({got[k]})</span>}
+        </button>
+      </React.Fragment>)}
+    </div>
+    <Choice options={Object.entries(STATE_SYMBOLS).map(([value, name]) => ({ value, label: `(${value}) ${name}` }))} answer={s.answer} picked={got[sel] || miss} onPick={pick} lockOnRight={false} label={`State of ${s.formula}`} />
+    {done ? <Caption term="3Fe(s) + 4H₂O(g) → Fe₃O₄(s) + 4H₂(g)">State symbols make the equation more informative (NCERT Eq. 1.10).</Caption>
+      : miss ? <Caption tone="warn" term="Not quite">{s.formula} is not ({miss}) here. Think about how it is used in the reaction.</Caption>
+      : got[sel - 1] ? <Caption term={`${FE_STATES[sel - 1].formula}(${FE_STATES[sel - 1].answer})`}>{FE_STATES[sel - 1].why}</Caption>
+      : <Caption term="(s) (l) (g) (aq)">Solid, liquid, gas and aqueous. Aqueous means dissolved in water.</Caption>}
+  </>;
+}
+
+/* ===== 1.2 Types of Chemical Reactions ===== */
+
+const TYPE_INFO = {
+  Combination: { img: 'lime2', pattern: 'A + B → AB', reaction: 'cao', text: 'Two or more substances combine to form a single product.' },
+  Decomposition: { img: 'feso4', pattern: 'AB → A + B', reaction: 'feso4', text: 'A single reactant breaks down into simpler products.' },
+  Displacement: { img: 'znPlate', pattern: 'A + BC → AC + B', reaction: 'zncuso4', text: 'A more reactive element pushes out a less reactive one from its compound.' },
+  'Double displacement': { img: 'baso4', pattern: 'AB + CD → AD + CB', reaction: 'bacl2', text: 'Two compounds exchange their ions.' },
+};
+
+function TypesExploreStep() {
+  const [type, setType] = useState('Combination');
+  const info = TYPE_INFO[type]; const img = IMG[info.img];
+  const r = TYPE_REACTIONS.find((x) => x.id === info.reaction);
+  return <>
+    <Prompt kicker="Explore">In every reaction, bonds break and new bonds form. Tap a type of reaction.</Prompt>
+    <Segments value={type} onChange={setType} options={REACTION_TYPES.map((value) => ({ value, label: value }))} label="Type of reaction" />
+    <Photo img={img} alt={`${type} reaction`}>
+      <Tag x={X(img, 0.5)} y={Y(img, 0.1)} size={Math.max(30, img.w / 26)}>{info.pattern}</Tag>
+    </Photo>
+    <Caption term={`${type}: ${equationText(r)}`}>{info.text}</Caption>
+  </>;
+}
+
+const SORT_ITEMS = [
+  { reaction: 'mg', img: 'mgBurn', text: 'Magnesium burns in air' },
+  { reaction: 'agcl', img: 'agcl', text: 'Silver chloride in sunlight' },
+  { reaction: 'pbi2', img: 'pbi2', text: 'Lead nitrate + potassium iodide' },
+  { reaction: 'zncuso4', img: 'znPlate', text: 'Zinc in copper sulphate solution' },
+  { reaction: 'water', img: 'electrolysis', text: 'Electrolysis of water' },
+];
+
+function TypesSortStep() {
+  const [i, setI] = useState(0);
+  const [picked, setPicked] = useState({});
+  const item = SORT_ITEMS[i]; const r = TYPE_REACTIONS.find((x) => x.id === item.reaction);
+  const answer = classifyReaction(r); const p = picked[i];
+  const score = Object.entries(picked).filter(([k, v]) => v === classifyReaction(TYPE_REACTIONS.find((x) => x.id === SORT_ITEMS[k].reaction))).length;
+  return <>
+    <Prompt kicker="Try">Read the equation under the photo. Which type of reaction is it?</Prompt>
+    <Photo img={IMG[item.img]} alt={item.text}>
+      <rect x="0" y={Y(IMG[item.img], 0.84)} width={IMG[item.img].w} height={Y(IMG[item.img], 0.16)} fill="#fff" opacity="0.9" pointerEvents="none" />
+      <T x={X(IMG[item.img], 0.5)} y={Y(IMG[item.img], 0.94)} size={Math.max(26, IMG[item.img].w / 26)}>{equationText(r)}</T>
+    </Photo>
+    <Choice options={REACTION_TYPES.map((value) => ({ value, label: value }))} answer={answer} picked={p} onPick={(v) => setPicked({ ...picked, [i]: v })} label="Type of reaction" />
+    <Row><Button ghost disabled={i === 0} onClick={() => setI(i - 1)}>Previous</Button><Button disabled={i === SORT_ITEMS.length - 1 || p !== answer} onClick={() => setI(i + 1)}>Next reaction</Button><span className="rl-count">Reaction {i + 1} of {SORT_ITEMS.length} · {score} correct</span></Row>
+    {!p ? <Caption term={item.text}>Count the reactants and products. Is any element on its own?</Caption>
+      : p === answer ? <Caption term={answer}>{TYPE_INFO[answer].text}</Caption>
+      : <Caption tone="warn" term="Look at the equation">{r.reactants.length} reactant{r.reactants.length > 1 ? 's' : ''} and {r.products.length} product{r.products.length > 1 ? 's' : ''}. Try again.</Caption>}
+  </>;
+}
+
+const ENERGY_ITEMS = {
+  cao: { label: 'Quick lime + water', img: 'lime2' },
+  agcl: { label: 'AgCl in sunlight', img: 'agcl' },
+  water: { label: 'Electrolysis', img: 'electrolysis' },
+  coal: { label: 'Burning coal', img: 'coal' },
+};
+
+function EnergyStep() {
+  const [id, setId] = useState('cao');
+  const [picked, setPicked] = useState({});
+  const r = TYPE_REACTIONS.find((x) => x.id === id); const kind = energyKind(r); const img = IMG[ENERGY_ITEMS[id].img]; const p = picked[id];
+  return <>
+    <Prompt kicker="Predict">Is heat given out or is energy taken in? Decide for each reaction.</Prompt>
+    <Segments value={id} onChange={setId} options={Object.entries(ENERGY_ITEMS).map(([value, o]) => ({ value, label: o.label }))} label="Reaction" />
+    <Photo img={img} alt={ENERGY_ITEMS[id].label}>
+      {p === kind && <Meter x={img.w - 70} y={img.h * 0.15} h={img.h * 0.6} w={34} value={kind === 'exothermic' ? 0.85 : 0.25} color={kind === 'exothermic' ? '#d0342c' : '#287fd1'} />}
+    </Photo>
+    <Choice options={[{ value: 'exothermic', label: 'Heat given out (exothermic)' }, { value: 'endothermic', label: 'Energy taken in (endothermic)' }]} answer={kind} picked={p} onPick={(v) => setPicked({ ...picked, [id]: v })} />
+    {!p ? <Caption term={equationText(r)}>Combination reactions often give out heat. Decomposition needs heat, light or electricity.</Caption>
+      : p === kind ? <Caption term={kind === 'exothermic' ? 'Exothermic' : `Endothermic: ${r.energy} absorbed`}>{kind === 'exothermic' ? 'Heat is released as the products form.' : `The reactant breaks down only while ${r.energy} is supplied.`}</Caption>
+      : <Caption tone="warn" term="Think again">{r.type === 'Combination' ? 'This is a combination reaction. Does the mixture get warm?' : 'This reaction needs a supply of energy to keep going.'}</Caption>}
+  </>;
+}
+
+/* ===== 1.2.1 Combination Reaction ===== */
+
+function QuicklimeStep() {
+  const [v, setV] = useState(0);
+  const img = IMG.lime1; const tick = useTicker(v > 10);
+  const temp = 28 + 52 * Math.min(1, v / 60);
+  return <>
+    <Prompt kicker="Try">Activity 1.4: pour water slowly onto a lump of quick lime. Watch the lump and the thermometer.</Prompt>
+    <Photo img={img} fades={[{ img: IMG.lime2, t: Math.min(1, v / 50) }, { img: IMG.lime3, t: Math.max(0, (v - 50) / 50) }]} alt="Water poured on a lump of quick lime: it steams, cracks and crumbles into slaked lime">
+      <Fumes t={tick} x={X(img, 0.5)} y={Y(img, 0.5)} color="#ffffff" amount={v > 10 ? Math.min(0.9, v / 60) : 0} rise={Y(img, 0.45)} spread={X(img, 0.08)} size={X(img, 0.035)} />
+      <Meter x={img.w - 62} y={img.h * 0.1} h={img.h * 0.62} w={30} value={(temp - 20) / 70} />
+      <T x={img.w - 47} y={img.h * 0.84} size={26} tone="light">{Math.round(temp)} °C</T>
+    </Photo>
+    <Slider label="Water added" value={v} min={0} max={100} onChange={setV} left="Hard lump" right="Soft powder" />
+    <Caption term={v > 70 ? 'CaO(s) + H₂O(l) → Ca(OH)₂(aq) + Heat' : v > 20 ? 'Steam rises' : 'Calcium oxide (quick lime)'}>{v > 70 ? 'Quick lime reacts vigorously with water to form slaked lime. A large amount of heat is released.' : v > 20 ? 'The lump gets hot enough to boil some of the water. It swells and cracks.' : 'Quick lime is a hard white solid.'}</Caption>
+  </>;
+}
+
+function OneProductStep() {
+  const img = IMG.cao;
+  const [placed, setPlaced] = useState({});
+  const items = [{ id: 'cao', text: 'CaO' }, { id: 'h2o', text: 'H₂O' }, { id: 'caoh', text: 'Ca(OH)₂' }];
+  const spots = [
+    { id: 'r1', accepts: ['cao', 'h2o'], label: 'reactant', ...R(img, 0.03, 0.04, 0.24, 0.13) },
+    { id: 'r2', accepts: ['cao', 'h2o'], label: 'reactant', ...R(img, 0.35, 0.04, 0.22, 0.13) },
+    { id: 'p', accepts: ['caoh'], label: 'product', ...R(img, 0.66, 0.04, 0.31, 0.13) },
+  ];
+  const [miss, setMiss] = useState(false);
+  const done = Object.keys(placed).length === 3;
+  return <>
+    <Prompt kicker="Try">Drag the formulae into the equation. How many products form?</Prompt>
+    <DropLabels img={img} items={items} spots={spots} placed={placed} size={30} homeY={img.h * 0.9}
+      onPlace={(s, id) => { setPlaced({ ...placed, [s]: id }); setMiss(false); }} onMiss={() => setMiss(true)}>
+      <rect x="0" y="0" width={img.w} height={img.h * 0.21} fill="#fff" opacity="0.85" pointerEvents="none" />
+      <T x={X(img, 0.31)} y={Y(img, 0.13)} size={36}>+</T><T x={X(img, 0.615)} y={Y(img, 0.13)} size={36}>→</T>
+    </DropLabels>
+    {done ? <Caption term="Combination reaction">Calcium oxide and water combine to form a single product, calcium hydroxide (slaked lime). Its solution is used to whitewash walls.</Caption>
+      : miss ? <Caption tone="warn" term="Check the side">Calcium hydroxide is the new substance, so it goes after the arrow.</Caption>
+      : <Caption term="Reactants → product">Drag a formula or tap it and then tap a box.</Caption>}
+  </>;
+}
+
+const MORE_COMB = {
+  coal: { label: 'Burning of coal', img: 'coal', reaction: 'coal' },
+  mg: { label: 'Burning magnesium', img: 'mgBurn', reaction: 'mg' },
+};
+
+function MoreCombinationStep() {
+  const [id, setId] = useState('coal');
+  const [picked, setPicked] = useState({});
+  const r = TYPE_REACTIONS.find((x) => x.id === r0(id)); const p = picked[id];
+  function r0(k) { return MORE_COMB[k].reaction; }
+  return <>
+    <Prompt kicker="Think">Count the products. Is this a combination reaction?</Prompt>
+    <Segments value={id} onChange={setId} options={Object.entries(MORE_COMB).map(([value, o]) => ({ value, label: o.label }))} label="Reaction" />
+    <Photo img={IMG[MORE_COMB[id].img]} alt={MORE_COMB[id].label}>
+      <rect x="0" y={Y(IMG[MORE_COMB[id].img], 0.84)} width={IMG[MORE_COMB[id].img].w} height={Y(IMG[MORE_COMB[id].img], 0.16)} fill="#fff" opacity="0.9" />
+      <T x={X(IMG[MORE_COMB[id].img], 0.5)} y={Y(IMG[MORE_COMB[id].img], 0.94)} size={Math.max(28, IMG[MORE_COMB[id].img].w / 24)}>{equationText(r, true)}</T>
+    </Photo>
+    <Choice options={[{ value: 'yes', label: 'Yes, one product' }, { value: 'no', label: 'No, more than one product' }]} answer="yes" picked={p} onPick={(v) => setPicked({ ...picked, [id]: v })} />
+    {p === 'yes' ? <Caption term="Combination and exothermic">{id === 'coal' ? 'Carbon and oxygen form only carbon dioxide. Burning gives out heat, so it is exothermic.' : 'Magnesium and oxygen form only magnesium oxide, with heat and light.'}</Caption>
+      : p ? <Caption tone="warn" term="Count again">Look at the right side of the arrow: there is one product.</Caption>
+      : <Caption term={MORE_COMB[id].label}>Two substances, elements or compounds, combine into one.</Caption>}
+  </>;
+}
+
+/* ===== 1.2.2 Decomposition Reaction ===== */
+
+function FeSO4Step() {
+  const [v, setV] = useState(0);
+  const img = IMG.feso4; const t = useTicker(v > 30);
+  return <>
+    <Prompt kicker="Try">Activity 1.5: heat green ferrous sulphate crystals in a dry boiling tube.</Prompt>
+    <Photo img={img} fade={IMG.fe2o3} t={Math.max(0, (v - 40) / 60)} alt="Green ferrous sulphate crystals change to brown ferric oxide on heating">
+      <Fumes t={t} x={X(img, 0.5)} y={Y(img, 0.4)} color="#e8e4d8" amount={v > 30 ? Math.min(1, (v - 30) / 40) : 0} rise={Y(img, 0.35)} spread={X(img, 0.1)} size={X(img, 0.04)} />
+    </Photo>
+    <Slider label="Heat" value={v} min={0} max={100} onChange={setV} left="Green crystals" right="Brown solid" />
+    <Caption term={v > 70 ? '2FeSO₄(s) → Fe₂O₃(s) + SO₂(g) + SO₃(g)' : 'Ferrous sulphate crystals'}>{v > 70 ? 'One reactant breaks down into three simpler products. The solid left is brown ferric oxide; there is a smell of burning sulphur.' : v > 30 ? 'The crystals lose water and their green colour starts to change.' : 'Note the green colour of the crystals before heating.'}</Caption>
+  </>;
+}
+
+function LeadNitrateStep() {
+  const [v, setV] = useState(0);
+  const img = IMG.no2; const t = useTicker(v > 20); const brown = Math.max(0, (v - 15) / 85);
+  return <>
+    <Prompt kicker="Observe">Activity 1.6: heat lead nitrate powder in a boiling tube held with tongs. What comes out?</Prompt>
+    <Photo img={img} alt="Brown nitrogen dioxide gas coming out of a heated test tube">
+      <image href={img.src} x="0" y="0" width={img.w} height={img.h} style={{ filter: 'grayscale(1) brightness(1.12)' }} opacity={1 - brown} pointerEvents="none" />
+      <Fumes t={t} x={img.mouth.x} y={img.mouth.y} color="#a0522d" amount={brown * 0.8} rise={img.h * 0.4} spread={img.w * 0.12} size={img.w * 0.05} />
+      {v > 70 && <Tag x={img.w / 2} y={img.h * 0.1} size={40}>Brown fumes: NO₂</Tag>}
+    </Photo>
+    <Slider label="Heat" value={v} min={0} max={100} onChange={setV} left="Not heated" right="Strong heating" />
+    <Caption term={v > 70 ? '2Pb(NO₃)₂(s) → 2PbO(s) + 4NO₂(g) + O₂(g)' : 'Thermal decomposition'}>{v > 70 ? 'Brown fumes of nitrogen dioxide are given off. A decomposition carried out by heating is called thermal decomposition.' : 'The tube holds white lead nitrate powder. Heat it.'}</Caption>
+  </>;
+}
+
+function ElectrolysisStep() {
+  const [m, setM] = useState(0);
+  const [tube, setTube] = useState(null);
+  const img = IMG.electrolysis; const t = useTicker(m > 0);
+  const vol = electrolysisVolumes(m); const full = electrolysisVolumes(10).h2;
+  const tubes = img.tubes; // [{ id:'h2'|'o2', x, top, bottom, w, electrode }]
+  return <>
+    <Prompt kicker="Count">Activity 1.7: pass current through water. Then tap the tube that holds hydrogen.</Prompt>
+    <Photo img={img} parts={m >= 6 ? tubes.map((tb) => ({ id: tb.id, label: `${tb.side} tube`, x: tb.x - tb.w / 2, y: tb.top, w: tb.w, h: tb.bottom - tb.top })) : []} onPart={setTube} activePart={tube} alt="Electrolysis of water in two tubes">
+      {tubes.map((tb) => { const level = (tb.id === 'h2' ? vol.h2 : vol.o2) / full; const gy = tb.top + (tb.bottom - tb.top) * level;
+        return <g key={tb.id} pointerEvents="none">
+          <rect x={tb.x - tb.w / 2} y={tb.top} width={tb.w} height={gy - tb.top} fill="#fff" opacity="0.55" />
+          <line x1={tb.x - tb.w / 2 - 6} x2={tb.x + tb.w / 2 + 6} y1={gy} y2={gy} stroke="#287fd1" strokeWidth="4" />
+          {m > 0 && <Bubbles t={t} x={tb.x} y={tb.bottom} spread={tb.w * 0.6} rise={tb.bottom - gy} n={tb.id === 'h2' ? 12 : 6} r={5} speed={0.6} />}
+          {(tube === tb.id || (tube && m >= 6)) && <Tag x={tb.x} y={tb.top - 30} size={28} fill={tube === tb.id ? (tb.id === 'h2' ? '#2f8a5b' : '#c9732c') : '#1f2a37'}>{tb.id === 'h2' ? `H₂ ${vol.h2.toFixed(0)} mL` : `O₂ ${vol.o2.toFixed(0)} mL`}</Tag>}
+        </g>; })}
+    </Photo>
+    <Slider label="Time with current on" value={m} min={0} max={10} step={0.5} onChange={setM} format={(x) => `${x} min`} left="Switch on" right="10 min" />
+    {tube === 'h2' ? <Caption term="Hydrogen: twice the volume">Water (H₂O) has two H atoms for each O atom, so 2H₂O → 2H₂ + O₂ gives twice as much hydrogen. It burns with a pop.</Caption>
+      : tube === 'o2' ? <Caption tone="warn" term="That is oxygen">This tube has half as much gas. Oxygen makes a burning candle burn brighter.</Caption>
+      : <Caption term="Electricity splits water">{m >= 6 ? 'One tube has collected twice as much gas. Which gas is it?' : 'Bubbles form at both electrodes and push water out of the tubes.'}</Caption>}
+  </>;
+}
+
+function SilverChlorideStep() {
+  const [k, setK] = useState(0);
+  const img = IMG.agcl; const p = img.panels[k];
+  const labels = ['Start: white', 'A short time', 'Longer', 'Much longer'];
+  return <>
+    <Prompt kicker="Try">Activity 1.8: silver chloride is left in light. Move the slider through the four photos.</Prompt>
+    <Photo img={img} ring={{ cx: p.x + p.w / 2, cy: img.h / 2, rx: p.w / 2 + 6, ry: img.h / 2 - 6 }} alt="Four photos of silver chloride darkening in light">
+      {img.panels.map((q, i) => i !== k && <rect key={i} x={q.x} y="0" width={q.w} height={img.h} fill="#fff" opacity="0.45" pointerEvents="none" />)}
+      <Tag x={p.x + p.w / 2} y={img.h * 0.08} size={22}>{labels[k]}</Tag>
+    </Photo>
+    <Slider label="Time in light" value={k} min={0} max={3} onChange={setK} format={(x) => labels[x]} left="White" right="Dark grey" />
+    <Caption term={k >= 2 ? '2AgCl(s) → 2Ag(s) + Cl₂(g)' : 'Silver chloride'}>{k >= 2 ? 'Light decomposes silver chloride into silver and chlorine, so the white solid turns grey. This is used in black and white photography.' : 'Silver chloride is white at the start.'}</Caption>
+  </>;
+}
+
+const DEC_ENERGY = {
+  feso4: { label: 'Ferrous sulphate', img: 'feso4' },
+  water: { label: 'Water', img: 'electrolysis' },
+  agcl: { label: 'Silver chloride', img: 'agcl' },
+};
+
+function DecEnergyStep() {
+  const [id, setId] = useState('feso4');
+  const [picked, setPicked] = useState({});
+  const r = TYPE_REACTIONS.find((x) => x.id === id); const p = picked[id];
+  return <>
+    <Prompt kicker="Think">What form of energy breaks down each reactant?</Prompt>
+    <Segments value={id} onChange={setId} options={Object.entries(DEC_ENERGY).map(([value, o]) => ({ value, label: o.label }))} label="Reactant" />
+    <Photo img={IMG[DEC_ENERGY[id].img]} alt={DEC_ENERGY[id].label} maxHeight={320} />
+    <Choice options={[{ value: 'heat', label: 'Heat' }, { value: 'light', label: 'Light' }, { value: 'electricity', label: 'Electricity' }]} answer={r.energy} picked={p} onPick={(v) => setPicked({ ...picked, [id]: v })} />
+    {p === r.energy ? <Caption term={`${equationText(r)} · endothermic`}>Decomposition reactions absorb energy as heat, light or electricity. Reactions that absorb energy are endothermic.</Caption>
+      : p ? <Caption tone="warn" term="Not this one">Recall the activity: what did we supply to the reactant?</Caption>
+      : <Caption term="Energy is absorbed">Every decomposition here needs a supply of energy.</Caption>}
+  </>;
+}
+
+/* ===== 1.2.3 Displacement Reaction ===== */
+
+function ZincStep() {
+  const [m, setM] = useState(0);
+  const [pred, setPred] = useState(null);
+  const img = IMG.znAfter; const c = img.beaker; const t = m / 20;
+  return <>
+    <Prompt kicker="Predict">Zinc is put in blue copper sulphate solution (Eq. 1.25). What happens to the blue colour?</Prompt>
+    <Choice options={[{ value: 'fades', label: 'It fades' }, { value: 'darker', label: 'It gets darker' }, { value: 'same', label: 'No change' }]} answer="fades" picked={pred} onPick={setPred} />
+    <Photo img={img} alt="Beaker of copper sulphate solution with zinc; the blue fades and copper forms">
+      <circle cx={c.cx} cy={c.cy} r={c.r} fill="#2f7fd6" opacity={0.75 * (1 - t)} style={{ mixBlendMode: 'multiply' }} pointerEvents="none" />
+      {m >= 15 && <Label x={c.cx + 20} y={c.cy - 10} tx={c.cx + c.r + 40} ty={c.cy - c.r - 20} text="Copper" size={30} />}
+    </Photo>
+    {pred === 'fades' && <Slider label="Time" value={m} min={0} max={20} onChange={setM} format={(x) => `${x} min`} left="Zinc added" right="20 min" />}
+    {pred === 'fades' ? <Caption term={m >= 15 ? 'Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s)' : 'Move the time slider'}>{m >= 15 ? 'Zinc displaces copper. Blue copper sulphate becomes colourless zinc sulphate, and copper metal forms. Iron nails do the same in Activity 1.9: Fe + CuSO₄ → FeSO₄ + Cu.' : 'Watch the colour of the solution.'}</Caption>
+      : pred ? <Caption tone="warn" term="Think again">The blue colour comes from copper sulphate. What if the copper leaves the solution?</Caption>
+      : <Caption term="Copper sulphate solution is blue">Predict first, then watch.</Caption>}
+  </>;
+}
+
+function CompareStep() {
+  const img = IMG.znPlate;
+  const [part, setPart] = useState(null);
+  const p = img.parts.find((x) => x.id === part);
+  return <>
+    <Prompt kicker="Observe">A zinc plate lies in copper sulphate solution. Tap each part of the photo.</Prompt>
+    <Photo img={img} parts={img.parts} onPart={setPart} activePart={part} ring={p?.ring} alt="Zinc plate coated with copper in a tray of copper sulphate solution" />
+    {p ? <Caption term={p.label}>{p.text}</Caption> : <Caption term="Where does the copper go?">Look at the plate and at the solution around it.</Caption>}
+  </>;
+}
+
+const METALS = [
+  { id: 'Zn', name: 'Zinc' }, { id: 'Pb', name: 'Lead' }, { id: 'Fe', name: 'Iron' }, { id: 'Ag', name: 'Silver' },
+];
+
+function WhoDisplacesStep() {
+  const img = IMG.cuso4;
+  const [metal, setMetal] = useState('Zn');
+  const [picked, setPicked] = useState({});
+  const yes = displaces(metal, 'Cu'); const p = picked[metal]; const shown = p === (yes ? 'yes' : 'no');
+  const name = METALS.find((x) => x.id === metal).name;
+  return <>
+    <Prompt kicker="Predict">Drop a metal into blue copper sulphate solution. Will it displace copper?</Prompt>
+    <Segments value={metal} onChange={setMetal} options={METALS.map((x) => ({ value: x.id, label: x.name }))} label="Metal" />
+    <Photo img={img} alt="Blue copper sulphate solution">
+      {shown && yes && <rect x="0" y="0" width={img.w} height={img.h} fill="#e6efe9" opacity="0.45" pointerEvents="none" />}
+      {shown && <Tag x={X(img, 0.5)} y={Y(img, 0.12)} size={30} fill={yes ? '#2f8a5b' : '#1f2a37'}>{yes ? 'Brown copper forms, blue fades' : 'No change'}</Tag>}
+    </Photo>
+    <Choice options={[{ value: 'yes', label: 'Yes, copper is displaced' }, { value: 'no', label: 'No reaction' }]} answer={yes ? 'yes' : 'no'} picked={p} onPick={(v) => setPicked({ ...picked, [metal]: v })} />
+    {!p ? <Caption term={`${name} + copper sulphate`}>A more reactive metal displaces a less reactive metal from its compound.</Caption>
+      : shown ? <Caption term={yes ? `${name} is more reactive than copper` : `${name} is less reactive than copper`}>{yes ? (metal === 'Pb' ? 'Pb(s) + CuCl₂(aq) → PbCl₂(aq) + Cu(s) shows the same for lead.' : `${metal}(s) + CuSO₄(aq) → ${metal}SO₄(aq) + Cu(s)`) : 'Silver cannot push copper out, so nothing happens.'}</Caption>
+      : <Caption tone="warn" term="Think again">Zinc, iron and lead are more reactive than copper. Silver is less reactive.</Caption>}
+  </>;
+}
+
+/* ===== 1.2.4 Double Displacement Reaction ===== */
+
+function MixStep() {
+  const [k, setK] = useState(0);
+  const img = IMG.baso4; const tb = img.tubes[k];
+  const labels = ['Very little BaCl₂ added', 'More BaCl₂ added', 'Most BaCl₂ added'];
+  return <>
+    <Prompt kicker="Observe">Activity 1.10: barium chloride solution is added to sodium sulphate solution. Move the slider to add more.</Prompt>
+    <Photo img={img} ring={{ cx: tb.x, cy: tb.cy, rx: tb.rx, ry: tb.ry }} alt="Three tubes with more and more white barium sulphate">
+      <Tag x={tb.x} y={img.h * 0.93} size={26}>{labels[k]}</Tag>
+    </Photo>
+    <Slider label="Barium chloride added" value={k} min={0} max={2} onChange={setK} format={(x) => ['A little', 'More', 'Most'][x]} left="Clear" right="Cloudy white" />
+    <Caption term={k === 2 ? 'Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s) + 2NaCl(aq)' : 'A white substance appears'}>{k === 2 ? 'A white solid that does not dissolve in water forms. It is a precipitate of barium sulphate. A reaction that gives a precipitate is a precipitation reaction.' : 'The more barium chloride is added, the more white barium sulphate forms and the cloudier the tube becomes.'}</Caption>
+  </>;
+}
+
+function SwapStep() {
+  const img = IMG.baso4;
+  const [placed, setPlaced] = useState({});
+  const [miss, setMiss] = useState(false);
+  const [[c1, a1], [c2, a2]] = exchangeIons([['Na', 'SO4'], ['Ba', 'Cl']]);
+  const items = [{ id: 'Ba', text: 'Ba²⁺' }, { id: 'Na', text: 'Na⁺' }];
+  const partnerOf = (anion) => (a1 === anion ? c1 : c2);
+  const spots = [
+    { id: 'so4', accepts: [partnerOf('SO4')], label: 'partner of sulphate', x: 30, y: 25, w: 150, h: 70 },
+    { id: 'cl', accepts: [partnerOf('Cl')], label: 'partner of chloride', x: 530, y: 25, w: 150, h: 70 },
+  ];
+  const done = Object.keys(placed).length === 2;
+  return <>
+    <Prompt kicker="Try">The reactants exchange ions. Drag each metal ion to its new partner.</Prompt>
+    <DropLabels img={img} items={items} spots={spots} placed={placed} size={30} homeY={img.h * 0.88}
+      onPlace={(s, id) => { setPlaced({ ...placed, [s]: id }); setMiss(false); }} onMiss={() => setMiss(true)}>
+      <rect x="0" y="0" width={img.w} height="150" fill="#fff" opacity="0.93" pointerEvents="none" />
+      <T x={190} y={72} size={30} anchor="start" tone="dark">+ SO₄²⁻</T>
+      <T x={105} y={132} size={24} tone="dark">white solid</T>
+      <T x={690} y={72} size={30} anchor="start" tone="dark">+ Cl⁻</T>
+      <T x={605} y={132} size={24} tone="dark">stays dissolved</T>
+    </DropLabels>
+    {done ? <Caption term={`${saltFormula('Ba', 'SO4')} and ${saltFormula('Na', 'Cl')}`}>Ba²⁺ and SO₄²⁻ form the white precipitate, BaSO₄. Sodium chloride stays in solution. This is a double displacement reaction.</Caption>
+      : miss ? <Caption tone="warn" term="Swap partners">Each metal ion leaves its old partner. Sodium was with sulphate, so it goes to chloride.</Caption>
+      : <Caption term="Na₂SO₄ + BaCl₂">Sodium was with sulphate and barium was with chloride.</Caption>}
+  </>;
+}
+
+function RecallPbI2Step() {
+  const [picked, setPicked] = useState(null);
+  const img = IMG.pbi2; const colour = PRECIPITATES[saltFormula(...exchangeIons([['Pb', 'NO3'], ['K', 'I']])[0])];
+  const shown = picked === colour;
+  return <>
+    <Prompt kicker="Predict">Recall Activity 1.2: lead nitrate and potassium iodide solutions are mixed. What colour is the precipitate?</Prompt>
+    <Photo img={img} alt="Precipitate formed by lead nitrate and potassium iodide">
+      {!shown && <rect x="0" y="0" width={img.w} height={img.h} fill="#eef1f4" opacity="0.94" pointerEvents="none" />}
+      {!shown && <T x={X(img, 0.5)} y={Y(img, 0.52)} size={Math.max(30, img.w / 22)}>Predict first</T>}
+    </Photo>
+    <Choice options={[{ value: 'white', label: 'White' }, { value: 'yellow', label: 'Yellow' }, { value: 'blue', label: 'Blue' }]} answer={colour} picked={picked} onPick={setPicked} />
+    {shown ? <Caption term="Pb(NO₃)₂(aq) + 2KI(aq) → PbI₂(s) + 2KNO₃(aq)">Yellow lead iodide precipitates. The ions are exchanged, so this is also a double displacement reaction.</Caption>
+      : picked ? <Caption tone="warn" term="Not that colour">Lead and iodide form a bright precipitate. Try again.</Caption>
+      : <Caption term="Exchange of ions">Pb²⁺ pairs with I⁻, and K⁺ pairs with NO₃⁻.</Caption>}
+  </>;
+}
+
+/* ===== 1.2.5 Oxidation and Reduction ===== */
+
+function HeatCopperStep() {
+  const [v, setV] = useState(0);
+  return <>
+    <Prompt kicker="Try">Activity 1.11: heat copper powder in a china dish.</Prompt>
+    <Photo img={IMG.copper} fade={IMG.cuo} t={v / 100} alt="Brown copper powder turns into black copper(II) oxide" />
+    <Slider label="Heat in air" value={v} min={0} max={100} onChange={setV} left="Brown copper" right="Black coating" />
+    <Caption term={v > 60 ? '2Cu + O₂ → 2CuO' : 'Copper powder'}>{v > 60 ? 'The surface is coated with black copper(II) oxide. Oxygen has been added to copper: copper is oxidised.' : 'Copper is a reddish-brown metal.'}</Caption>
+  </>;
+}
+
+function HydrogenStep() {
+  const [v, setV] = useState(0);
+  const t = useTicker(v > 0 && v < 100);
+  const img = IMG.cuo;
+  return <>
+    <Prompt kicker="Try">Now pass hydrogen gas over the heated black copper(II) oxide.</Prompt>
+    <Photo img={img} fade={IMG.copper} t={v / 100} alt="Black copper(II) oxide turns brown again as copper forms">
+      {v > 0 && <Fumes t={t} x={X(img, 0.15)} y={Y(img, 0.5)} color="#cfe3f5" amount={0.6} rise={-X(img, 0.0)} spread={X(img, 0.6)} size={X(img, 0.03)} />}
+    </Photo>
+    <Slider label="Hydrogen passed" value={v} min={0} max={100} onChange={setV} left="Black CuO" right="Brown copper" />
+    <Caption term={v > 60 ? 'CuO + H₂ → Cu + H₂O' : 'The reverse reaction'}>{v > 60 ? 'The black coating turns brown. Copper(II) oxide loses oxygen and copper is obtained.' : 'Hydrogen takes away the oxygen.'}</Caption>
+  </>;
+}
+
+const REDOX_TERMS = [
+  { id: 'CuO', text: 'CuO' }, { id: 'H2', text: 'H₂' }, { id: 'Cu', text: 'Cu' }, { id: 'H2O', text: 'H₂O' },
+];
+
+function FollowOxygenStep() {
+  const img = IMG.cuo;
+  const roles = redoxRoles(REDOX_REACTIONS.find((r) => r.id === 'cuo'));
+  const [stage, setStage] = useState(0); // 0: tap oxidised, 1: tap reduced, 2: done
+  const [miss, setMiss] = useState(null);
+  const W = img.w; const H = img.h; const size = Math.max(40, W / 16);
+  const xs = [0.13, 0.38, 0.64, 0.88].map((f) => W * f); const y = H * 0.2;
+  const parts = REDOX_TERMS.slice(0, 2).map((term, i) => ({ id: term.id, label: term.text, x: xs[i] - size * 1.4, y: y - size * 1.1, w: size * 2.8, h: size * 1.8 }));
+  const tap = (id) => {
+    const want = stage === 0 ? roles.oxidised : roles.reduced;
+    if (stage > 1) return;
+    if (want.includes(id)) { setStage(stage + 1); setMiss(null); } else setMiss(id);
   };
-  const onAtomPointerDown = (event, atom) => { event.preventDefault(); drag.current = atom; svgRef.current.setPointerCapture?.(event.pointerId); };
-  const onPointerMove = (event) => {
-    const atom = drag.current;
-    if (!atom || !svgRef.current) return;
-    const p = toSvg(event);
-    const dx = atom.to.x - atom.from.x; const dy = atom.to.y - atom.from.y;
-    const f = ((p.x - atom.from.x) * dx + (p.y - atom.from.y) * dy) / (dx * dx + dy * dy || 1);
-    scrub(f >= 1 ? 1 : f <= 0 ? 0 : progressForTravel(f));
-  };
-  const endDrag = () => { drag.current = null; };
-
   return <>
-    <Heading title="Follow the oxygen atom" line="Drag the ringed oxygen atom, or run the reaction, and see who gains and who loses oxygen." formula="Gain of O = oxidation · Loss of O = reduction" />
-    <div className="circuit-parts" role="group" aria-label="Choose a redox reaction">
-      {REDOX_REACTIONS.map((r) => <button key={r.id} type="button" className={r.id === reactionId ? 'active' : ''} aria-pressed={r.id === reactionId} onClick={() => { setReactionId(r.id); scrub(0); }}>{r.label}</button>)}
-    </div>
-    <div className="optics-diagram-wrap">
-      <svg ref={svgRef} viewBox="0 0 840 410" role="img" onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} className="rl-touch"
-        aria-label={`${equationText(reaction, false)}. ${done ? `Oxidised: ${roles.oxidised.map((k) => SPECIES[k].name).join(', ')}. ${roles.reduced.length ? `Reduced: ${roles.reduced.map((k) => SPECIES[k].name).join(', ')}.` : ''}` : `Oxygen transfer ${Math.round(travel * 100)} percent.`}`}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <text x="300" y="40" textAnchor="middle" className="rl-equation-text">{equationText(reaction, false)}</text>
-        <rect x="592" y="60" width="236" height="336" rx="10" className="rl-side" />
-        <text x="604" y="82" className="lab-label muted">In the china dish</text>
-        <Arrow condition={reaction.condition} />
-        <ParticleScene map={map} t={t} ring={moving} playing={playing} onAtomPointerDown={onAtomPointerDown} />
-        <SideLabels reaction={{ ...reaction, reactants: reaction.reactants.map(([k, c]) => [k, c, '']), products: reaction.products.map(([k, c]) => [k, c, '']) }} t={t} tags={tags} />
-        <path d="M640 280 Q710 330 780 280 Z" fill="#fffefa" stroke="#8b8e86" strokeWidth="2" />
-        <ellipse cx="710" cy="284" rx="56" ry="9" fill={lerpColor(reaction.colour[0], reaction.colour[1], travel)} stroke="#9a9b92" />
-        {reaction.condition === 'Heat' && <><rect x="690" y="330" width="40" height="22" rx="4" fill="#8a7f6c" /><Flame x={710} y={330} /></>}
-        {reaction.id === 'cuo' && <text x="604" y="200" className="lab-label muted">H₂ gas →</text>}
-        <text x="710" y="380" textAnchor="middle" className="lab-label">{reaction.id === 'cuo' ? (travel > 0.5 ? 'Black → brown' : 'Black CuO') : reaction.id === 'cu' ? (travel > 0.5 ? 'Brown → black' : 'Brown copper') : travel > 0.5 ? 'Metal forms' : 'Metal oxide + carbon'}</text>
-      </svg>
-    </div>
-    <div className="circuit-parts rl-run-row">
-      <button type="button" className="rl-primary" onClick={() => play(t >= 1 ? 0 : t)} disabled={playing}>{t >= 1 ? 'Run again' : 'Run reaction'}</button>
-    </div>
-    <div className="optics-controls">
-      <label>Move the oxygen<output>{Math.round(travel * 100)}%</output><input type="range" min="0" max="100" value={Math.round(travel * 100)} onChange={(e) => { const f = Number(e.target.value) / 100; scrub(f >= 1 ? 1 : f <= 0 ? 0 : progressForTravel(f)); }} /></label>
-    </div>
-    <div className="optics-results">
-      <Result label="Oxidised (gains oxygen)" value={done ? roles.oxidised.map(nameOf).join(', ') : '?'} />
-      <Result label="Reduced (loses oxygen)" value={done ? (roles.reduced.length ? roles.reduced.map(nameOf).join(', ') : 'O₂ is the oxygen source') : '?'} />
-      <Result label="Oxygen atoms moved" value={`${moving.length}`} />
-    </div>
-    <p className="optics-explanation">{done ? `${reaction.note} (${reaction.source})` : 'Watch where each ringed oxygen atom ends up. One substance gains it; the other loses it.'}</p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} question="In CuO + H₂ → Cu + H₂O, which substance is oxidised?" choices={[{ value: 'h2', label: 'Hydrogen (H₂)' }, { value: 'cuo', label: 'Copper(II) oxide (CuO)' }, { value: 'cu', label: 'Copper (Cu)' }]} answer="h2" explanation="The oxygen atom moves from CuO to H₂. Hydrogen gains oxygen, so it is oxidised; copper(II) oxide loses oxygen, so it is reduced." />
+    <Prompt kicker="Try">{stage === 0 ? <>Tap the reactant that <b>gains oxygen</b>.</> : stage === 1 ? <>Now tap the reactant that <b>loses oxygen</b>.</> : 'Both found.'}</Prompt>
+    <Photo img={img} parts={stage < 2 ? parts : []} onPart={tap} alt="CuO + H2 → Cu + H2O with the oxygen atom moving">
+      <rect x="0" y="0" width={W} height={H * 0.42} fill="#fff" opacity="0.9" pointerEvents="none" />
+      {REDOX_TERMS.map((term, i) => <T key={term.id} x={xs[i]} y={y + size * 0.35} size={size}>{term.text}</T>)}
+      <T x={(xs[0] + xs[1]) / 2} y={y + size * 0.35} size={size}>+</T><T x={(xs[1] + xs[2]) / 2} y={y + size * 0.35} size={size}>→</T><T x={(xs[2] + xs[3]) / 2} y={y + size * 0.35} size={size}>+</T>
+      {stage >= 1 && <Tag x={xs[1]} y={H * 0.33} size={22} fill="#2f8a5b">oxidised</Tag>}
+      {stage >= 2 && <Tag x={xs[0]} y={H * 0.33} size={22} fill="#c9732c">reduced</Tag>}
+      {stage >= 2 && <Arrow x1={xs[0]} y1={y - size * 0.8} x2={xs[1]} y2={y - size * 0.8} color="#d0342c" width={5} head={18} />}
+      {stage >= 2 && <T x={(xs[0] + xs[1]) / 2} y={y - size * 1.05} size={24} fill="#d0342c">gives O</T>}
+    </Photo>
+    {stage >= 2 ? <Caption term="Redox reaction">Copper(II) oxide loses oxygen and is reduced. Hydrogen gains oxygen and is oxidised. One reactant is oxidised while the other is reduced.</Caption>
+      : miss ? <Caption tone="warn" term="Look at the oxygen">{miss === 'CuO' ? 'CuO has oxygen before the reaction and none in Cu after.' : 'H₂ has no oxygen before but becomes H₂O.'}</Caption>
+      : <Caption term="Oxidation and reduction">Gain of oxygen is oxidation. Loss of oxygen is reduction.</Caption>}
   </>;
 }
 
-// ---------------- Corrosion ----------------
+const REDOX_QUIZ = {
+  mg: { label: '2Mg + O₂ → 2MgO', img: 'mgBurn', key: 'Mg', name: 'magnesium' },
+  zno: { label: 'ZnO + C → Zn + CO', img: 'coal', key: 'C', name: 'carbon' },
+};
 
-const RUST_SPOTS = [[0, 205, 7], [2, 228, 8], [-3, 250, 6], [1, 272, 7], [-1, 292, 6], [3, 182, 5], [-2, 160, 4]];
-
-const rand = (i, seed) => { const v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); };
-
-function AirDots({ x, y, w, h, n, seed = 0 }) {
-  return Array.from({ length: n }, (_, i) => <circle key={i} className="rl-drift" style={{ animationDelay: `${-((i * 0.7 + seed) % 4)}s` }} cx={x + rand(i, seed) * w} cy={y + rand(i + 50, seed) * h} r="3.5" fill={i % 5 === 0 ? '#d4473d' : '#3f6fc0'} opacity=".8" />);
-}
-
-function CorrosionMode({ topicId, onSimulationActivity }) {
-  const { t, play, scrub, playing } = useTimeline(7000);
-  const [painted, setPainted] = useState(false);
-  const days = Math.round(t * 70) / 10;
-  const results = RUST_TUBES.map((tube) => ({ ...tube, rust: rustFraction({ ...tube, painted: tube.id === 'A' && painted }, days) }));
-
+function RedoxQuizStep() {
+  const [id, setId] = useState('mg');
+  const [picked, setPicked] = useState({});
+  const q = REDOX_QUIZ[id]; const roles = redoxRoles(REDOX_REACTIONS.find((r) => r.id === id));
+  const answer = roles.oxidised.includes(q.key) ? 'oxidised' : 'reduced'; const p = picked[id];
   return <>
-    <Heading title="When does iron rust?" line="Let the days pass and compare the three nails. Then paint nail A and try again." formula="Rust needs air + water" />
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={`Day ${days}. ${results.map((r) => `Tube ${r.id}: ${r.rust > 0.05 ? 'rusted' : 'no rust'}`).join('. ')}.${painted ? ' Nail A is painted.' : ''}`}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <text x="420" y="34" textAnchor="middle" className="rl-equation-text">Day {days.toFixed(1)}</text>
-        {results.map((tube, i) => {
-          const cx = 140 + i * 280;
-          const waterTop = tube.id === 'A' ? 230 : tube.id === 'B' ? 120 : 400;
-          return <g key={tube.id}>
-            <path d={`M${cx - 45} 70 V318 Q${cx - 45} 350 ${cx} 350 Q${cx + 45} 350 ${cx + 45} 318 V70`} fill="#ffffff" fillOpacity=".45" stroke="#6f7a7f" strokeWidth="3" />
-            <rect x={cx - 50} y="50" width="100" height="26" rx="5" fill="#a0784f" />
-            {tube.water && <path d={`M${cx - 43} ${waterTop} V318 Q${cx - 43} 348 ${cx} 348 Q${cx + 43} 348 ${cx + 43} 318 V${waterTop} Z`} fill="#cfe3ea" />}
-            {tube.id === 'B' && <rect x={cx - 43} y="104" width="86" height="16" fill="#e8c95a" />}
-            {tube.id === 'C' && Array.from({ length: 16 }, (_, k) => <circle key={k} cx={cx - 34 + (k % 8) * 10} cy={334 - Math.floor(k / 8) * 11} r="6" fill="#fbfaf6" stroke="#b9b7ac" />)}
-            {tube.air && <AirDots x={cx - 38} y={tube.id === 'A' ? 84 : 84} w={76} h={tube.id === 'A' ? 136 : 200} n={tube.id === 'A' ? 10 : 14} seed={i} />}
-            {tube.id === 'A' && <AirDots x={cx - 38} y={240} w={76} h={90} n={6} seed={5} />}
-            <g>
-              <rect x={cx - 6} y="100" width="12" height="210" rx="3" fill={tube.id === 'A' && painted ? '#3d6a8c' : '#8f979d'} />
-              <rect x={cx - 14} y="94" width="28" height="9" rx="3" fill={tube.id === 'A' && painted ? '#3d6a8c' : '#8f979d'} />
-              <path d={`M${cx - 6} 310 L${cx} 326 L${cx + 6} 310Z`} fill={tube.id === 'A' && painted ? '#3d6a8c' : '#8f979d'} />
-              <rect x={cx - 6} y="100" width="12" height="210" rx="3" fill="#9b4a1f" opacity={tube.rust * 0.45} />
-              {tube.rust > 0.4 && Array.from({ length: 6 }, (_, k) => <circle key={`flake${k}`} cx={cx - 20 + k * 8} cy={340 - (k % 2) * 4} r="2.5" fill="#9b4a1f" opacity={(tube.rust - 0.4) * 1.6} />)}
-              {RUST_SPOTS.map(([dx, y, r], k) => <ellipse key={k} cx={cx + dx} cy={y} rx={r * (0.6 + tube.rust * 0.6)} ry={r * 1.3} fill="#9b4a1f" opacity={Math.min(1, tube.rust * 1.4 - k * 0.08)} />)}
-            </g>
-            {tube.id === 'B' && <text x={cx + 52} y="117" className="lab-label muted">oil</text>}
-            <text x={cx} y="378" textAnchor="middle" className="lab-label">{tube.title}</text>
-            <text x={cx} y="398" textAnchor="middle" className={`rl-tag ${tube.rust > 0.05 ? 'reduced' : 'oxidised'}`}>{tube.rust > 0.05 ? `Reddish-brown rust (${Math.round(tube.rust * 100)}%)` : 'No rust'}</text>
-          </g>;
-        })}
-      </svg>
-    </div>
-    <div className="circuit-parts rl-run-row">
-      <button type="button" className="rl-primary" onClick={() => play(t >= 1 ? 0 : t)} disabled={playing}>{t >= 1 ? 'Start again' : 'Let days pass'}</button>
-      <button type="button" className={painted ? 'active' : ''} aria-pressed={painted} onClick={() => setPainted((v) => !v)}>Paint nail A</button>
-    </div>
-    <div className="optics-controls">
-      <label>Days<output>{days.toFixed(1)} days</output><input type="range" min="0" max="70" value={Math.round(t * 70)} onChange={(e) => scrub(Number(e.target.value) / 70)} /></label>
-    </div>
-    <div className="optics-results">
-      {results.map((r) => <Result key={r.id} label={`Tube ${r.title}`} value={r.rust > 0.05 ? `Rusting · ${Math.round(r.rust * 100)}%` : 'No rust'} />)}
-    </div>
-    <p className="optics-explanation">{days < 1 ? 'All three nails start clean and shiny. Oil on B keeps air out of the boiled water; calcium chloride in C dries the air.'
-      : painted ? 'Paint keeps air and water away from the iron, so nail A stays shiny. This is why iron railings and car bodies are painted.'
-        : 'Only nail A, with both air and water, gets a reddish-brown coat of rust. Corrosion of iron is called rusting; copper turns green and silver turns black.'}</p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} question="After a few days, which nail has rusted?" choices={[{ value: 'A', label: 'Only A (air + water)' }, { value: 'B', label: 'Only B (boiled water + oil)' }, { value: 'all', label: 'All three' }]} answer="A" explanation="Iron rusts only when both air and water are present. B has no dissolved air and C has dry air (NCERT Activity 3.14)." />
+    <Prompt kicker="Predict">Is {q.name} oxidised or reduced in this reaction?</Prompt>
+    <Segments value={id} onChange={setId} options={Object.entries(REDOX_QUIZ).map(([value, o]) => ({ value, label: o.label }))} label="Reaction" />
+    <Photo img={IMG[q.img]} alt={q.label} maxHeight={320} />
+    <Choice options={[{ value: 'oxidised', label: 'Oxidised' }, { value: 'reduced', label: 'Reduced' }]} answer={answer} picked={p} onPick={(v) => setPicked({ ...picked, [id]: v })} />
+    {p === answer ? <Caption term={`${q.name[0].toUpperCase()}${q.name.slice(1)} is oxidised`}>{id === 'mg' ? 'Magnesium gains oxygen and becomes magnesium oxide.' : 'Carbon gains oxygen to form CO, while zinc oxide loses oxygen and is reduced to zinc.'}</Caption>
+      : p ? <Caption tone="warn" term="Follow the oxygen">Does {q.name} have more oxygen after the reaction?</Caption>
+      : <Caption term={q.label}>A substance that gains oxygen is oxidised.</Caption>}
   </>;
 }
 
-// ---------------- Rancidity ----------------
+/* ===== 1.3 Oxidation in everyday life ===== */
 
-const CHIPS = [[-70, 0], [-30, -8], [10, 2], [50, -6], [-50, -26], [-5, -30], [35, -28], [70, -14]];
+const EVERYDAY = {
+  rust: { label: 'Iron', img: 'rustNail', term: 'Rust', text: 'Iron gets a reddish-brown coating when left in moist air.', kind: 'corrosion' },
+  copper: { label: 'Copper', img: 'patina', term: 'Green coating', text: 'Copper slowly gets a green coating in air.', kind: 'corrosion' },
+  silver: { label: 'Silver', img: 'silver', term: 'Black coating', text: 'Silver turns black when it is attacked by substances in air.', kind: 'corrosion' },
+  chips: { label: 'Chips', img: 'chips', term: 'Rancid fats', text: 'Fats and oils in food left in air are oxidised. Their smell and taste change.', kind: 'rancidity' },
+};
 
-function ChipBag({ cx, label, gas, level }) {
-  const chipColor = lerpColor('#e8b84a', '#9a7b3e', level);
-  const oxygenShown = gas === 'air' ? 4 : 0;
-  return <g>
-    <path d={`M${cx - 120} 80 Q${cx - 135} 200 ${cx - 120} 320 L${cx + 120} 320 Q${cx + 135} 200 ${cx + 120} 80 Z`} fill="#fbfaf6" fillOpacity=".7" stroke="#6f7a7f" strokeWidth="3" />
-    <path d={`M${cx - 122} 80 H${cx + 122} M${cx - 122} 320 H${cx + 122}`} stroke="#6f7a7f" strokeWidth="6" strokeDasharray="4 4" />
-    {Array.from({ length: 18 }, (_, i) => { const isO2 = i < oxygenShown; const x = cx - 95 + rand(i, 3) * 190; const y = 105 + rand(i + 40, 3) * 120; return <g key={i} className="rl-drift" style={{ animationDelay: `${-(i % 5)}s` }}>
-      <circle cx={x - 4} cy={y} r="4.5" fill={isO2 ? '#d4473d' : '#3f6fc0'} /><circle cx={x + 4} cy={y} r="4.5" fill={isO2 ? '#d4473d' : '#3f6fc0'} />
-    </g>; })}
-    {CHIPS.map(([dx, dy], i) => <g key={i}>
-      <ellipse cx={cx + dx} cy={290 + dy} rx="30" ry="13" fill={chipColor} stroke="#a77d2c" strokeWidth="1.2" transform={`rotate(${(i * 23) % 40 - 20} ${cx + dx} ${290 + dy})`} />
-      {[0, 1].map((k) => <circle key={k} cx={cx + dx - 8 + k * 14} cy={290 + dy - 2 + k * 3} r="3.2" fill="#5b4320" opacity={Math.max(0, level * 1.2 - 0.2)} />)}
-    </g>)}
-    {level > 0.35 && [0, 1, 2].map((i) => <path key={i} d={`M${cx - 30 + i * 30} 70 q10 -12 0 -24 q-10 -12 0 -24`} className="rl-smell" opacity={Math.min(1, (level - 0.35) * 2)} />)}
-    <text x={cx} y="350" textAnchor="middle" className="lab-label">{label}</text>
-    <rect x={cx - 80} y="362" width="160" height="12" rx="6" fill="#dedbd1" />
-    <rect x={cx - 80} y="362" width={160 * (1 - level)} height="12" rx="6" fill={level > 0.5 ? '#bd752b' : '#56856b'} />
-    <text x={cx} y="396" textAnchor="middle" className="lab-label muted">{level > 0.5 ? 'Rancid: smell and taste changed' : `Fresh ${Math.round((1 - level) * 100)}%`}</text>
-  </g>;
-}
-
-function RancidityMode({ topicId, onSimulationActivity }) {
-  const { t, play, scrub, playing } = useTimeline(7000);
-  const [gasB, setGasB] = useState('nitrogen');
-  const [antioxidant, setAntioxidant] = useState(false);
-  const days = Math.round(t * 30);
-  const levelA = rancidity({ gas: 'air' }, days);
-  const levelB = rancidity({ gas: gasB, antioxidant }, days);
-  const labelB = `Bag B · ${BAG_GASES[gasB].label.toLowerCase()}${antioxidant ? ' + antioxidant' : ''}`;
-
+function EverydayStep() {
+  const [id, setId] = useState('rust');
+  const e = EVERYDAY[id];
   return <>
-    <Heading title="Why do chips go rancid?" line="Pass the days and compare a bag of air with a bag flushed with nitrogen." formula="Fats + oxygen → rancid (oxidation)" />
-    <div className="optics-diagram-wrap">
-      <svg viewBox="0 0 840 410" role="img" aria-label={`Day ${days}. Bag A with air is ${Math.round(levelA * 100)} percent rancid. ${labelB} is ${Math.round(levelB * 100)} percent rancid.`}>
-        <rect width="840" height="410" rx="18" fill="#f0eee5" />
-        <text x="420" y="34" textAnchor="middle" className="rl-equation-text">Day {days}</text>
-        <ChipBag cx={210} label="Bag A · air" gas="air" level={levelA} />
-        <ChipBag cx={630} label={labelB} gas={gasB} level={levelB} />
-        <g transform="translate(372 150)">
-          <circle cx="0" cy="0" r="5" fill="#d4473d" /><circle cx="9" cy="0" r="5" fill="#d4473d" /><text x="20" y="5" className="lab-label muted">O₂</text>
-          <circle cx="0" cy="26" r="5" fill="#3f6fc0" /><circle cx="9" cy="26" r="5" fill="#3f6fc0" /><text x="20" y="31" className="lab-label muted">N₂</text>
-        </g>
-      </svg>
-    </div>
-    <div className="circuit-parts rl-run-row">
-      <button type="button" className="rl-primary" onClick={() => play(t >= 1 ? 0 : t)} disabled={playing}>{t >= 1 ? 'Start again' : 'Let days pass'}</button>
-      <button type="button" className={gasB === 'nitrogen' ? 'active' : ''} aria-pressed={gasB === 'nitrogen'} onClick={() => setGasB('nitrogen')}>Bag B: flush with nitrogen</button>
-      <button type="button" className={gasB === 'air' ? 'active' : ''} aria-pressed={gasB === 'air'} onClick={() => setGasB('air')}>Bag B: fill with air</button>
-      <button type="button" className={antioxidant ? 'active' : ''} aria-pressed={antioxidant} onClick={() => setAntioxidant((v) => !v)}>Add antioxidant to B</button>
-    </div>
-    <div className="optics-controls">
-      <label>Days on the shelf<output>{days} days</output><input type="range" min="0" max="30" value={days} onChange={(e) => scrub(Number(e.target.value) / 30)} /></label>
-    </div>
-    <div className="optics-results">
-      <Result label="Bag A · air" value={`${Math.round(levelA * 100)}% rancid`} />
-      <Result label={labelB} value={`${Math.round(levelB * 100)}% rancid`} />
-      <Result label="Oxygen in bag B" value={gasB === 'air' ? 'About 1 in 5 molecules' : 'Almost none'} />
-    </div>
-    <p className="optics-explanation">{days === 0 ? 'Both bags start with fresh chips. The red pairs are oxygen molecules.'
-      : gasB === 'nitrogen' ? 'Oxygen oxidises the fats and oils in the chips in bag A, so their smell and taste change. Nitrogen in bag B keeps oxygen out.'
-        : antioxidant ? 'Antioxidants slow down the oxidation of the fats, so bag B stays fresh longer even with air.' : 'Both bags hold air, so both batches of chips are oxidised and go rancid at the same rate.'}</p>
-    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} question="Why do chips makers flush bags with nitrogen?" choices={[{ value: 'oxygen', label: 'To keep oxygen away so fats are not oxidised' }, { value: 'flavour', label: 'To add flavour to the chips' }, { value: 'weight', label: 'To make the chips heavier' }]} answer="oxygen" explanation="Rancidity is the oxidation of fats and oils. Nitrogen replaces the oxygen in the bag, so oxidation slows down." />
+    <Prompt kicker="Explore">Oxidation happens around us. Tap each example.</Prompt>
+    <Segments value={id} onChange={setId} options={Object.entries(EVERYDAY).map(([value, o]) => ({ value, label: o.label }))} label="Example" />
+    <Photo img={IMG[e.img]} alt={e.term} />
+    <Caption term={e.term}>{e.text}</Caption>
   </>;
 }
+
+function EverydaySortStep() {
+  const ids = Object.keys(EVERYDAY);
+  const [i, setI] = useState(0);
+  const [picked, setPicked] = useState({});
+  const e = EVERYDAY[ids[i]]; const p = picked[i];
+  return <>
+    <Prompt kicker="Try">Is this corrosion of a metal or rancidity of food?</Prompt>
+    <Photo img={IMG[e.img]} alt={e.term} />
+    <Choice options={[{ value: 'corrosion', label: 'Corrosion' }, { value: 'rancidity', label: 'Rancidity' }]} answer={e.kind} picked={p} onPick={(v) => setPicked({ ...picked, [i]: v })} />
+    <Row><Button ghost disabled={i === 0} onClick={() => setI(i - 1)}>Previous</Button><Button disabled={i === ids.length - 1 || p !== e.kind} onClick={() => setI(i + 1)}>Next photo</Button><span className="rl-count">{i + 1} of {ids.length}</span></Row>
+    {p === e.kind ? <Caption term={e.kind === 'corrosion' ? 'Corrosion' : 'Rancidity'}>{e.kind === 'corrosion' ? 'A metal is attacked by moisture, air or acids around it.' : 'Fats and oils are oxidised and the food tastes and smells bad.'}</Caption>
+      : p ? <Caption tone="warn" term="Look again">Is this a metal object or a food?</Caption>
+      : <Caption term={e.term}>Both are effects of oxidation.</Caption>}
+  </>;
+}
+
+function EverydayWhyStep() {
+  const [picked, setPicked] = useState(null);
+  return <>
+    <Prompt kicker="Think">What do rust on iron and rancid chips have in common?</Prompt>
+    <Split side={<Photo img={IMG.chips} alt="Bag of chips" maxHeight={240} />}><Photo img={IMG.rustNail} alt="Rusty iron" maxHeight={240} /></Split>
+    <Choice options={[{ value: 'ox', label: 'Both react with oxygen in air' }, { value: 'heat', label: 'Both need to be heated' }, { value: 'light', label: 'Both need sunlight' }]} answer="ox" picked={picked} onPick={setPicked} />
+    {picked === 'ox' ? <Caption term="Oxidation">Both are slow oxidation reactions with oxygen in the air. Keeping air away slows them down.</Caption>
+      : picked ? <Caption tone="warn" term="Not that">They happen even in the dark, at room temperature.</Caption>
+      : <Caption term="Effects of oxidation">Think about what is always around both objects.</Caption>}
+  </>;
+}
+
+/* ===== 1.3.1 Corrosion ===== */
+
+function RustSliderStep() {
+  const [v, setV] = useState(0);
+  return <>
+    <Prompt kicker="Try">New iron is shiny. Move the slider to leave it in moist air.</Prompt>
+    <Photo img={IMG.nails} fade={IMG.rustNail} t={v / 100} alt="Shiny iron changes to rusty iron" />
+    <Slider label="Time in moist air" value={v} min={0} max={100} onChange={setV} left="New" right="Months later" />
+    <Caption term={v > 60 ? 'Rusting of iron' : 'Shiny iron'}>{v > 60 ? 'Iron gets coated with a reddish-brown powder, rust. The metal is attacked by moisture and air: it corrodes.' : 'Iron articles are shiny when new.'}</Caption>
+  </>;
+}
+
+function OtherMetalsStep() {
+  const [id, setId] = useState('copper');
+  const e = EVERYDAY[id];
+  return <>
+    <Prompt kicker="Explore">Other metals corrode too. Tap a metal to see its coating.</Prompt>
+    <Segments value={id} onChange={setId} options={['rust', 'copper', 'silver'].map((value) => ({ value, label: EVERYDAY[value].label }))} label="Metal" />
+    <Photo img={IMG[e.img]} alt={e.term} />
+    <Caption term={e.label}>{id === 'rust' ? 'Iron: reddish-brown rust.' : id === 'copper' ? 'Copper: a green coating.' : 'Silver: a black coating.'} This is corrosion.</Caption>
+  </>;
+}
+
+function DamageStep() {
+  const img = IMG.rustShip;
+  const [found, setFound] = useState([]);
+  const spots = img.spots;
+  return <>
+    <Prompt kicker="Count">Corrosion damages ships, bridges and car bodies. Tap every rusted patch.</Prompt>
+    <Photo img={img} parts={spots.filter((s) => !found.includes(s.id)).map((s) => ({ ...s, label: 'Rust patch' }))} onPart={(id) => setFound([...found, id])} alt="A ship with rusted hull">
+      {spots.filter((s) => found.includes(s.id)).map((s, i) => <g key={s.id} pointerEvents="none"><ellipse cx={s.x + s.w / 2} cy={s.y + s.h / 2} rx={s.w / 2} ry={s.h / 2} fill="none" stroke="#c9732c" strokeWidth="6" strokeDasharray="12 8" />
+        <circle cx={s.x + s.w / 2} cy={s.y} r="22" fill="#c9732c" stroke="#fff" strokeWidth="4" /><text x={s.x + s.w / 2} y={s.y + 9} textAnchor="middle" style={{ font: '700 24px Inter, system-ui, sans-serif', fill: '#fff' }}>{i + 1}</text></g>)}
+    </Photo>
+    <Row><span className="rl-count">{found.length} of {spots.length} patches</span><Button ghost onClick={() => setFound([])}>Reset</Button></Row>
+    {found.length === spots.length ? <Caption term="A serious problem">Every year an enormous amount of money is spent to replace damaged iron.</Caption>
+      : <Caption term="Corrosion of iron">Look for reddish-brown patches on the metal.</Caption>}
+  </>;
+}
+
+function RustNeedsStep() {
+  const [tube, setTube] = useState('A');
+  const [d, setD] = useState(0);
+  const [pred, setPred] = useState(null);
+  const tb = RUST_TUBES.find((x) => x.id === tube); const f = rustFraction(tb, d);
+  const answer = RUST_TUBES.filter((x) => rustFraction(x, 7) > 0).map((x) => x.id)[0];
+  return <>
+    <Prompt kicker="Predict">Three iron nails: A in air and water, B in boiled water under oil, C in dry air. Which one rusts?</Prompt>
+    <Choice options={RUST_TUBES.map((x) => ({ value: x.id, label: x.title }))} answer={answer} picked={pred} onPick={(v) => { setPred(v); setTube(v); }} />
+    {pred === answer && <Segments value={tube} onChange={setTube} options={RUST_TUBES.map((x) => ({ value: x.id, label: `Nail ${x.id}` }))} label="Nail" />}
+    <Photo img={IMG.nails} fade={IMG.rustNail} t={pred === answer ? f : 0} alt={`Nail ${tube} after ${d} days`} maxHeight={300}>
+      <Tag x={240} y={34} size={22}>{pred === answer ? `Nail ${tube} · ${d} days` : 'New iron nails'}</Tag>
+    </Photo>
+    {pred === answer && <Slider label="Days" value={d} min={0} max={7} onChange={setD} format={(x) => `${x} days`} />}
+    {pred === answer ? <Caption term={f > 0 ? `Nail ${tube} rusts` : `Nail ${tube} stays shiny`}>{tube === 'A' ? 'Air and water are both present.' : tube === 'B' ? 'Boiling removes air from the water and oil keeps air out.' : 'Calcium chloride keeps the air dry.'} Iron rusts only when both air and water are present.</Caption>
+      : pred ? <Caption tone="warn" term="Think again">Rusting needs two things from the surroundings.</Caption>
+      : <Caption term="Activity 3.14">Each nail is in a closed test tube. Predict first, then watch the days pass.</Caption>}
+  </>;
+}
+
+/* ===== 1.3.2 Rancidity ===== */
+
+function RancidStep() {
+  const [d, setD] = useState(0);
+  const [gas, setGas] = useState('air');
+  const f = rancidity({ gas }, d); const img = IMG.chips;
+  return <>
+    <Prompt kicker="Try">Leave an opened bag of chips for some days. Then flush a bag with nitrogen and compare.</Prompt>
+    <Segments value={gas} onChange={setGas} options={Object.entries(BAG_GASES).map(([value, g]) => ({ value, label: `Bag filled with ${g.label.toLowerCase()}` }))} label="Gas in bag" />
+    <Photo img={img} alt="Potato chips">
+      <rect x="0" y="0" width={img.w} height={img.h} fill="#8a6a1c" opacity={f * 0.35} style={{ mixBlendMode: 'multiply' }} pointerEvents="none" />
+      <Meter x={img.w - 70} y={img.h * 0.12} h={img.h * 0.62} w={34} value={f} color="#a3701a" />
+      <T x={img.w - 53} y={img.h * 0.86} size={26}>Rancid</T>
+    </Photo>
+    <Slider label="Days" value={d} min={0} max={30} onChange={setD} format={(x) => `${x} days`} />
+    <Caption term={f > 0.5 ? 'Rancid' : 'Still fresh'}>{gas === 'air' ? 'Oxygen in the air oxidises the fats and oils. The smell and taste change.' : 'Nitrogen replaces the oxygen, so the chips are not oxidised quickly.'}</Caption>
+  </>;
+}
+
+const KEEP_FRESH = [
+  { value: 'open', label: 'Leave the bag open', ok: false, why: 'Air keeps reaching the food, so fats are oxidised.' },
+  { value: 'airtight', label: 'Keep in an airtight container', ok: true, why: 'Keeping food in airtight containers helps slow down oxidation.' },
+  { value: 'antioxidant', label: 'Add antioxidants', ok: true, why: 'Antioxidants are substances that prevent oxidation.' },
+  { value: 'nitrogen', label: 'Flush the bag with nitrogen', ok: true, why: 'Nitrogen pushes out the oxygen.' },
+  { value: 'sun', label: 'Keep it in warm sunlight', ok: false, why: 'Warmth and light make oxidation faster, not slower.' },
+];
+
+function KeepFreshStep() {
+  const [got, setGot] = useState([]);
+  const [last, setLast] = useState(null);
+  const pick = (v) => { setLast(v); if (KEEP_FRESH.find((k) => k.value === v).ok && !got.includes(v)) setGot([...got, v]); };
+  const l = KEEP_FRESH.find((k) => k.value === last); const total = KEEP_FRESH.filter((k) => k.ok).length;
+  return <>
+    <Prompt kicker="Think">Find all the ways to slow down rancidity.</Prompt>
+    <Photo img={IMG.chips} alt="Potato chips" maxHeight={300}>
+      <Tag x={X(IMG.chips, 0.5)} y={Y(IMG.chips, 0.12)} size={30}>{got.length} of {total} found</Tag>
+    </Photo>
+    <div className="rl-choices" role="group" aria-label="Ways to keep food fresh">
+      {KEEP_FRESH.map((k) => <button key={k.value} type="button" className={`rl-choice ${got.includes(k.value) ? 'right' : last === k.value && !k.ok ? 'wrong' : ''}`} aria-pressed={got.includes(k.value)} onClick={() => pick(k.value)}>{k.label}</button>)}
+    </div>
+    {got.length === total ? <Caption term="Slow down oxidation">Airtight containers, antioxidants and nitrogen all keep oxygen from oxidising fats and oils.</Caption>
+      : l ? <Caption tone={l.ok ? 'good' : 'warn'} term={l.ok ? 'Yes' : 'No'}>{l.why}</Caption>
+      : <Caption term="Rancidity">Fats and oils become rancid when they are oxidised.</Caption>}
+  </>;
+}
+
+
+function RancidPredictStep() {
+  const [pred, setPred] = useState(null);
+  const [d, setD] = useState(20);
+  const img = IMG.chips; const a = rancidity({ gas: 'air' }, d); const n = rancidity({ gas: 'nitrogen' }, d);
+  const shown = pred === 'nitrogen';
+  return <>
+    <Prompt kicker="Predict">Two sealed bags of chips: one holds air, one is flushed with nitrogen. Which stays fresh longer?</Prompt>
+    <Choice options={[{ value: 'air', label: 'The bag with air' }, { value: 'nitrogen', label: 'The bag with nitrogen' }, { value: 'same', label: 'Both the same' }]} answer="nitrogen" picked={pred} onPick={setPred} />
+    <Photo img={img} alt="Potato chips with freshness meters for the two bags">
+      {shown && <>
+        <Meter x={X(img, 0.08)} y={Y(img, 0.15)} h={Y(img, 0.6)} w={40} value={a} color="#a3701a" />
+        <T x={X(img, 0.08) + 20} y={Y(img, 0.86)} size={28}>Air</T>
+        <Meter x={X(img, 0.92) - 40} y={Y(img, 0.15)} h={Y(img, 0.6)} w={40} value={n} color="#a3701a" />
+        <T x={X(img, 0.92) - 20} y={Y(img, 0.86)} size={28}>Nitrogen</T>
+      </>}
+    </Photo>
+    {shown && <Slider label="Days" value={d} min={0} max={30} onChange={setD} format={(x) => `${x} days`} />}
+    {shown ? <Caption term="Nitrogen prevents oxidation">After {d} days the air bag is {Math.round(a * 100)}% rancid and the nitrogen bag only {Math.round(n * 100)}%. Nitrogen does not oxidise the fats.</Caption>
+      : pred ? <Caption tone="warn" term="Think about oxygen">Rancidity is oxidation. Which bag has almost no oxygen?</Caption>
+      : <Caption term="Meters are hidden">Predict first; the meters show how rancid each bag gets.</Caption>}
+  </>;
+}
+
+/* ---------------- Topics ---------------- */
+
+const LESSONS = {
+  'chemical-equations': { section: '1.1 Chemical Equations', title: 'Chemical equations', steps: [
+    ['burn', 'Burn a magnesium ribbon', BurnStep], ['signs', 'Signs of a chemical reaction', SignsStep],
+    ['parts', 'Reactants and product', ReactantStep], ['word', 'Write a word-equation', WordEquationStep]],
+    check: { question: 'In Magnesium + Oxygen → Magnesium oxide, what is magnesium oxide?', choices: [{ value: 'p', label: 'The product' }, { value: 'r', label: 'A reactant' }, { value: 'c', label: 'A condition' }], answer: 'p', explanation: 'Magnesium oxide is the new substance formed, so it is the product. It is written on the right of the arrow.' } },
+  'writing-a-chemical-equation': { section: '1.1.1 Writing a Chemical Equation', title: 'Writing a chemical equation', steps: [
+    ['formula', 'Words to formulae', FormulaStep], ['count', 'Count the atoms', CountAtomsStep], ['skeletal', 'Balanced or skeletal?', SkeletalStep]],
+    check: { question: 'Why is Mg + O₂ → MgO called a skeletal equation?', choices: [{ value: 'o', label: 'Oxygen atoms are not equal on both sides' }, { value: 'w', label: 'It uses words' }, { value: 's', label: 'It has state symbols' }], answer: 'o', explanation: 'There are 2 oxygen atoms on the left and 1 on the right, so the equation is not balanced.' } },
+  'balanced-chemical-equations': { section: '1.1.2 Balanced Chemical Equations', title: 'Balanced chemical equations', steps: [
+    ['conserve', 'Atoms are conserved', ConserveStep], ['fe', 'Balance iron and steam', BalanceFeStep], ['mg', 'Balance burning magnesium', BalanceMgStep], ['states', 'Add state symbols', StatesStep]],
+    check: { question: 'In 3Fe + 4H₂O → Fe₃O₄ + 4H₂, how many hydrogen atoms are on each side?', choices: [{ value: '2', label: '2' }, { value: '4', label: '4' }, { value: '8', label: '8' }], answer: '8', explanation: 'Four H₂O molecules give 8 H atoms on the left, and four H₂ molecules give 8 on the right.' } },
+  'types-of-chemical-reactions': { section: '1.2 Types of Chemical Reactions', title: 'Types of chemical reactions', steps: [
+    ['types', 'Four types of reaction', TypesExploreStep], ['sort', 'Sort the reactions', TypesSortStep], ['energy', 'Heat out or energy in?', EnergyStep]],
+    check: { question: 'Which type of reaction is 2AgCl → 2Ag + Cl₂?', choices: [{ value: 'd', label: 'Decomposition' }, { value: 'c', label: 'Combination' }, { value: 'dd', label: 'Double displacement' }], answer: 'd', explanation: 'A single reactant, silver chloride, breaks down into two simpler products.' } },
+  'combination-reaction': { section: '1.2.1 Combination Reaction', title: 'Combination reaction', steps: [
+    ['lime', 'Quick lime and water', QuicklimeStep], ['one', 'A single product', OneProductStep], ['more', 'More combination reactions', MoreCombinationStep]],
+    check: { question: 'Why does the beaker get hot when water is added to quick lime?', choices: [{ value: 'exo', label: 'The reaction releases heat (exothermic)' }, { value: 'endo', label: 'The reaction absorbs heat' }, { value: 'none', label: 'Water is always warm' }], answer: 'exo', explanation: 'CaO + H₂O → Ca(OH)₂ releases a large amount of heat, so it is an exothermic combination reaction.' } },
+  'decomposition-reaction': { section: '1.2.2 Decomposition Reaction', title: 'Decomposition reaction', steps: [
+    ['feso4', 'Heat ferrous sulphate', FeSO4Step], ['pbno3', 'Heat lead nitrate', LeadNitrateStep], ['water', 'Electrolysis of water', ElectrolysisStep], ['agcl', 'Silver chloride in sunlight', SilverChlorideStep], ['energy', 'Which energy?', DecEnergyStep]],
+    check: { question: 'In the electrolysis of water, why is the volume of one gas double the other?', choices: [{ value: 'h', label: 'Water has two hydrogen atoms for each oxygen atom' }, { value: 'b', label: 'Hydrogen bubbles are bigger' }, { value: 'o', label: 'Oxygen dissolves in the tube' }], answer: 'h', explanation: '2H₂O → 2H₂ + O₂: two molecules of hydrogen form for every molecule of oxygen.' } },
+  'displacement-reaction': { section: '1.2.3 Displacement Reaction', title: 'Displacement reaction', steps: [
+    ['zinc', 'Zinc in copper sulphate', ZincStep], ['compare', 'A zinc plate in copper sulphate', CompareStep], ['who', 'Who displaces copper?', WhoDisplacesStep]],
+    check: { question: 'Why does the blue colour of copper sulphate fade when an iron nail is dipped in it?', choices: [{ value: 'fe', label: 'Iron displaces copper, forming iron sulphate' }, { value: 'w', label: 'The nail absorbs water' }, { value: 'cu', label: 'Copper displaces iron' }], answer: 'fe', explanation: 'Iron is more reactive than copper: Fe + CuSO₄ → FeSO₄ + Cu. Iron sulphate solution is pale green.' } },
+  'double-displacement-reaction': { section: '1.2.4 Double Displacement Reaction', title: 'Double displacement reaction', steps: [
+    ['mix', 'Mix the two solutions', MixStep], ['swap', 'Exchange of ions', SwapStep], ['pbi2', 'Recall Activity 1.2', RecallPbI2Step]],
+    check: { question: 'What is the white precipitate formed in Na₂SO₄ + BaCl₂?', choices: [{ value: 'ba', label: 'Barium sulphate, BaSO₄' }, { value: 'na', label: 'Sodium chloride, NaCl' }, { value: 'bc', label: 'Barium chloride, BaCl₂' }], answer: 'ba', explanation: 'Ba²⁺ and SO₄²⁻ form insoluble BaSO₄. Sodium chloride stays dissolved.' } },
+  'oxidation-and-reduction': { section: '1.2.5 Oxidation and Reduction', title: 'Oxidation and reduction', steps: [
+    ['heat', 'Heat copper in air', HeatCopperStep], ['h2', 'Pass hydrogen over it', HydrogenStep], ['follow', 'Follow the oxygen', FollowOxygenStep], ['quiz', 'Oxidised or reduced?', RedoxQuizStep]],
+    check: { question: 'In CuO + H₂ → Cu + H₂O, which substance is oxidised?', choices: [{ value: 'h2', label: 'Hydrogen (H₂)' }, { value: 'cuo', label: 'Copper(II) oxide (CuO)' }, { value: 'cu', label: 'Copper (Cu)' }], answer: 'h2', explanation: 'Hydrogen gains oxygen to form water, so it is oxidised. Copper(II) oxide loses oxygen and is reduced.' } },
+  'oxidation-in-everyday-life': { section: '1.3 Oxidation in Everyday Life', title: 'Effects of oxidation in everyday life', steps: [
+    ['spot', 'Spot the oxidation', EverydayStep], ['sort', 'Corrosion or rancidity?', EverydaySortStep], ['why', 'What do they share?', EverydayWhyStep]],
+    check: { question: 'Which of these is an effect of oxidation?', choices: [{ value: 'r', label: 'Rusting of iron' }, { value: 'm', label: 'Melting of ice' }, { value: 'd', label: 'Dissolving sugar' }], answer: 'r', explanation: 'Rusting is the slow oxidation of iron in moist air. Melting and dissolving are physical changes.' } },
+  corrosion: { section: '1.3.1 Corrosion', title: 'Corrosion', steps: [
+    ['rust', 'Shiny iron becomes rusty', RustSliderStep], ['metals', 'Other metals corrode', OtherMetalsStep], ['damage', 'Damage by corrosion', DamageStep], ['needs', 'What makes iron rust?', RustNeedsStep]],
+    check: { question: 'What colour is the coating on corroded copper?', choices: [{ value: 'g', label: 'Green' }, { value: 'b', label: 'Black' }, { value: 'r', label: 'Reddish brown' }], answer: 'g', explanation: 'Copper gets a green coating. Silver gets a black coating and iron gets reddish-brown rust.' } },
+  rancidity: { section: '1.3.2 Rancidity', title: 'Rancidity', steps: [
+    ['rancid', 'Chips left in air', RancidStep], ['predict', 'Air or nitrogen?', RancidPredictStep], ['fresh', 'Keep food fresh', KeepFreshStep]],
+    check: { question: 'Why do chips makers flush bags with nitrogen?', choices: [{ value: 'oxygen', label: 'To keep oxygen away so fats are not oxidised' }, { value: 'flavour', label: 'To add flavour to the chips' }, { value: 'weight', label: 'To make the chips heavier' }], answer: 'oxygen', explanation: 'Rancidity is the oxidation of fats and oils. Nitrogen replaces the oxygen in the bag, so oxidation slows down.' } },
+};
 
 export default function ReactionLab({ topicId, onSimulationActivity }) {
-  const mode = TOPIC_MODE[topicId] || 'balance';
-  const props = { topicId, onSimulationActivity };
-  return <section className={`optics-lab rl-lab rl-${mode}`} aria-label="Chemical reactions and equations lab">
-    {mode === 'balance' && <BalanceMode {...props} />}
-    {mode === 'types' && <TypesMode {...props} />}
-    {mode === 'redox' && <RedoxMode {...props} />}
-    {mode === 'corrosion' && <CorrosionMode {...props} />}
-    {mode === 'rancidity' && <RancidityMode {...props} />}
-  </section>;
+  const lesson = LESSONS[topicId] || LESSONS['chemical-equations'];
+  const steps = lesson.steps.map(([id, title]) => ({ id, title }));
+  const [step, setStep] = useState(steps[0].id);
+  const Current = lesson.steps.find(([id]) => id === step)?.[2] || lesson.steps[0][2];
+  return <div className="rl-lab">
+    <Lesson section={lesson.section} title={lesson.title} steps={steps} step={step} onStep={setStep} credits={credits}>
+      <Current key={step} />
+    </Lesson>
+    <SimulationCheck topicId={topicId} onActivity={onSimulationActivity} {...lesson.check} />
+  </div>;
 }

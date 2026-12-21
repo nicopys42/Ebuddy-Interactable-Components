@@ -1,29 +1,31 @@
-/* Acids, Bases and Salts lab. Shared look comes from ../physics/OpticsLabs.css; every class here starts with acb-. */
-.acb-lab .optics-formula{white-space:normal;max-width:340px;text-align:center}
-.acb-lab .circuit-parts{margin-top:10px}
-.acb-lab .circuit-parts button:disabled{opacity:.45;cursor:not-allowed}
-.acb-lab .optics-results strong{overflow-wrap:anywhere}
-.acb-t{font:600 13px system-ui,sans-serif;fill:#4e5b60}
-.acb-strong{fill:#29343b;font-weight:700}
-.acb-formula{font:700 14px system-ui,sans-serif;fill:#29343b}
-.acb-eq{font:600 15px Georgia,serif;fill:#355646}
-.acb-eq-big{font-size:18px}
-.acb-sign{font:800 13px system-ui,sans-serif;fill:#fff;pointer-events:none}
-.acb-meter{font:700 26px ui-monospace,monospace;fill:#bfe6c9}
-.acb-meter-small{font:600 13px system-ui,sans-serif;fill:#dfe6e8}
-.acb-hit{cursor:pointer;outline:none}
-.acb-hit:focus-visible>rect:first-child{stroke:#56856b;stroke-width:3;stroke-dasharray:6 4}
-.acb-hit:hover>rect:first-child{fill:#e6e3d8}
-.acb-liquid{transition:fill .6s ease}
-.acb-drop{animation:acb-fall .55s ease-in forwards}
-.acb-pour{animation:acb-pour .9s ease-out forwards}
-.acb-pop{animation:acb-pop .5s ease-out}
-.acb-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-@keyframes acb-fall{from{transform:translateY(0);opacity:1}to{transform:translateY(70px);opacity:0}}
-@keyframes acb-pour{0%{opacity:0}15%{opacity:.95}75%{opacity:.95}100%{opacity:0}}
-@keyframes acb-pop{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){
-  .acb-lab *{animation:none!important;transition:none!important}
-  .acb-drop,.acb-pour{opacity:0}
-}
-@media (max-width:650px){.acb-lab .optics-formula{max-width:none}}
+/* Acids, Bases and Salts lessons. Built on lesson/LessonKit.css; every class here starts with acb-. */
+.acb-lab{display:flex;flex-direction:column;gap:16px;width:100%}
+.acb-target{fill:#287fd1;fill-opacity:.04;stroke:#287fd1;stroke-opacity:.55;stroke-width:3;stroke-dasharray:10 8;cursor:pointer}
+.acb-target:hover,.acb-target:focus-visible{fill-opacity:.12;outline:none;stroke-opacity:1}
+.acb-chip{cursor:grab;outline:none}
+.acb-chip rect{fill:#fff;stroke:#1f2a37;stroke-width:3}
+.acb-chip text{fill:#1f2933;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:700;pointer-events:none}
+.acb-chip.on rect{fill:#1f2a37}
+.acb-chip.on text{fill:#fff}
+.acb-chip:focus-visible rect{stroke:#287fd1;stroke-width:5}
+.acb-hot{cursor:pointer;outline:none}
+.acb-hot:focus-visible>*:first-child,.acb-hot:hover>*:first-child{stroke:#287fd1;stroke-width:5;stroke-dasharray:10 8}
+.acb-predict{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.acb-predict button{min-height:38px;padding:6px 10px;border-radius:6px;border:1px solid #d6dbe1;background:#fff;color:#1f2933;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.acb-predict button[aria-pressed="true"]{border-color:#1f2a37;background:#1f2a37;color:#fff}
+.acb-predict button.right{border-color:#2f8a5b;background:#2f8a5b;color:#fff}
+.acb-predict button.wrong{border-color:#c2412d;background:#fbf3f1;color:#c2412d}
+.acb-predict button:focus-visible{outline:2px solid #287fd1;outline-offset:2px}
+.acb-fade{position:relative}
+.acb-fade-top{position:absolute;inset:0;pointer-events:none;transition:opacity .3s linear}
+.acb-fade-top .lk-picture{border-color:transparent}
+.acb-eq{margin:0;padding:8px 12px;border:1px solid #e3e7eb;border-radius:8px;font:600 14.5px/1.5 Inter,system-ui,sans-serif;color:#1f2933;overflow-wrap:anywhere;text-align:center}
+.acb-table{width:100%;border-collapse:collapse;font-size:13px}
+.acb-table th,.acb-table td{border-bottom:1px solid #e3e7eb;padding:6px 8px;text-align:left}
+.acb-table th{font-size:12px;color:#5f6b76;font-weight:600}
+.acb-swatch{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #9aa3ad;vertical-align:-1px;margin-right:6px}
+.acb-flash{animation:acb-flash .7s ease-out forwards}
+@keyframes acb-flash{0%{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+@media (max-width:700px){.acb-predict{grid-auto-flow:row;grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.acb-lab *{animation:none!important;transition:none!important}}
+.acb-target-quiet{fill-opacity:0;stroke-opacity:0}

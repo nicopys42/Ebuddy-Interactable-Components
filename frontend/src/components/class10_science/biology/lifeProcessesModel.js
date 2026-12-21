@@ -177,6 +177,11 @@ export function limeWaterTime({ co2Percent }) {
 export function breathsNeeded({ demand, oxygenPerBreath }) {
   return Math.round(demand / oxygenPerBreath);
 }
+/** Flattening the diaphragm and lifting the ribs enlarges the chest cavity; air is sucked in. drop: 0 (out) to 1 (in). */
+export function chestVolume(drop) {
+  return Math.round((0.5 + 0.5 * clamp(drop)) * 100) / 100;
+}
+
 export const MEDIUM_OXYGEN = { air: 4, water: 1 }; // relative oxygen gained per breath (model units, not measured values)
 
 // ---------- 5.4.1 Heart and circulation ----------
@@ -303,128 +308,49 @@ export function plantGasExchange({ light }) {
   return light > 5 ? { out: 'oxygen', in: 'carbon dioxide' } : { out: 'carbon dioxide', in: 'oxygen' };
 }
 
-// ---------- Levels: every chapter topic opens one level ----------
+// ---------- Lessons: the order of things the student taps ----------
 
-export const LAB_LEVELS = [
-  { id: 'body', label: 'Human body' },
-  { id: 'diffusion', label: 'Grow a body' },
-  { id: 'photosynthesis', label: 'Starch garden' },
-  { id: 'feeding', label: 'Microscope feeding' },
-  { id: 'digestion', label: 'Digestion journey' },
-  { id: 'respiration', label: 'Energy from glucose' },
-  { id: 'heart', label: 'Heart pump' },
-  { id: 'plant-transport', label: 'Water up a plant' },
-  { id: 'kidney', label: 'Kidney filter' },
-  { id: 'plant-excretion', label: 'Plant wastes' },
+// Every Chapter 5 topic opens its own lesson.
+export const TOPIC_LESSONS = [
+  'life-processes-introduction', 'nutrition', 'autotrophic-nutrition', 'heterotrophic-nutrition',
+  'nutrition-in-organisms', 'human-nutrition', 'respiration', 'transportation', 'transportation-human-beings',
+  'transportation-plants', 'excretion', 'excretion-human-beings', 'excretion-plants',
 ];
 
-export const TOPIC_LEVEL = {
-  'life-processes-introduction': 'body',
-  nutrition: 'photosynthesis',
-  'autotrophic-nutrition': 'photosynthesis',
-  'heterotrophic-nutrition': 'feeding',
-  'nutrition-in-organisms': 'feeding',
-  'human-nutrition': 'digestion',
-  respiration: 'respiration',
-  transportation: 'heart',
-  'transportation-human-beings': 'heart',
-  'transportation-plants': 'plant-transport',
-  excretion: 'kidney',
-  'excretion-human-beings': 'kidney',
-  'excretion-plants': 'plant-excretion',
+// Life process -> organs that carry it out in human beings (NCERT 5.1).
+export const PROCESS_ORGANS = { nutrition: ['stomach', 'small-intestine'], respiration: ['lungs'], transportation: ['heart'], excretion: ['kidneys'] };
+
+// Food passes through the alimentary canal in this order (Fig 5.6).
+export const CANAL_ORDER = ['mouth', 'oesophagus', 'stomach', 'small-intestine', 'large-intestine', 'anus'];
+
+// Air path in human beings (Fig 5.9): nostrils -> throat -> windpipe -> bronchi -> alveoli.
+export const AIR_PATH = ['nose', 'pharynx', 'trachea', 'bronchus', 'alveoli'];
+
+// Blood through the heart in one round (Fig 5.11), starting from the vena cava.
+export const HEART_FLOW = ['vena cava', 'right atrium', 'right ventricle', 'pulmonary artery', 'left atrium', 'left ventricle', 'aorta'];
+
+// Urine path (Fig 5.13) and filtrate path in a nephron (Fig 5.14).
+export const URINE_PATH = ['kidney', 'ureter', 'bladder', 'urethra'];
+export const NEPHRON_ORDER = ['artery', 'glomerulus', 'bowman', 'tubule', 'collecting-duct'];
+
+/** Is `id` the next item of `order` after `done` correct taps? */
+export function isNextInOrder(order, done, id) {
+  return order[done] === id;
+}
+
+// Where each digestive juice is made (NCERT p. 85-86).
+export const JUICE_SOURCE = { saliva: 'salivary-glands', gastric: 'stomach', bile: 'liver', pancreatic: 'pancreas', intestinal: 'small-intestine' };
+
+// Kinds of nutrition (5.2-5.2.2).
+export const NUTRITION_MODE = {
+  plant: 'autotroph', mould: 'heterotroph', cuscuta: 'heterotroph', amoeba: 'heterotroph', mushroom: 'heterotroph', cow: 'heterotroph',
+};
+export const HETEROTROPH_STRATEGY = {
+  mould: 'outside', mushroom: 'outside', yeast: 'outside', cow: 'inside', lion: 'inside', amoeba: 'inside',
+  cuscuta: 'parasite', tick: 'parasite', leech: 'parasite', tapeworm: 'parasite', lice: 'parasite',
 };
 
-// =====================================================================
-// Game logic for the level-based lab. Pure functions so the science is testable.
-// =====================================================================
-
-// ---------- Level 1: a growing body and drawn blood vessels ----------
-
-const cellKey = (row, col) => `${row},${col}`;
-
-/**
- * Oxygen supply in a square body `size` cells across.
- * A cell gets oxygen if it is within `reach` layers of the surface (diffusion), or if it is next to
- * (or part of) a blood vessel that is connected to the surface. A vessel that does not reach the
- * surface cannot pick up oxygen, so it supplies nothing.
- * vessels: iterable of "row,col" keys.
- */
-export function bodySupply({ size, vessels = [], reach = 2 }) {
-  const n = Math.max(1, Math.round(size));
-  const vesselSet = new Set([...vessels].filter((key) => {
-    const [r, c] = key.split(',').map(Number);
-    return r >= 0 && c >= 0 && r < n && c < n;
-  }));
-  // vessel cells connected (4-neighbour) to a surface cell
-  const connected = new Set();
-  const queue = [...vesselSet].filter((key) => {
-    const [r, c] = key.split(',').map(Number);
-    return cellDepth(r, c, n) === 1;
-  });
-  queue.forEach((key) => connected.add(key));
-  while (queue.length) {
-    const [r, c] = queue.shift().split(',').map(Number);
-    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const key = cellKey(r + dr, c + dc);
-      if (vesselSet.has(key) && !connected.has(key)) { connected.add(key); queue.push(key); }
-    }
-  }
-  const grid = [];
-  let supplied = 0;
-  for (let r = 0; r < n; r += 1) {
-    const row = [];
-    for (let c = 0; c < n; c += 1) {
-      let ok = cellDepth(r, c, n) <= reach;
-      if (!ok) {
-        for (let dr = -1; dr <= 1 && !ok; dr += 1) for (let dc = -1; dc <= 1 && !ok; dc += 1) if (connected.has(cellKey(r + dr, c + dc))) ok = true;
-      }
-      row.push(ok);
-      if (ok) supplied += 1;
-    }
-    grid.push(row);
-  }
-  return { total: n * n, supplied, starved: n * n - supplied, grid, connectedVessels: connected.size };
-}
-
-// ---------- Level 2: photosynthesis garden (Activities 5.1, 5.2) ----------
-
-export const SUN_HOURS_NEEDED = 2; // Activity 5.2: "Keep the plants in sunlight for about two hours"
-
-/**
- * Iodine colour of the green and non-green parts of a variegated leaf.
- * hoursWithCO2: hours of sunlight since destarching while CO2 was available (no KOH in the jar).
- * A plant that was never destarched still holds old starch in its green part, so the test proves nothing.
- */
-export function leafIodine({ destarched, hoursWithCO2 }) {
-  const brown = 'brown';
-  if (!destarched) return { green: 'blue-black', pale: brown, valid: false };
-  const made = hoursWithCO2 >= SUN_HOURS_NEEDED;
-  return {
-    green: iodineResult({ destarched, lightHours: made ? hoursWithCO2 : 0, chlorophyll: true, co2Available: true }),
-    pale: iodineResult({ destarched, lightHours: hoursWithCO2, chlorophyll: false, co2Available: true }),
-    valid: true,
-  };
-}
-
-/** Light reaching the garden (0–100) from the sun's height above the horizon (SVG y grows downward). */
-export function sunLight(sunY, { horizon = 300, noon = 70 } = {}) {
-  return Math.round(clamp((horizon - sunY) / (horizon - noon)) * 100);
-}
-
-// ---------- Level 3: Amoeba food vacuole ----------
-
-export const VACUOLE_TIMES = { forming: 1.2, digesting: 5 };
-
-/** Stage of a food vacuole `age` seconds after the food was engulfed. */
-export function vacuoleStage(age) {
-  if (age < VACUOLE_TIMES.forming) return 'forming';
-  if (age < VACUOLE_TIMES.forming + VACUOLE_TIMES.digesting) return 'digesting';
-  return 'waste';
-}
-
-// ---------- Level 4: digestive juices ----------
-
-export const CANAL_STOPS = ['mouth', 'oesophagus', 'stomach', 'small-intestine', 'large-intestine', 'anus'];
+// ---------- 5.2.4 Digestive juices ----------
 
 export const JUICES = {
   saliva: { name: 'Saliva', source: 'Salivary glands', contains: ['Salivary amylase'], actsIn: 'mouth', does: 'Salivary amylase breaks starch into simple sugar' },
@@ -434,120 +360,7 @@ export const JUICES = {
   intestinal: { name: 'Intestinal juice', source: 'Wall of small intestine', contains: ['Intestinal enzymes'], actsIn: 'small-intestine', does: 'Finishes digestion: glucose, amino acids, fatty acids and glycerol' },
 };
 
-/** Juices needed at each stop, in order. */
-export const JUICES_AT = { mouth: ['saliva'], oesophagus: [], stomach: ['gastric'], 'small-intestine': ['bile', 'pancreatic', 'intestinal'], 'large-intestine': [], anus: [] };
-
-export function initialFood() {
-  return { stop: 'mouth', applied: [], starch: 'starch', protein: 'protein', fat: 'fat', medium: 'neutral', absorbed: false, waterAbsorbed: false };
-}
-
-const ORGAN_NAMES = { mouth: 'mouth', oesophagus: 'oesophagus', stomach: 'stomach', 'small-intestine': 'small intestine', 'large-intestine': 'large intestine', anus: 'anus' };
-
-/** Try a juice on the food at its current stop. Returns { ok, reason, food }. */
-export function applyJuice(food, juiceId) {
-  const juice = JUICES[juiceId];
-  if (!juice) return { ok: false, reason: 'Unknown juice', food };
-  const needed = JUICES_AT[food.stop];
-  if (juice.actsIn !== food.stop) {
-    return { ok: false, reason: `${juice.name} works in the ${ORGAN_NAMES[juice.actsIn]}`, food };
-  }
-  if (food.applied.includes(juiceId)) return { ok: false, reason: `${juice.name} has already acted here`, food };
-  const nextNeeded = needed.find((id) => !food.applied.includes(id));
-  if (nextNeeded !== juiceId) {
-    if (juiceId === 'pancreatic') return { ok: false, reason: 'Still acidic: bile must act first', food };
-    return { ok: false, reason: 'Trypsin and lipase must act first', food };
-  }
-  const next = { ...food, applied: [...food.applied, juiceId] };
-  if (juiceId === 'saliva') next.starch = 'sugar-partly';
-  if (juiceId === 'gastric') { next.protein = 'partly'; next.medium = 'acidic'; }
-  if (juiceId === 'bile') { next.fat = 'emulsified'; next.medium = 'alkaline'; }
-  if (juiceId === 'pancreatic') { next.protein = 'peptides'; next.fat = 'partly'; }
-  if (juiceId === 'intestinal') { next.starch = 'glucose'; next.protein = 'amino-acids'; next.fat = 'fatty-acids'; }
-  return { ok: true, reason: juice.does, food: next };
-}
-
-/** Whether the food may move on from its stop. */
-export function canMoveOn(food) {
-  const done = JUICES_AT[food.stop].every((id) => food.applied.includes(id));
-  if (!done) return { ok: false, reason: `Digest it in the ${ORGAN_NAMES[food.stop]} first` };
-  if (food.stop === 'small-intestine' && !food.absorbed) return { ok: false, reason: 'Absorb the food in the villi first' };
-  return { ok: true };
-}
-
-export function moveFood(food) {
-  const check = canMoveOn(food);
-  if (!check.ok) return { ok: false, reason: check.reason, food };
-  const index = CANAL_STOPS.indexOf(food.stop);
-  if (index >= CANAL_STOPS.length - 1) return { ok: false, reason: 'Already at the end', food };
-  const stop = CANAL_STOPS[index + 1];
-  return { ok: true, food: { ...food, stop, applied: [], waterAbsorbed: food.waterAbsorbed || stop === 'anus' } };
-}
-
-/** Villi absorb only fully digested food (small molecules). */
-export function absorbInVilli(food) {
-  if (food.stop !== 'small-intestine') return { ok: false, reason: 'Villi line the small intestine', food };
-  if (food.starch !== 'glucose' || food.protein !== 'amino-acids' || food.fat !== 'fatty-acids') return { ok: false, reason: 'Too big to absorb: finish digestion first', food };
-  return { ok: true, food: { ...food, absorbed: true } };
-}
-
-// ---------- Level 5: respiration destinations ----------
-
-/**
- * Send one pyruvate to a destination. oxygen: oxygen available in the cell (0–100).
- * The mitochondrial (aerobic) pathway needs oxygen.
- */
-export function respire(destination, { oxygen = 0 } = {}) {
-  if (destination === 'aerobic' && oxygen <= 0) return { ok: false, reason: 'No oxygen in the cell: breathe in first' };
-  const pathway = RESPIRATION_PATHWAYS[destination];
-  if (!pathway) return { ok: false, reason: 'Unknown destination' };
-  const products = pathway.products.map((p) => p.name);
-  return { ok: true, products, energy: RELATIVE_ENERGY[destination], co2: products.includes('Carbon dioxide'), oxygenUsed: destination === 'aerobic' ? 1 : 0 };
-}
-
-/** Pulling the diaphragm down enlarges the chest cavity; air is sucked into the lungs. drop: 0 (relaxed) to 1. */
-export function chestVolume(drop) {
-  return Math.round((0.5 + 0.5 * clamp(drop)) * 100) / 100;
-}
-export function airFlow(previousDrop, drop) {
-  if (drop > previousDrop) return 'in';
-  if (drop < previousDrop) return 'out';
-  return 'none';
-}
-
-// ---------- Level 6: heart pump game ----------
-
-/** Fraction of each beat's blood that reaches the body. A leaky valve lets blood flow backwards. */
-export function beatDelivery({ leakyValve = false } = {}) {
-  return leakyValve ? 0.4 : 1;
-}
-
-export const TRACE_ORDER = ['right atrium', 'right ventricle', 'lungs', 'left atrium', 'left ventricle', 'body'];
-
-/** Is `part` the next stop after `current` (null = start) for a blood cell arriving from the body? */
-export function isNextInTrace(current, part) {
-  const index = current == null ? -1 : TRACE_ORDER.indexOf(current);
-  return TRACE_ORDER[index + 1] === part;
-}
-
-// ---------- Level 7: transport in plants ----------
-
-/**
- * Water movement with wind and a plastic bag. Wind carries moist air away from leaves (like drier air);
- * a bag traps the vapour (humid air). Water vapour condenses on the inside of a bag over a plant in light.
- */
-export function plantWater({ light, humidity, wind = 0, bagged = false, soilWater = 100 }) {
-  const effectiveHumidity = bagged ? Math.max(humidity, 85) : clamp((humidity / 100) * (1 - 0.6 * clamp(wind / 100))) * 100;
-  const flow = xylemFlow({ light, humidity: effectiveHumidity, soilWater });
-  const transpiring = light > 5 && soilWater > 0;
-  return { ...flow, effectiveHumidity: Math.round(effectiveHumidity), droplets: bagged && transpiring ? 1 : 0 };
-}
-
-/** A stick has no stomata or xylem: it loses no water, so no droplets form (Activity 5.8). */
-export function bagDropletsPerHour({ hasPlant, light }) {
-  return hasPlant && light > 5 ? 4 : 0;
-}
-
-// ---------- Level 8: nephron sorting ----------
+// ---------- 5.5.1 What the tubule does with each substance ----------
 
 export const NEPHRON_PARTICLES = ['glucose', 'amino acids', 'salts', 'water', 'urea'];
 
@@ -560,43 +373,4 @@ export function tubuleDecision(substance, { bodyWater = 50 } = {}) {
   if (substance === 'urea') return 'excrete';
   if (substance === 'water') return bodyWater > 70 ? 'excrete' : 'reabsorb';
   return 'either';
-}
-
-// ---------- Human body level: organs, their places and their systems ----------
-
-// Slots are in body units (the body is drawn at 1.2× in the scene); the body's midline is x = 300.
-export const BODY_ORGANS = [
-  { id: 'brain', name: 'Brain', system: 'Nervous system', job: 'thinks and controls the body', slot: { x: 300, y: 56 } },
-  { id: 'lungs', name: 'Lungs', system: 'Respiratory system', job: 'take in oxygen, give out carbon dioxide', slot: { x: 300, y: 176 } },
-  { id: 'heart', name: 'Heart', system: 'Circulatory system', job: 'pumps blood to the lungs and the body', slot: { x: 310, y: 204 } },
-  { id: 'liver', name: 'Liver', system: 'Digestive system', job: 'makes bile, which breaks fat into small drops', slot: { x: 282, y: 246 } },
-  { id: 'stomach', name: 'Stomach', system: 'Digestive system', job: 'acid and pepsin start protein digestion', slot: { x: 328, y: 250 } },
-  { id: 'kidneys', name: 'Kidneys', system: 'Excretory system', job: 'filter blood and remove urea as urine', slot: { x: 300, y: 286 } },
-  { id: 'large-intestine', name: 'Large intestine', system: 'Digestive system', job: 'absorbs water; waste leaves through the anus', slot: { x: 300, y: 305 } },
-  { id: 'small-intestine', name: 'Small intestine', system: 'Digestive system', job: 'completes digestion; villi absorb the food', slot: { x: 300, y: 308 } },
-  { id: 'bladder', name: 'Urinary bladder', system: 'Excretory system', job: 'stores urine until it is passed out', slot: { x: 300, y: 374 } },
-];
-
-export const BODY_SNAP = 36;
-
-/** Where a dragged organ lands: its own slot, another organ's slot, or nowhere. */
-export function dropOrgan(id, point, placed = new Set()) {
-  const organ = BODY_ORGANS.find((o) => o.id === id);
-  if (!organ || placed.has(id)) return { result: 'miss' };
-  const d = (o) => Math.hypot(point.x - o.slot.x, point.y - o.slot.y);
-  if (d(organ) <= BODY_SNAP) return { result: 'placed' };
-  const other = BODY_ORGANS.filter((o) => o.id !== id && d(o) <= BODY_SNAP).sort((a, b) => d(a) - d(b))[0];
-  return other ? { result: 'wrong', other: other.id } : { result: 'miss' };
-}
-
-// Each body system runs only when the organs it needs are in place.
-export const BODY_SYSTEMS = {
-  breathe: { name: 'Breathing', needs: ['lungs'] },
-  blood: { name: 'Blood flow', needs: ['heart', 'lungs'] },
-  digest: { name: 'Digestion', needs: ['stomach', 'liver', 'small-intestine', 'large-intestine'] },
-  urine: { name: 'Making urine', needs: ['heart', 'kidneys', 'bladder'] },
-};
-
-export function systemMissing(system, placed = new Set()) {
-  return (BODY_SYSTEMS[system]?.needs || []).filter((id) => !placed.has(id));
 }

@@ -136,3 +136,21 @@ test('chlor-alkali, water of crystallisation, everyday pH thresholds', () => {
   assert.equal(stomachAfterAntacid(4, 1), 2);
   assert.equal(stomachAfterAntacid(4, 3), 0);
 });
+
+import { PH_ITEMS, phBand, OXIDES, oxideNature, soilAdvice, heatBakingSodaProducts } from '../src/components/class10_science/chemistry/acidBaseModel.js';
+
+test('pH scale items, oxides, soil and baking soda used by the lessons', () => {
+  const band = (id) => phBand(PH_ITEMS.find((i) => i.id === id).pH);
+  assert.equal(band('lemon'), 'acidic');
+  assert.equal(band('gastric'), 'acidic');
+  assert.equal(band('water'), 'neutral');
+  assert.equal(band('magnesia'), 'basic');
+  assert.equal(band('baking-soda'), 'basic');
+  for (let i = 1; i < PH_ITEMS.length; i += 1) assert.ok(PH_ITEMS[i].pH >= PH_ITEMS[i - 1].pH);
+  assert.equal(oxideNature(OXIDES.find((o) => o.id === 'cuo')), 'basic');
+  assert.equal(oxideNature(OXIDES.find((o) => o.id === 'co2')), 'acidic');
+  assert.match(soilAdvice(5), /lime/);
+  assert.equal(soilAdvice(7), 'good for most crops');
+  assert.deepEqual(heatBakingSodaProducts(2), { na2co3: 1, h2o: 1, co2: 1 });
+  assert.ok(isBalanced(EQUATIONS.heatBakingSoda));
+});

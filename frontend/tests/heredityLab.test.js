@@ -139,3 +139,25 @@ test('game helpers: division, mating, germ cells, Punnett slots, seed looks and 
   const pool = makeSpermPool(8, createRng(2));
   assert.equal(pool.filter((k) => k === 'X').length, 4); assert.equal(pool.filter((k) => k === 'Y').length, 4);
 });
+
+test('lesson percentages are never NaN or negative for any partial F2 field or empty tally', () => {
+  const field = sampleOffspring('Tt', 'Tt', 40, 7);
+  for (let n = 0; n <= field.length; n += 1) {
+    const f = fieldCounts(field.slice(0, n));
+    for (const v of [f.tallPercent, f.shortPercent]) assert.ok(Number.isFinite(v) && v >= 0 && v <= 100, `n=${n} gave ${v}`);
+    assert.ok(f.ratio === null || (Number.isFinite(f.ratio) && f.ratio >= 0));
+    if (n > 0) assert.ok(Math.abs(f.tallPercent + f.shortPercent - 100) < 1e-9);
+  }
+  const empty = tallyEarlobes({});
+  assert.equal(empty.freePercent, 0); assert.equal(empty.attachedPercent, 0);
+  assert.equal(tallyEarlobes({ 0: 'free', 1: 'unsure' }).counted, 1);
+});
+
+test('sorting the 16 dihybrid F2 seeds by look gives 9:3:3:1 bins', () => {
+  const seeds = punnettSquare('RrYy', 'RrYy').cells.flat();
+  const bins = { 'round, yellow': 0, 'round, green': 0, 'wrinkled, yellow': 0, 'wrinkled, green': 0 };
+  seeds.forEach((g) => { const look = seedLook(g); bins[`${look.round ? 'round' : 'wrinkled'}, ${look.yellow ? 'yellow' : 'green'}`] += 1; assert.equal(`${look.round ? 'round' : 'wrinkled'}, ${look.yellow ? 'yellow' : 'green'}`, phenotype(g)); });
+  assert.deepEqual(bins, { 'round, yellow': 9, 'round, green': 3, 'wrinkled, yellow': 3, 'wrinkled, green': 1 });
+  const tt = punnettSquare('Tt', 'Tt');
+  tt.rows.forEach((r, i) => tt.cols.forEach((c, j) => assert.equal(normaliseGenotype(punnettSlotAllele(r, c, 0) + punnettSlotAllele(r, c, 1)), tt.cells[i][j])));
+});
